@@ -41,5 +41,6 @@
     "heat-equation"
   ],
   "credits": "Builds on Spencer (1985), Belshaw (2013), and Pesenti–Vladu (arXiv:2211.05509v2); certificate generators, exact Python verifiers, and the 336-file Lean 4 formalization produced with AI coding agents operated by Ali Uyar (December 2026).",
-  "statusNote": "Verified locally via Lean 4 leanchecker full-prefix replay and independent exact rational Python checker; awaiting independent peer review."
+  "statusNote": "Verified locally via Lean 4 leanchecker full-prefix replay and independent exact rational Python checker; awaiting independent peer review.",
+  "doi": "10.5281/zenodo.24852127"
 }

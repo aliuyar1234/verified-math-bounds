@@ -39,5 +39,6 @@
     "unsplittable-flow"
   ],
   "credits": "Builds on the ring loading formulation of Schrijver, Seymour, and Winkler and the greedy walk framework of Skutella and Däubel; proof, rational checks, and Lean 4 formalization produced with AI coding agents operated by Ali Uyar (December 2026).",
-  "statusNote": "Verified locally via Lean 4 lake build, standalone leanchecker, and exact rational Python audit scripts; awaiting independent peer review."
+  "statusNote": "Verified locally via Lean 4 lake build, standalone leanchecker, and exact rational Python audit scripts; awaiting independent peer review.",
+  "doi": "10.5281/zenodo.24852131"
 }

@@ -39,5 +39,6 @@
     "lean4"
   ],
   "credits": "Builds on Bujtás's residual potential framework and the domination bounds of Sohn–Yuan, Bujtás, Bujtás–Henning, and Henning–Yeo; proofs, counterexample, verifier, and Lean 4 formalization developed with AI coding agents operated by Ali Uyar (December 2026).",
-  "statusNote": "Verified locally via zero-hypothesis Lean 4 leanchecker and exact rational Python checker; awaiting independent peer review."
+  "statusNote": "Verified locally via zero-hypothesis Lean 4 leanchecker and exact rational Python checker; awaiting independent peer review.",
+  "doi": "10.5281/zenodo.24852163"
 }

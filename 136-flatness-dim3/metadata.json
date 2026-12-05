@@ -39,5 +39,6 @@
     "exact-rational-certificate"
   ],
   "credits": "Builds on Minkowski's second theorem, Iriyeh-Shibata's 3D symmetric Mahler inequality, Hurkens's planar flatness theorem, Averkov-Wagner's planar classification, and the framework of Averkov, Codenotti, Macchia, and Santos; geometric reductions, exact verifier, and stress suites produced with AI coding agents operated by Ali Uyar (December 2026).",
-  "statusNote": "Verified locally via standalone exact integer/rational Python checker and independent exact stress suite; awaiting independent peer review."
+  "statusNote": "Verified locally via standalone exact integer/rational Python checker and independent exact stress suite; awaiting independent peer review.",
+  "doi": "10.5281/zenodo.24852137"
 }

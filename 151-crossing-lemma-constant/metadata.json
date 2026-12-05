@@ -40,5 +40,6 @@
     "lean4"
   ],
   "credits": "Builds on Pach–Radoičić–Tardos–Tóth, Ágoston–Pálvölgyi, Büngener–Kaufmann, Büngener, and Büngener–Franz–Kaufmann–Pfister; proofs, certificates, and Lean 4 formalization developed with AI coding agents operated by Ali Uyar (December 2026).",
-  "statusNote": "Verified locally via Lean 4 leanchecker (under explicit geometric drawing interfaces) and exact rational Python checkers; awaiting independent peer review."
+  "statusNote": "Verified locally via Lean 4 leanchecker (under explicit geometric drawing interfaces) and exact rational Python checkers; awaiting independent peer review.",
+  "doi": "10.5281/zenodo.24852157"
 }

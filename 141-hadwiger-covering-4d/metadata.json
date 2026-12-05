@@ -41,5 +41,6 @@
     "petty-projection"
   ],
   "credits": "Builds on the 4D skeleton decomposition of Andriy Prymak and V. Shepelska (arXiv:1811.08962), mixed-volume and lattice methods of A. Arman, A. Bondarenko, and A. Prymak (arXiv:2404.00547), overlap-energy fractional illumination of Yegor Gorodzha (arXiv:2609.23913), the symmetric Wills inequality (arXiv:1912.07993), and Petty's projection inequality; proofs, exact rational checkers, and Lean 4 formalization developed with AI coding agents operated by Ali Uyar (December 2026).",
-  "statusNote": "H₄ ≤ 92 verified end-to-end locally in Lean 4 (leanchecker) and exact rational Python; dimensions 5–8 bounds verified analytically and via exact rational Python certificates; awaiting independent peer review."
+  "statusNote": "H₄ ≤ 92 verified end-to-end locally in Lean 4 (leanchecker) and exact rational Python; dimensions 5–8 bounds verified analytically and via exact rational Python certificates; awaiting independent peer review.",
+  "doi": "10.5281/zenodo.24852143"
 }

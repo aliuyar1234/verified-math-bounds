@@ -41,5 +41,6 @@
     "gcd-graphs"
   ],
   "credits": "Builds on the dilation spillover and valuation-graph framework of Xiyu Hu and Yifan Jing (arXiv:2610.23790) and the large-GCD method of Ben Green and Aled Walker (2021); per-star small-prime partitioning, 30-knot dilation mixture, 64-slab adaptive budgets, five-band concentration certificates, exact rational Python verifiers, and the 119-file Lean 4 formalization produced with AI coding agents operated by Ali Uyar (December 2026).",
-  "statusNote": "Verified locally via Lean 4.34.0 lake build, standalone leanchecker replay over all 117 modules, and independent exact rational Python checker; awaiting independent peer review."
+  "statusNote": "Verified locally via Lean 4.34.0 lake build, standalone leanchecker replay over all 117 modules, and independent exact rational Python checker; awaiting independent peer review.",
+  "doi": "10.5281/zenodo.24852175"
 }

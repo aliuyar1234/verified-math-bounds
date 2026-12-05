@@ -25,7 +25,7 @@
   ],
   "leanLines": 14557,
   "leanFiles": 85,
-  "leanChecked": true,
+  "leanChecked": false,
   "originalTheorem": "Reed's conjecture (1998) for large maximum degree; prior published universal bound ε = 0.119 by Hurley, de Joannis de Verclos, and Kang (2022).",
   "rootIds": [],
   "prs": [],
@@ -40,5 +40,6 @@
     "lean4"
   ],
   "credits": "Builds on Reed (1998), Noel–West–Wu–Zhu (2015), Kierstead–Salmon–Wang (2016), Bonamy–Perrett–Postle, Kelly–Postle (2020), Hurley–de Joannis de Verclos–Kang (2022), and Wang; proofs, certificates, and Lean 4 formalization developed with AI coding agents operated by Ali Uyar (December 2026).",
-  "statusNote": "All finite certificates, matching lemmas, Hermite signs, and 31 interval witnesses verified locally in Lean 4 and Python; asymptotic graph-colouring transfer proved in R2_REPORT.md; awaiting independent peer review."
+  "statusNote": "All finite certificates, matching lemmas, Hermite signs, and 31 interval witnesses verified locally in Lean 4 and Python; asymptotic graph-colouring transfer proved in R2_REPORT.md; awaiting independent peer review.",
+  "doi": "10.5281/zenodo.24852161"
 }

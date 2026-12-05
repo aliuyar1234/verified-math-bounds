@@ -41,5 +41,6 @@
     "restricted-rulers"
   ],
   "credits": "Builds on the Fourier bound of Rédei–Rényi and Leech (1956), the circle-limit formulation of Anton Bernshteyn and Michael Tait (arXiv:1901.09411), the thickening transfer of Noah Kravitz (arXiv:2004.06611), and the concentration approach of Sonny (Dec 2026); barycentric line pruning, nonharmonic and shifted support-bin kernels, coupled multi-radius probes, exact Python verifiers, primal arrays, and the 137-file Lean 4 formalization produced with AI coding agents operated by Ali Uyar (December 2026).",
-  "statusNote": "Verified locally via Lean 4.34.0 lake build, standalone leanchecker replay over all 135 modules, and independent exact rational Python checker; awaiting independent peer review."
+  "statusNote": "Verified locally via Lean 4.34.0 lake build, standalone leanchecker replay over all 135 modules, and independent exact rational Python checker; awaiting independent peer review.",
+  "doi": "10.5281/zenodo.24852178"
 }

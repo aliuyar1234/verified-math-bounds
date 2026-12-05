@@ -41,5 +41,6 @@
     "graph-theory"
   ],
   "credits": "Builds on the local Shearer and weighted-deletion framework of Molloy–Reed, Pirot–Sereni, Martinsson–Steiner, and Davies et al., and tree-greedy literature of Lauer–Wormald and Gamarnik–Goldberg; proof, certificates, and Lean 4 formalization produced with AI coding agents operated by Ali Uyar (December 2026).",
-  "statusNote": "Verified locally via Lean 4 leanchecker (zero hypotheses on bare SimpleGraph for d = 4..16 and C₁₃(1,5); exact polynomial integral certificate for girth ≥ 7) and exact rational Python checker; awaiting independent peer review."
+  "statusNote": "Verified locally via Lean 4 leanchecker (zero hypotheses on bare SimpleGraph for d = 4..16 and C₁₃(1,5); exact polynomial integral certificate for girth ≥ 7) and exact rational Python checker; awaiting independent peer review.",
+  "doi": "10.5281/zenodo.24852169"
 }

@@ -40,5 +40,6 @@
     "lean4"
   ],
   "credits": "Builds on bounded-degree theorems of Eustis–Henning–Yeo (2016) and Henning–Yeo (2025) and extremal examples of Thomassé–Yeo and Henning–Yeo; certificates, elementary proof, and Lean 4 formalization produced with AI coding agents operated by Ali Uyar (December 2026).",
-  "statusNote": "Verified locally via Lean 4 leanchecker (zero hypotheses for elementary 109/285; explicit published degree-4 base propositions for 6983/18525 and 56452/168777) and exact Python checker; awaiting independent peer review."
+  "statusNote": "Verified locally via Lean 4 leanchecker (zero hypotheses for elementary 109/285; explicit published degree-4 base propositions for 6983/18525 and 56452/168777) and exact Python checker; awaiting independent peer review.",
+  "doi": "10.5281/zenodo.24852167"
 }

@@ -25,7 +25,7 @@
   ],
   "leanLines": 2565,
   "leanFiles": 22,
-  "leanChecked": true,
+  "leanChecked": false,
   "originalTheorem": "Haagerup's 1987 conjecture KG(ℂ) = γ†⁻¹ = 1.404575934663742...; prior bounds 1.33807 ≤ KG(ℂ) ≤ 1.40490913 (Davie 1984 / Haagerup 1987) and 4000/2857 < KG(ℂ) < 1.404898554746 (Heilman, Jones, and Malavolta, Sept. 2026)",
   "rootIds": [],
   "prs": [],
@@ -41,5 +41,6 @@
     "lean4"
   ],
   "credits": "Problem due to A. Grothendieck (1953); prior bounds and conjecture due to A. M. Davie (1984), U. Haagerup (1987), and S. Heilman, C. Jones, and G. Malavolta (2026, including baseline polar-cell price recipes from sheilman77/grothendieck_cx). Disproof witnesses, exact integer/rational verifiers, game ceilings, and Lean 4 analytic reduction produced with AI coding agents operated by Ali Uyar (December 2026).",
-  "statusNote": "Verified locally via Lean 4 leanchecker (analytic reduction and Haagerup integral enclosure) and exact integer/rational Python+C++/GMP checkers (main two-sided bounds and compact witnesses); awaiting independent peer review."
+  "statusNote": "Verified locally via Lean 4 leanchecker (analytic reduction and Haagerup integral enclosure) and exact integer/rational Python+C++/GMP checkers (main two-sided bounds and compact witnesses); awaiting independent peer review.",
+  "doi": "10.5281/zenodo.24852145"
 }

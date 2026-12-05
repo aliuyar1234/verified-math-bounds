@@ -40,5 +40,6 @@
     "lovasz-local-lemma"
   ],
   "credits": "Builds on the counting framework of Esperet–Parreau (2013) and Wanless–Wood (2021) and audits proof steps in Giotis–Kirousis–Psaromiligkos–Thilikos (arXiv:1407.5374v9), Fialho–de Lima–Procacci (arXiv:1912.04436v1), and Kirousis–Livieratos–Singh (arXiv:2602.14859v1); formal proofs and scripts produced with AI coding agents operated by Ali Uyar (December 2026).",
-  "statusNote": "Verified locally via Lean 4 leanchecker and exact rational Python checkers; awaiting independent peer review."
+  "statusNote": "Verified locally via Lean 4 leanchecker and exact rational Python checkers; awaiting independent peer review.",
+  "doi": "10.5281/zenodo.24852121"
 }

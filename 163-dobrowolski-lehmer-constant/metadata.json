@@ -41,5 +41,6 @@
     "dedekind-zeta"
   ],
   "credits": "Builds on the confluent-determinant and discriminant literature of Dobrowolski, Cantor and Straus, Louboutin (1983), Smyth, Odlyzko (1990), Voutier (arXiv:1211.3110), and Bombieri; incorporates ten finite-dimensional harmonic modules adapted from OpenAI's ten-proofs (MetricCodes.lean, commit 94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6, Apache-2.0). Coupled reciprocal-pair determinant bounds, trace-field spherical packing, Gaussian Dedekind-zeta derivation, exact Python verifiers, and the 116 project-native Lean 4 modules produced with AI coding agents operated by Ali Uyar (December 2026).",
-  "statusNote": "Elementary + spherical-packing bound (0.66012 / 0.66190) verified locally via Lean 4.34.0 lake build and standalone leanchecker replay over all 125 modules; unconditional Dedekind-zeta bound (0.77622 / 0.77702) proved analytically and verified locally via exact Python rational checker; awaiting independent peer review."
+  "statusNote": "Elementary + spherical-packing bound (0.66012 / 0.66190) verified locally via Lean 4.34.0 lake build and standalone leanchecker replay over all 125 modules; unconditional Dedekind-zeta bound (0.77622 / 0.77702) proved analytically and verified locally via exact Python rational checker; awaiting independent peer review.",
+  "doi": "10.5281/zenodo.24852180"
 }

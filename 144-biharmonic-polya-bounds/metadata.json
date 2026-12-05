@@ -41,5 +41,6 @@
     "lean4"
   ],
   "credits": "Builds on Levine–Protter, Cheng–Yang (2006), Wang–Xia (2007, 2010), Cheng–Wei (2009), Cheng–Qi–Wei (2013), Ji–Xu (2025), Ji–Luo (2026), and the Fourier occupation framework of Yifan Wang and Hehu Xie (arXiv:2609.23923, arXiv:2611.01741v2); proofs, exact rational checkers, and Lean 4 formalization developed with AI coding agents operated by Ali Uyar (December 2026).",
-  "statusNote": "Universal all-order occupation bound and exact planar plate (0.760115) and buckling (0.910806) moment-interface certificates verified locally in Lean 4 (leanchecker); full 36-record table, planar continuum ceiling, and arbitrary-domain PDE reduction verified analytically and via exact rational Python; awaiting independent peer review."
+  "statusNote": "Universal all-order occupation bound and exact planar plate (0.760115) and buckling (0.910806) moment-interface certificates verified locally in Lean 4 (leanchecker); full 36-record table, planar continuum ceiling, and arbitrary-domain PDE reduction verified analytically and via exact rational Python; awaiting independent peer review.",
+  "doi": "10.5281/zenodo.24852149"
 }

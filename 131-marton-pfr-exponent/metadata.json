@@ -40,5 +40,6 @@
     "linear-programming"
   ],
   "credits": "Builds on Gowers–Green–Manners–Tao (2025), Liao (arXiv:2404.09639v1), and Song–Yue (arXiv:2608.30336v2); LP discovery code, rational certificate, exact verifier, and stress suite produced with AI coding agents operated by Ali Uyar (December 2026).",
-  "statusNote": "Verified locally via exact rational certificate checker (r5_cert.py) and numerical stress suite (r5_stress.py); not formalized in Lean 4; awaiting independent peer review."
+  "statusNote": "Verified locally via exact rational certificate checker (r5_cert.py) and numerical stress suite (r5_stress.py); not formalized in Lean 4; awaiting independent peer review.",
+  "doi": "10.5281/zenodo.24852123"
 }

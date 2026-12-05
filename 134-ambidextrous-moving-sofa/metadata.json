@@ -41,5 +41,6 @@
     "certified-bounds"
   ],
   "credits": "Builds on the moving-sofa framework of Leo Moser (1966), Joseph Gerver (1992), Dan Romik (arXiv:1606.08111), Yoav Kallus and Dan Romik (2018), and Jineon Baek (arXiv:2411.19826), and the orientation-barrier reductions of V. Patankar (2026) and Kirschenman (2026); the 48-angle schedule, joint-convexity supporting-plane formulation, exact integer certificate, Python verifiers, and 605-file Lean 4 formalization were produced with AI coding agents operated by Ali Uyar (December 2026).",
-  "statusNote": "Verified locally via Lean 4.34.0 lake build, standalone leanchecker replay over all 605 modules (26,002 first-party theorems), and independent exact integer Python certificate checker; awaiting independent peer review."
+  "statusNote": "Verified locally via Lean 4.34.0 lake build, standalone leanchecker replay over all 605 modules (26,002 first-party theorems), and independent exact integer Python certificate checker; awaiting independent peer review.",
+  "doi": "10.5281/zenodo.24852133"
 }

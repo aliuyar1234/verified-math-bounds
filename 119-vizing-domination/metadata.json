@@ -41,5 +41,6 @@
     "exact-certificate"
   ],
   "credits": "Builds on Aliabadi and Krop (arXiv:2607.01109v3), Steiner (arXiv:2606.14414), Fisher, Füredi, Hou and Lu, and Han, with scaling comparisons to Suen–Tarr and Zerbib; proof architecture, exact rational certificates, primal obstructions, stress suite, and reports produced with AI coding agents operated by Ali Uyar (December 2026).",
-  "statusNote": "Exact rational Farkas certificate, conditional 7/10 coverage, diagnostics, and all three primal obstructions verified locally in Python without an LP solver; written graph-theoretic proofs await independent peer review."
+  "statusNote": "Exact rational Farkas certificate, conditional 7/10 coverage, diagnostics, and all three primal obstructions verified locally in Python without an LP solver; written graph-theoretic proofs await independent peer review.",
+  "doi": "10.5281/zenodo.24852112"
 }

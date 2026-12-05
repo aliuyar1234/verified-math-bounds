@@ -39,5 +39,6 @@
     "interval-arithmetic"
   ],
   "credits": "Builds on Pál (1920), Sprague (1936), Vrećica (1981), Baez-Bagdasaryan-Gibbs (2015), and Gibbs (2018); two-stage cut construction, exact interval checker, obstruction proof, and stress suites produced with AI coding agents operated by Ali Uyar (December 2026).",
-  "statusNote": "Verified locally via standalone exact integer/rational interval Python checker and independent floating-point stress suite; awaiting independent peer review."
+  "statusNote": "Verified locally via standalone exact integer/rational interval Python checker and independent floating-point stress suite; awaiting independent peer review.",
+  "doi": "10.5281/zenodo.24852139"
 }

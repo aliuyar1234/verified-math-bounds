@@ -40,5 +40,6 @@
     "gershgorin"
   ],
   "credits": "Builds directly on the pinned 19-interval random-offset certificate of J. P. Samar (MIT) and the frameworks of Sonny (CC BY 4.0) and Flash631; moving-grid variance proof, exact spin-margin extraction, 24× lag refinement, exact verifiers, and joint ablations produced with AI coding agents operated by Ali Uyar (December 2026).",
-  "statusNote": "Verified locally via standard-library Python exact rational/integer certificate checker and stress suite; awaiting independent peer review."
+  "statusNote": "Verified locally via standard-library Python exact rational/integer certificate checker and stress suite; awaiting independent peer review.",
+  "doi": "10.5281/zenodo.24852119"
 }

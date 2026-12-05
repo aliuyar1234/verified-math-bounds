@@ -41,5 +41,6 @@
     "sdp-certificates"
   ],
   "credits": "Builds on the Berezin–Li–Yau and Yang inequalities, the energy-orthogonality and projected-gradient framework of Yifan Wang and Hehu Xie (arXiv:2609.23923, arXiv:2611.01741v2), and the planar subnormal trace identity of Romain Speciel (arXiv:2610.05636); proofs, exact rational checkers, and Lean 4 formalization developed with AI coding agents operated by Ali Uyar (December 2026).",
-  "statusNote": "Round 1 all-dimension and n = 2..10 theorems and all 1,227 Round 2 finite-program shell certificates verified locally in Lean 4 and exact rational Python; Round 2 PDE-to-program transfer verified analytically and via exact Python certificates; awaiting independent peer review."
+  "statusNote": "Round 1 all-dimension and n = 2..10 theorems and all 1,227 Round 2 finite-program shell certificates verified locally in Lean 4 and exact rational Python; Round 2 PDE-to-program transfer verified analytically and via exact Python certificates; awaiting independent peer review.",
+  "doi": "10.5281/zenodo.24852141"
 }

@@ -41,5 +41,6 @@
     "lean4"
   ],
   "credits": "Builds explicitly on Edmonds (1965), Jaeger (1979), Lukoťka (2019), and Song–Zhu (2025); new projection, tilting, logarithmic induction arguments, Python fixture verifiers, and 11,241-line Lean 4 formalization produced with AI coding agents operated by Ali Uyar (December 2026).",
-  "statusNote": "Verified locally via Lean 4.34.0 leanchecker (parametric in Edmonds, Jaeger, Lukoťka, and Song–Zhu) and exact rational Python fixture verifiers; awaiting independent peer review."
+  "statusNote": "Verified locally via Lean 4.34.0 leanchecker (parametric in Edmonds, Jaeger, Lukoťka, and Song–Zhu) and exact rational Python fixture verifiers; awaiting independent peer review.",
+  "doi": "10.5281/zenodo.24852155"
 }

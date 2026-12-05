@@ -41,5 +41,6 @@
     "graph-theory"
   ],
   "credits": "Builds on geometric edge caps and crossing bounds of Almási–Tóth, Tóth, Pelsmajer–Schaefer–Štefankovič, Angelini et al., Büngener–Pfister, Büngener–Franz–Kaufmann–Pfister, Bekos et al., Dowden, Goetze et al., Pach–Spencer–Tóth, and Székely; certificates and Lean 4 formalization produced with AI coding agents operated by Ali Uyar (December 2026).",
-  "statusNote": "Verified locally via Lean 4 leanchecker (under explicit geometric hypotheses) and exact rational Python checker; awaiting independent peer review."
+  "statusNote": "Verified locally via Lean 4 leanchecker (under explicit geometric hypotheses) and exact rational Python checker; awaiting independent peer review.",
+  "doi": "10.5281/zenodo.24852165"
 }

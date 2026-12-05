@@ -40,5 +40,6 @@
     "bellman-recursion"
   ],
   "credits": "Builds on the distortion method of Balister, Bollobás, Morris, Sahasrabudhe, and Tiba (arXiv:1811.03547) and the directionally convex comparison framework of Dai, Li, Li, and Yi (arXiv:2611.15110); multi-tier backward saving recurrences, conditional stopping, C++20 directed-integer engine, witness schedule, and oracle test suites produced with AI coding agents operated by Ali Uyar (December 2026).",
-  "statusNote": "Verified locally via Clang C++20 directed-integer certificate with UBSan and unsigned-overflow traps plus exact CRT and rational oracle suites; awaiting independent peer review."
+  "statusNote": "Verified locally via Clang C++20 directed-integer certificate with UBSan and unsigned-overflow traps plus exact CRT and rational oracle suites; awaiting independent peer review.",
+  "doi": "10.5281/zenodo.24852171"
 }

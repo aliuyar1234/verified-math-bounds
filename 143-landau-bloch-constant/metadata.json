@@ -25,7 +25,7 @@
   ],
   "leanLines": 2330,
   "leanFiles": 25,
-  "leanChecked": true,
+  "leanChecked": false,
   "originalTheorem": "Landau (1929) / Rademacher (1943, upper bound ≈ 0.54325897); prior best lower bound 0.5100305329... by Wikström (September 2026)",
   "rootIds": [],
   "prs": [],
@@ -41,5 +41,6 @@
     "lean4"
   ],
   "credits": "Builds on Liu–Minda (1992), Rademacher (1943), and Wikström (2026); proof refinements, integer verifiers, and Lean 4 supporting library produced with AI coding agents operated by Ali Uyar (December 2026).",
-  "statusNote": "Full numerical bound verified locally via standalone exact integer interval arithmetic (packed and scalar Python modes); 49 supporting analytic theorems verified via Lean 4 leanchecker with the full universal inverse-disk transfer still open in Lean; awaiting independent peer review."
+  "statusNote": "Full numerical bound verified locally via standalone exact integer interval arithmetic (packed and scalar Python modes); 49 supporting analytic theorems verified via Lean 4 leanchecker with the full universal inverse-disk transfer still open in Lean; awaiting independent peer review.",
+  "doi": "10.5281/zenodo.24852147"
 }

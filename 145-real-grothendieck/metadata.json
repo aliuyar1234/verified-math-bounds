@@ -41,5 +41,6 @@
     "computer-assisted-proof"
   ],
   "credits": "Builds on Krivine (1979), Ren (2026), Peng (2026), and Heilman–Jones–Malavolta (2026); mathematical refinements, independent radial construction, and exact rational/Arb/C++ verifiers produced with AI coding agents operated by Ali Uyar (December 2026).",
-  "statusNote": "Verified locally via exact rational arithmetic, 384-bit outward Arb intervals, and checked integer flow/branching arithmetic (with full local upstream primitive rebuild); no Lean 4 proof; awaiting independent peer review."
+  "statusNote": "Verified locally via exact rational arithmetic, 384-bit outward Arb intervals, and checked integer flow/branching arithmetic (with full local upstream primitive rebuild); no Lean 4 proof; awaiting independent peer review.",
+  "doi": "10.5281/zenodo.24852153"
 }

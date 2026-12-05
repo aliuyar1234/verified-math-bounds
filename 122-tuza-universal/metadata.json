@@ -40,5 +40,6 @@
     "exact-certificate"
   ],
   "credits": "Builds on the two-stage book decomposition and colored-cover framework of Haxell, Wang (arXiv:2609.13831), and Hughes (November 2026); proof, obstruction backtrackers, certificates, and verification suite produced with AI coding agents operated by Ali Uyar (December 2026).",
-  "statusNote": "Exact integer Farkas certificate, finite obstruction proofs, and stress suites verified locally in standard-library Python; written graph-exchange proofs await independent peer review."
+  "statusNote": "Exact integer Farkas certificate, finite obstruction proofs, and stress suites verified locally in standard-library Python; written graph-exchange proofs await independent peer review.",
+  "doi": "10.5281/zenodo.24852117"
 }
