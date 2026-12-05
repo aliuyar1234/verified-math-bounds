@@ -29,7 +29,7 @@
 \newcommand{\Q}{\mathbb{Q}}
 \newcommand{\E}{\mathbb{E}}
 
-\title{\textbf{An Exact Rational Lower Bound of $0.380635951724713$ for Erd\H{o}s's Minimum Overlap Problem}}
+\title{\textbf{A Machine-Checked Lower Bound of $0.380635951724713$ for Erd\H{o}s's Minimum Overlap Problem in Lean~4}}
 \author{Ali Uyar\\
 \small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
 \date{December 2026}
@@ -38,18 +38,22 @@
 \maketitle
 
 \begin{abstract}
-In its continuous formulation, Erd\H{o}s's minimum overlap problem asks for the infimum $\mu = \inf_f \sup_{x \in \R} \int_{-\infty}^{\infty} f(t)g(t+x)\,dt$ over all measurable functions $f : [0, 2] \to [0, 1]$ with $\int_0^2 f(t)\,dt = 1$, where $g = 1 - f$ on $[0, 2]$ and both functions vanish outside $[0, 2]$. Building on the $19$-interval random-offset semidefinite certificate of Samar~\cite{Sam26} (replayed exact floor $0.380635941855416365\ldots$) and the Bessel random-offset framework of Sonny~\cite{Son26} and Flash631~\cite{Fla26}, I prove by an exact rational and integer certificate that
+In its continuous formulation, Erd\H{o}s's minimum overlap problem asks for the infimum $\mu = \inf_f \sup_{x \in \R} \int_{-\infty}^{\infty} f(t)g(t+x)\,dt$ over all measurable functions $f : [0, 2] \to [0, 1]$ with $\int_0^2 f(t)\,dt = 1$, where $g = 1 - f$ on $[0, 2]$ and both functions vanish outside $[0, 2]$. Building on the $19$-interval random-offset semidefinite certificate of Samar~\cite{Sam26} (replayed exact floor $0.380635941855416365\ldots$) and the Bessel random-offset framework of Sonny~\cite{Son26} and Flash631~\cite{Fla26}, I prove and machine-check end-to-end in Lean~4 that
 \[
-  \mu \;\ge\; \frac{380{,}635{,}951{,}724{,}713}{10^{15}} \;=\; 0.380635951724713.
+  \mu \;\ge\; \frac{380{,}635{,}951{,}724{,}713}{10^{15}} \;=\; 0.380635951724713,
 \]
-This improves Samar's replayed floor by $9.869 \times 10^{-9}$, improves White's published lower bound $0.379005$~\cite{Whi22} by $0.001630951724713$, and closes $88.129587\%$ of the interval between White's lower bound and the public upper comparator $0.3808556290331312$~\cite{Upp26}.
+together with the exact zero-loss discrete transfer showing that for every integer $n \ge 1$ and every balanced partition $A \sqcup B = \{1, \dots, 2n\}$ with $|A| = n$, there exists an integer shift $k \in \Z$ with $|\{a \in A : a + k \in B\}| \ge (380{,}635{,}951{,}724{,}713 / 10^{15})\,n$. This improves Samar's replayed floor by $9.869 \times 10^{-9}$, improves White's published lower bound $0.379005$~\cite{Whi22} by $0.001630951724713$, and closes $88.129587\%$ of the interval between White's lower bound and the public upper comparator $0.3808556290331312$~\cite{Upp26}.
 
-The strengthening acts entirely on the binding central asymmetry interval $h \in [0, 0.000375]$ ($n = 500$) while replaying all $19$ source matrices from scratch in exact integer arithmetic. It combines three exact ingredients: (i) a sharp moving-grid variance bound $\operatorname{Var} H \le (1 - q)^2/(3n^2)$ proved via an occupation-measure estimate for periodic slope-bounded primitives, (ii) a positive spectral margin $\gamma = 7 \times 10^{-13}$ extracted directly from the spin block of the pinned $500$-cell matrix via exact integer Cholesky factorization and strict Gershgorin diagonal dominance, and (iii) multi-scale exact lag inequalities on a $24\times$ refined grid evaluated across $70$ contiguous rational central-lag branches. All matrix factorizations, dyadic JSON decodings, interval endpoint comparisons, and $70$ contradiction margins (smallest margin exceeding $6.8359 \times 10^{-16}$) are verified by a standard-library Python checker with zero floating-point tolerances and no numerical optimizer in the trusted path. I also report exact certified ablations from joint small-grid SDP experiments ($40$--$700$ cells), which clarify why the tested joint relaxations do not reach $0.380650$. There is no Lean~4 formalization in this track.
+The strengthening acts on the binding central asymmetry interval $h \in [0, 0.000375]$ ($n = 500$) while replaying all $19$ source matrices from scratch in exact integer arithmetic. It combines three exact ingredients: (i) a sharp moving-grid variance bound $\operatorname{Var} H \le (1 - q)^2/(3n^2)$ proved via an occupation-measure estimate for periodic slope-bounded primitives, (ii) a positive spectral margin $\gamma = 7 \times 10^{-13}$ extracted directly from the spin block of the pinned $500$-cell matrix via exact integer Cholesky factorization and strict Gershgorin diagonal dominance, and (iii) multi-scale exact lag inequalities on a $24\times$ refined grid evaluated across $70$ contiguous rational central-lag strips. Both headline theorems (\code{MinimumOverlap.continuous_lower_bound} and \code{MinimumOverlap.discrete_lower_bound}) are formally proved end-to-end in Lean~4.34.0 with Mathlib~v4.34.0 ($760$ files, $58{,}183$ lines), checking all $19$ complete positive-semidefinite matrices, all $54{,}308$ positive-product and odd-clique cut instances across $73$ blocks, all $70$ central strips, the moving-grid variance and Bessel estimates, and the exact continuous-to-discrete step-function transfer, with zero forbidden tokens, standard axioms only (\code{propext}, \code{Classical.choice}, \code{Quot.sound}), and independent \code{leanchecker} replay over all $760$ modules (exit~$0$). All certificate inequalities are also cross-checked offline by a standard-library Python verifier (\code{r2\_verify.py}, $15.34\text{ s}$), and supplemental exact joint SDP ablations ($40$--$700$ cells) outside Lean clarify why the tested joint relaxations do not reach $0.380650$.
 \end{abstract}
 
 \section{Introduction}
 
-Let $f : [0, 2] \to [0, 1]$ be a measurable function satisfying $\int_0^2 f(t)\,dt = 1$, set $g = 1 - f$ on $[0, 2]$, and extend both $f$ and $g$ by zero outside $[0, 2]$. Define the overlap correlation
+In 1955, Erd\H{o}s posed the minimum overlap problem: given an integer $n \ge 1$ and a balanced partition $A \sqcup B = \{1, \dots, 2n\}$ with $|A| = |B| = n$, minimize the maximum shifted overlap
+\[
+  M(n) \;=\; \min_{|A| = n} \max_{k \in \Z} \bigl|\{a \in A : a + k \in B\}\bigr|.
+\]
+In its continuous formulation, let $f : [0, 2] \to [0, 1]$ be a measurable function satisfying $\int_0^2 f(t)\,dt = 1$, set $g = \mathbf{1}_{[0,2]}(1 - f)$, and extend $f$ by zero outside $[0, 2]$. Define the overlap correlation
 \[
   C(x) \;=\; \int_{-\infty}^{\infty} f(t)g(t+x)\,dt, \qquad
   \Omega(f) \;=\; \sup_{x \in \R} C(x),
@@ -58,17 +62,24 @@ and the minimum overlap constant $\mu = \inf_f \Omega(f)$, where the infimum run
 \[
   h \;=\; -\int_0^2 (t - 1)a(t)\,dt \;=\; \int_{-\infty}^{\infty} x C(x)\,dx,
 \]
-one has $|h| \le 1$, and reflecting $f(t) \mapsto f(2 - t)$ negates $h$ while leaving $\Omega(f)$ invariant. Hence certifying a uniform lower bound over $h \in [0, 1]$ suffices.
+one has $|h| \le 1$, and reflecting $f(t) \mapsto f(2 - t)$ (or exchanging the colors $f \mapsto g$) negates $h$ while leaving $\Omega(f)$ invariant. Hence certifying a uniform lower bound over $h \in [0, 1]$ suffices. Moreover, encoding a finite partition $A \sqcup B = \{1, \dots, 2n\}$ as the step function $f(t) = \mathbf{1}_A(\lceil nt \rceil)$ on $(0, 2]$ makes $C(x)$ the exact affine interpolation of the integer-shift overlaps divided by $n$ between consecutive grid shifts, so every uniform lower bound $\mu \ge c$ transfers with zero rounding loss to $M(n) \ge cn$ for every integer $n \ge 1$.
 
 In 2022, White~\cite{Whi22} proved $\mu \ge 0.379005$ using Fourier analysis and second-order cone programming. Subsequent public lower bounds include Kim and Pilanci ($0.37912$)~\cite{KP26}, Eriksson's continuous Fourier certificates ($0.3805$)~\cite{Eri26}, Sonny's Bessel random-offset semidefinite framework~\cite{Son26}, Flash631's local-lag disagreement and diagonal-slack recovery~\cite{Fla26}, and J.~P.~Samar's December~2026 v2.13.0 $19$-leaf certificate~\cite{Sam26} with exact replayed $25$-place lower floor $0.3806359418554163650082545$. On the upper-bound side, Haugland~\cite{Hau16} constructed a step profile with peak $0.38092685343308697\ldots$, and a separate public submission~\cite{Upp26} records the upper comparator $0.3808556290331312$.
 
-\begin{theorem}
+\begin{theorem}[Main theorem; machine-checked end-to-end in Lean~4, see Section~\ref{sec:lean}]
 \label{thm:main}
-For every measurable function $f : [0, 2] \to [0, 1]$ with $\int_0^2 f(t)\,dt = 1$,
-\[
-  \Omega(f) \;\ge\; \frac{380{,}635{,}951{,}724{,}713}{10^{15}} \;=\; 0.380635951724713.
-\]
-Hence $\mu \ge 0.380635951724713$.
+Let $c_* = 380{,}635{,}951{,}724{,}713 / 10^{15} = 0.380635951724713$.
+\begin{enumerate}
+  \item \emph{(Continuous lower bound, \code{MinimumOverlap.continuous_lower_bound}):} For every measurable function $f : \R \to \R$ supported in $[0, 2]$ with $0 \le f(x) \le 1$ for all $x \in \R$ and $\int_{\R} f(x)\,dx = 1$,
+  \[
+    \sup_{t \in \R} \int_{\R} f(x)\,\mathbf{1}_{[0,2]}(x + t)\bigl(1 - f(x + t)\bigr)\,dx \;\ge\; c_*.
+  \]
+  Hence $\mu \ge c_* = 0.380635951724713$.
+  \item \emph{(All-$n$ discrete lower bound, \code{MinimumOverlap.discrete_lower_bound}):} For every integer $n \ge 1$ and every subset $A \subseteq \{1, \dots, 2n\}$ of cardinality $|A| = n$, setting $B = \{1, \dots, 2n\} \setminus A$, there exists $k \in \Z$ such that
+  \[
+    \bigl|\{a \in A : a + k \in B\}\bigr| \;\ge\; c_* n.
+  \]
+\end{enumerate}
 \end{theorem}
 
 Table~\ref{tab:comparison} places Theorem~\ref{thm:main} alongside prior bounds and the Round~1 milestones archived in this repository (including a standalone continuous Fourier proof of $0.380600$ verified with FLINT/Arb in \code{REPORT\_R1.md}).
@@ -87,7 +98,7 @@ This project, R1 standalone Fourier (\code{REPORT\_R1.md}) & $0.380600$ & $+0.00
 Samar~\cite{Sam26} (replayed $25$-place floor) & $0.380635941855416365\ldots$ & $+9.869297 \times 10^{-9}$ \\
 This project, R1 random-offset (\code{r1\_record.py}) & $0.380635951008454$ & $+7.16259 \times 10^{-10}$ \\
 This project, R2 fine-grid without spectral margin & $0.380635951386048$ & $+3.38665 \times 10^{-10}$ \\
-\textbf{This paper, R2 (Theorem~\ref{thm:main})} & $\mathbf{0.380635951724713}$ & $\mathbf{0}$ \\
+\textbf{This paper, R2 + Lean~4 (Theorem~\ref{thm:main})} & $\mathbf{0.380635951724713}$ & $\mathbf{0}$ \\
 Upper comparator~\cite{Upp26} & $0.3808556290331312$ & $-0.0002196773084182$ \\
 Haugland~\cite{Hau16} (upper bound) & $0.38092685343308697\ldots$ & $-0.0002909017083740$ \\
 \bottomrule
@@ -97,7 +108,7 @@ Haugland~\cite{Hau16} (upper bound) & $0.38092685343308697\ldots$ & $-0.00029090
 \end{table}
 
 \paragraph{Verification boundary.}
-This track contains no Lean~4 formalization. The main verifier \code{r2\_verify.py} runs using only Python's standard library, checks SHA-256 digests of the uncompressed upstream certificate and both upstream checkers before reading them, decodes legacy JSON decimals into exact dyadic rationals using integer round-to-nearest ties-to-even, replays all $19$ semidefinite matrices (including the strengthened spin-shifted matrix on leaf~$0$) via integer Cholesky factorization and strict Gershgorin diagonal dominance, and certifies all $70$ central-lag branches in exact rational arithmetic. The analytical derivations connecting the continuous overlap integral to the discrete random-offset matrix inequality, the moving-grid variance bound, and the multi-scale lag inequalities are presented as written proofs below (and checked numerically across $105$ exact step-function profiles in \code{r2\_stress.py}).
+Both parts of Theorem~\ref{thm:main}---the continuous lower bound (\code{continuous_lower_bound}) and the all-$n$ discrete lower bound (\code{discrete_lower_bound}), both in namespace \code{MinimumOverlap}---are proved unconditionally end-to-end in Lean~4.34.0 with Mathlib~v4.34.0 ($760$ \code{.lean} files, $58{,}183$ lines under \code{lean/}), with zero external certificate oracles, zero forbidden tokens, standard axioms only (\code{propext}, \code{Classical.choice}, \code{Quot.sound}), and independent kernel replay by \code{lake env leanchecker -v MinimumOverlap Verify} across all $760$ modules (Section~\ref{sec:lean}). Independently of Lean, the standard-library Python verifier \code{r2\_verify.py} replays the upstream SHA-256 pins, all $19$ exact integer matrices, and all $70$ central-lag strips in exact rational arithmetic. The supplemental joint SDP ablations in Section~\ref{sec:ablations} (\code{r2\_joint.py}), the standalone Round~1 continuous Fourier proof of $0.380600$ (\code{REPORT\_R1.md}), and the numerical stress suite (\code{r2\_stress.py}) remain verified outside Lean.
 
 \section{Random-Offset Source Inequality and Spectral Margin Extraction}
 \label{sec:source}
@@ -129,7 +140,7 @@ where $\E H = h$ and the source chooses rational constants $V \ge 4/(\pi^2 n^2)$
   4\Phi \;\ge\; 4NL + \E[v^\top M v] + \alpha G + \sum_{i=0}^n \lambda_i\,\E(c_i^2 - Z_i^2).
 \end{equation}
 
-\begin{proposition}[Spin-block spectral margin on leaf~$0$; checked by \code{r2\_verify.py}]
+\begin{proposition}[Spin-block spectral margin on leaf~$0$; proved in Lean~4 and checked by \code{r2\_verify.py}]
 \label{prop:spectral}
 On leaf~$0$ ($h \in [0, 3/8000]$, $n = 500$), with $\gamma = 7 / 10^{13}$, the symmetric $(n+3) \times (n+3)$ matrix $M$ satisfies
 \[
@@ -253,12 +264,94 @@ Partition $s/t \in [0, 1]$ into $70$ contiguous exact rational intervals $[l_k, 
   \end{equation}
 \end{enumerate}
 
-The exact verifier \code{r2\_verify.py} confirms that all $70$ intervals share exact rational endpoints covering $[0, 1]$ without gap, and that the right-hand side of~\eqref{eq:branch-contra} is strictly positive on every branch, with minimum margin exceeding $6.835926 \times 10^{-16}$. This eliminates $h \in [0, 0.000375]$. The remaining $18$ leaves of the pinned source certificate (four interior leaves up to $h = 0.006$ and $14$ outer leaves covering $[0.006, 1]$) already satisfy $L_{\mathrm{v4}} \ge t$ in exact rational replay, completing the proof of Theorem~\ref{thm:main}.
+Both the Lean~4 formalization (Section~\ref{sec:lean}) and the independent exact verifier \code{r2\_verify.py} confirm that all $70$ intervals share exact rational endpoints covering $[0, 1]$ without gap, and that the right-hand side of~\eqref{eq:branch-contra} is strictly positive on every branch, with minimum margin exceeding $6.835926 \times 10^{-16}$. This eliminates $h \in [0, 0.000375]$. The remaining $18$ leaves of the pinned source certificate (Leaf~$1$, which already clears $c_*$ using its six paid lag pairs and nonnegative variance surplus, three further interior leaves up to $h = 0.006$, and $14$ outer leaves covering $[0.006, 1]$) likewise clear $c_*$ in both the Lean~4 kernel and exact Python replay, completing the proof of Theorem~\ref{thm:main}(1).
+
+\section{End-to-End Lean~4 Formalization and Continuous-to-Discrete Transfer}
+\label{sec:lean}
+
+The complete proof of both parts of Theorem~\ref{thm:main} is formalized in Lean~4.34.0 with Mathlib~v4.34.0 (revision \code{5ed29652}) under \code{lean/}, with full verification logs recorded in \code{LEAN\_AUDIT.md}. The two headline declarations in \code{lean/MinimumOverlap/Record.lean} (lines 57--69, namespace \code{MinimumOverlap}, with \code{MeasureTheory} notation open) are:
+\begin{itemize}
+  \item \code{MinimumOverlap.continuous_lower_bound}: given measurable $f : \R \to \R$ with $\operatorname{supp}(f) \subseteq [0, 2]$, $0 \le f(x) \le 1$ for all $x \in \R$, $\int_{\R} f(x)\,dx = 1$, and $M \in \R$ satisfying
+  \[
+    \forall t \in \R,\qquad \int_{\R} f(x)\,\mathbf{1}_{[0,2]}(x + t)\bigl(1 - f(x + t)\bigr)\,dx \;\le\; M,
+  \]
+  concludes $380{,}635{,}951{,}724{,}713 / 10^{15} \le M$.
+  \item \code{MinimumOverlap.discrete_lower_bound}: given $n \in \N$ with $0 < n$ and a finite set $A \subseteq \{1, \dots, 2n\}$ (\code{Finset.Icc 1 (2 * n)}) with $|A| = n$, proves that there exists $k \in \Z$ such that
+  \[
+    \frac{380{,}635{,}951{,}724{,}713}{10^{15}}\,n \;\le\;
+    \bigl|\{a \in A : (a : \Z) + k \in \{b \in \Z : b \in \{1, \dots, 2n\} \setminus A\}\}\bigr|,
+  \]
+  with shifted membership evaluated in $\Z$ so negative shifts cannot wrap around to~$0$.
+\end{itemize}
+Both signatures are independently type-checked verbatim against \code{MinimumOverlap} by \code{lean/Verify.lean} (lines 95--105).
+
+\subsection{Zero-loss discrete transfer and boundary-convention verification}
+\label{sec:transfer}
+
+In \code{MinimumOverlap/Lift.lean}, each finite subset $A \subseteq \{1, \dots, 2n\}$ of cardinality $n \ge 1$ is lifted to the measurable step function $f(x) = \mathbf{1}_A(\lceil n x \rceil)$ on $(0, 2]$ (vanishing outside $(0, 2]$), which satisfies $\operatorname{supp}(f) \subseteq [0, 2]$, $0 \le f \le 1$, and $\int_{\R} f = |A|/n = 1$. Writing $B = \{1, \dots, 2n\} \setminus A$ and $\operatorname{overlap}(A, B, k) = |\{a \in A : a + k \in B\}|$, the theorem \code{closed\_complement\_integral} shows that replacing the half-open indicator $(0, 2]$ with the closed indicator $[0, 2]$ changes the integrand on a single point $x = -t$ of Lebesgue measure zero, and \code{interpolate} proves that for every $t \in \R$ and $k = \lfloor nt \rfloor \in \Z$,
+\[
+  \int_{\R} f(x)\,\mathbf{1}_{[0,2]}(x + t)\bigl(1 - f(x + t)\bigr)\,dx
+  \;=\; \frac{1 - (nt - k)}{n}\,\operatorname{overlap}(A, B, k) + \frac{nt - k}{n}\,\operatorname{overlap}(A, B, k+1).
+\]
+Since every convex combination of integer-shift overlaps is at most $\max_{k \in \Z} \operatorname{overlap}(A, B, k)$, applying \code{continuous_lower_bound} yields the transfer lemmas \code{discrete_of_continuous} and \code{discrete_nat_of_continuous}, giving \code{discrete_lower_bound} with zero rounding loss for every integer $n \ge 1$.
+
+The formalization also explicitly audits why the complement $1 - f$ in the continuous integral must be guarded by $\mathbf{1}_{[0,2]}$. Without that indicator guard, any admissible $f$ supported on $[0, 2]$ has $f(x + 3) = 0$ whenever $f(x) \ne 0$, forcing $\int_{\R} f(x)(1 - f(x + 3))\,dx = \int_{\R} f(x)\,dx = 1$ trivially (\code{Literal.lean}: \code{literal_lower_bound}). Furthermore, \code{Boundary.lean} proves \code{literal_lift_fails} on the four-cell partition $n = 2$, $A = \{1, 4\}$, $B = \{2, 3\}$---where $\operatorname{overlap}(A, B, k)/2 \le 1/2 < 1 = \int f(x)(1 - f(x + 3))\,dx$ for every $k \in \Z$---and \code{four_cells_corrected_peak}, showing that the indicator-guarded overlap of the same partition satisfies $C(t) \le 1/2$ for all $t \in \R$ and attains $C(1/2) = 1/2$.
+
+\subsection{Proof architecture, source inventory, and kernel replay}
+
+The staged Lean~4 project contains \textbf{760 \code{.lean} files and 58{,}183 lines} (including blank lines) outside \code{.lake/}, structured across five source groups (Table~\ref{tab:lean-arch}):
+\begin{enumerate}
+  \item \emph{Moving-grid analysis, sharp variance, and Bessel estimate:} The modules \code{WeightedGrid.lean} (\code{weighted_grid_identity}), \code{Moment.lean} (\code{gridMoment_mean}, \code{gridMoment_variance}), \code{PhysicalVariance.lean} (\code{periodic_variance}), and \code{Deficit.lean} (\code{grid_bessel_bound}, \code{deficit_interval}) formalize the exact identities~\eqref{eq:cell-identities}, Lemma~\ref{lem:periodic-var}, Proposition~\ref{prop:var}, and the Bessel inequality directly for measurable functions.
+  \item \emph{All $19$ complete positive-semidefinite matrix proofs:} Every symmetric certificate matrix is proved positive semidefinite inside the Lean kernel (\code{Leaf0.positive_semidefinite} through \code{Leaf17.positive_semidefinite} and \code{OuterMatrix.positive_semidefinite}, under \code{MinimumOverlap.Certificate}). In source order, their dimensions are $503$, $363$, $503$, $403$, $143$, $103$, $83$, $63$, followed by eleven matrices of dimension $43$, with \code{Leaf0} retaining the $\gamma = 7 \times 10^{-13}$ spin-block diagonal shift (\code{GramRows.lean}, \code{LargeResidual.lean}, \code{OuterMatrix.lean}).
+  \item \emph{Cut validity and $73$-block polynomial residual assembly:} \code{LeafModel.lean}, \code{SourceCuts.lean}, and \code{LeafExpectation.lean} prove that all positive-product and odd-clique cuts hold pointwise for fractional cell colors and integrate to the physical source inequality~\eqref{eq:master}. Across the four largest matrices carrying $54{,}308$ cut instances, \code{CutTotals.lean}, \code{GridSegments.lean}, and \code{Residuals/Leaf0.lean}--\code{Leaf18.lean} verify the constant, phase, and endpoint-spin coordinates across $73$ blocks, check every remaining row directly using signed integer packing and support masks, and assemble exact coordinatewise agreement between the source polynomial and the certified Gram-plus-cut expansion (\code{Source0.physical_residual} through \code{Source18.physical_residual}).
+  \item \emph{Central $70$-strip contradiction and global cover:} \code{Dual/All.lean}, \code{Central.lean}, and \code{BindingClosure.lean} verify all $70$ central-lag strips, multi-scale lag relations (\code{profile_lag_inequalities}, \code{profile_small_lag}, \code{smooth_refine}), and contradiction margins on Leaf~$0$. \code{TunedClosure.lean} closes Leaf~$1$ via its six paid lag pairs, \code{SourceCover.lean} closes leaves $2$--$18$ by their endpoint bounds, \code{Normalization.lean} handles $h \in [-1, 0]$ by color exchange, and \code{Record.lean} assembles both headline theorems.
+\end{enumerate}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Source group under \code{lean/} & Files & Lines \\
+\midrule
+\code{MinimumOverlap/Dual/} (70-strip dual certificates and lag prices) & 25 & 16{,}214 \\
+\code{MinimumOverlap/Leaves/} (complete PSD matrix factorizations, Leaves 0--17) & 19 & 11{,}024 \\
+\code{MinimumOverlap/Models/} (source polynomial models and 73 cut-tree blocks) & 93 & 4{,}435 \\
+\code{MinimumOverlap/Residuals/} (coordinatewise Gram-plus-cut residual checks) & 556 & 20{,}632 \\
+Root and general proofs (analysis, variance, cuts, outer matrix, transfer, \code{Verify.lean}) & 67 & 5{,}878 \\
+\midrule
+\textbf{Total (excluding \code{.lake/})} & \textbf{760} & \textbf{58{,}183} \\
+\bottomrule
+\end{tabular}
+\caption{Source inventory of the Lean~4.34.0 formalization under \code{124-erdos-minimum-overlap/lean/} (including blank lines).}
+\label{tab:lean-arch}
+\end{table}
+
+\paragraph{Audit and independent kernel replay.}
+Scanning all $760$ \code{.lean} files outside \code{.lake/} returns $0$ matches for \code{sorry}, \code{admit}, \code{axiom}, \code{native\_decide}, \code{unsafe}, \code{implemented\_by}, \code{extern}, \code{partial}, \code{ofReduceBool}, \code{trustCompiler}, \code{skipKernelTC}, \code{addDecl}, \code{elabCommand}, or \code{macro\_rules}. Table~\ref{tab:lean-verify} records the canonical verification run from \code{LEAN\_AUDIT.md}: \code{lake build} succeeds with exit code~$0$ and zero warnings; \code{lake env lean Verify.lean} exits~$0$ and confirms that both \code{MinimumOverlap.continuous\_lower\_bound} and \code{MinimumOverlap.discrete\_lower\_bound} (together with all audited intermediate certificates and all $19$ source polynomial equalities) depend strictly on \code{[propext, Classical.choice, Quot.sound]}; and independent kernel replay via \code{lake env leanchecker -v MinimumOverlap Verify} exits~$0$ after replaying all $760$ project modules.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Command in \code{124-erdos-minimum-overlap/lean/} & Exit & Wall time (s) \\
+\midrule
+Forbidden-token scan (\code{rg}, zero matches) & 1 & 0.04 \\
+\code{lake build} (zero warnings, incremental cache) & 0 & 184.63 \\
+\code{lake env lean Verify.lean} (standard axioms only) & 0 & 9.87 \\
+\code{lake env leanchecker -v MinimumOverlap Verify} (760 modules) & 0 & 5{,}027.04 \\
+\code{python3 -B ../r2\_verify.py} (independent Python replay) & 0 & 15.34 \\
+\bottomrule
+\end{tabular}
+\caption{Canonical local verification results logged in \code{LEAN\_AUDIT.md} (Lean~4.34.0, Mathlib~v4.34.0, four Lean workers).}
+\label{tab:lean-verify}
+\end{table}
 
 \section{Joint SDP Ablations and Obstructions Toward $0.380650$}
 \label{sec:ablations}
 
-A natural question is how much further the lower bound moves when the new variance and small-lag subadditivity inequalities are optimized \emph{jointly} inside the SDP rather than applied post hoc to a fixed $500$-cell matrix. To isolate each constraint family rigorously, I solved and certified five separate $80$-cell SDPs on the strip $|h| \le 0.0015$ (Table~\ref{tab:ablation}), together with $60$-cell first-harmonic conditional branches and pooled $64$-group parameterizations up to $n = 700$ cells. All reported floors below are verified in exact rational and integer arithmetic by \code{r2\_joint.py} (eliminating $Z_n = -\sum_{i < n} Z_i$, certifying $M + \epsilon I \succ 0$ by integer residuals, charging $\epsilon(n - 1/3)$, and using the conservative Bessel bound $4/\pi^2 \le 0.405286$ via $\pi > 3.14159$).
+A natural question is how much further the lower bound moves when the new variance and small-lag subadditivity inequalities are optimized \emph{jointly} inside the SDP rather than applied post hoc to a fixed $500$-cell matrix. To isolate each constraint family rigorously (outside Lean), I solved and certified five separate $80$-cell SDPs on the strip $|h| \le 0.0015$ (Table~\ref{tab:ablation}), together with $60$-cell first-harmonic conditional branches and pooled $64$-group parameterizations up to $n = 700$ cells. All reported floors below are verified in exact rational and integer arithmetic by \code{r2\_joint.py} (eliminating $Z_n = -\sum_{i < n} Z_i$, certifying $M + \epsilon I \succ 0$ by integer residuals, charging $\epsilon(n - 1/3)$, and using the conservative Bessel bound $4/\pi^2 \le 0.405286$ via $\pi > 3.14159$).
 
 \begin{table}[h]
 \centering
@@ -285,22 +378,28 @@ Integrating small-lag subadditivity inside the $80$-cell SDP produces a substant
   \item \textbf{Asymmetry freedom in the moment matrix:} Artificially deleting odd sine directions from the $80$-cell moment matrix raises the diagnostic objective to $0.38065138$ (first four sine modes) or $0.38087877$ (all odd modes), which is \emph{inadmissible} because even an exactly symmetric profile relates opposite cells at phases $u$ and $1 - u$ rather than equalizing them at the same phase $u$. Additional tested valid cut families---subcell enumeration (\code{r2\_subcell.py}), local variation bounds, spectral energy rows, and transferred odd-prefix asymmetry rows (\code{r2\_odd.py})---did not bridge the remaining $1.40 \times 10^{-5}$ gap to $0.380650$.
 \end{itemize}
 
-\section{Reproducibility, SHA-256 Pins, and Stress Checks}
+\section{Reproducibility, SHA-256 Pins, and Independent Replay}
 \label{sec:verify}
 
-The main theorem is verified offline using only Python's standard library:
+Both headline theorems of Theorem~\ref{thm:main} are reproduced and independently kernel-replayed from \code{124-erdos-minimum-overlap/lean/} via:
+\begin{center}
+\code{cd lean && lake build && lake env lean Verify.lean && lake env leanchecker -v MinimumOverlap Verify}
+\end{center}
+Independently of Lean, the exact rational and integer certificate verifier runs offline using only Python's standard library:
 \begin{center}
 \code{python3 -B r2\_verify.py}
 \end{center}
-Re-executed inside the staged directory \code{124-erdos-minimum-overlap/}, \code{r2\_verify.py} completed in $32.85\text{ s}$ (exit~$0$), confirming all three upstream SHA-256 pins, all $19$ exact integer matrix proofs (including the $\gamma = 7/10^{13}$ spin-shifted leaf-$0$ matrix), the exact contiguous cover of $h \in [0, 1]$, all $70$ central-lag pieces, minimum contradiction margin $\ge 6.835926 \times 10^{-16}$, and the certified bound $380{,}635{,}951{,}724{,}713 / 10^{15}$. Table~\ref{tab:sha} records the SHA-256 digests of the main certificate, verifier, and pinned upstream inputs.
+In the canonical audit run (Table~\ref{tab:lean-verify}), \code{r2\_verify.py} completed in $15.34\text{ s}$ (exit~$0$), confirming all three upstream SHA-256 pins, all $19$ exact integer matrix proofs (including the $\gamma = 7/10^{13}$ spin-shifted leaf-$0$ matrix), the exact contiguous cover of $h \in [0, 1]$, all $70$ central-lag pieces, minimum contradiction margin $\ge 6.835926 \times 10^{-16}$, and the certified bound $380{,}635{,}951{,}724{,}713 / 10^{15}$. Table~\ref{tab:sha} records the cryptographic pins of the Lean verification harness, main certificate, Python verifier, and upstream inputs.
 
 \begin{table}[h]
 \centering
 \footnotesize
 \begin{tabular}{@{}ll@{}}
 \toprule
-File & SHA-256 digest \\
+File / dependency & SHA-256 digest / Git commit \\
 \midrule
+\code{lean/Verify.lean} & {\scriptsize\code{2a79f98d0529c176079aea8dcbaa9a8d7ad29207077148e71194304bd612b7f4}} \\
+Mathlib \code{v4.34.0} (\code{lake-manifest.json}) & {\scriptsize\code{5ed2965256430c3649e86755f9576b54eca72435}} \\
 \code{r2\_certificate.json.gz} ($155{,}605$ B) & {\scriptsize\code{ace99792966226517bfe09c2cfbb7c85bd14be0394b36be6c6d8f15857c98c70}} \\
 \code{r2\_verify.py} & {\scriptsize\code{6ad62eeb0502d695164bd0a13c43ad23a4c61d9bc24fb61a8651c7d1e3165719}} \\
 \code{r1\_source/cert\_global\_pure\_h\_v4.json} & {\scriptsize\code{b76420db6fd15f0bc1438e33031f2783c8d3205499fb5f9971841c44caa0c30c}} \\
@@ -308,7 +407,7 @@ File & SHA-256 digest \\
 \code{r1\_source/verify\_lower\_pure\_h\_v4.py} & {\scriptsize\code{3bd0839153022b12e1fdb754b5f17c1edf9351814868770a01f272b27a0e1666}} \\
 \bottomrule
 \end{tabular}
-\caption{SHA-256 digests pinned in \code{124-erdos-minimum-overlap/} (the upstream JSON hash is computed on the uncompressed payload). A separate builder run (\code{r2\_solve.py}) reproduced \code{r2\_certificate.json.gz} byte-for-byte.}
+\caption{SHA-256 digests and dependency commits pinned in \code{124-erdos-minimum-overlap/} (the upstream JSON hash is computed on the uncompressed payload). A separate builder run (\code{r2\_solve.py}) reproduced \code{r2\_certificate.json.gz} byte-for-byte.}
 \label{tab:sha}
 \end{table}
 
@@ -318,13 +417,13 @@ The stress suite \code{r2\_stress.py} checks $105$ balanced exact step functions
 \label{sec:status}
 
 \paragraph{Status.}
-Theorem~\ref{thm:main}, the $19$ exact integer matrix proofs, the $70$-piece exact rational cover of the binding leaf, the stress suite, and all supplemental joint-SDP replay witnesses were verified locally using standard-library Python. The work has not been formalized in Lean~4 and has not yet undergone independent peer review.
+Both parts of Theorem~\ref{thm:main} (the continuous lower bound \code{continuous\_lower\_bound} and the all-$n$ discrete lower bound \code{discrete\_lower\_bound}) have been machine-checked end-to-end locally in Lean~4.34.0 with Mathlib~v4.34.0 ($760$ files, $58{,}183$ lines), including standalone \code{leanchecker} replay over all $760$ modules using only \code{[propext, Classical.choice, Quot.sound]}, and independently cross-checked by the standard-library Python certificate verifier \code{r2\_verify.py}. The supplemental joint SDP ablations (Section~\ref{sec:ablations}) and stress suite are verified outside Lean in exact rational/integer Python. The work has not yet undergone independent peer review.
 
 \paragraph{Limitations.}
 The improvement over Samar's replayed floor is modest ($+9.869 \times 10^{-9}$) because the main theorem holds the pinned $500$-cell SDP matrix fixed and strengthens only its spin-block margin, variance bound, and central-lag coupling. Reaching $0.380650$ or narrowing the remaining $2.197 \times 10^{-4}$ gap to the upper comparator $0.38085563$ remains open and likely requires solving larger joint SDPs with richer valid moment or hypermetric cuts.
 
 \paragraph{Provenance.}
-The pinned upstream $19$-leaf certificate and checkers in \code{r1\_source/} are included verbatim under their original MIT / CC~BY~4.0 licenses (see \code{r1\_source/NOTICE.md}), with mathematical attribution to J.~P.~Samar~\cite{Sam26}, Sonny~\cite{Son26}, and Flash631~\cite{Fla26}. The moving-grid variance proof, exact spin-block spectral extraction, $24\times$ multi-scale lag refinement, exact integer/rational verifiers, stress suite, and joint SDP ablation experiments were produced in December~2026 with AI coding agents operated by Ali Uyar.
+The pinned upstream $19$-leaf certificate and checkers in \code{r1\_source/} are included verbatim under their original MIT / CC~BY~4.0 licenses (see \code{r1\_source/NOTICE.md}), with mathematical attribution to J.~P.~Samar~\cite{Sam26}, Sonny~\cite{Son26}, and Flash631~\cite{Fla26}. The moving-grid variance proof, exact spin-block spectral extraction, $24\times$ multi-scale lag refinement, exact integer/rational verifiers, stress suite, joint SDP ablation experiments, and the $760$-file Lean~4 formalization were produced in December~2026 with AI coding agents operated by Ali Uyar. All Lean source files, audit logs (\code{LEAN\_AUDIT.md}, \code{REPORT\_R1.md}, \code{REPORT\_R2.md}), certificates, and verification scripts are archived at \url{https://github.com/aliuyar1234/verified-math-bounds/tree/main/124-erdos-minimum-overlap}.
 
 \begin{thebibliography}{9}
 \bibitem{Eri26}
