@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+title: "Verified Mathematical Bounds: 27 Original Manuscripts with Exact Certificates and Lean 4 Proofs"
+message: "If you use these manuscripts, certificates, or Lean 4 formalizations, please cite the individual Zenodo DOI listed in README.md or this archive."
+type: software
+authors:
+  - family-names: Uyar
+    given-names: Ali
+    city: Vienna
+    country: AT
+    website: "https://aliuyar.dev"
+repository-code: "https://github.com/aliuyar1234/verified-math-bounds"
+url: "https://aliuyar.dev/math/"
+license: MIT
+date-released: "2026-12-05"
+keywords:
+  - formal-verification
+  - lean4
+  - mathematics
+  - complex-grothendieck-constant
+  - haagerup-conjecture
+  - combinatorics
+  - number-theory
+  - spectral-geometry
