@@ -1,0 +1,6 @@
+name = "domination"
+version = "0.1.0"
+defaultTargets = ["Domination"]
+
+[[lean_lib]]
+name = "Domination"

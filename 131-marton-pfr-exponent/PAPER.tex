@@ -1,0 +1,325 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage{xcolor}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\urlstyle{tt}
+\def\UrlBreaks{\do\.\do\_\do\/\do\-\do\,\do\ }
+\emergencystretch=1.5em
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\KL}{D_{\mathrm{KL}}}
+
+\title{\textbf{Sub-Five Covering Exponent for Marton's Conjecture over $\F_2^n$ via an Exact Rational Entropy Certificate}}
+\author{Ali Uyar\\
+\small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Marton's conjecture over binary vector spaces (the polynomial Freiman--Ruzsa conjecture in $\F_2^n$), proved by Gowers, Green, Manners and Tao~\cite{GGMT25} with covering exponent $12$ (and $7+\sqrt{17} \approx 11.1231$), was sharpened by Liao~\cite{Lia24} to covering exponent $9$ (with two-law entropic coefficient $10$ and one-law symmetric coefficient $5$), and subsequently by Song and Yue~\cite{SY26} to stated covering exponent $5.286816985$, two-law coefficient $7.792457$, and one-law coefficient $3.1434084925$. Building on Liao's penalty framework and the chain-power and cyclic-comparison method of Song and Yue, I prove by a self-contained exact rational certificate that every nonempty finite subset $A \subseteq \F_2^n$ with $|A+A| \le K|A|$ is covered by at most $2K^{4.9980864}$ translates of a single subspace $V \le \F_2^n$ of size $|V| \le |A|$, breaking the threshold $5$. The underlying universal Kullback--Leibler (KL) subgroup distance bound satisfies $c_{\mathrm{KL}} < 3.9980864 < 4$.
+
+In parallel, the same certificate establishes the entropic inverse bounds $\min_V [d(X,U_V)+d(Y,U_V)] \le 5.2156652\, d(X,Y)$ for all random variables $X,Y$ on $\F_2^n$ (below $5.25$, improving on Song--Yue by more than $2.576$) and $\min_V d(X,U_V) \le 2.4347052\, d(X,X)$ for any single law $X$ (below $2.5$, improving on Song--Yue by more than $0.708$). Every nontrivial bound in the proof starts from the elementary self-contained initialization coefficient $16$, without importing external numerical certificates. The final certificate comprises $182$ exact rational identities and $52{,}497$ positive rational multipliers stored in per-identity common-denominator integer form (\code{r5_weights.json}, $37.6\,\mathrm{MB}$), verified in exact integer and rational arithmetic by a standalone Python standard-library checker (\code{r5_cert.py}) in roughly $20$ seconds. The proof is not formalized in a proof assistant; the primitive information-theoretic inequalities and asymptotic ensemble transfers are proved mathematically in the text and independently stress-tested against finite distributions.
+\end{abstract}
+
+\section{Introduction and Main Results}
+
+Let $G = \F_2^n$ be a finite binary vector space. Throughout, logarithms and Shannon entropies $H(\cdot)$ are taken in base $2$, and a sum $P+Q$ of probability laws denotes independent convolution. The \emph{entropic Ruzsa distance} between laws $P$ and $Q$ is
+\[
+  d(P,Q) \;=\; H(P+Q) - \tfrac{1}{2}\bigl(H(P) + H(Q)\bigr).
+\]
+For a subspace $V \le G$ with uniform distribution $U_V$ and canonical projection $\pi_V : G \to G/V$, adding $U_V$ makes any law uniform on each occupied coset, giving
+\[
+  d(P, U_V) \;=\; H(\pi_V P) + \tfrac{1}{2}\bigl(\log |V| - H(P)\bigr).
+\]
+For any law $P$ on $G$, define the maximum coset mass $m(P,V) = \max_{t \in G} P(t+V)$ and the universal Kullback--Leibler (KL) subgroup objective
+\[
+  \mathcal{K}(P) \;=\; \min_{V \le G} \bigl[\log |V| - H(P) - 2\log m(P,V)\bigr].
+\]
+When $P = U_A$ is uniform on a finite nonempty set $A \subseteq G$ with $|A|=a$, writing $v=|V|$ and $m = \max_t |A \cap (t+V)|$ yields $\mathcal{K}(U_A) = \min_V [\log(a/m) + \log(v/m)]$, which controls the covering exponent via the dense-slice covering lemma~\cite{GGMT25,Lia24}.
+
+\begin{theorem}[Sub-five Marton covering and entropic PFR bounds]
+\label{thm:main}
+Let $G = \F_2^n$ be a finite binary vector space.
+\begin{enumerate}
+  \item \emph{(Universal KL bound):} For every probability distribution $P$ on $G$,
+  \[
+    \mathcal{K}(P) \;\le\; c_{\mathrm{KL}}\, d(P,P)
+    \qquad\text{with } c_{\mathrm{KL}} \;<\; 3.9980864.
+  \]
+  \item \emph{(Marton covering bound):} For every nonempty subset $A \subseteq G$ with $|A+A| \le K|A|$, there exists a subspace $V \le G$ with $|V| \le |A|$ such that $A$ is covered by at most $2 K^{C_{18}}$ translates of $V$, where
+  \[
+    C_{18} \;=\; 1 + c_{\mathrm{KL}} \;<\; 4.9980864.
+  \]
+  \item \emph{(Two-law entropic PFR):} For every pair of probability distributions $X,Y$ on $G$,
+  \[
+    \min_{V \le G} \bigl[d(X,U_V) + d(Y,U_V)\bigr] \;\le\; c_{\mathrm{ent}}\, d(X,Y)
+    \qquad\text{with } c_{\mathrm{ent}} \;<\; 5.2156652.
+  \]
+  \item \emph{(One-law symmetric entropic PFR):} For every probability distribution $X$ on $G$,
+  \[
+    \min_{V \le G} d(X,U_V) \;\le\; c_{\mathrm{sym}}\, d(X,X)
+    \qquad\text{with } c_{\mathrm{sym}} \;<\; 2.4347052.
+  \]
+\end{enumerate}
+All four inequalities hold unconditionally, including zero-distance cases without division.
+\end{theorem}
+
+The exact unrounded rational upper bounds certified by \code{r5_cert.py} (printed by \code{--fractions} and recorded in \code{R5_PROOF.md}) evaluate to
+\begin{align*}
+  c_{\mathrm{KL}} &\;\le\; 3.998086351108\dots, &
+  C_{18} &\;\le\; 4.998086351108\dots, \\
+  c_{\mathrm{ent}} &\;\le\; 5.215665150104\dots, &
+  c_{\mathrm{sym}} &\;\le\; 2.434705192408\dots.
+\end{align*}
+Table~\ref{tab:comparison} compares Theorem~\ref{thm:main} against prior published and preprint bounds and tracks the five self-contained certification rounds of this project.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Source / Round & Covering $C_{18}$ & Universal $c_{\mathrm{KL}}$ & Two-law $c_{\mathrm{ent}}$ & One-law $c_{\mathrm{sym}}$ \\
+\midrule
+GGMT~\cite{GGMT25} (coarse / sharper) & $12$ ($11.1231$) & --- & $12$ ($11$) & $6$ ($5.5$) \\
+Liao~\cite{Lia24} & $9$ & --- & $10$ & $5$ \\
+Song--Yue v2~\cite{SY26} (stated) & $5.286816985$ & $4.286816985$ & $7.792457$ & $3.1434084925$ \\
+Round 1 (independent) & $8.19004525$ & --- & $8.77562223$ & $4.11367013$ \\
+Round 2 (independent) & $5.657514$ & --- & $5.910356$ & $2.773797$ \\
+Round 3 (independent) & $5.416866$ & --- & $5.778036$ & $2.700822$ \\
+Round 4 (independent) & $5.076004$ & $4.076004$ & $5.374637$ & $2.522747$ \\
+\textbf{Round 5 (Theorem~\ref{thm:main})} & $\mathbf{4.9980864}$ & $\mathbf{3.9980864}$ & $\mathbf{5.2156652}$ & $\mathbf{2.4347052}$ \\
+\midrule
+Margin below $5 / 4 / 5.25 / 2.5$ & $> 0.0019136$ & $> 0.0019136$ & $> 0.0343348$ & $> 0.0652948$ \\
+Gain over Song--Yue v2 & $> 0.288730$ & $> 0.288730$ & $> 2.576791$ & $> 0.708703$ \\
+\bottomrule
+\end{tabular}
+\caption{Comparison of upper bounds for Marton's covering conjecture and entropic PFR over $\F_2^n$. Song--Yue's universal $c_{\mathrm{KL}}$ column reflects their stated diagonal bound $857{,}363{,}397 / 200{,}000{,}000$, which implies the universal KL bound by the admissibility of $\tau_P$. The arXiv v2 source bundle of~\cite{SY26} did not include its Appendix~B witnesses, so those witnesses were not replayed here; all Round~1--5 entries are independently proved from scratch.}
+\label{tab:comparison}
+\end{table}
+
+\section{Admissible Penalties, Initialization, and Ensemble Transfer}
+
+An \emph{admissible penalty} on probability laws on $G$ is a continuous, translation-invariant real functional $\tau$ satisfying
+\begin{equation}
+  |\tau(P \mid D) - \tau(P)| \;\le\; \tfrac{1}{2} I(P:D),
+  \label{eq:admissible}
+\end{equation}
+where $\tau(P \mid D)$ denotes $\tau$ evaluated on each posterior law and averaged over $D$. Applying~\eqref{eq:admissible} to $P+Q$ conditioned on an independent summand $Q$ gives the convolution rule $|\tau(P+Q) - \tau(P)| \le \frac{1}{2}[H(P+Q)-H(P)]$. Put $M = \min_{V \le G} 2\tau(U_V)$. A \emph{diagonal coefficient} $c$ certifies $M \le 2\tau(X) + c\, d(X,X)$; a \emph{general coefficient} $g$ certifies $M \le \tau(X)+\tau(Y) + g\, d(X,Y)$; and a \emph{cyclic pair} $(a,b)$ certifies
+\[
+  M \;\le\; 2\tau(A \mid C) + a x + b s,
+  \qquad x = I(A:B),\quad s = I(A:C) + I(B:C)
+\]
+for every jointly distributed triple $(A,B,C)$ with $A+B+C=0$.
+
+\begin{lemma}[Elementary initialization at $16$]
+\label{lem:init16}
+Every admissible penalty $\tau$ satisfies the general bound with $g=16$, the diagonal bound with $c=16$, and the cyclic bound with $(a,b)=(16,16)$.
+\end{lemma}
+
+\begin{proof}[Proof sketch]
+For four independent variables $A,B,C,D$ with $P=A+B$, $Q=C+D$, $R=A+C$, $S=P+Q$, direct expansion yields
+\[
+  d(P,Q) + d(A \mid P,\, C \mid Q) + I(P:R \mid S) \;=\; d(A,C) + d(B,D).
+\]
+Minimize $d(X,Y) + [\tau(X)+\tau(Y)]/16$ over all pairs of laws on $G$ (existence follows by compactness), and write $k=d(X,Y)$, $q=[d(X,X)+d(Y,Y)]/2$, $t_0=\tau(X)+\tau(Y)$. For independent $X_1,X_2,Y_1,Y_2$, put $T=X_1+Y_1$, $V=X_1+Y_2$, $W=X_1+X_2$, $S=X_1+X_2+Y_1+Y_2$, $\bar{Z}=S+Z$, $i=I(T:V \mid S)$, and $j=I(T:W \mid S)=I(V:W \mid S)$. Applying the four-input identity to $(T,\bar{T})$ and $(W,\bar{W})$ yields $2q = 2k + j - i \le 4k$. Comparing the sum and fibre pairs to the minimizer yields $i \le 2k/16$ and $j \le 2q/16$.
+
+For any cyclic triple $(A,B,C)$, taking conditionally independent copies $Z_1,Z_2$ of $A \mid C$ and applying conditional subadditivity to $(Z_1,Z_2)$ and $(C+Z_1,C+Z_2)$ given $Z_1+Z_2$ yields $H(Z_1+Z_2 \mid C) - H(A\mid C) \le x+s$. Applying this at fixed $S$ to $(T,V,\bar{W})$ with $F = T \mid (W,\bar{W})$ gives averaged self-distance at most $i+2j$ and doubled penalty $2\tau(F) \le t_0 + q + (2k-j) \le t_0 + 4k$. Comparing $(F,F)$ on each common label with the minimizer yields $k \le i+2j+4k/16 \le 14k/16$, forcing $k=0$. Equality in convolution entropy forces both minimizing laws to be uniform on cosets of a common subspace, proving $M \le \tau(X)+\tau(Y)+16d(X,Y)$. Applying the diagonal case $X=Y$ on each fibre of $C$ gives $(16,16)$.
+\end{proof}
+
+\begin{lemma}[Chain-power transfer to finite ensembles]
+\label{lem:ensemble}
+Suppose the diagonal bound with coefficient $c$ holds for every admissible penalty on every finite binary vector space. Then for every finite ensemble $\mathcal{F} = (p_i, F_i)$ on $G$, writing $D(F,G) = \sum_{i,j} p_i q_j d(F_i, G_j)$ with independent label draws,
+\[
+  M \;\le\; 2\tau(\mathcal{F}) + c\, D(F,F).
+\]
+Moreover, the general coefficient $c+1$ holds on $G$.
+\end{lemma}
+
+\begin{proof}[Proof sketch]
+Define the chain penalty $\tau^{[N]}(Z) = \sum_{j=1}^N \tau(Z_j \mid Z_{<j})$ on $G^N$. The chain rule for mutual information verifies~\eqref{eq:admissible} and $M_{\tau^{[N]}} = NM$. Letting $Z \mid (I=i) \sim F_i^{\otimes N}$ gives $\tau^{[N]}(Z) \le N\tau(\mathcal{F}) + H(I)/2$ and $d(Z,Z) \le N D(F,F) + 2H(I)$. Dividing by $N$ and sending $N \to \infty$ gives the ensemble bound. Applying it to the sum and posterior families of the mixed cut $(T,\bar{T})$ yields $g \le c+1$.
+\end{proof}
+
+\section{Diagrammatic LP Framework and Simultaneous Contraction}
+
+To tighten $(c,g)$ and a finite family of cyclic pairs $\{(a_i,b_i)\}$ simultaneously, we work in linear-subspace entropy diagrams modeled over $\F_2$:
+\begin{itemize}
+  \item \textbf{Outer diagrams (diagonal and general):} Independent copies of $X$ (diagonal, $t=H(X)$, $t_0=2\tau(X)$) or $(X,Y)$ averaged over global exchange $X \leftrightarrow Y$ (general, $t=[H(X)+H(Y)]/2$, $t_0=\tau(X)+\tau(Y)$). Each binary row space $W$ represents the tuple $Z_W$ of linear forms with centered entropy $E(W) = H(Z_W) - t\dim W$. A flag $f=(W,v)$ ($v \notin W$) represents $Z_v \mid Z_W$, with entropy offset $h_f = E(W+v)-E(W)$ and shifted penalty $R_f = 2\tau(f) - t_0 + h_f$. The goal coordinate is $L = M - t_0$.
+  \item \textbf{Inner cyclic diagrams and symmetrization:} Given $C$, take conditionally independent copies $Z_1,\dots,Z_m$ of $A \mid C$. Let $U(W)$ be the unconditional entropy on $(C, Z_1,\dots,Z_m)$ minus $t\dim W$ averaged with global reflection $Z_i \mapsto C+Z_i$. Passing to $N$ independent copies of a cyclic triple toggled by one fair reflection bit makes $(A',B')$ exchangeable with $A' \mid (C'=c)$ translation-invariant by $c$, while multiplying $(x,s)$ by $N$ up to $O(1)$. Hence on every chain power $\tau^{[N]}$, any subset of coordinates $Z_i$ may be independently flipped by $C$, removing label bits from any row space omitting $C$ and justifying stronger coordinate identifications and two-label independent cluster diagrams (\code{cluster_sub}).
+\end{itemize}
+
+Every identity in \code{r5_weights.json} certifies an exact nonnegative rational combination $\gamma N - L = \sum_j w_j r_j$ ($w_j \in \Q_{>0}$) of valid linear inequalities $r_j \ge 0$. In addition to Shannon submodularity, monotonicity, \code{fiberpos} (conditioning on nonpivot coordinates), reflection rows, conditioning/convolution bounds on $R_f$, inverse/ensemble rows, cyclic-quotient rows, and rotation of cyclic triples, the Round~5 certificate employs the following structural inequalities (proved in \code{R5_PROOF.md} \S4):
+\begin{itemize}
+  \item \code{direct} ($R_f \le 2E(\langle u\rangle)$ for any representative $u$ of $v \bmod W$) and its KL counterpart \code{klupper} ($J_P(f)+h_f \le E(\langle u\rangle)$);
+  \item \code{usub_multi} (multi-block direct-sum subadditivity of $U$ up to $33$ blocks), \code{minor} ($H(W) \ge H(W \cap \F_2^S) + H(W|_{S^c})$), \code{column_gain} (deletion and contraction monotonicity of column information), and \code{uinfo}/\code{uminfo} (bounding $I_W = U(W) - E(W^\circ)$ by disjoint blocks or support size);
+  \item \emph{Round~5 channel and lattice primitives:} \code{noise_gain} ($H(F+G)+H(G+H) \ge H(G)+H(F+G+H)$) and entropic Ruzsa \code{triangle}; \code{series_gain} ($h(f\star g)+h(g\star h) \le h(g)+h((f\star g)\star h)$); \code{channel_loss} (data processing $I(V+N;W\mid K) \le I(V;W\mid K)$ for independent noise $N$); conditional coordinate covers \code{shearer}/\code{ushearer}; block substitution \code{lift_ineq} (preserving input-type parity); and two-label cluster submodularity \code{cluster_sub}.
+\end{itemize}
+
+\begin{proposition}[Simultaneous bootstrap contraction]
+\label{prop:contraction}
+Let $c, g > 0$ and $\{(a_i,b_i)\}_{i=0}^{m-1}$ be positive rational trial parameters. Suppose exact identities prove that the trial hypotheses imply diagonal output $c' < c$, general output $g' < g$, and cyclic outputs $\rho_i(a_i x + b_i s)$ with $\rho_i < 1$ for all $i$. Put $\rho = \max(c'/c, g'/g, \max_i \rho_i) < 1$. Then $(c,g)$ and all $(a_i,b_i)$ hold unconditionally for every admissible penalty on every $\F_2^n$.
+\end{proposition}
+
+\begin{proof}
+By Lemma~\ref{lem:init16}, there exists $\lambda \ge 1$ such that $\lambda c, \lambda g$, and $\lambda(a_i,b_i)$ hold for all admissible penalties. Replacing $\tau$ by the admissible scaled penalty $\tau/\lambda$ (and noting $(\tau/\lambda)^{[N]} = \tau^{[N]}/\lambda$ and $M_{\tau/\lambda} = M_\tau / \lambda$) yields the unscaled trial bounds for $\tau/\lambda$. Applying the certified identities reduces every bound by a factor at most $\rho$, proving scale $\max(1, \lambda\rho)$ for $\tau$. Finite iteration reaches $\lambda = 1$.
+\end{proof}
+
+In Round~5, the common bootstrap uses $48$ cyclic directions together with \code{outer} and \code{genboot}. The exact verifier confirms $\rho_{\mathrm{common}} < 0.999975052531$, establishing a common diagonal bound $< 4.0307340796$ and simultaneous general bound $< 4.5315107276$.
+
+\section{Projection-Transfer Recurrence for Entropic Bounds}
+
+For the one-law and two-law entropic theorems, we avoid losing reference structure to abstract penalty bounds by tracking exact projected entropies. First, the chain-power argument of Lemma~\ref{lem:ensemble} transfers any ordinary two-law bound $b_2$ (and doubled one-law bound $b_1 = 2c_{\mathrm{sym}}$) to finite ensembles with a \emph{single} shared subgroup $V \le G$:
+\[
+  \E_i d(F_i, U_V) + \E_j d(G_j, U_V) \;\le\; b_2\, D(F,G)
+\]
+(and $2\E_i d(F_i, U_V) \le b_1 D(F,F)$ for equal ensembles). Second, for a reference law $R$ and candidate posterior ensemble $f$, define the projection-transfer cost
+\[
+  J_R^\pi(f) \;=\; \max_{W \le G} \bigl[H(\pi_W R) - \E H(\pi_W f)\bigr].
+\]
+For every subgroup $V \le G$, subtracting the two expressions for $d(\cdot, U_V)$ immediately gives
+\[
+  d(R, U_V) - \E d(f, U_V) \;\le\; J_R^\pi(f) + \tfrac{1}{2}\bigl[h_f - H(R)\bigr].
+\]
+Moreover, $J_R^\pi(f) \ge 0$ (take $W=G$), $J_R^\pi(R)=0$, and conditioning/convolution variations of $H(\pi_W f)$ are bounded by ordinary entropy variations uniformly over $W$, yielding fresh-coordinate upper bounds $J_R^\pi(f) \le I(Z_u:Z_L \mid Z_K)$ and overlapping-flag bounds $J_R^\pi(f) \le J_R^\pi(g) + h_g - h_{u \mid B}$.
+
+This licenses iterative improvements from any previously certified $(b_1, b_2)$:
+\begin{itemize}
+  \item \emph{Direct ensemble moves:} paying $2J_X^\pi(f) + h_f - H(X) + b_1 D(f,f)$ for one law, and $J_X^\pi(f) + J_Y^\pi(g) + \frac{1}{2}[h_f+h_g-H(X)-H(Y)] + b_2 D(f,g)$ for two laws;
+  \item \emph{Coupled multi-component mixtures (\code{qcouple}, \code{qensemble}):} for a mixture with weights $p_i$ and coupling weights $0 \le \alpha_i \le 2p_i$ ($\sum \alpha_i = 1$), pairing reference $X$ with weight $\alpha_i$ and $Y$ with weight $2p_i - \alpha_i$ applies the one-law ensemble bound $b_1$ to the mixture distance $\sum_{i,j} p_i p_j D(f_i, f_j)$;
+  \item \emph{Proxy reference envelopes (\code{proxycap}):} defining $B_R(f) = \inf_g [D(g,f) + J_R^\pi(g) + (h_g - H(R))/2]$ allows cyclic and matched rows to use intermediate reference ensembles $g$.
+\end{itemize}
+Starting from exact reference-entropy certificates (\code{one}, \code{two}), Round~5 executes $10$ preliminary transfer steps (reaching $c_{\mathrm{sym}} \le 2.4475734$, $c_{\mathrm{ent}} \le 5.2352848$) followed by $7$ paired transfers on typed coarsenings of conditioning spaces (\code{symstep10}--\code{symstep16}, \code{twostep10}--\code{twostep16}), reaching $c_{\mathrm{sym}} < 2.4347052$ and $c_{\mathrm{ent}} < 5.2156652$.
+
+\section{Dedicated KL Recurrence and the Sub-Five Covering Exponent}
+
+To cross $c_{\mathrm{KL}} < 4$ (and hence $C_{18} < 5$), Round~5 introduces a dedicated recurrence for the universal KL functional $\mathcal{K}(P)$ that operates on \emph{arbitrary} (not necessarily uniform) reference laws $P$. For any law $P$ on $G$, define
+\[
+  J_P(f) \;=\; \inf_T \KL(f \,\|\, P*T),
+  \qquad
+  \tau_P(f) \;=\; J_P(f) + \tfrac{1}{2}\bigl[H(f) - H(P)\bigr].
+\]
+By joint convexity of $\KL$ and concavity of $J_P + H$ (an infimum of affine cross-entropies), $\tau_P$ is admissible (satisfying~\eqref{eq:admissible}), vanishes at $P$, contracts under independent noise, and evaluates at every uniform subgroup law $U_V$ to
+\[
+  J_P(U_V) \;=\; -\log m(P,V),
+  \qquad
+  2\tau_P(U_V) \;=\; \log|V| - H(P) - 2\log m(P,V),
+\]
+so $M_{\tau_P} = \mathcal{K}(P)$. In particular, any common diagonal bound immediately implies $\mathcal{K}(P) \le c\, d(P,P)$.
+
+\begin{lemma}[Universal KL ensemble transfer]
+\label{lem:kl-transfer}
+If $\mathcal{K}(Q) \le b\, d(Q,Q)$ holds for every probability law $Q$ on every finite binary vector space, then for every law $P$ and finite ensemble $\mathcal{F} = (p_i, F_i)$ on $G$,
+\begin{equation}
+  \mathcal{K}(P) \;\le\; b\, D(F,F) + 2\E_i J_P(F_i) + h_F - H(P).
+  \label{eq:kl-ensemble}
+\end{equation}
+\end{lemma}
+
+\begin{proof}[Proof sketch]
+First, $\mathcal{K}(P^{\otimes N}) = N\mathcal{K}(P)$: exposing coordinates of any coset of $H \le G^N$ sequentially bounds $m(P^{\otimes N}, H) \le \prod_j m(P, V_j)$ where $V_j$ are the coordinate fibres of $H$, while product subgroups attain equality.
+
+For rational ensemble weights $p_i$, form a periodic label word of length $m$ with frequencies $p_i$, repeat it to length $N$ (a multiple of $m$), and choose a uniformly random cyclic shift. Given the shift, sample coordinates independently from the corresponding $F_i$, and compare against product laws of $\epsilon$-optimal shifts $Q_i = P * T_i$. By boundedness of the finite alphabet, the per-coordinate log-likelihood ratio has mean at most $\bar{J} + \epsilon$ ($\bar{J} = \E_i J_P(F_i)$) and variance $O(1/N)$. Trimming each shift to the event where the per-coordinate log-likelihood ratio is at most $\bar{J} + 2\epsilon$ discards $o(1)$ mass uniformly over shifts. Mixing the trimmed laws produces a law $Z$ pointwise bounded by $2^{N(\bar{J}+2\epsilon)+o(N)}$ times a single convolution with $P^{\otimes N}$, hence $m(Z,H) \le 2^{N(\bar{J}+2\epsilon)+o(N)} m(P^{\otimes N}, H)$ for every $H \le G^N$. Applying $\mathcal{K}(Z) \le b\, d(Z,Z)$ and estimating $H(Z) = N h_F + o(N)$ and $d(Z,Z) \le N D(F,F) + o(N)$ (using independent shifts for the self-sum), then taking $N \to \infty$ and $\epsilon \downarrow 0$, proves~\eqref{eq:kl-ensemble}.
+\end{proof}
+
+Lemma~\ref{lem:kl-transfer} enables a second, KL-specific cyclic bootstrap at trial cap $B = 3.9999$ with $64$ cyclic directions (\code{klbranch0}--\code{klbranch63}). Given any already-proved universal bound $\mathcal{K}(P) \le b_0 d(P,P)$, setting $s_0 = \max(1, b_0/B)$ and $\sigma = \tau_P/s_0$ makes $\sigma$ admissible with ensemble diagonal cap $B$ by~\eqref{eq:kl-ensemble}, while the common general coefficient applies to $\sigma$. Since every KL branch contracts strictly ($\max_j \rho^{\mathrm{KL}}_j < 0.999983260486$), Proposition~\ref{prop:contraction} proves the scaled KL cyclic pairs $s_0(a^{\mathrm{KL}}_j, b^{\mathrm{KL}}_j)$ for $\tau_P$ (while excluding the uniform-only positivity row \code{klplus} throughout all universal steps).
+
+Iterating universal KL transfers using both the common and scaled KL cyclic curves yields $29$ strictly descending steps (\code{kl}, \code{klstep0}--\code{klstep28}): starting from $4.022089009$ (\code{kl}), crossing $4$ at \code{klstep9} ($3.999811092678$), and reaching $3.998086351108$ at \code{klstep28}. The terminal uniform-set witness \code{kluniform} achieves the identical rational bound using $0$ \code{klplus} rows.
+
+\begin{proof}[Deduction of the covering exponent $C_{18} = 1 + c_{\mathrm{KL}}$]
+Let $A \subseteq G$ be nonempty with $|A|=a$ and $|A+A| \le Ka$. Then $d(U_A, U_A) \le \log K$. By Theorem~\ref{thm:main}(1), some subspace $V \le G$ of size $v = |V|$ with densest slice $B = A \cap (t+V)$ of size $m = |B|$ satisfies
+\[
+  \log\frac{a}{m} + \log\frac{v}{m} \;=\; 2\tau_{U_A}(U_V) \;\le\; c_{\mathrm{KL}}\log K,
+  \qquad\text{so}\qquad
+  \frac{\max(a,v)}{m} \;\le\; \frac{av}{m^2} \;\le\; K^{c_{\mathrm{KL}}}.
+\]
+Choosing one element of $A$ in each $V$-coset meeting $A$ yields disjoint translates of $B$ inside $A+A$, so at most $Ka/m$ cosets of $V$ cover $A$. If $v > a$, replacing $V$ by a subspace $V' \le V$ of size $2^{\lfloor \log_2 a\rfloor} \le a$ splits each $V$-coset into at most $2v/a$ cosets of $V'$, giving at most $2K\max(a,v)/m \le 2K^{1+c_{\mathrm{KL}}}$ translates of a subspace of size at most $|A|$.
+\end{proof}
+
+\begin{remark}[Dense-slice obstruction to dropping the $+1$ covering loss]
+For a subspace $V_0$ of size $N$ and $t$ linearly independent vectors $e_1,\dots,e_t$ modulo $V_0$, set $A = V_0 \cup \{e_1,\dots,e_t\}$ and $V = V_0$. Then $v=m=N$, $a=N+t$, the coset count is $t+1$, and $|A+A| = (t+1)N + \binom{t}{2}$. Letting $N \gg t^2$ sends $av/m^2 \to 1$ while the coset count and $K$ grow together. Thus the extra factor $K$ cannot be eliminated from the slice parameters $(a,v,m)$ alone (though this places no lower bound of $1+c_{\mathrm{KL}}$ on the true covering exponent).
+\end{remark}
+
+\section{Certificate Architecture, Ablation, and Verification}
+\label{sec:verify}
+
+The released certificate \code{r5_weights.json} ($37{,}571{,}552$ bytes) contains $182$ exact identities with $52{,}497$ positive rational multipliers:
+\begin{itemize}
+  \item $50$ common bootstrap identities (\code{outer}, \code{genboot}, \code{branch0}--\code{branch47});
+  \item $64$ KL cyclic bootstrap identities (\code{klbranch0}--\code{klbranch63});
+  \item $30$ universal KL descent identities (\code{kl}, \code{klstep0}--\code{klstep28}) plus $1$ terminal uniform control (\code{kluniform});
+  \item $37$ general and entropic transfer identities (\code{gen}, \code{one}, \code{two}, \code{symstep0}--\code{symstep16}, \code{twostep0}--\code{twostep16}).
+\end{itemize}
+Across the certificate, the new Round~5 primitives contribute $788$ positive \code{channel_loss} multipliers, $238$ \code{minor} inequalities, $32$ two-label \code{cluster_sub} inequalities, $25$ \code{lift_ineq} substitutions, $829$ recursive KL matches, and $21$ recursive KL mixtures (every active ensemble row uses two components). Table~\ref{tab:ablation} reproduces the controlled one-step ablation from \code{R5_PROOF.md} separating the effect of the new Round~5 row families from the refined cyclic curve.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+One-Step Output (Fixed Caps) & R4 rows, R4 & R4 rows, R5 & R5 rows, R4 & R5 rows, R5 \\
+\midrule
+Common diagonal & $4.052787$ & $4.041637$ & $4.042146$ & $4.030679$ \\
+One-law $c_{\mathrm{sym}}$ & $2.519390$ & $2.513113$ & $2.480807$ & $2.473905$ \\
+Two-law $c_{\mathrm{ent}}$ & $5.368795$ & $5.357702$ & $5.326048$ & $5.315683$ \\
+\bottomrule
+\end{tabular}
+\caption{Controlled one-step numerical ablation holding input caps fixed ($4.030735$ diagonal, $4.532$ general, $5.045494$ doubled one-law, $5.374637$ two-law), comparing row families (R4 vs.\ R5) and common cyclic curves (R4 vs.\ R5), from \code{R5_PROOF.md}. At universal KL input $4$, the R5 rows yield $4.012366$ (R4 common curve), $4.002979$ (R5 common curve), and $3.999288$ after adding the dedicated KL curve.}
+\label{tab:ablation}
+\end{table}
+
+\paragraph{Exact replay and stress testing.}
+Each identity stores positive integer numerators together with a single common integer denominator \code{weight_denominator}; \code{r5_cert.py} (Python standard library only) accumulates exact integers, performs exact rational cancellation on every coordinate, checks strict positivity of every multiplier, verifies the dependency DAG of source caps and absence of \code{klplus} outside \code{kluniform}, and confirms both bootstrap contractions. Run in the track root:
+\begin{verbatim}
+python3 -IBS r5_cert.py
+python3 -IBS r5_cert.py --fractions
+python3 -B r5_stress.py
+\end{verbatim}
+In local runs, exact replay (\code{r5_cert.py}) completed in $19.70\,\mathrm{s}$ (and was re-executed cleanly in the staged repository without any Round~3/4 weight dumps). The numerical stress suite (\code{r5_stress.py}, $324.40\,\mathrm{s}$ in the recorded log) independently tests every certified row on $65{,}536$ exact paired-flip mass comparisons, $192$ directly enumerated Dirichlet distributions on $\F_2^2$, $512$ small-bias tests of decisive star overlaps through rank~$123$, $3{,}000$ affine-product trials, and $2{,}048$ sparse nonlinear trials per certified row (tolerance $7 \times 10^{-8}$). Superseded intermediate weight files (\code{r3_weights.json}, \code{r4_weights.json}) are intentionally omitted from the staged repository because Round~5 verification depends exclusively on \code{r5_weights.json}. The staged artifact SHA-256 hashes are:
+{\small
+\begin{itemize}
+  \item \code{r5_weights.json}: \code{20e51bebc0e4660f83b3cbd46670518928684eed84f96dfb600d77ae9831f0f6}
+  \item \code{r5_cert.py}: \code{24aee213877ed05cadd08902bdcf1d916f55a83749df0070f9ec59dd5b15d580}
+  \item \code{r5_stress.py}: \code{4be50515c4af3fe3afeb9f677cff0a7123db6003c4b6ff05e3b4b9cd07db2f38}
+\end{itemize}
+}
+
+\section{Status, Limitations and Provenance}
+
+\textbf{Status.} All $182$ rational identities and $52{,}497$ multipliers were verified locally by \code{r5_cert.py}, and every certified row class passed \code{r5_stress.py}. The work has not yet undergone independent peer review.
+
+\textbf{Limitations.} Unlike Tracks~130 and~132 in this collection, Track~131 is \emph{not} formalized in Lean~4. The exact Python checker verifies the finite linear-algebraic identities and dependency graph in exact integer/rational arithmetic, while the validity of each primitive Shannon/KL/projection inequality, the initialization at $16$, the chain-power ensemble transfers, and the symmetrization reductions rest on the mathematical proofs in Sections~2--6 and \code{R5_PROOF.md} (cross-checked numerically by \code{r5_stress.py}). Moreover, Marton's conjecture over $\F_2^n$ is conjectured to hold with a much smaller covering exponent (possibly $2$), and a numerical test of the present row menu at KL input $3.95$ gave $3.96833740 > 3.95$, so substantially smaller exponents will require new structural inequalities or non-Shannon techniques.
+
+\textbf{Provenance.} The LP discovery pipelines, rational recovery routines, standalone verifier, stress suite, and proof documentation were developed with AI coding agents operated by the author (December 2026). The mathematical framework builds directly on Gowers--Green--Manners--Tao~\cite{GGMT25}, Liao~\cite{Lia24}, and Song--Yue~\cite{SY26}.
+
+\begin{thebibliography}{9}
+\bibitem{GGMT25} W.~T.~Gowers, B.~Green, F.~Manners, and T.~Tao, \emph{On a conjecture of Marton}, Ann.\ of Math.\ \textbf{201} (2025), no.~2, 515--549, arXiv:2311.05762.
+\bibitem{Lia24} J.-J.~Liao, \emph{Improved exponent for Marton's conjecture in $\F_2^n$}, arXiv:2404.09639v1 (2024).
+\bibitem{SY26} Z.~Song and S.~Yue, \emph{An improvement to the upper bound for Marton's covering conjecture}, arXiv:2608.30336v2 (2026).
+\end{thebibliography}
+
+\end{document}

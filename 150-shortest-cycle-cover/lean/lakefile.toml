@@ -1,0 +1,6 @@
+name = "shortest-cycle-cover"
+version = "0.1.0"
+defaultTargets = ["ShortestCycleCover"]
+
+[[lean_lib]]
+name = "ShortestCycleCover"

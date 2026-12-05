@@ -1,0 +1,338 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage{xcolor}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\urlstyle{tt}
+\def\UrlBreaks{\do\.\do\_\do\/\do\-\do\,\do\ \do\0\do\1\do\2\do\3\do\4\do\5\do\6\do\7\do\8\do\9\do\a\do\b\do\c\do\d\do\e\do\f}
+\emergencystretch=1.5em
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\E}{\mathbb{E}}
+\DeclareMathOperator{\erf}{erf}
+\DeclareMathOperator{\sign}{sign}
+\DeclareMathOperator{\tr}{tr}
+
+\title{\textbf{Certified Two-Sided Bounds for the Real Grothendieck Constant: A Perturbed Degree-21 Hermite Game, Localized High-Order Tail Estimates, and an Independent Radial Rounding Scheme}}
+\author{Ali Uyar\\
+\small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $K_G^{\R}$ denote the real Grothendieck constant, the least constant $K$ such that for every finite real matrix $M = (M_{ij})$ and all unit vectors $x_i, y_j$ in any real Hilbert space, $|\sum_{i,j} M_{ij} \langle x_i, y_j \rangle| \le K \max_{\varepsilon_i, \delta_j \in \{\pm 1\}} |\sum_{i,j} M_{ij} \varepsilon_i \delta_j|$. Combining a new perturbed degree-$21$ Gaussian Hermite game on the lower side with a localized sixteenth-order Fourier-tail refinement of Peng's certified five-variable rounding kernel on the upper side, I establish the two-sided enclosure
+\[
+  1.77321150574 \;<\; \frac{100000000000000}{56394851756937} \;\le\; K_G^{\R} \;<\; 1.779706143292,
+\]
+narrowing the remaining uncertainty interval to width below $0.00649464$. On the lower side, a sharp Peano-kernel $L^2$ interpolation factor $\sqrt{13/35}$, parity-sensitive repair charges bounded via Gaussian rearrangement ($\erf(\sqrt{-\log x})$), a constrained Schur complement conditioning on the first-chaos coordinate, and $100$ replaced rectangle leaves plus one binary graph refinement over $22$ continuous one-dimensional fibres improve the Heilman--Jones--Malavolta (HJM) appendix value ($1.77300138$) by more than $2.10 \times 10^{-4}$. On the upper side, isolating the real singularities with a $C^{11}$ polynomial cutoff and certifying sixteenth angular derivatives away from the singularities via holomorphic bivariate Gaussian density bounds cuts the omitted tail of Ren's five-variable kernel to $1.7935 \times 10^{-5}$, improving Peng's $< 1.77987164$ by $1.65 \times 10^{-4}$ and Ren's reported $1.779754412112$ by $4.82 \times 10^{-5}$. Independently of both Peng and Ren, a four-channel $46$-bin radial Laguerre sign-rounding map proves $K_G^{\R} \le 1.781081905488803$, strictly below Krivine's constant.
+
+I also certify explicit obstructions for both sides: graded Gaussian strategies show that neither HJM's degree-$21$ game (ceiling $< 1.77352470$) nor the new perturbed game (ceiling $< 1.77355186$) can reach $1.774$; the fixed Fourier head cannot pass $1.77966027$; and spherical-harmonic rounding proves $K_G(119) < 1.77300788$, so any finite matrix surpassing $1.77301144$ requires rank at least $120$ and at least $7{,}260$ rows and columns combined. All inequalities are checked in exact rational arithmetic, 384-bit outward Arb ball arithmetic, and checked integer graph arithmetic; no Lean~4 formalization is claimed.
+\end{abstract}
+
+\section{Introduction}
+
+For a finite real matrix $M = (M_{ij}) \in \R^{m \times n}$, define its sign optimum $S(M)$ and its vector optimum $V(M)$ by
+\[
+  S(M) \;=\; \max_{\varepsilon \in \{\pm 1\}^m,\; \delta \in \{\pm 1\}^n} \left|\sum_{i,j} M_{ij} \varepsilon_i \delta_j\right|,
+  \qquad
+  V(M) \;=\; \sup_{\|x_i\|_2 = \|y_j\|_2 = 1} \left|\sum_{i,j} M_{ij} \langle x_i, y_j \rangle\right|,
+\]
+where the vectors $x_i, y_j$ range over the unit sphere of an arbitrary real Hilbert space (equivalently, $\R^d$ of arbitrary rank $d$). Grothendieck's inequality~\cite{Gro53} asserts the existence of a finite universal constant $K_G^{\R} = \sup_M V(M)/S(M)$. Writing $K_G(d)$ for the restriction to vectors in $\R^d$, we have $K_G^{\R} = \sup_d K_G(d)$.
+
+Krivine~\cite{Kri79} proved $K_G^{\R} \le \pi/(2\log(1+\sqrt{2})) \approx 1.782214$ via Gaussian hyperplane rounding with tensor preprocessing, and Braverman, Makarychev, Makarychev, and Naor~\cite{BMMN13} proved that $K_G^{\R}$ is strictly smaller than Krivine's constant. In late 2026, explicit numerical enclosures narrowed rapidly: Song and Yue~\cite{SY26} obtained $[1.77128, 1.780514]$; Ren~\cite{Ren26} introduced a five-variable sign-rounding map reporting $1.779754412112$; Peng~\cite{Pen26} gave a complete Arb-certified Fourier realization of Ren's map proving $K_G^{\R} < 1.77987164$; and Heilman, Jones, and Malavolta (HJM)~\cite{HJM26} introduced a primal--dual degree-$21$ Gaussian Hermite game and certified $1.773 \le K_G^{\R} \le 1.7799$ (specifically $< 1.779893$, with an appendix game norm of $0.564015352833$ corresponding to $> 1.77300138$).
+
+This paper establishes four main certified results across two rounds of exact computation.
+
+\begin{theorem}[Certified by \code{verify_r1.py} and \code{verify_r2.py}; see Section~\ref{sec:verify}]
+\label{thm:main}
+The real Grothendieck constant $K_G^{\R}$ satisfies:
+\begin{enumerate}
+  \item \emph{(Combined best two-sided enclosure):}
+  \[
+    1.77321150574 \;<\; \frac{100000000000000}{56394851756937} \;\le\; K_G^{\R} \;<\; 1.779706143292,
+  \]
+  an interval of width strictly less than $0.006494637551$.
+  \item \emph{(Independent four-channel radial upper bound):} Without using Peng's or Ren's constructions, an explicit $46$-bin radial Laguerre sign-rounding map certifies $K_G^{\R} \le 1.781081905488803 < \pi/(2\log(1+\sqrt{2}))$.
+  \item \emph{(Dimension-uniform game obstructions):} Explicit graded Gaussian strategies certify asymptotic sign norms $v_\infty \ge 0.563848928428599$ for HJM's degree-$21$ game (ceiling $1/v_\infty < 1.773524698$, requiring $\max_{m \ge 3}|q_m^{\mathrm{new}} - q_m| > 0.001604750912$ to reach $1.774$) and $v_\infty \ge 0.563840295611600$ for the new degree-$21$ game (ceiling $< 1.7735518511$).
+  \item \emph{(Finite-rank and matrix-size screen):} $K_G(118) < 1.772997868735$ and $K_G(119) < 1.773007874931$. Consequently, any finite $m \times n$ matrix attaining $V(M)/S(M) > 1.77301144$ has optimal Gram rank $r \ge 120$ and satisfies $m + n \ge r(r+1)/2 = 7{,}260$.
+\end{enumerate}
+\end{theorem}
+
+Table~\ref{tab:comparison} places these bounds alongside the primary literature.
+
+\begin{table}[h]
+\centering
+\footnotesize
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+Source & Lower bound & Upper bound & Method / Scope \\
+\midrule
+Krivine~\cite{Kri79} & --- & $1.782214$ & $\pi/(2\log(1+\sqrt{2}))$ \\
+Braverman et al.~\cite{BMMN13} & --- & $< \text{Krivine}$ & Strict qualitative improvement \\
+Song--Yue~\cite{SY26} (Sept.\ 2026) & $1.77128$ & $1.780514$ & Preprint ($625000\pi/1102769$) \\
+Ren~\cite{Ren26} (Sept.\ 2026) & --- & $1.779754412112^*$ & Reported 5-var.\ map (not a premise) \\
+Peng~\cite{Pen26} (Oct.\ 2026) & --- & $< 1.77987164$ & Certified Fourier head + 4th-deriv.\ tail \\
+HJM~\cite{HJM26} (Nov.\ 2026) & $1.77300138^\dagger$ & $< 1.779893$ & Degree-21 Hermite game / rounding \\
+This work, Round 2 radial & --- & $\le 1.781081905489$ & Independent 4-channel Laguerre map \\
+This work, Round 1 & $1.77301144$ & $\mathbf{< 1.779706143292}$ & $5 \cdot 10^{13}/28200607564759$; $C^{11}$ tail \\
+\textbf{This work, R2 + R1} & $\mathbf{1.77321150}$ & $\mathbf{< 1.779706143292}$ & $\mathbf{10^{14}/56394851756937}$ (new game) \\
+\bottomrule
+\end{tabular}
+\caption{Certified two-sided bounds for $K_G^{\R}$. $^*$Ren's reported value is listed for comparison and never used as a premise. $^\dagger$HJM's abstract states $1.773$; their Appendix~B reports game norm $\le 0.564015352833$.}
+\label{tab:comparison}
+\end{table}
+
+\section{Lower Bound via a Perturbed Degree-21 Hermite Game}
+\label{sec:lower}
+
+Let $\gamma_n$ denote the standard Gaussian probability measure on $\R^n$, let $\psi_j = \mathrm{He}_j/\sqrt{j!}$ be the orthonormal probabilists' Hermite polynomials in one variable, and let $\Pi_m$ be the orthogonal projection onto the span of product Hermite polynomials of total degree $m$. For odd coefficients $q_1, q_3, \dots, q_{21}$ with $q_1 = 1$ and $|q_m| \le 1$, consider the operator $Q_n = \sum_{m \in \{1,3,\dots,21\}} q_m \Pi_m$ and its sign-norm supremum
+\[
+  v_n \;=\; \sup_{|f|, |g| \le 1} |\langle f, Q_n g \rangle_{L^2(\gamma_n)}|, \qquad v_\infty \;=\; \sup_{n \ge 1} v_n.
+\]
+For $L(X) = X/\sqrt{n}$ and $U(X) = X/\|X\|$, we have $\langle L, Q_n L \rangle = 1$, $\|Q_n\|_{\mathrm{op}} = 1$, and $\|U - L\|_2^2 \le \E(1 - \|X\|^2/n)^2 = 2/n$, so $\langle U, Q_n U \rangle \ge 1 - 2\sqrt{2/n}$. Approximating $U$ in $L^2$ by finite-partition conditional expectations (padding unit-ball vectors to unit length in orthogonal directions) produces finite matrices $M_{ij} = \langle \mathbf{1}_{A_i}, Q_n \mathbf{1}_{A_j} \rangle$ with $S(M) \le v_n$ and $V(M) \to 1$, establishing the dimension-uniform transfer $K_G^{\R} \ge 1/v_\infty$.
+
+In Round~1, we retained HJM's exact coefficients~\cite[(4.1)]{HJM26} and achieved $v_\infty \le 28200607564759 / (5 \cdot 10^{13})$ ($K_G^{\R} > 1.77301144$) via a sharp Peano-kernel $L^2$ interpolation factor and a $30$-interval cover. In Round~2, we replace $q$ with the perturbed rational degree-$21$ sequence in Table~\ref{tab:q-coeffs}, combine parity-sensitive transverse repairs with first-chaos conditioning, and refine the discrete one-dimensional fibre certificates to prove
+\[
+  v_\infty \;\le\; \frac{56394851756937}{100000000000000},
+  \qquad
+  K_G^{\R} \;\ge\; \frac{100000000000000}{56394851756937} \;>\; 1.77321150574.
+\]
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}rrr|rrr@{}}
+\toprule
+$m$ & HJM $q_m$ (R1) & Perturbed $q_m$ (R2) & $m$ & HJM $q_m$ (R1) & Perturbed $q_m$ (R2) \\
+\midrule
+$1$ & $1$ & $1$ & $13$ & $72282834573/10^{12}$ & $2837977/4 \cdot 10^7$ \\
+$3$ & $-327254875859/5 \cdot 10^{11}$ & $-16386647/2.5 \cdot 10^7$ & $15$ & $-2210405763/5 \cdot 10^{11}$ & $-3009697/5 \cdot 10^8$ \\
+$5$ & $-79962983067/5 \cdot 10^{11}$ & $-9883899/6.25 \cdot 10^7$ & $17$ & $-29053291979/5 \cdot 10^{11}$ & $-29066887/5 \cdot 10^8$ \\
+$7$ & $47785078787/10^{12}$ & $4891549/10^8$ & $19$ & $-4141292991/10^{11}$ & $-38818227/10^9$ \\
+$9$ & $21616469729/2.5 \cdot 10^{11}$ & $17246433/2 \cdot 10^8$ & $21$ & $16668224599/10^{12}$ & $15929423/10^9$ \\
+$11$ & $76371662489/10^{12}$ & $76594207/10^9$ & & & \\
+\bottomrule
+\end{tabular}
+\caption{Exact odd-degree coefficients $q_1, q_3, \dots, q_{21}$ for HJM's degree-$21$ game (used in Round~1) and the new perturbed degree-$21$ game (used in Round~2).}
+\label{tab:q-coeffs}
+\end{table}
+
+\subsection{Dimension-uniform row inequalities with first-chaos conditioning}
+
+Because $Q_n$ annihilates even Hermite components, successive odd sign best responses $f, g : \R^n \to \{\pm 1\}$ suffice. Set $h = (f+g)/2$ and $k = (f-g)/2$, so $h^2 + k^2 = 1$ pointwise and $(h, k) \in \{(\pm 1, 0), (0, \pm 1)\}$. Rotate coordinates so the first chaos of $h$ lies along the first coordinate $S$ and denote the independent transverse coordinates by $Y$; write $a = \E[Sh] = \sqrt{2/\pi}\,x$ with $x \in [0, 1]$.
+
+For each row's rational rotation weights $w_l^{(N)}$ ($N \in \{7, 9\}$), define the antiperiodic sign-word maximum $B_N = \max_{\sigma_{i+N} = -\sigma_i} N^{-1}\sum_{i,l} w_l^{(N)} \sigma_i \sigma_{i+l}$, $B = \sum B_N$, and $\Gamma_m = \sum_{N,l} w_l^{(N)} \cos^m(\pi l / N)$. Evaluating odd signs along $N$ equally spaced directions in a random Gaussian plane gives $\sum_{m \text{ odd}} \Gamma_m (\|\Pi_m h\|_2^2 + \|\Pi_m k\|_2^2) \le B$, and the checked inequalities $w_1^{(N)} \ge \sum_{l > 1} \max(0, -w_l^{(N)})$ ensure $\Gamma_m \ge 0$ for all $m \ge 1$ (including the infinite tail $m > 21$).
+
+Define $d_m^h = q_m - \Gamma_m$ and $d_m^k = -q_m - \Gamma_m$ for odd $m \le 21$, moving $(1 - \Gamma_1)a^2$ outside and setting $d_1^h = 0$ and $d_m^h = d_m^k = 0$ for $m > 21$. For parity $p \in \{0, 1\}$, set $u_p^h(Y) = (\E_S[\psi_{2j+p}(S) h(S, Y)])_{j=0}^{10}$ and $u_p^k(Y)$ analogously. Each certified one-dimensional fibre supplies positive definite matrices $H_0, H_1, K_0, K_1$, vectors $l_h, l_k$, scalar $t$, and uniform upper bound $C$ for
+\[
+  F(u) \;=\; \sum_{p=0}^1 \bigl[(u_p^h)^T H_p u_p^h + (u_p^k)^T K_p u_p^k\bigr] + t (u_1^h)_0 - 2 l_h^T u_1^h - 2 l_k^T u_1^k \;\le\; C
+\]
+over all bounded functions of $S$ (after multiplying by each row's positive rational \code{scale}).
+
+\begin{lemma}[Parity-sensitive repair and Gaussian rearrangement]
+\label{lem:parity-repair}
+Suppose for every transverse degree $r = 1, \dots, 21$ and parity $p \in \{0, 1\}$ with $p + r$ odd, the shifted matrices $H_p + \eta_{h,p} I - \operatorname{diag}(d_{2j+p+r}^h)$ (omitting coordinate $j=0$ when $p=0, r=1$ by first-chaos alignment) and $K_p + \eta_{k,p} I - \operatorname{diag}(d_{2j+p+r}^k)$ are positive definite, and put $(e_0, e_1, e_2, e_3) = (\eta_{h,0}, \eta_{h,1}, \eta_{k,0}, \eta_{k,1})$. Then the total transverse repair charge is at most
+\[
+  e_1 + D\,p(x), \qquad
+  p(x) := \erf\bigl(\sqrt{-\log x}\bigr) \;\; (p(0) = 1),
+\]
+where $D = \max\bigl(0,\, e_0 - e_1,\, e_2 - e_1,\, e_3 - e_1,\, (e_0 + e_1 + e_2 + e_3)/2 - 2e_1\bigr)$.
+\end{lemma}
+
+\begin{proof}
+Let $u(S, Y) = (h(S, Y) - h(-S, Y))/2$ be the odd part of $h$ in $S$. Because $(h(\pm S, Y), k(\pm S, Y)) \in \{(\pm 1, 0), (0, \pm 1)\}$, checking the three cases $|u| = 1$, $|u| = 1/2$, and $u = 0$ shows that the pointwise weighted sum of the four squared parity components is at most $e_1 + D(1 - |u|)$ everywhere. Since $\E[S u] = a = \sqrt{2/\pi}\,x$ and $|u| \le 1$, we have $\E[|S|(1 - |u|)] \le \sqrt{2/\pi}(1 - x)$. Among weights $w(S, Y) \in [0, 1]$ of fixed Gaussian mass $\alpha = \E[w]$, the centered interval $[-b, b]$ with $\gamma_1([-b, b]) = \alpha$ minimizes $\E[|S| w]$ (subtract $\mathbf{1}_{[-b,b]}$ and multiply by $|S| - b \ge 0$ outside $[-b, b]$). Because $\E[|S| \mathbf{1}_{[-b,b]}(S)] = \sqrt{2/\pi}(1 - e^{-b^2/2})$, we deduce $e^{-b^2/2} \ge x$, hence $b \le \sqrt{-2\log x}$ and $\E[1 - |u|] \le \gamma_1([-b, b]) = \erf(b/\sqrt{2}) \le p(x)$.
+\end{proof}
+
+At transverse degree $r = 0$ ($p = 1$), put $M_h = H_1 + \eta_{h,1} I - \operatorname{diag}(d_{2j+1}^h) = \bigl(\begin{smallmatrix} m & g^T \\ g & D_0 \end{smallmatrix}\bigr)$, $l_h = (l_0, l')$, and $M_k = K_1 + \eta_{k,1} I - \operatorname{diag}(d_{2j+1}^k)$. Certifying $D_0 \succ 0$ and $M_k \succ 0$ via interval $LDL^T$ and constraining $(u_1^h)_0 = a$ yields the constrained Schur complement
+\[
+  \sup_{z_0 = a} (2 l_h^T z - z^T M_h z) \;=\; (l')^T D_0^{-1} l' + 2(l_0 - g^T D_0^{-1} l')a + (-m + g^T D_0^{-1} g)a^2,
+\]
+while the $k$-term contributes at most $l_k^T M_k^{-1} l_k$. Adding $C + B + e_1 - t a + (1 - \Gamma_1)a^2 + D p(x)$ and majorizing the concave function $p(x)$ (whose derivative $p'(x) = -\sqrt{2/\pi}/\sqrt{-2\log x}$ is decreasing) by its tangent at the midpoint of each scalar subpanel yields a quadratic majorant $P_i(x)$ on every interval $[L, R]$ of the cover, bounded above by $\max(P_i(L), P_i(R)) + \max(0, -b_2)(R-L)^2/4$.
+
+\subsection{Sharp Peano-kernel $L^2$ interpolation factor and fibre refinement}
+
+Each one-dimensional fibre maximizes a convex quadratic form $F(M) = M^T R M + \ell^T M$ over sign moments $M$ on $\R$. Discretizing $[-9, 9]$ with quadratic Bernstein panels reduces the continuous problem to a finite integer quadratic over signs plus an interpolation-and-exterior error allowance.
+
+\begin{lemma}[Mean-square Peano kernel for three-node quadratic interpolation]
+\label{lem:peano}
+Let $I p$ be the quadratic interpolant of $p \in C^3[0, 1]$ at nodes $0, 1/2, 1$, and define $J(t) = u^2(3 - 4u)/24$ where $u = \min(t, 1-t)$. Then
+\[
+  \int_0^1 |p - I p|\,dt \;\le\; \int_0^1 J(t)\,|p'''(t)|\,dt,
+  \qquad
+  \max_{[0,1]} J = \frac{1}{96},
+  \qquad
+  96^2 \int_0^1 J(t)^2\,dt = \frac{13}{35}.
+\]
+Consequently, on every interior discretization block $J_0$, HJM's original interior interpolation allowance~\cite[(B.18)]{HJM26} multiplies by $s = \sqrt{13/35} \approx 0.609449$, replacing the combined interior-plus-exterior allowance $E$ (with exterior part $T$) by $s E + (1 - s) T$.
+\end{lemma}
+
+\begin{proof}
+Choose $g \in C^3[0, 1]$ with $g''' = |p'''|$. Since the divided differences of $g \pm p$ are nonnegative, $|p - I p| \le \sign(1/2 - t)(g - I g)$ on $[0, 1]$. Integrating by parts three times using $J \in C^2$, $J(0) = J'(0) = J(1) = J'(1) = 0$, $g - Ig = 0$ at $0, 1$, and $-J''' = \sign(1/2 - t)$ a.e.\ gives $\int_0^1 |p - Ip|\,dt \le \int_0^1 J |p'''|\,dt$. Direct integration yields $96^2 \int_0^1 J^2 = 32(9(1/2)^5/5 - 24(1/2)^6/6 + 16(1/2)^7/7) = 13/35$. On a panel $I = [a, a+d]$ with Gaussian density extrema $M, m$, Cauchy--Schwarz gives $\int_I |p - I_I p|\,d\gamma \le (M/m) d^3 \|J\|_2 \sqrt{\gamma(I)} (\int_I |p'''|^2 d\gamma)^{1/2}$; comparing $\|J\|_2$ with $\|J\|_\infty = 1/96$ supplies the exact factor $s = \sqrt{13/35}$ on the interior term.
+\end{proof}
+
+In Round~2, \code{verify_r2.py} regenerates all $22$ used continuous fibres in $384$-bit outward Arb arithmetic directly from HJM's frozen matrices, checks $100$ replaced rectangle leaves and $1$ full binary graph refinement via checked integer max-flow / min-cut consistency and branching (using $2^{44}$ objective scale, $2^{42}$ integral-column scale, $2^{40}$ form scale, and $128$-bit checked intermediates), and covers $[0, 1]$ with $22$ row intervals and $607$ scalar subpanels. On the binding row (row~$9$), the refined finite integer bound is $16551140648458/2^{44}$ (a reduction of $1179163828/2^{44}$), with fixed-point input error $\le 3.033862 \times 10^{-9}$, graph rounding error $\le 8.142218 \times 10^{-9}$, combined interpolation/exterior allowance $E \le 1.8829792817 \times 10^{-5}$, and exterior allowance $T \le 5.11383 \times 10^{-10}$, yielding the certified global norm $56394851756937/10^{14}$.
+
+\section{Upper Bound via Localized Sixteenth-Order Fourier Tails}
+\label{sec:upper}
+
+To bound $K_G^{\R}$ from above, consider Ren's five-variable odd sign-rounding function $f(w, x) = \sign(w + U(\sum_{i=1}^4 B(x_i)))$ paired with Peng's signed odd preprocessing polynomial $P$ (41 nonzero odd degrees, $\|P\|_1 = 1 - 10^{-12}$)~\cite{Ren26,Pen26}. With Hermite coefficients $A_{j,\beta} = \E[f(W, X)\psi_j(W)\psi_\beta(X)]$, the normalized rounding kernel is
+\begin{equation}
+\label{eq:peng-kernel}
+  H(z) \;=\; \frac{\pi}{2}\sum_{j,\beta} A_{j,\beta}^2 P(z)^j (-z)^{|\beta|} \;=\; \sum_{n \text{ odd}} c_n z^n.
+\end{equation}
+Realizing $P(\langle x_i, y_j \rangle)$ via direct sums of scaled tensor powers and reflecting the four auxiliary Gaussians on the right yields expected sign payoff $(2/\pi)\sum_{i,j} M_{ij} H(\langle x_i, y_j \rangle)$, giving the standard Krivine-type transfer
+\begin{equation}
+\label{eq:krivine-transfer}
+  K_G^{\R} \;\le\; \frac{\pi}{2\bigl(c_1 - \sum_{n \ge 3} |c_n|\bigr)}
+\end{equation}
+whenever the denominator is positive. Peng~\cite[(4.10)]{Pen26} certified the finite Fourier head through degree $403$:
+\begin{equation}
+\label{eq:peng-head}
+  c_1 - \sum_{3 \le n \le 403} |c_n| \;>\; 0.88263349,
+\end{equation}
+along with outward enclosures of $|h^{(4)}(\theta)|$ (where $h(\theta) = H(e^{i\theta})$) across $2{,}048$ first-quadrant panels. Peng's whole-circle $L^2$ fourth-derivative bound yielded a tail of order $10^{-4}$ and $K_G^{\R} < 1.77987164$.
+
+To shrink the tail by a factor of more than five without modifying the rounding scheme, we localize $g(\theta) = h^{(4)}(\theta)$ away from the real singularities at $\theta \in \pi\Z$. Set $x = 2\theta/\pi$, $a = 7/32$, $b = 3/8$, $t = (x-a)/(b-a)$, and define the $C^{11}$ polynomial transition cutoff
+\[
+  \chi(x) \;=\; \begin{cases}
+    1, & x \le a, \\
+    1 - \dfrac{23!}{(11!)^2}\displaystyle\int_0^t y^{11}(1-y)^{11}\,dy, & a < x < b, \\
+    0, & x \ge b,
+  \end{cases}
+\]
+extended by reflection and period $\pi$. Splitting $g = u + v$ with $u = \chi g$ and $v = (1-\chi)g$, the far piece $v$ vanishes identically near $\pi\Z$ and has matching derivatives through order $11$ at the joins, so its weak twelfth derivative is its piecewise ordinary derivative. Normalized Parseval and Cauchy--Schwarz give
+\begin{equation}
+\label{eq:split-tail}
+  \sum_{n > 403,\; n \text{ odd}} |c_n| \;\le\; \sqrt{S_4}\,\|u\|_2 + \sqrt{S_{16}}\,\|v^{(12)}\|_2,
+  \qquad S_m := \sum_{n > 403,\; n \text{ odd}} n^{-2m}.
+\end{equation}
+
+On the support of $u$ ($x \le 3/8$), \code{verify_r1.py} imports only the ceilings of the first $768$ of Peng's $2{,}048$ first-quadrant fourth-derivative panels (grouped into $48$ integer ceilings of $16$ panels each). On the support of $v$ ($x \ge 7/32$), we control all derivatives $h^{(4+m)}(\theta)$ ($0 \le m \le 12$) analytically via holomorphic continuation of the bivariate Gaussian density.
+
+\begin{lemma}[Holomorphic bivariate Gaussian density and Cauchy derivative bounds]
+\label{lem:cauchy-gauss}
+For complex $z$ with $|\Re z| < 1$, the analytically continued standard bivariate Gaussian density has absolute integral
+\[
+  d(z) \;=\; \sqrt{\frac{|1 - z^2|}{1 - (\Re z)^2}}.
+\]
+Hence $h(\theta + w)$ extends holomorphically to any disk $|w| \le r$ on which $|\Re P(e^{i(\theta+w)})| \le R_P < 1$ and $|\Re e^{i(\theta+w)}| \le R_z < 1$, with $|h(\theta + w)| \le (\pi/2)\,d(P(z))\,d(z)^4$. Writing $E \ge e^r$, $Q = \|P\|_1$, $A = \sum_m |p_m| E^m$, $R_P = p_1 + p_3 + \sum_{m \ge 5}|p_m| + A - Q$, and $R_z = 1 - l^2/2 + l^4/24 + E - 1$ on a first-quadrant panel $\theta \in [l, h_0]$, Cauchy's integral formula gives
+\[
+  \frac{|h^{(4+m)}(\theta)|}{403^m} \;\le\; \frac{\pi}{2}\sqrt{\frac{1 + A^2}{1 - R_P^2}} \left(\frac{2\min(1, h_0) + E^2 - 1}{1 - R_z^2}\right)^2 \frac{(4+m)!}{403^m r^{4+m}} \qquad (0 \le m \le 12).
+\]
+\end{lemma}
+
+Evaluating Lemma~\ref{lem:cauchy-gauss} over $512$ equal first-quadrant panels (selecting the tightest admissible radius $r \in \{6/500, 8/500, \dots, 60/500\}$ for each $m$), bounding the Leibniz expansion of $v^{(12)}$ via exact Taylor polynomials of $(1-\chi)^{(i)}$, and summing $S_m$ directly for $405 \le n \le 603$ with integral tail $604^{1-2m}/(2(2m-1))$ certifies in exact rational arithmetic:
+\begin{align*}
+  \sqrt{S_4}\,\|u\|_2 &\;\le\; 0.00001736410862,
+  \qquad
+  \sqrt{S_{16}}\,\|v^{(12)}\|_2 \;\le\; 0.00000057010658, \\
+  \sum_{n > 403} |c_n| &\;\le\; 0.00001793421520.
+\end{align*}
+Combining this tail bound with~\eqref{eq:krivine-transfer} and~\eqref{eq:peng-head} yields $K_G^{\R} < 1.779706143292$.
+
+\paragraph{Independent integer reconstruction of the Fourier head.}
+To avoid relying solely on Peng's 512-bit polynomial-composition loop for~\eqref{eq:peng-head}, \code{verify_r1.py} also implements an independent embedded C++20 / standard-library Python integer fixed-point evaluator (scale $S = 2^{58}$ for the $295{,}296$ frequency pairs with 128-bit accumulators and explicit $\ell_1$ error budget $E_{\mathrm{pairs}} \le 1.44132429 \times 10^{-10}$, plus scale $2^{180}$ outward dyadic intervals for the zero-node correction). Running this independent pair sum on freshly regenerated upstream quadrature primitives certified $c_1 - \sum_{3 \le n \le 403} |c_n| \ge 0.882633490955880 > 0.88263349$ (\code{R1_REPORT.md}, Section~7).
+
+\section{Independent Four-Channel Radial Rounding Map}
+\label{sec:radial}
+
+In Round~2, we construct a completely self-contained upper-bound certificate independent of both Peng and Ren. Let $W, V, X_1, X_2$ be independent standard Gaussians, set $s = (X_1^2 + X_2^2)/2$ (exponential density $e^{-s}$ on $[0, \infty)$), and partition $[0, \infty)$ into $46$ rational bins $I_i$ with rational half-angle parameters $u_i$ defining unit pairs $a_i = (1-u_i^2)/(1+u_i^2)$, $b_i = 2u_i/(1+u_i^2)$. In bin $I_i$, the rounding map outputs $\sign(a_i W + b_i V)$. For cross inner product $z$, we correlate the four channels by $(P(z), -z, \rho z, \rho z)$ with $\rho = 999/1000$ and a degree-$51$ signed odd polynomial $P$ of exact coefficient norm $9999999987/10^{10}$.
+
+Using the orthonormal Laguerre polynomials $L_k$ for $e^{-s}\,ds$, the bivariate Gaussian radial Laplace identity $\E[e^{-As - Bs'}] = ((1+A)(1+B) - AB t^2)^{-1}$ yields $\E[L_k(s) L_l(s')] = \delta_{kl} t^{2k}$ for coordinate correlation $t$. Defining $d_{ik} = \int_{I_i} L_k(s) e^{-s}\,ds$ and $h_{ij}(z) = \arcsin(a_i a_j P(z) - b_i b_j z)$, the normalized rounding kernel is
+\[
+  H_{\mathrm{rad}}(z) \;=\; \sum_{i,j} h_{ij}(z) \sum_{k \ge 0} d_{ik} d_{jk} (\rho z)^{2k}.
+\]
+The verifier \code{verify_r2.py} evaluates the exact integer recurrence for $k! b^k L_k(a/b)$ and half-line integrals $e^{-t}(L_k(t) - L_{k-1}(t))$ through radial level $G = 2{,}700$, expands each $h_{ij}$ through order $L = 670$, multiplies and sums the signed polynomials before taking absolute values, bounds the arcsine tail via Cauchy's formula on the contour $|z| = R = 26/25$ (checking $513$ first-quadrant points for $|\Re D_{ij}| \le 0.955951351047 < 1$), and bounds the omitted radial tail $k > G$ via two-dimensional summation by parts on $E_{ik} = \sum_{p \ge i} d_{pk}$ and Parseval residuals $\tau_i = E_{i0} - \sum_{k=0}^G E_{ik}^2$. The resulting certified bounds are:
+\begin{itemize}
+  \item radial tail $\le 4.1105009046 \times 10^{-6}$, arcsine tail on retained levels $\le 3.0579591 \times 10^{-9}$;
+  \item full Krivine denominator $c_1 - \sum_{n \ge 3} |c_n| \ge 0.881933796505447$;
+  \item $K_G^{\R} \le 1781081905488803/10^{15} = 1.781081905488803 < 1.782214$.
+\end{itemize}
+
+\begin{remark}[Uncertified exploratory upper search]
+In Round~2, we also explored an $18$-component floating-point mixture of graph thresholds, hyperplanes, and two-variable sign tables; its head-only ratio was $1.779600$ at degree~$37$, $1.779608$ at degree~$51$, $1.779621$ at degree~$95$, and $1.779628$ at degree~$155$. Because neither its infinite tail nor its Gaussian quadratures have been certified, this exploratory mixture is not part of Theorem~\ref{thm:main} and never enters \code{verify_r2.py}.
+\end{remark}
+
+\section{Certified Obstructions and Finite-Rank Screen}
+\label{sec:obstructions}
+
+\subsection{Graded Gaussian obstructions on the degree-$21$ games}
+
+Let $W, Y$ be independent standard Gaussians of grades $1$ and $3$, let $b(y)$ be an odd piecewise-constant threshold function on dyadic intervals of $[0, \infty)$ specified in the witness, and put $f(w, y) = \sign(w + b(y))$ and $g(w, y) = f(w, -y)$. Realizing the grade-$3$ coordinate by $N^{-1/2}\sum_{i=1}^N X_{i1} X_{i2} X_{i3}$ on disjoint triples and passing to $N \to \infty$ via the bivariate central limit theorem proves that the finite sum
+\[
+  \sum_{j + 3k \le 21,\; j + k \text{ odd}} q_{j+3k}\,(-1)^k A_{jk}^2,
+  \qquad A_{jk} = \E[f(W, Y)\psi_j(W)\psi_k(Y)],
+\]
+is a rigorous lower bound on $v_\infty(q)$ with no truncation tail. Evaluating the exact one-dimensional Gaussian integrals in \code{verify_r2.py} certifies:
+\begin{itemize}
+  \item For HJM's degree-$21$ game: $v_\infty \ge 0.563848928428599$, so $1/v_\infty < 1.773524698 < 1.774$. Moreover, reaching $1.774$ with $q_1 = 1$ and the same odd degree support requires $\max_{m \ge 3}|q_m^{\mathrm{new}} - q_m| > 0.001604750912$.
+  \item For the new Round~2 degree-$21$ game: $v_\infty \ge 0.563840295611600$, so $1/v_\infty < 1.7735518511 < 1.774$.
+\end{itemize}
+On the upper side, using Peng's fixed Fourier head~\eqref{eq:peng-head} even with zero tail yields $\pi/(2 \cdot 0.88263349) \approx 1.77966998$, and auditing the full analytic head allowance certifies $\pi/(2c_1) > 1.77966027$, so reaching $1.7795$ requires a new rounding map or transfer inequality.
+
+\subsection{Spherical-harmonic rank and matrix-size screen}
+
+For vector dimension $d \in \{118, 119\}$, let $Z_\ell(t)$ be the unit-normalized zonal spherical harmonic ($Z_\ell(1) = 1$), uniquely determined by $(1-t^2)Z_\ell'' - (d-1)t Z_\ell' + \ell(\ell + d - 2)Z_\ell = 0$. Expanding the degree-$11$ Taylor polynomial of $\sin(ct)$ in $Z_1, Z_3, \dots, Z_{11}$ by exact rational triangular elimination and adding the monomial remainder $c^{13}/(13!(1 - c^2/210))$ gives a feature-norm budget strictly below $1$ at $(d, c) = (118, 0.885955)$ (budget $\le 0.999953194988$, $K_G(118) < 1.772997868735$) and at $(d, c) = (119, 0.88595)$ (budget $\le 0.999999868446$, $K_G(119) < 1.773007874931$). Realizing $\sin(ct)$ via direct sums and taking a shared Gaussian hyperplane yields $K_G(d) \le \pi/(2c)$.
+
+For any $m \times n$ matrix $M$, an extreme optimal Gram matrix of rank $r$ has $m + n$ unit-diagonal outer products spanning the $\binom{r+1}{2}$-dimensional space of symmetric $r \times r$ matrices (otherwise a nonzero orthogonal symmetric perturbation $I \pm \varepsilon A$ violates extremality), so $r(r+1)/2 \le m + n$. Surpassing $1.77301144$ therefore requires $r \ge 120$ and $m + n \ge 7{,}260$.
+
+\section{Verification Architecture and Reproduction}
+\label{sec:verify}
+
+The staged directory contains the two verification scripts and both round reports; no Lean~4 project is claimed or included for this track. To avoid redistributing third-party upstream repositories, the local archive of HJM's and Peng's upstream packages (\code{R1_evidence.tar.xz}, $6{,}593{,}892$ bytes, SHA-256 \code{18db5dd06db94c455c7d9a0cd92193b401fc7f15d366ff8863e337bf2c57fcd7}) is omitted from the staged directory. The verification boundaries are therefore split cleanly as follows:
+
+\begin{itemize}
+  \item \textbf{Standalone Round~1 verifier (\code{verify_r1.py}, SHA-256 \code{4cb1ecfa5882ab13682807857834b52fac55741460342cfd6304848d09956512}):} runs offline using only Python's standard library via
+  \begin{verbatim}
+  python3 -B verify_r1.py
+  \end{verbatim}
+  (exits~$0$ in $\approx 1.0\text{--}1.6\text{ s}$). It certifies in exact integer/\code{Fraction} arithmetic: the Peano factor $13/35$, the Round~1 lower bound $5 \cdot 10^{13}/28200607564759 > 1.77301144$ (relative to the $30$ embedded HJM fibre ceilings), the localized sixteenth-order Fourier tail $\le 0.00001793421520$ and global upper bound $K_G^{\R} < 1.779706143292$ (relative to Peng's head threshold~\eqref{eq:peng-head} and $48$ grouped fourth-derivative ceilings), and the spherical-harmonic rank bounds $K_G(118), K_G(119)$. With local checkouts of HJM (commit \code{7ab01d11acbed7dbc729486f0db0294dae082d00}) and Peng (\code{arXiv:2610.24417v1} ancillary files), \code{--published} cross-checks every embedded datum and \code{--rebuild} regenerates all upstream primitives and runs the embedded C++20 integer pair sum ($67.73\text{ s}$ for the combined head rebuild and proof; $1{,}614.74\text{ s}$ for regenerating all $768$ upstream quadrature primitives).
+  \item \textbf{Standalone Round~2 upper and obstruction replay (\code{verify_r2.py}, SHA-256 \code{0aa8cfecdc005c9f43e8aef40cff8f7e29d0991c28475a4362a3e192700d5292}):} embeds the full rational witness and runs without any upstream archive via
+  \begin{verbatim}
+  python3 -B verify_r2.py --upper-only
+  \end{verbatim}
+  (requires Python~$\ge 3.12$ and \code{python-flint}; declares PEP~723 dependencies). This regenerates from scratch the independent four-channel radial upper bound $K_G^{\R} \le 1.781081905488803$ and both dimension-uniform graded Gaussian game obstructions.
+  \item \textbf{Full Round~2 lower replay (\code{python3 -B verify_r2.py}):} additionally requires HJM's frozen fibre data and sign-graph inputs from commit \code{7ab01d11acbed7dbc729486f0db0294dae082d00} (together with a C++17 compiler, \code{python-flint}, and NumPy). On the recorded local run against the pinned archive, the full check exited~$0$ in $571.841\text{ s}$ (rebuilding all $22$ fibres in $384$-bit Arb arithmetic, checking all $100$ replaced rectangle leaves and $1$ binary refinement, all matrix $LDL^T$ inequalities, and all $607$ scalar subpanels) and \code{--quick} exited~$0$ in $64.390\text{ s}$. Negative controls (a false preprocessing budget and an incompatible degree-$3$ coefficient) were rejected.
+\end{itemize}
+
+\section{Status, Limitations, and Provenance}
+
+\paragraph{Status.} All claims in Theorem~\ref{thm:main} were verified locally using exact rational arithmetic (\code{verify_r1.py}), 384-bit outward Arb arithmetic and checked C++17 integer graph arithmetic (\code{verify_r2.py}), and full local regeneration of the upstream HJM and Peng primitives. No Lean~4 formalization exists for this track, and the work has not yet undergone independent peer review.
+
+\paragraph{Limitations.} A gap of $0.006495$ remains between $1.77321150$ and $1.77970614$, and our target thresholds $1.774$ and $1.77960$ remain open. The certified obstructions show that reaching $1.774$ requires a qualitatively different Hermite game (moving beyond the perturbed degree-$21$ operator), while reaching $1.7795$ requires certifying a new rounding scheme beyond Ren's five-variable map. Full end-to-end replay of the Round~2 lower bound depends on fetching HJM's pinned upstream repository alongside the staged scripts.
+
+\paragraph{Provenance.} The mathematical refinements, search experiments, rational/Arb/C++ verifiers, and witness tables were produced with AI coding agents operated by Ali Uyar (December 2026). The lower-bound framework builds directly on Heilman, Jones, and Malavolta~\cite{HJM26}, and the strongest upper bound builds on the five-variable rounding map of Ren~\cite{Ren26} and its certified Fourier framework due to Peng~\cite{Pen26}, while the radial upper bound is an independent four-channel Laguerre construction.
+
+\begin{thebibliography}{9}
+\bibitem{BMMN13} M.~Braverman, K.~Makarychev, Y.~Makarychev, and A.~Naor, \emph{The Grothendieck constant is strictly smaller than Krivine's bound}, Forum Math.\ Pi \textbf{1} (2013), e4, \href{https://arxiv.org/abs/1103.6161}{arXiv:1103.6161}.
+\bibitem{Gro53} A.~Grothendieck, \emph{R\'esum\'e de la th\'eorie m\'etrique des produits tensoriels topologiques}, Bol.\ Soc.\ Mat.\ S\~ao Paulo \textbf{8} (1953), 1--79.
+\bibitem{HJM26} S.~Heilman, C.~Jones, and G.~Malavolta, \emph{Primal/dual method for the Grothendieck constant}, preprint, November 2026, \href{https://arxiv.org/abs/2610.10477}{arXiv:2610.10477v2}.
+\bibitem{Kri79} J.-L.~Krivine, \emph{Constantes de Grothendieck et fonctions de type positif sur les sph\`eres}, Adv.\ Math.\ \textbf{31} (1979), 16--30.
+\bibitem{Pen26} B.~Peng, \emph{Certified Fourier rounding for the real Grothendieck inequality}, preprint, October 2026, \href{https://arxiv.org/abs/2610.24417}{arXiv:2610.24417v1}.
+\bibitem{Ren26} J.~Ren, \emph{A real Grothendieck upper bound from a five-variable sign function}, note and code, September 2026, commit \code{af699052}.
+\bibitem{SY26} Z.~Song and S.~Yue, \emph{Improved bounds for the Grothendieck constant}, preprint, September 2026, SSRN~7469740.
+\end{thebibliography}
+
+\end{document}

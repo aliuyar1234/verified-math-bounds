@@ -1,0 +1,355 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{microtype}
+\usepackage{xcolor}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\urlstyle{tt}
+\def\UrlBreaks{\do\.\do\_\do\/\do\-\do\,\do\ }
+\emergencystretch=1.5em
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\E}{\mathbb{E}}
+
+\title{\textbf{An Exact Rational Lower Bound of $0.380635951724713$ for Erd\H{o}s's Minimum Overlap Problem}}
+\author{Ali Uyar\\
+\small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In its continuous formulation, Erd\H{o}s's minimum overlap problem asks for the infimum $\mu = \inf_f \sup_{x \in \R} \int_{-\infty}^{\infty} f(t)g(t+x)\,dt$ over all measurable functions $f : [0, 2] \to [0, 1]$ with $\int_0^2 f(t)\,dt = 1$, where $g = 1 - f$ on $[0, 2]$ and both functions vanish outside $[0, 2]$. Building on the $19$-interval random-offset semidefinite certificate of Samar~\cite{Sam26} (replayed exact floor $0.380635941855416365\ldots$) and the Bessel random-offset framework of Sonny~\cite{Son26} and Flash631~\cite{Fla26}, I prove by an exact rational and integer certificate that
+\[
+  \mu \;\ge\; \frac{380{,}635{,}951{,}724{,}713}{10^{15}} \;=\; 0.380635951724713.
+\]
+This improves Samar's replayed floor by $9.869 \times 10^{-9}$, improves White's published lower bound $0.379005$~\cite{Whi22} by $0.001630951724713$, and closes $88.129587\%$ of the interval between White's lower bound and the public upper comparator $0.3808556290331312$~\cite{Upp26}.
+
+The strengthening acts entirely on the binding central asymmetry interval $h \in [0, 0.000375]$ ($n = 500$) while replaying all $19$ source matrices from scratch in exact integer arithmetic. It combines three exact ingredients: (i) a sharp moving-grid variance bound $\operatorname{Var} H \le (1 - q)^2/(3n^2)$ proved via an occupation-measure estimate for periodic slope-bounded primitives, (ii) a positive spectral margin $\gamma = 7 \times 10^{-13}$ extracted directly from the spin block of the pinned $500$-cell matrix via exact integer Cholesky factorization and strict Gershgorin diagonal dominance, and (iii) multi-scale exact lag inequalities on a $24\times$ refined grid evaluated across $70$ contiguous rational central-lag branches. All matrix factorizations, dyadic JSON decodings, interval endpoint comparisons, and $70$ contradiction margins (smallest margin exceeding $6.8359 \times 10^{-16}$) are verified by a standard-library Python checker with zero floating-point tolerances and no numerical optimizer in the trusted path. I also report exact certified ablations from joint small-grid SDP experiments ($40$--$700$ cells), which clarify why the tested joint relaxations do not reach $0.380650$. There is no Lean~4 formalization in this track.
+\end{abstract}
+
+\section{Introduction}
+
+Let $f : [0, 2] \to [0, 1]$ be a measurable function satisfying $\int_0^2 f(t)\,dt = 1$, set $g = 1 - f$ on $[0, 2]$, and extend both $f$ and $g$ by zero outside $[0, 2]$. Define the overlap correlation
+\[
+  C(x) \;=\; \int_{-\infty}^{\infty} f(t)g(t+x)\,dt, \qquad
+  \Omega(f) \;=\; \sup_{x \in \R} C(x),
+\]
+and the minimum overlap constant $\mu = \inf_f \Omega(f)$, where the infimum runs over all admissible measurable profiles $f$. Writing the balanced spin function $a = f - g \in [-1, 1]$ on $[0, 2]$ (so $\int_0^2 a(t)\,dt = 0$) and its first moment
+\[
+  h \;=\; -\int_0^2 (t - 1)a(t)\,dt \;=\; \int_{-\infty}^{\infty} x C(x)\,dx,
+\]
+one has $|h| \le 1$, and reflecting $f(t) \mapsto f(2 - t)$ negates $h$ while leaving $\Omega(f)$ invariant. Hence certifying a uniform lower bound over $h \in [0, 1]$ suffices.
+
+In 2022, White~\cite{Whi22} proved $\mu \ge 0.379005$ using Fourier analysis and second-order cone programming. Subsequent public lower bounds include Kim and Pilanci ($0.37912$)~\cite{KP26}, Eriksson's continuous Fourier certificates ($0.3805$)~\cite{Eri26}, Sonny's Bessel random-offset semidefinite framework~\cite{Son26}, Flash631's local-lag disagreement and diagonal-slack recovery~\cite{Fla26}, and J.~P.~Samar's December~2026 v2.13.0 $19$-leaf certificate~\cite{Sam26} with exact replayed $25$-place lower floor $0.3806359418554163650082545$. On the upper-bound side, Haugland~\cite{Hau16} constructed a step profile with peak $0.38092685343308697\ldots$, and a separate public submission~\cite{Upp26} records the upper comparator $0.3808556290331312$.
+
+\begin{theorem}
+\label{thm:main}
+For every measurable function $f : [0, 2] \to [0, 1]$ with $\int_0^2 f(t)\,dt = 1$,
+\[
+  \Omega(f) \;\ge\; \frac{380{,}635{,}951{,}724{,}713}{10^{15}} \;=\; 0.380635951724713.
+\]
+Hence $\mu \ge 0.380635951724713$.
+\end{theorem}
+
+Table~\ref{tab:comparison} places Theorem~\ref{thm:main} alongside prior bounds and the Round~1 milestones archived in this repository (including a standalone continuous Fourier proof of $0.380600$ verified with FLINT/Arb in \code{REPORT\_R1.md}).
+
+\begin{table}[h]
+\centering
+\footnotesize
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Source / milestone & Value & Difference vs.\ Theorem~\ref{thm:main} \\
+\midrule
+White~\cite{Whi22} (lower bound) & $0.379005$ & $+0.001630951724713$ \\
+Kim--Pilanci~\cite{KP26} (lower bound) & $0.37912$ & $+0.001515951724713$ \\
+Eriksson~\cite{Eri26} (lower bound) & $0.3805$ & $+0.000135951724713$ \\
+This project, R1 standalone Fourier (\code{REPORT\_R1.md}) & $0.380600$ & $+0.000035951724713$ \\
+Samar~\cite{Sam26} (replayed $25$-place floor) & $0.380635941855416365\ldots$ & $+9.869297 \times 10^{-9}$ \\
+This project, R1 random-offset (\code{r1\_record.py}) & $0.380635951008454$ & $+7.16259 \times 10^{-10}$ \\
+This project, R2 fine-grid without spectral margin & $0.380635951386048$ & $+3.38665 \times 10^{-10}$ \\
+\textbf{This paper, R2 (Theorem~\ref{thm:main})} & $\mathbf{0.380635951724713}$ & $\mathbf{0}$ \\
+Upper comparator~\cite{Upp26} & $0.3808556290331312$ & $-0.0002196773084182$ \\
+Haugland~\cite{Hau16} (upper bound) & $0.38092685343308697\ldots$ & $-0.0002909017083740$ \\
+\bottomrule
+\end{tabular}
+\caption{Lower and upper bounds for Erd\H{o}s's minimum overlap constant $\mu$. Theorem~\ref{thm:main} closes $88.129587\%$ of the gap from White's $0.379005$ to the upper comparator $0.3808556290331312$ (or $88.130970\%$ using the truncated $0.3808556$).}
+\label{tab:comparison}
+\end{table}
+
+\paragraph{Verification boundary.}
+This track contains no Lean~4 formalization. The main verifier \code{r2\_verify.py} runs using only Python's standard library, checks SHA-256 digests of the uncompressed upstream certificate and both upstream checkers before reading them, decodes legacy JSON decimals into exact dyadic rationals using integer round-to-nearest ties-to-even, replays all $19$ semidefinite matrices (including the strengthened spin-shifted matrix on leaf~$0$) via integer Cholesky factorization and strict Gershgorin diagonal dominance, and certifies all $70$ central-lag branches in exact rational arithmetic. The analytical derivations connecting the continuous overlap integral to the discrete random-offset matrix inequality, the moving-grid variance bound, and the multi-scale lag inequalities are presented as written proofs below (and checked numerically across $105$ exact step-function profiles in \code{r2\_stress.py}).
+
+\section{Random-Offset Source Inequality and Spectral Margin Extraction}
+\label{sec:source}
+
+Fix a grid size $n \in \Z_{\ge 1}$ and cell width $\Delta = 2/n$. Define the triangular tent kernel $T_d(x) = (1 - |x|/d)_+ / d$, the smoothed overlap lags $S_j = (T_\Delta * C)(j\Delta)$, and the central smoothed lag $s = S_0$. For a uniform random phase $u \sim \operatorname{Unif}[0, 1]$ and cell indices $i = 0, \dots, n$, set
+\[
+  Z_i(u) \;=\; \Delta^{-1} \int_{[(i-u)\Delta,\,(i+1-u)\Delta] \cap [0,2]} a(t)\,dt,
+\]
+and let $c_i(u)$ be the length of $[(i-u)\Delta, (i+1-u)\Delta] \cap [0, 2]$ in units of $\Delta$. Then $c_0 = 1 - u$, $c_n = u$, $c_i = 1$ for $1 \le i \le n - 1$, $|Z_i| \le c_i$, and $\sum_{i=0}^n Z_i = 0$. Since the probability that two points at separation $x$ fall in cells indexed $j$ apart is $T_\Delta(x - j\Delta)\Delta$, integrating the cell mass products $(c_i + Z_i)(c_{i+j} - Z_{i+j})/4$ over $u$ yields the exact identities
+\begin{equation}
+\label{eq:cell-identities}
+  S_j \;=\; \frac{1}{2n}\,\E \sum_{i} (c_i + Z_i)(c_{i+j} - Z_{i+j}),
+  \qquad
+  \E \sum_{i=0}^n Z_i^2 \;=\; n - \frac{1}{3} - 2ns,
+\end{equation}
+with out-of-range indices understood as zero.
+
+On each interval leaf of the pinned certificate~\cite{Sam26}, the source supplies signed lag weights $\mu_j$, nonnegative diagonal weights $\lambda_i \ge 0$, a variance multiplier $\alpha \ge 0$, and a symmetric matrix $M$ acting on $v = (1, u - 1/2, Z_0, \dots, Z_n)^\top$. Setting $I_{\pm n} = 1/2$, $I_j = 1$ for $|j| < n$, $N = \sum_j I_j (\mu_j)_+$, and $\Phi = \sum_j \mu_j S_j$, let $L$ be the smaller exact endpoint bound before Samar's v4 scalar correction. Define
+\[
+  H(u) \;=\; \sum_{i=0}^n \frac{-2(2i + 1 - n)}{n^2}\,Z_i(u),
+  \qquad
+  Q(u) \;=\; (Z_0 + Z_n)^2 + \sum_{i=1}^{n-1} Z_i^2,
+  \qquad
+  G \;=\; V - \operatorname{Var} H - b\,\E Q,
+\]
+where $\E H = h$ and the source chooses rational constants $V \ge 4/(\pi^2 n^2)$ and $0 \le b \le 4/(\pi^2 n^3)$ satisfying the Bessel inequality $G \ge 0$. Expanding the cell products in~\eqref{eq:cell-identities} and restoring the exact quadratic, variance, and diagonal deficits discarded by the endpoint evaluation (while dropping nonnegative slacks from the odd signed clique, boundary, and RLT cuts, and using concavity of the endpoint quadratic in $h$~\cite{Sam26,Fla26}) gives the signed master inequality:
+\begin{equation}
+\label{eq:master}
+  4\Phi \;\ge\; 4NL + \E[v^\top M v] + \alpha G + \sum_{i=0}^n \lambda_i\,\E(c_i^2 - Z_i^2).
+\end{equation}
+
+\begin{proposition}[Spin-block spectral margin on leaf~$0$; checked by \code{r2\_verify.py}]
+\label{prop:spectral}
+On leaf~$0$ ($h \in [0, 3/8000]$, $n = 500$), with $\gamma = 7 / 10^{13}$, the symmetric $(n+3) \times (n+3)$ matrix $M$ satisfies
+\[
+  M - 4\gamma\,\operatorname{diag}(0, 0, 1, \dots, 1) \;\succ\; 0.
+\]
+Consequently, $\E[v^\top M v] \ge 4\gamma\,\E\sum_{i=0}^n Z_i^2 = 4\gamma(n - \tfrac{1}{3} - 2ns)$.
+\end{proposition}
+
+\begin{proof}
+For every scaled integer matrix $A$ at positive integer denominator $d$, \code{r2\_algebra.py} computes an integer lower-triangular factor $B$ at scale $K = 2^{80}$ using exact floor division and integer square roots, verifies symmetry of $A$, and checks strict diagonal dominance in every row of the exact integer residual $R = K^2 A - d B B^\top$:
+\[
+  R_{ii} \;>\; \sum_{j \ne i} |R_{ij}| \qquad \text{for all } i.
+\]
+By Gershgorin's circle theorem, $R \succ 0$, and $d B B^\top \succeq 0$, whence $A \succ 0$ independently of how $B$ was constructed. Applying this test to $M - 4\gamma\,\operatorname{diag}(0, 0, 1, \dots, 1)$ on leaf~$0$ (and to $M$ on leaves $1$--$18$) succeeds in exact integer arithmetic. Taking expectations and substituting the second identity of~\eqref{eq:cell-identities} gives the trace credit $4\gamma(n - 1/3 - 2ns)$.
+\end{proof}
+
+\section{Sharp Moving-Grid Variance Bound}
+\label{sec:variance}
+
+Set $q = \E Q / n$ and $z = 1 - q$. Since $|2\E(Z_0 Z_n)| \le 2\E[(1-u)u] = 1/3$, subtracting $2\E(Z_0 Z_n)$ from the second identity in~\eqref{eq:cell-identities} yields $nz = 2ns + 1/3 - 2\E(Z_0 Z_n)$, and hence
+\begin{equation}
+\label{eq:z-strip}
+  2s \;\le\; z \;\le\; 2s + \frac{2}{3n}.
+\end{equation}
+
+\begin{lemma}[Variance of slope-bounded periodic primitives]
+\label{lem:periodic-var}
+Let $F : \R/\Z \to \R$ be an absolutely continuous $1$-periodic function satisfying $-a \le F'(t) \le b$ almost everywhere for constants $a, b > 0$, and put $r = ab/(a+b)$. Then $\operatorname{Var}(F) \le r^2 / 12$. If $a = 0$ or $b = 0$, then $F$ is constant and $\operatorname{Var}(F) = 0$.
+\end{lemma}
+
+\begin{proof}
+Let $m = \min F$, $M = \max F$, and $R = M - m$. Traversing from a minimizer to a maximizer requires time at least $R/b$, and returning requires time at least $R/a$, so $R(1/a + 1/b) \le 1$, i.e., $R \le r$. For any continuous $\psi \ge 0$ on $[m, M]$, applying the change of variables along both monotone traversals gives
+\[
+  \int_0^1 \psi(F(t))\,dt \;\ge\; \left(\frac{1}{a} + \frac{1}{b}\right) \int_m^M \psi(v)\,dv \;=\; \frac{1}{r} \int_m^M \psi(v)\,dv.
+\]
+Choosing $\psi(v) = (v - m)(M - v) = R^2/4 - (v - \tfrac{m+M}{2})^2$, we bound the variance by the mean squared deviation from the midrange $(m+M)/2$:
+\[
+  \operatorname{Var}(F)
+  \;\le\; \frac{R^2}{4} - \int_0^1 \psi(F(t))\,dt
+  \;\le\; \frac{R^2}{4} - \frac{1}{r} \int_m^M (v - m)(M - v)\,dv
+  \;=\; \frac{R^2}{4} - \frac{R^3}{6r}
+  \;\le\; \frac{r^2}{12},
+\]
+since $R \mapsto R^2/4 - R^3/(6r)$ is increasing on $[0, r]$. The degenerate case $a = 0$ or $b = 0$ forces $F$ to be monotone and $1$-periodic, hence constant.
+\end{proof}
+
+\begin{proposition}[Sharp moving-grid variance bound]
+\label{prop:var}
+For every balanced measurable spin $a : [0, 2] \to [-1, 1]$ and every $n \ge 1$,
+\[
+  \operatorname{Var}(H) \;\le\; \frac{(1 - q)^2}{3n^2} \;=\; \frac{z^2}{3n^2}.
+\]
+Consequently, combining with the source Bessel inequality $G \ge 0$,
+\begin{equation}
+\label{eq:G-lower}
+  G \;\ge\; \max\!\left\{0,\; V - bn + bnz - \frac{z^2}{3n^2}\right\}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Rescale $[0, 2]$ to $[0, n]$ in units of $\Delta$ and extend $a$ periodically with period $n$ for this argument. Fix an arbitrary grid phase $u \in [0, 1]$, and for $0 \le i < n$ define $X_i(v) = a(i - u + v)$ on $[0, 1]$ with wrapped bin mean $B_i = \int_0^1 X_i(v)\,dv$. Then $\sum_{i=0}^{n-1} B_i = 0$ and $\sum_{i=0}^{n-1} B_i^2 = Q(u)$. Let $F_i$ be the mean-zero $1$-periodic primitive of $X_i - B_i$. Its derivative satisfies $-1 - B_i \le F_i'(v) \le 1 - B_i$ almost everywhere, so $r_i = (1 - B_i^2)/2$, and Lemma~\ref{lem:periodic-var} gives $\|F_i\|_{L^2[0,1]} \le (1 - B_i^2)/\sqrt{48}$.
+
+Differentiating the moving cell integrals of $H(u)$ almost everywhere telescopes to
+\[
+  H'(u) \;=\; -\frac{4}{n^2} \sum_{i=1}^n a(i - u).
+\]
+Because $\sum_{i=0}^{n-1} B_i = 0$, the centered random variable $H - \E H$ agrees, up to a common phase shift and reflection, with $(4/n^2)\sum_{i=0}^{n-1} F_i$. Applying the triangle inequality in $L^2[0, 1]$ yields, for every phase $u \in [0, 1]$,
+\[
+  \sqrt{\operatorname{Var}(H)}
+  \;\le\; \frac{4}{n^2} \sum_{i=0}^{n-1} \frac{1 - B_i^2}{\sqrt{48}}
+  \;=\; \frac{1 - Q(u)/n}{\sqrt{3}\,n}.
+\]
+Averaging over $u \in [0, 1]$ and squaring gives $\operatorname{Var}(H) \le (1 - q)^2/(3n^2)$. The constant $1/3$ is attained when every cell repeats the same balanced two-step pattern. Substituting $\E Q = n(1 - z)$ into $G = V - \operatorname{Var}(H) - b\,\E Q$ yields~\eqref{eq:G-lower}.
+\end{proof}
+
+\section{Multi-Scale Lag Inequalities and the 70-Branch Contradiction}
+\label{sec:lags}
+
+Write $D(x) = (C(x) + C(-x))/2$ for the symmetrized overlap correlation and $E_j^d = (T_d * D)(jd)$ for its triangularly smoothed values on a grid of step $d > 0$.
+
+\begin{lemma}[Exact multi-scale lag relations]
+\label{lem:lags}
+For every admissible profile $f$, every step $d > 0$, and all integers $j, k \ge 1$, $m \ge 2$, and $L_f \ge 1$:
+\begin{enumerate}
+  \item \emph{(Pointwise subadditivity)} $D(x + y) \le D(x) + D(y)$ for all $x, y \ge 0$.
+  \item \emph{(Same-grid subadditivity)} $E_{j+k}^d \le E_j^d + E_k^d$.
+  \item \emph{(Cross-scale dilation)} $E_j^{md} \le m E_j^d$.
+  \item \emph{(Zero-lag linear bound)} $E_j^d \le 3j E_0^d$.
+  \item \emph{(Exact triangular refinement)} Setting $d = \Delta / L_f$,
+  \[
+    E_j^\Delta \;=\; \sum_{r = 1 - L_f}^{L_f - 1} \frac{L_f - |r|}{L_f^2}\, E_{|j L_f + r|}^d.
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) For $x, y \ge 0$ and any $t$ lying in the common intersection of the three shifted supports, sample three independent Bernoulli variables with parameters $f(t), f(t+x), f(t+x+y)$; if the outer two disagree, at least one adjacent pair disagrees. Integrating over $t$ and enlarging the domains on the right gives $D(x+y) \le D(x) + D(y)$ (and nonnegativity covers the disjoint-support case).
+
+(2) Taking independent $U, V, W \sim \operatorname{Unif}[0, d]$, the displacements $jd + U - W$ and $kd + W - V$ are nonnegative and sum to $(j+k)d + U - V$. Taking expectations of (1) gives $E_{j+k}^d \le E_j^d + E_k^d$.
+
+(3) Applying (1) $(m - 1)$ times to $m(jd + U - V)$ and taking expectations gives $E_j^{md} \le m E_j^d$.
+
+(4) Decompose $(j - 1)d + U + V$ into $j - 1$ intervals of length $d$ (each split at two independent uniform points into three spacings of marginal density $2T_d$ on $[0, d]$) together with $U + V = 2\min(U, V) + |U - V|$ (three terms each having marginal density $2T_d$ on $[0, d]$). Each of the $3j$ nonnegative terms has expectation $E_0^d$, so (1) yields $E_j^d \le 3j E_0^d$~\cite{Fla26}.
+
+(5) Splitting two independent $\operatorname{Unif}[0, \Delta]$ variables into their uniform fine-bin indices in $\{0, \dots, L_f - 1\}$ and independent uniform positions within each fine bin of width $d = \Delta / L_f$ produces bin-index difference $r$ with exact probability $(L_f - |r|)/L_f^2$; evenness of $D$ yields $|j L_f + r|$.
+\end{proof}
+
+\subsection{The exact rational contradiction on leaf~0}
+Suppose for contradiction that $\Omega(f) \le t$, where $t = 380{,}635{,}951{,}724{,}713 / 10^{15}$. On leaf~$0$ ($h \in [0, 3/8000]$, $n = 500$), fix the source diagonal threshold $\theta \ge 0$ and put $P_\theta = \sum_{i=0}^n (\theta - \lambda_i)_+ \E c_i^2$, so that $\sum_i \lambda_i \E(c_i^2 - Z_i^2) \ge 2n\theta s - P_\theta$. Set refinement factor $L_f = 24$, $d = \Delta / 24$, and normalized fine lags $x_p = E_p^d / t \in [0, 1]$ (since $0 \le D \le \Omega \le t$). By Lemma~\ref{lem:lags}(5), $s/t = E_0^\Delta / t$ is an exact positive rational linear combination of $x_0, \dots, x_{23}$.
+
+In $\Phi = \sum_j \mu_j S_j$, retain the first $18$ coarse lag pairs $\pm j$ ($1 \le j \le 18$): for each retained pair keep the common positive coefficient $\min(\mu_j, \mu_{-j})_+$ (or the larger of the two negative coefficients when both are negative), bounding every residual positive coefficient by its cap $t$ and every residual negative contribution by $0$; bound all unretained pairs by their individual caps. Combined with central coefficient $\mu_0 - n\theta/2$, this bounds $\Phi / t$ above by an explicit constant cap term plus a rational linear form $\sum_p c_p x_p$.
+
+Partition $s/t \in [0, 1]$ into $70$ contiguous exact rational intervals $[l_k, r_k]$. On each branch $l \le s/t \le r$:
+\begin{enumerate}
+  \item Add nonnegative rational witness multipliers (supplied in \code{r2\_certificate.json.gz}) of the valid inequalities $r - s/t \ge 0$, $s/t - l \ge 0$, and the three lag families of Lemma~\ref{lem:lags}(2)--(4) to $\sum_p c_p x_p$, obtaining a reduced linear form $\sum_p v_p x_p$ bounded above on $[0, 1]^m$ by $\sum_p (v_p)_+$. Adding the constant cap and interval terms gives an explicit upper coefficient $D_*$ with $\Phi - \frac{n\theta}{2} s \le t D_*$.
+  \item By concavity of $z \mapsto V - bn + bnz - z^2/(3n^2)$ and~\eqref{eq:z-strip}, the lower bound $G_* \ge 0$ obtained by evaluating~\eqref{eq:G-lower} at the two extreme endpoints $z = 2lt$ and $z = 2rt + 2/(3n)$ satisfies $G \ge G_*$.
+  \item Substituting Proposition~\ref{prop:spectral} (using $s \le rt$ in the trace credit) and $G \ge G_*$ into~\eqref{eq:master} divided by $4$ requires
+  \begin{equation}
+  \label{eq:branch-contra}
+    0 \;\ge\; NL - \frac{P_\theta}{4} + \frac{\alpha G_*}{4} + \gamma\!\left(n - \frac{1}{3} - 2nrt\right) - t D_*.
+  \end{equation}
+\end{enumerate}
+
+The exact verifier \code{r2\_verify.py} confirms that all $70$ intervals share exact rational endpoints covering $[0, 1]$ without gap, and that the right-hand side of~\eqref{eq:branch-contra} is strictly positive on every branch, with minimum margin exceeding $6.835926 \times 10^{-16}$. This eliminates $h \in [0, 0.000375]$. The remaining $18$ leaves of the pinned source certificate (four interior leaves up to $h = 0.006$ and $14$ outer leaves covering $[0.006, 1]$) already satisfy $L_{\mathrm{v4}} \ge t$ in exact rational replay, completing the proof of Theorem~\ref{thm:main}.
+
+\section{Joint SDP Ablations and Obstructions Toward $0.380650$}
+\label{sec:ablations}
+
+A natural question is how much further the lower bound moves when the new variance and small-lag subadditivity inequalities are optimized \emph{jointly} inside the SDP rather than applied post hoc to a fixed $500$-cell matrix. To isolate each constraint family rigorously, I solved and certified five separate $80$-cell SDPs on the strip $|h| \le 0.0015$ (Table~\ref{tab:ablation}), together with $60$-cell first-harmonic conditional branches and pooled $64$-group parameterizations up to $n = 700$ cells. All reported floors below are verified in exact rational and integer arithmetic by \code{r2\_joint.py} (eliminating $Z_n = -\sum_{i < n} Z_i$, certifying $M + \epsilon I \succ 0$ by integer residuals, charging $\epsilon(n - 1/3)$, and using the conservative Bessel bound $4/\pi^2 \le 0.405286$ via $\pi > 3.14159$).
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}lr@{}}
+\toprule
+Constraint set in $80$-cell joint SDP ($|h| \le 0.0015$) & Exact certified floor \\
+\midrule
+Symmetric lag caps, positivity, diagonal bounds, Bessel variance & $0.380594158223981$ \\
+$+$ Small-lag subadditivity inside the SDP & $0.380620050097144$ \\
+$+$ Sharp variance secant on $z \in [0, 1]$ & $0.380620445868488$ \\
+$+$ Smoothed lag triangle rows & $0.380620445927704$ \\
+$+$ Small-lag subadditivity, sharp secant, $200$ weighted hypermetrics & $0.380621641938404$ \\
+\bottomrule
+\end{tabular}
+\caption{Exact certified $80$-cell ablation floors on $|h| \le 0.0015$ replayed by \code{python3 r2\_joint.py} from \code{r2\_ablation.json.gz}.}
+\label{tab:ablation}
+\end{table}
+
+Integrating small-lag subadditivity inside the $80$-cell SDP produces a substantial jump of $+2.589 \times 10^{-5}$ over the baseline $80$-cell relaxation, yet the resulting floor ($0.38062164$) remains below the $500$-cell bound of Theorem~\ref{thm:main}. Additional exact diagnostics documented in \code{REPORT\_R2.md} illuminate the remaining gap:
+\begin{itemize}
+  \item \textbf{First-harmonic branching ($60$ cells, \code{r2\_conditionals.json.gz}):} Partitioning the discrete first cosine moment $\E Y \in [0, 1]$ ($Y = \sum b_i Z_i$, $b_i \approx -\cos(2\pi i/n)/n$) with two RLT separation rounds certifies floors $0.382413$ on $[0, 0.35]$, $0.380642$ on $[0.35, 0.385]$, $0.380607016822318$ on the binding strip $[0.385, 0.395]$, $0.380723$ on $[0.395, 0.45]$, and $0.388306$ on $[0.45, 1]$. At $n = 120$ cells on $[0.385, 0.395]$, splitting $z$ gives exact floors $0.380629066657958$ on $z \in [0, 0.25]$ and $0.380649478093463$ on $z \in [0.25, 0.5]$, showing that the low-energy-deficit branch controls the minimum.
+  \item \textbf{Pooled high-resolution scaling ($|h| \le 0.000375$, \code{r2\_scaling.json.gz}):} Optimizing a $64$-group piecewise-linear parameterization of lag and diagonal weights yields exact certified floors $0.380629184042677$ ($n = 250$), $0.380628932384607$ ($n = 500$), and $0.380627201838536$ ($n = 700$), showing that holding the parameterization restricted does not surpass the pinned unconstrained $500$-cell matrix.
+  \item \textbf{Asymmetry freedom in the moment matrix:} Artificially deleting odd sine directions from the $80$-cell moment matrix raises the diagnostic objective to $0.38065138$ (first four sine modes) or $0.38087877$ (all odd modes), which is \emph{inadmissible} because even an exactly symmetric profile relates opposite cells at phases $u$ and $1 - u$ rather than equalizing them at the same phase $u$. Additional tested valid cut families---subcell enumeration (\code{r2\_subcell.py}), local variation bounds, spectral energy rows, and transferred odd-prefix asymmetry rows (\code{r2\_odd.py})---did not bridge the remaining $1.40 \times 10^{-5}$ gap to $0.380650$.
+\end{itemize}
+
+\section{Reproducibility, SHA-256 Pins, and Stress Checks}
+\label{sec:verify}
+
+The main theorem is verified offline using only Python's standard library:
+\begin{center}
+\code{python3 -B r2\_verify.py}
+\end{center}
+Re-executed inside the staged directory \code{124-erdos-minimum-overlap/}, \code{r2\_verify.py} completed in $32.85\text{ s}$ (exit~$0$), confirming all three upstream SHA-256 pins, all $19$ exact integer matrix proofs (including the $\gamma = 7/10^{13}$ spin-shifted leaf-$0$ matrix), the exact contiguous cover of $h \in [0, 1]$, all $70$ central-lag pieces, minimum contradiction margin $\ge 6.835926 \times 10^{-16}$, and the certified bound $380{,}635{,}951{,}724{,}713 / 10^{15}$. Table~\ref{tab:sha} records the SHA-256 digests of the main certificate, verifier, and pinned upstream inputs.
+
+\begin{table}[h]
+\centering
+\footnotesize
+\begin{tabular}{@{}ll@{}}
+\toprule
+File & SHA-256 digest \\
+\midrule
+\code{r2\_certificate.json.gz} ($155{,}605$ B) & {\scriptsize\code{ace99792966226517bfe09c2cfbb7c85bd14be0394b36be6c6d8f15857c98c70}} \\
+\code{r2\_verify.py} & {\scriptsize\code{6ad62eeb0502d695164bd0a13c43ad23a4c61d9bc24fb61a8651c7d1e3165719}} \\
+\code{r1\_source/cert\_global\_pure\_h\_v4.json} & {\scriptsize\code{b76420db6fd15f0bc1438e33031f2783c8d3205499fb5f9971841c44caa0c30c}} \\
+\code{r1\_source/verify\_lower\_pure\_h\_v3.py} & {\scriptsize\code{9b2a6bd6463002530dfa675628f3bfe996a83dc9bdc6e1a7b09abe919ed1660c}} \\
+\code{r1\_source/verify\_lower\_pure\_h\_v4.py} & {\scriptsize\code{3bd0839153022b12e1fdb754b5f17c1edf9351814868770a01f272b27a0e1666}} \\
+\bottomrule
+\end{tabular}
+\caption{SHA-256 digests pinned in \code{124-erdos-minimum-overlap/} (the upstream JSON hash is computed on the uncompressed payload). A separate builder run (\code{r2\_solve.py}) reproduced \code{r2\_certificate.json.gz} byte-for-byte.}
+\label{tab:sha}
+\end{table}
+
+The stress suite \code{r2\_stress.py} checks $105$ balanced exact step functions (including Haugland's profile, asymmetric perturbations, indicators, alternating binary profiles, random balanced profiles, and the constant profile) by exact piecewise-quadratic integration, verifies all $5{,}626$ distinct lag rows of the winning certificate across all $105$ profiles ($590{,}730$ row/profile checks), checks all multi-scale lag and variance identities, and verifies $7$ negative rejection controls (including $+1$ ulp in the last decimal, $0.380650$, a gap in the central cover, a negative multiplier, invalid cuts, and an indefinite matrix). The supplemental exact joint replays \code{python3 r2\_joint.py}, \code{python3 r2\_joint.py --file r2\_conditionals.json.gz}, and \code{python3 r2\_joint.py --file r2\_scaling.json.gz} independently verify the ablation, harmonic, and scaling floors in Section~\ref{sec:ablations}.
+
+\section{Status, Limitations and Provenance}
+\label{sec:status}
+
+\paragraph{Status.}
+Theorem~\ref{thm:main}, the $19$ exact integer matrix proofs, the $70$-piece exact rational cover of the binding leaf, the stress suite, and all supplemental joint-SDP replay witnesses were verified locally using standard-library Python. The work has not been formalized in Lean~4 and has not yet undergone independent peer review.
+
+\paragraph{Limitations.}
+The improvement over Samar's replayed floor is modest ($+9.869 \times 10^{-9}$) because the main theorem holds the pinned $500$-cell SDP matrix fixed and strengthens only its spin-block margin, variance bound, and central-lag coupling. Reaching $0.380650$ or narrowing the remaining $2.197 \times 10^{-4}$ gap to the upper comparator $0.38085563$ remains open and likely requires solving larger joint SDPs with richer valid moment or hypermetric cuts.
+
+\paragraph{Provenance.}
+The pinned upstream $19$-leaf certificate and checkers in \code{r1\_source/} are included verbatim under their original MIT / CC~BY~4.0 licenses (see \code{r1\_source/NOTICE.md}), with mathematical attribution to J.~P.~Samar~\cite{Sam26}, Sonny~\cite{Son26}, and Flash631~\cite{Fla26}. The moving-grid variance proof, exact spin-block spectral extraction, $24\times$ multi-scale lag refinement, exact integer/rational verifiers, stress suite, and joint SDP ablation experiments were produced in December~2026 with AI coding agents operated by Ali Uyar.
+
+\begin{thebibliography}{9}
+\bibitem{Eri26}
+Eriksson, continuous noninteger Fourier certificates for Erd\H{o}s's minimum overlap problem ($0.3805$), \url{https://github.com/lluiseriksson/erdos-36-minimum-overlap}.
+
+\bibitem{Fla26}
+Flash631, local-lag disagreement inequality, diagonal slack recovery, and continuum lower-bound proof, \url{https://github.com/Okidoki9903/unsolved-science/pull/3750}.
+
+\bibitem{Hau16}
+Haugland, upper-bound step profile for Erd\H{o}s's minimum overlap problem (2016), \href{https://arxiv.org/abs/1609.08000}{arXiv:1609.08000}.
+
+\bibitem{KP26}
+Kim and Pilanci, lower bound $0.37912$ for Erd\H{o}s's minimum overlap problem (2026), \href{https://arxiv.org/abs/2606.31182}{arXiv:2606.31182}.
+
+\bibitem{Sam26}
+J.~P.~Samar, v2.13.0 random-offset lower-bound certificate for Erd\H{o}s's minimum overlap problem (December 2026), \url{https://github.com/teorth/optimizationproblems/pull/526} and \url{https://github.com/jsamar/erdos-min-overlap-record/tree/82613bdc4a0e85db099864fa772aac2811fbbe6d/c1b_lower_v4_joint}.
+
+\bibitem{Son26}
+Sonny, Bessel random-offset framework for Erd\H{o}s's minimum overlap problem, \href{https://doi.org/10.5281/zenodo.24592093}{doi:10.5281/zenodo.24592093}.
+
+\bibitem{Upp26}
+Upper-bound submission ($0.3808556290331312$) to \code{teorth/optimizationproblems}, \url{https://github.com/teorth/optimizationproblems/pull/494}.
+
+\bibitem{Whi22}
+E.~P.~White, \emph{Erd\H{o}s' minimum overlap problem}, preprint (January 2022), \href{https://arxiv.org/abs/2201.05704}{arXiv:2201.05704}.
+\end{thebibliography}
+
+\end{document}

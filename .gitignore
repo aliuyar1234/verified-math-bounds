@@ -1,0 +1,36 @@
+# Build and cache artifacts
+.lake/
+.lean-cache/
+.lean-build/
+.lean-work/
+.lean-verification/
+.mathlib-packages/
+__pycache__/
+*.pyc
+*.pyo
+*.o
+*.so
+*.dylib
+*.olean
+*.ilean
+*.trace
+
+# LaTeX intermediates
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+
+# OS & editor
+.DS_Store
+*.swp
+*~
+
+# Third-party reference downloads
+refs/
+sota/
+sota_*.pdf
+ref_*.pdf

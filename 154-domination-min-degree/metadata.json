@@ -1,0 +1,43 @@
+{
+  "slug": "domination-min-degree-4-5-6",
+  "kind": "original",
+  "scope": "original",
+  "rankTier": "archive",
+  "domain": "Graph Theory",
+  "featured": true,
+  "title": "Domination Number Bounds for Graphs of Minimum Degree Four, Five, and Six: Lean-Checked Residual Potential Proofs",
+  "short": "Domination bounds for δ ≥ 4, 5, 6 (133/369, 1019/3104, 121/400)",
+  "date": "2026-12-05",
+  "metric": "γ(G)/n ≤ 1019/3104 (δ ≥ 5, vs. 1/3), 121/400 (δ ≥ 6, vs. 127/418), and 133/369 (δ ≥ 4, vs. published 4/11; above announced 16/45)",
+  "verificationBadge": "Machine-checked in Lean 4",
+  "finding": "Proves three universal domination number bounds for every finite simple graph on n vertices (including disconnected graphs and n = 0, with no additive term): γ(G) ≤ (133/369)n for δ(G) ≥ 4, γ(G) ≤ (1019/3104)n for δ(G) ≥ 5 (improving Bujtás's published 1/3), and γ(G) ≤ (121/400)n for δ(G) ≥ 6 (improving Bujtás–Henning's published 127/418). For δ ≥ 4, 133/369 beats the published 4/11 bound of Sohn and Yuan but does not improve the stronger 16/45 bound implied by Bujtás's 2022 conference announcement of (71n + 5)/200. Also constructs a 155-vertex simple graph with δ ≥ 5 showing that the two-special-blue move of Claim F in Bujtás's degree-five preprint drops its potential by 160 rather than the required 210 when both specials share an isolate. All three domination bounds and the 155-vertex counterexample are 100% machine-checked from scratch in Lean 4 with zero external hypotheses on bare SimpleGraph n.",
+  "contribution": "Establishes zero-hypothesis Lean-checked universal domination bounds of 1019/3104 for δ ≥ 5 (improving 1/3) and 121/400 for δ ≥ 6 (improving 127/418), plus 133/369 for δ ≥ 4 and a 155-vertex Claim F counterexample.",
+  "abstract": "Let γ(G) denote the domination number of a finite simple graph G on n vertices with minimum degree δ(G). Extending the residual potential framework of Bujtás, I prove three universal upper bounds holding for every finite simple graph of the stated minimum degree, including disconnected graphs and the empty graph, with no additive term and no restriction on order: γ(G) ≤ (133/369)n for δ(G) ≥ 4, γ(G) ≤ (1019/3104)n for δ(G) ≥ 5, and γ(G) ≤ (121/400)n for δ(G) ≥ 6. The δ ≥ 5 bound 1019/3104 ≈ 0.328286 improves Bujtás's published 1/3 bound (and lies below 33/100), and the δ ≥ 6 bound 121/400 = 0.3025 improves Bujtás and Henning's published 127/418 ≈ 0.303828 bound (while leaving 3/10 open). For δ ≥ 4, the bound 133/369 ≈ 0.360434 improves the published 4/11 bound of Sohn and Yuan, though it does not improve the stronger 16/45 universal bound implied by Bujtás's 2022 conference announcement of (71n + 5)/200 for connected graphs, nor the 71/200 bound for 4-regular graphs cited by Henning and Yeo.\n\nThe main structural ingredients are a two-vertex white move at distance three in triangle-free regular white components, a self-contained treatment of regular white components of diameter at most two via a greedy neighbourhood recurrence and four exceptional orders, and a finite randomized completion at isolated white vertices that covers white edges via exact inclusion–exclusion over all 873 admissible endpoint profiles, handling shared isolates without relying on Claims F and L of Bujtás's degree-five preprint. Indeed, I construct and formally check a 155-vertex simple graph with δ ≥ 5 in which the two-special-blue move of Claim F drops the preprint's potential by 160 rather than the required 210. All three domination theorems and the 155-vertex counterexample are machine-checked from scratch in Lean 4.34.0 (core library only, 38 files, 4,653 lines) with zero external hypotheses on bare SimpleGraph n, standard axioms {propext, Classical.choice, Quot.sound}, and an independent silent pass of lake env leanchecker.",
+  "whyItMatters": "Determining the sharpest linear upper bound on γ(G)/n in terms of minimum degree δ is a foundational problem in domination theory, where residual potential methods must avoid subtle overlap traps such as shared isolates. Formally checking the complete reduction and randomized completion on bare finite graphs removes all case-analysis risk while pushing δ ≥ 5 below 0.3283 and δ ≥ 6 to 0.3025; reaching 3/10 for δ ≥ 6 and closing the gap to extremal constructions remain open.",
+  "setup": "Lean 4.34.0 (commit 293d5d0c, core library only, 38 .lean files, 4,653 lines): lake build (134.65 s, 39 jobs), lake env lean Verify.lean (2.19 s, 3 exact type checks and 45 axiom reports all within {propext, Classical.choice, Quot.sound}), and lake env leanchecker Domination (51.63 s, silent exit 0). Independently verified by python3 -B verify_r1.py (3.80 s, 140 move inequalities, 873 endpoint profiles, 26,005 residual tests, 4,521 terminal tests, 9,192 diameter-two instances, 3,027 order 5–7 residuals, and the 155-vertex Claim F witness).",
+  "methods": [
+    "Residual colour-potential discharging",
+    "Distance-three white-pair reduction",
+    "Diameter-two regular-component recurrence",
+    "Exact inclusion–exclusion isolate completion",
+    "Zero-hypothesis Lean 4 formalization"
+  ],
+  "leanLines": 4653,
+  "leanFiles": 38,
+  "leanChecked": true,
+  "originalTheorem": "Minimum-degree domination number bounds: Sohn–Yuan 4/11 (δ ≥ 4, 2009; Bujtás 2022 abstract implies 16/45), Bujtás 1/3 (δ ≥ 5), and Bujtás–Henning 127/418 (δ ≥ 6, 2021).",
+  "rootIds": [],
+  "prs": [],
+  "folder": "154-domination-min-degree",
+  "pdfUrl": "/papers/math/domination-min-degree-4-5-6.pdf",
+  "codeUrl": "https://github.com/aliuyar1234/verified-math-bounds/tree/main/154-domination-min-degree",
+  "tags": [
+    "domination-number",
+    "minimum-degree",
+    "discharging",
+    "graph-theory",
+    "lean4"
+  ],
+  "credits": "Builds on Bujtás's residual potential framework and the domination bounds of Sohn–Yuan, Bujtás, Bujtás–Henning, and Henning–Yeo; proofs, counterexample, verifier, and Lean 4 formalization developed with AI coding agents operated by Ali Uyar (December 2026).",
+  "statusNote": "Verified locally via zero-hypothesis Lean 4 leanchecker and exact rational Python checker; awaiting independent peer review."
+}

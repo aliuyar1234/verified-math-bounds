@@ -1,0 +1,389 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{microtype}
+\usepackage{xcolor}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\urlstyle{tt}
+\def\UrlBreaks{\do\.\do\_\do\/\do\-\do\,\do\ }
+\emergencystretch=1.5em
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Q}{\mathbb{Q}}
+
+\title{\textbf{Domination Number Bounds for Graphs of Minimum Degree Four, Five, and Six: Lean-Checked Residual Potential Proofs}}
+\author{Ali Uyar\\
+\small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $\gamma(G)$ denote the domination number of a finite simple graph $G$ on $n$ vertices with minimum degree $\delta(G)$. Extending the residual potential framework of Bujt\'as, I prove three universal upper bounds holding for every finite simple graph of the stated minimum degree, including disconnected graphs and the empty graph, with no additive term and no restriction on order:
+\[
+  \delta(G)\ge 4 \Rightarrow \gamma(G)\le\frac{133}{369}\,n, \quad
+  \delta(G)\ge 5 \Rightarrow \gamma(G)\le\frac{1019}{3104}\,n, \quad
+  \delta(G)\ge 6 \Rightarrow \gamma(G)\le\frac{121}{400}\,n.
+\]
+The $\delta \ge 5$ bound $1019/3104 \approx 0.328286$ improves Bujt\'as's published $1/3$ bound (and lies below $33/100$), and the $\delta \ge 6$ bound $121/400 = 0.3025$ improves Bujt\'as and Henning's published $127/418 \approx 0.303828$ bound (while leaving $3/10$ open). For $\delta \ge 4$, the bound $133/369 \approx 0.360434$ improves the published $4/11$ bound of Sohn and Yuan, though it does not improve the stronger $16/45$ universal bound implied by Bujt\'as's 2022 conference announcement of $(71n+5)/200$ for connected graphs, nor the $71/200$ bound for $4$-regular graphs cited by Henning and Yeo.
+
+The main structural ingredients are a two-vertex white move at distance three in triangle-free regular white components, a self-contained treatment of regular white components of diameter at most two via a greedy neighbourhood recurrence and four exceptional orders, and a finite randomized completion at isolated white vertices that covers white edges via exact inclusion--exclusion over all $873$ admissible endpoint profiles, handling shared isolates without relying on Claims~F and~L of Bujt\'as's degree-five preprint. Indeed, I construct and formally check a $155$-vertex simple graph with $\delta \ge 5$ in which the two-special-blue move of Claim~F drops the preprint's potential by $160$ rather than the required $210$. All three domination theorems and the $155$-vertex counterexample are machine-checked from scratch in Lean~4.34.0 (core library only, $38$ files, $4{,}653$ lines) with zero external hypotheses on bare \code{SimpleGraph n}, standard axioms \code{propext}, \code{Classical.choice}, \code{Quot.sound}, and an independent silent pass of \code{lake env leanchecker}.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+A subset $D \subseteq V(G)$ of vertices in a finite simple graph $G$ is a \emph{dominating set} if every vertex $v \in V(G) \setminus D$ has a neighbour in $D$, and the \emph{domination number} $\gamma(G)$ is the minimum cardinality of a dominating set. Determining the largest possible ratio $\gamma(G)/n$ for $n$-vertex graphs of minimum degree $\delta(G) \ge d$ is a classical problem in graph theory. For $d \in \{4, 5, 6\}$, the published universal upper bounds located in the literature are $4/11 \approx 0.363636$ for $\delta \ge 4$ due to Sohn and Yuan~\cite{SY09}, $1/3 \approx 0.333333$ for $\delta \ge 5$ due to Bujt\'as~\cite{Buj19}, and $127/418 \approx 0.303828$ for $\delta \ge 6$ due to Bujt\'as and Henning~\cite{BH21} (see also the 2025 comparison~\cite{BH25}).
+
+For $d = 4$, Bujt\'as announced in a 2022 conference abstract~\cite{Buj22} the bound $\gamma(G) \le (71n+5)/200$ for connected graphs of minimum degree at least four. Because $(71n+5)/200 \le 16n/45$ for every $n \ge 45$ (with equality at $n = 45$), direct integer division gives $\lfloor (71n+5)/200 \rfloor \le 16n/45$ for $5 \le n < 45$, and components of higher minimum degree satisfy the $\delta \ge 5$ bound below, that announcement implies $\gamma(G) \le 16n/45 \approx 0.355556\,n$ for the full class of graphs with $\delta \ge 4$. Moreover, Henning and Yeo~\cite{HY26} cite the zero-additive bound $71/200 = 0.355$ for $4$-regular graphs as their Theorem~4. The degree-four bound proved here does not improve either the announcement's implied full-class constant or the $4$-regular bound; its value is that the same unified proof method produces a self-contained, formally verified bound strictly below the published $4/11$ theorem without relying on unpublished arguments.
+
+\begin{theorem}[Main domination bounds; Lean-checked, zero hypotheses]
+\label{thm:main}
+Let $G$ be any finite simple graph on $n \ge 0$ vertices (not necessarily connected).
+\begin{enumerate}
+  \item (\code{domination_min_degree_4}) If $\delta(G) \ge 4$, then $369\,\gamma(G) \le 133\,n$, i.e., $\gamma(G) \le \frac{133}{369}\,n \approx 0.360434\,n$.
+  \item (\code{domination_min_degree_5}) If $\delta(G) \ge 5$, then $3104\,\gamma(G) \le 1019\,n$, i.e., $\gamma(G) \le \frac{1019}{3104}\,n \approx 0.328286\,n$.
+  \item (\code{domination_min_degree_6}) If $\delta(G) \ge 6$, then $400\,\gamma(G) \le 121\,n$, i.e., $\gamma(G) \le \frac{121}{400}\,n = 0.302500\,n$.
+\end{enumerate}
+\end{theorem}
+
+Table~\ref{tab:comparison} summarizes how Theorem~\ref{thm:main} compares with prior published and announced bounds.
+
+\begin{table}[h]
+\centering
+\footnotesize
+\begin{tabular}{@{}crrl@{}}
+\toprule
+$\delta(G) \ge d$ & Bound proved here & Decimal & Prior literature comparison \\
+\midrule
+$4$ & $133/369$ & $0.360434$ & Below published $4/11$~\cite{SY09}; above announced $16/45$~\cite{Buj22} \\
+$5$ & $1019/3104$ & $0.328286$ & Below published $1/3$~\cite{Buj19} (and below $33/100$) \\
+$6$ & $121/400$ & $0.302500$ & Below published $127/418$~\cite{BH21}; $3/10$ remains open \\
+\bottomrule
+\end{tabular}
+\caption{Comparison of Theorem~\ref{thm:main} against published and announced universal upper bounds on $\gamma(G)/n$ for $n > 0$.}
+\label{tab:comparison}
+\end{table}
+
+\paragraph{Overview of new ingredients.}
+The proof operates inside Bujt\'as's residual colour-potential framework~\cite{Buj19}, where vertices are partitioned into undominated (white), dominated with a white neighbour (blue), and dominated with no white neighbour (red), and one shows that every state with at least one white vertex admits a ``good move'' dropping the potential by at least $T$ per added dominating vertex. Three structural changes drive both the improved constants and the clean formalization:
+\begin{enumerate}
+  \item \textbf{Distance-three white pairs:} In a triangle-free $k$-regular white component of diameter at least three, selecting the two endpoints of a shortest $3$-path earns an additional blue-weight decrement on the middle vertices beyond twice the single-vertex bound (Section~\ref{sec:high-degree}).
+  \item \textbf{Diameter-at-most-two regular white components:} Remaining triangle-free $k$-regular white components have order $2k \le m \le k^2 + 1$ with $km$ even; a monotone greedy-cover recurrence combined with four explicit structural exceptions ($(k,m) \in \{(3,8), (4,9), (4,11), (4,12)\}$) closes every order without graph enumeration (Section~\ref{sec:regular}).
+  \item \textbf{Exact joint isolate completion and replacement of Claim~F:} At the terminal state (white components are $P_1, P_2$, and cycles), each white isolate chooses uniformly among $d$ marked blue neighbours. A white edge $P_2$ is covered for free whenever both endpoints are hit; exact inclusion--exclusion over all $873$ admissible endpoint profiles ($30$ for $d=4$, $245$ for $d=5$, $598$ for $d=6$) accounts for shared isolates across both endpoints simultaneously (Section~\ref{sec:terminal}). This eliminates Claims~F and~L of~\cite{Buj19}; in Section~\ref{sec:claimf} I exhibit a concrete $155$-vertex graph with $\delta \ge 5$ demonstrating that Claim~F's two-special-blue move falls short of its target drop when both special blues meet the same isolate.
+\end{enumerate}
+
+\section{Potential Function and Exact Accounting}
+\label{sec:potential}
+
+Fix a row $d \in \{4, 5, 6\}$ and a currently selected subset $D \subseteq V(G)$. Define the residual vertex partition by
+\[
+  W = V(G) \setminus N[D], \qquad
+  B = \{v \in N[D] \setminus W : N(v) \cap W \neq \varnothing\}, \qquad
+  R = V(G) \setminus (W \cup B),
+\]
+calling vertices in $W$, $B$, and $R$ \emph{white}, \emph{blue}, and \emph{red}, respectively. For every $v \in V(G)$, write $d_W(v) = |N(v) \cap W|$ for its white degree. Every neighbour of a white vertex is either white or blue, so a white vertex $v$ with $d_W(v) = i$ has at least $d - i$ blue neighbours. Every vertex eligible for a move lies in $W \cup B$ (hence outside $D$).
+
+Assign integer weights as follows: every white vertex has weight $w$; every blue vertex $v$ has weight $b_{\min(d, d_W(v))}$; and every red vertex has weight $0$. Set $b_0 = 0$ and extend $b_j = b_d$ for $j > d$. The total residual potential is
+\[
+  F(D) \;=\; w\,|W| + \sum_{v \in B} b_{\min(d, d_W(v))}.
+\]
+Table~\ref{tab:weights} gives the exact integer certificate parameters $(T, w, b_1, \dots, b_d)$ for all three rows. Note that $w/T$ equals $133/369$ for $d=4$, $2038/6208 = 1019/3104$ for $d=5$, and $159720/528000 = 121/400$ for $d=6$.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}rrrrrrrrr@{}}
+\toprule
+$d$ & $T$ & $w$ & $b_1$ & $b_2$ & $b_3$ & $b_4$ & $b_5$ & $b_6$ \\
+\midrule
+$4$ & $369$ & $133$ & $59$ & $68$ & $76$ & $84$ & --- & --- \\
+$5$ & $6208$ & $2038$ & $834$ & $995$ & $1116$ & $1226$ & $1336$ & --- \\
+$6$ & $528000$ & $159720$ & $61380$ & $74760$ & $85060$ & $93395$ & $99329$ & $105263$ \\
+\bottomrule
+\end{tabular}
+\caption{Exact integer weights and target drops per added dominating vertex.}
+\label{tab:weights}
+\end{table}
+
+For $1 \le j \le d$, define the minimum marginal blue decrement up to degree $j$ by
+\[
+  p_j \;=\; \min_{1 \le i \le j} (b_i - b_{i-1}).
+\]
+Explicitly, $(p_1, \dots, p_d)$ equals $(59, 9, 8, 8)$ for $d=4$, $(834, 161, 121, 110, 110)$ for $d=5$, and $(61380,\allowbreak 13380,\allowbreak 10300,\allowbreak 8335,\allowbreak 5934,\allowbreak 5934)$ for $d=6$. In every row, $0 = b_0 < b_1 \le b_2 \le \dots \le b_d \le w$.
+
+\begin{lemma}[Exact potential drop and incidence payment]
+\label{lem:drop}
+Let $A \subseteq W \cup B$ be a nonempty move, and set $U = W \cap N[A]$. Then the exact drop in potential upon replacing $D$ by $D \cup A$ is
+\begin{equation}
+  F(D) - F(D \cup A)
+  \;=\; |U|\,w - \sum_{y \in U} b_{|N(y) \cap (W \setminus U)|}
+  + \sum_{y \in B} \bigl(b_{d_W(y)} - b_{|N(y) \cap (W \setminus U)|}\bigr),
+  \label{eq:exact-drop}
+\end{equation}
+where for $y \in B \cap A$ the updated term is $0$ (its full weight $b_{d_W(y)}$ is released). Moreover:
+\begin{enumerate}
+  \item Every blue vertex $y \in B \setminus A$ with initial white degree $d_W(y) \le j$ that loses $\ell$ white neighbours contributes at least $\ell\,p_j$ to~\eqref{eq:exact-drop} by telescoping. This holds even when a single blue vertex is counted on multiple lost incidences, provided every rate assigned to an incidence at $y$ is valid for $y$'s initial white degree.
+  \item Additional edges among vertices of $U$ can only decrease $|N(y) \cap (W \setminus U)|$, hence can only increase the right-hand side of~\eqref{eq:exact-drop}.
+\end{enumerate}
+\end{lemma}
+
+Call a nonempty move $A \subseteq W \cup B$ \emph{good} if $F(D) - F(D \cup A) \ge T\,|A|$. Since $F(\varnothing) = w\,n$, $F(D) \ge 0$, and $T > 0$, if every state with $W \neq \varnothing$ has a good move, then iteratively applying good moves strictly decreases $F(D)$ and terminates at a dominating set $D$ with $F(D) = 0$ and $T\,|D| \le F(\varnothing) = w\,n$. (For $n = 0$, $D = \varnothing$ satisfies $T \cdot 0 \le w \cdot 0$.) Thus Theorem~\ref{thm:main} reduces to proving the existence of a good move in every residual state with $W \neq \varnothing$.
+
+\section{Reduction to White Paths and Cycles}
+\label{sec:high-degree}
+
+Assume for contradiction that the current state has $W \neq \varnothing$ and admits no good move.
+
+\paragraph{Eliminating white degrees above $d$.}
+If some $v \in W$ has $d_W(v) \ge d+1$, selecting $A = \{v\}$ turns $v$ red and dominates at least $d+1$ other white vertices (each finishing with weight at most $b_d$), dropping $F$ by at least
+\[
+  w + (d+1)(w - b_d) \;\ge\; T,
+\]
+which holds for all three rows ($378 \ge 369$, $6250 \ge 6208$, and $540919 \ge 528000$). Thus every white vertex has $d_W(v) \le d$.
+
+\paragraph{Descending induction on $k = d, d-1, \dots, 2$.}
+Proceed inductively in decreasing order of $k = d, d-1, \dots, 2$, maintaining the invariant that every white vertex has $d_W(v) \le k$, and (once $k < d$) every blue vertex has $d_W(v) \le k+2$.
+
+First, for $k < d$, suppose there exists a blue vertex $v \in B$ with $d_W(v) \ge j := k+2$. (At $k = d-1$ we may have $d_W(v) > d+1$; at subsequent stages the previous blue-degree bound gives $d_W(v) = j$.) Selecting $A = \{v\}$ releases $b_j$ at $v$. Each of its $j$ white neighbours becomes blue with at most $k$ remaining white neighbours, and has at least $d - k - 1$ other original blue neighbours (besides $v$). Letting $t' = 0$ if $j > d$ and $t' = p_j$ if $j \le d$, Lemma~\ref{lem:drop} yields a drop of at least
+\[
+  b_j + j(w - b_k) + j(d - k - 1)\,t' \;\ge\; T.
+\]
+All $9$ such stage-blue inequalities ($2 + 3 + 4$ across $d = 4, 5, 6$) hold strictly or at equality. Hence no blue vertex has $d_W(v) \ge k+2$. In particular, at $k = 2$, every blue vertex has $d_W(v) \le 3$.
+
+Second, for every $k \ge 3$, we exclude white vertices of white degree $k$. Set $t = 0$ if $k = d$ and $t = p_{k+1}$ if $k < d$, and let $e = b_{k-1} - b_{k-2}$. Selecting a single white vertex $v$ with $d_W(v) = k$ turns $v$ red, lowers each of its $k$ white neighbours to blue weight at most $b_{k-1}$, and destroys at least $(k+1)(d-k)$ original blue incidences (each from a blue vertex of degree at most $k+1$ when $k < d$), earning at least
+\[
+  S \;=\; (k+1)w - k\,b_{k-1} + (k+1)(d-k)\,t.
+\]
+Three local obstructions immediately force every white component containing a degree-$k$ vertex to be a triangle-free $k$-regular graph of diameter at most two:
+\begin{itemize}
+  \item \textbf{Mixed white degree:} If a white vertex $v$ of degree $k$ has a white neighbour $u$ with $d_W(u) \le k-1$, then $u$ finishes with white degree at most $k-2$ (saving an extra $e$) and contributes at least one additional original blue incidence (saving an extra $t$). Selecting $\{v\}$ drops at least $S + e + t \ge T$. Thus by connectivity, every white component with a degree-$k$ vertex is $k$-regular.
+  \item \textbf{Triangles:} If a $k$-regular white component contains a triangle $uvw$, selecting $\{v\}$ lowers both $u$ and $w$ to white degree at most $k-2$, dropping at least $S + 2e \ge T$.
+  \item \textbf{Diameter at least three:} In a triangle-free $k$-regular white component of diameter at least three, choose a shortest path $v - a - y - u$ of length $3$. Its four vertices are distinct, and the closed white neighbourhoods $N_W[v]$ and $N_W[u]$ are disjoint (otherwise $\mathrm{dist}(v,u) \le 2$). Select $A = \{v, u\}$ sequentially. The first move $\{v\}$ drops at least $S$, leaving $u$ with all $k$ white neighbours intact while $y$ has lost its white neighbour $a$, and turning $a$ into a blue vertex of white degree at most $k-1$ still adjacent to $y$. Every newly blue vertex created by $\{v\}$ has white degree at most $k-1 \le k+1$, so the blue-degree cap underlying $S$ remains valid for the second move $\{u\}$. Moreover, on the second move, $y$ finishes at white degree at most $k-2$ (extra $e$) and its lost incidence with the newly blue vertex $a$ contributes at least $p_{k-1}$ on top of its $d-k$ original blue incidences. (If $a$ also touches another neighbour of $u$, Lemma~\ref{lem:drop} covers both incidences at rate $p_{k-1}$.) Hence $A = \{v, u\}$ drops at least $2S + e + p_{k-1} \ge 2T$.
+\end{itemize}
+Table~\ref{tab:slacks} records the exact nonnegative integer slacks of these three moves across all rows and stages $k = d, \dots, 3$.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}rlll@{}}
+\toprule
+$d$ & Mixed degree ($S+e+t-T$) & Triangle ($S+2e-T$) & Distance three ($2S+e+p_{k-1}-2T$) \\
+\midrule
+$4$ & $0,\; 8$ & $8,\; 9$ & $0,\; 0$ \\
+$5$ & $0,\; 299,\; 110$ & $110,\; 310,\; 161$ & $0,\; 378,\; 0$ \\
+$6$ & $0,\; 13218,\; 5934,\; 8335$ & $5934,\; 15619,\; 10300,\; 13380$ & $0,\; 14568,\; 0,\; 0$ \\
+\bottomrule
+\end{tabular}
+\caption{Exact integer slacks of the mixed-degree, triangle, and distance-three moves, listed in decreasing order $k = d, \dots, 3$.}
+\label{tab:slacks}
+\end{table}
+
+\subsection{Regular white components of diameter at most two}
+\label{sec:regular}
+
+Let $H$ be a triangle-free $k$-regular white component of order $m$ and diameter at most two ($3 \le k \le d$). For any adjacent pair $uv$ in $H$, triangle-freeness makes $N_H[u]$ and $N_H[v]$ disjoint, so $m \ge 2k$. Every vertex lies within distance two of any fixed root, so $m \le 1 + k + k(k-1) = k^2 + 1$. Also $km$ is even by the handshaking lemma.
+
+Dominating all of $H$ turns every vertex of $H$ red (since $H$ is a connected component of $G[W]$) and destroys at least $m(d-k)$ original blue incidences at rate $t$, earning at least $mU$ where $U = w + (d-k)t$. To upper-bound $\gamma(H)$, note first that $N_H(v)$ dominates $H$ (since $\mathrm{diam}(H) \le 2$), giving $\gamma(H) \le k$. Second, every pair of vertices in $H$ has a common neighbour or is adjacent (again by $\mathrm{diam}(H) \le 2$), so any two remaining uncovered vertices can be dominated by one vertex. Starting from an adjacent pair $\{u,v\}$ (which covers $2k$ vertices), if $z > 0$ vertices of $H$ remain uncovered, double-counting incidences with the $m$ closed neighbourhoods of size $k+1$ gives a vertex covering at least $\lceil (k+1)z/m \rceil$ uncovered vertices, while the pair property gives at least $\min(z, 2)$. Iterating the monotone recurrence
+\[
+  z \;\leftarrow\; z - \min\!\Bigl\{z,\; \max\bigl(2,\, \lceil (k+1)z/m \rceil\bigr)\Bigr\}
+\]
+from $z = m - 2k$ to $z = 0$ in $s$ steps yields $\gamma(H) \le h := \min(k, 2+s)$, and a good move exists whenever $mU \ge hT$.
+
+Across all admissible pairs $(k, m)$ with $3 \le k \le d \le 6$, $2k \le m \le k^2+1$, and $km$ even, the recurrence test $mU \ge hT$ passes everywhere except at four parameter pairs, each resolved directly:
+\begin{enumerate}
+  \item \textbf{$(k,m) = (3,8)$ and $(4,12)$:} From any root $r \in V(H)$, the $k(k-1)$ paths of length $2$ ending outside $N_H[r]$ distribute over $m - k - 1$ non-neighbours, each hit at least once (as $\mathrm{diam}(H) \le 2$). Since $k(k-1) < 2(m-k-1)$ ($6 < 8$ and $12 < 14$), some non-neighbour $r'$ has exactly one common neighbour with $r$, so $|N_H[r] \cup N_H[r']| = 2k+1$. For $(3,8)$, $\{r, r'\}$ covers $7$ vertices, leaving $1$. For $(4,12)$, $\{r, r'\}$ covers $9$ vertices, and one further vertex covers at least $2$ of the remaining $3$, leaving at most $1$ uncovered vertex. Selecting these $k-1$ vertices leaves at most one white vertex in $H$, so at most its $k$ neighbours in $H$ retain blue weight (at most $b_1$ each). The potential drop is at least $(m-1)U - k\,b_1 \ge (k-1)T$, verified for every row $d \ge k$.
+  \item \textbf{$(k,m) = (4,9)$:} No triangle-free $4$-regular graph on $9$ vertices exists. Indeed, for an edge $uv$, $A = N_H(u) \setminus \{v\}$ and $B = N_H(v) \setminus \{u\}$ are disjoint independent triples. The ninth vertex $x$ has all four neighbours in $A \cup B$; counting $A$--$B$ edges from both sides shows $x$ has two neighbours in $A$ and two in $B$, forcing $7$ edges between $A$ and $B$. Yet no edge can join the two neighbours of $x$ in $A$ to its two neighbours in $B$ without forming a triangle, leaving at most $9 - 4 = 5$ edges, a contradiction.
+  \item \textbf{$(k,m) = (4,11)$:} Suppose every nonadjacent pair had at least two common neighbours. Since a fixed root $r$ sends $12$ paths of length $2$ to its $6$ non-neighbours, every non-neighbour $x$ of $r$ must have exactly two neighbours in $N_H(r)$, giving $x$ a pair label $L(x) \in \binom{N_H(r)}{2}$. Because $H$ is triangle-free, every pair of vertices in $N_H(r)$ is nonadjacent, and by the same degree count applied to each root in $N_H(r)$, every pair in $N_H(r)$ has exactly two common neighbours in total---namely $r$ and one unique non-neighbour of $r$. Hence the six labels $L(x)$ are pairwise distinct. Two non-neighbours can be adjacent only if their labels are disjoint (otherwise a triangle forms with a shared neighbour in $N_H(r)$). Each $2$-subset of a $4$-element set has only one disjoint $2$-subset, whereas each non-neighbour needs $4 - 2 = 2$ further neighbours outside $N_H(r)$, a contradiction. Thus some nonadjacent pair $\{r, r'\}$ has exactly one common neighbour, covering $9$ vertices; the remaining $2$ vertices are covered by one vertex, giving $\gamma(H) \le 3$, and $11U \ge 3T$ holds for $d = 4, 5, 6$.
+\end{enumerate}
+
+This completes the descending induction: henceforth the induced white subgraph $G[W]$ has maximum degree at most $2$ (a disjoint union of paths and cycles), and every blue vertex satisfies $d_W(v) \le 3$.
+
+\section{Local Reductions at White Degree at Most Two}
+\label{sec:low-degree}
+
+In $G[W]$, call a $P_1$ component a \emph{white isolate}, and call a blue vertex of white degree $2$ adjacent to a white isolate a \emph{special blue}. Set $r = \lceil d/2 \rceil$ (so $r = 2, 3, 3$ for $d = 4, 5, 6$). Table~\ref{tab:local-moves} lists five local configurations that each yield a good move.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}p{4.8cm}p{2.9cm}lc@{}}
+\toprule
+Configuration & Move $A$ & Lower bound on drop & $|A|$ \\
+\midrule
+White path $P_\ell$ with $\ell \ge 3$ & Second vertex from an end & $3w - b_1 + (3d-5)p_3$ & $1$ \\
+Blue of degree $3$ hitting an isolate & That blue vertex & $b_3 + 3w - 2b_2 + (3d-7)p_3$ & $1$ \\
+Blue of degree $2$ hitting two isolates (after above) & That blue vertex & $b_2 + 2w + 2(d-1)p_2$ & $1$ \\
+Special blue hitting $C_L$ ($L \in \{4, 7\}$) & Special blue plus $(L-1)/3$ whites & $b_2 + (L+1)w + (d-1)p_2 + (L(d-2)-1)p_3$ & $\frac{L+2}{3}$ \\
+$\ge r$ special blues joining the same isolate and $P_2$ endpoint & One of these blues & $2w - b_1 + r\,b_2 + (d-r)p_2 + (d-1-r)p_3$ & $1$ \\
+\bottomrule
+\end{tabular}
+\caption{Local reductions at maximum white degree $2$ and maximum blue degree $3$; every lower bound is at least $|A|\cdot T$ in all three rows $d \in \{4, 5, 6\}$.}
+\label{tab:local-moves}
+\end{table}
+
+We verify the incidence counts justifying Table~\ref{tab:local-moves}:
+\begin{itemize}
+  \item \emph{Long paths:} On a white path $v_1 v_2 v_3 \dots$, selecting $v_2$ turns $v_1, v_2$ red and leaves $v_3$ with at most one white neighbour; their original white degrees are at most $1, 2, 2$, yielding at least $(d-1) + 2(d-2) = 3d-5$ original blue incidences at rate $p_3$.
+  \item \emph{Degree-$3$ blue at an isolate:} Its three white neighbours are distinct; the isolate turns red, the other two finish at white degree at most $2$, and apart from the selected blue there are at least $(d-1) + 2(d-3) = 3d-7$ blue incidences at rate $p_3$.
+  \item \emph{Degree-$2$ blue at two isolates:} After eliminating degree-$3$ blues at isolates, every blue neighbour of an isolate has $d_W \le 2$. Excluding the selected blue leaves at least $2(d-1)$ incidences at rate $p_2$.
+  \item \emph{Special blue hitting $C_L$ ($L \in \{4, 7\}$):} Label the cycle $0, \dots, L-1$ with the special blue adjacent to $0$ and to an isolate $x \notin V(C_L)$. Selecting the special blue together with vertices $2, 5, \dots, L-2$ turns $x$ and the entire cycle red, using $1 + (L-1)/3 = (L+2)/3$ vertices. Apart from the selected blue, $x$ has at least $d-1$ blue incidences (each from a blue of degree $\le 2$, hence rate $p_2$), and the cycle has at least $L(d-2) - 1$ others (rate $p_3$).
+  \item \emph{Parallel special blues:} Suppose $r = \lceil d/2 \rceil$ distinct special blues join isolate $x$ to the same endpoint $y$ of a white $P_2$. Selecting one of them dominates $x$ and $y$ (leaving $y$ at weight at most $b_1$), turns all $r$ parallel blues red (releasing $r\,b_2$), and leaves at least $d - r$ other blue incidences at $x$ (rate $p_2$) and $d - 1 - r$ at $y$ (rate $p_3$).
+\end{itemize}
+Consequently, in a reduced state with no good move, every white component is a $P_1$, a $P_2$, or a cycle $C_L$; every special blue has a unique white isolate neighbour; no special blue meets $C_4$ or $C_7$; and at most $r - 1$ special blues join any given isolate to any given $P_2$ endpoint.
+
+\paragraph{Additional square reductions for $d = 4$.}
+For any cycle $C_L$ ($L \ge 3$), taking centers of consecutive $3$-blocks dominates $C_L$ in $\lceil L/3 \rceil$ vertices. For $L \notin \{4, 7\}$, $\lceil L/3 \rceil / L \le 2/5$ (checked directly for $L \in \{3, 5, 6, 8, 9, 10\}$ and preserved by $L \mapsto L + 3$). At $d = 4$, covering $C_L$ drops at least $L(w + 2p_3) = 149 L \ge (738/5)L = (2T/5)L$, eliminating every cycle other than $C_4$ and $C_7$.
+
+Now suppose $d = 4$ and a blue vertex $b$ of white degree $3$ hits a white square $C_4$:
+\begin{enumerate}
+  \item If $b$ hits $C_4$ once, selecting $b$ and the square vertex opposite its hit covers $C_4$ plus $b$'s two outside white neighbours (each finishing with white degree $\le 2$). Discounting $b$'s three incidences leaves at least $4\cdot 2 + 2\cdot 2 - 3 = 9$ blue incidences, giving drop $b_3 + 6w - 2b_2 + 9p_3 = 810 \ge 738 = 2T$.
+  \item If $b$ hits $C_4$ three times, selecting $b$ alone turns the middle of the three-vertex path on $C_4$ red and leaves the two ends at weight $\le b_1$, with at least $3\cdot 2 - 3 = 3$ remaining blue incidences, giving drop $b_3 + 3w - 2b_1 + 3p_3 = 381 \ge 369 = T$.
+  \item If $b$ hits $C_4$ twice and its third white neighbour is a $P_2$ endpoint, selecting $b$ and the square vertex opposite either hit (a distinct choice from $b$ even if that opposite vertex is the second hit) covers all of $C_4$ and the $P_2$ endpoint (leaving the endpoint at weight $\le b_1$), with at least $4\cdot 2 + 3 - 3 = 8$ remaining blue incidences, giving drop $b_3 + 5w - b_1 + 8p_3 = 746 \ge 738 = 2T$.
+\end{enumerate}
+Because $b$ cannot hit an isolate (eliminated above) or a second $C_4$ (which would be a single hit on that $C_4$), every remaining degree-$3$ blue meeting a $C_4$ at $d = 4$ meets that $C_4$ twice and a $C_7$ once.
+
+\section{Finishing Terminal States via Exact Isolate Choices}
+\label{sec:terminal}
+
+In a reduced terminal state, we exhibit a finite probability distribution over dominating sets of $W$ whose expected size is at most $F(D)/T$. By finite averaging, at least one realization has size at most $F(D)/T$ and hence constitutes a good move covering all of $W$.
+
+\paragraph{Randomized completion.}
+At each white isolate $x$, arbitrarily mark $d$ distinct adjacent blue vertices (every blue neighbour of $x$ has $d_W \le 2$, so each marked blue is either a blue leaf or a special blue and belongs uniquely to $x$). Independently at each isolate $x$, choose one of its $d$ marked blues uniformly at random; this covers every isolate with $1$ vertex. Cover every cycle $C_L$ deterministically using $\lceil L/3 \rceil$ of its own white vertices. For each white edge $P_2$, add one of its endpoints unless \emph{both} endpoints have already been dominated by the blues selected at isolates. Because the white components are vertex-disjoint and the marked blues of distinct isolates are disjoint, this produces a valid dominating set of $W$.
+
+\paragraph{Charge conservation and component budgets.}
+Let $g = b_3/3$ and $h = b_2 - b_1$; in all three rows $0 \le h \le g \le \min(b_1, b_2/2)$. Keep every white vertex's weight $w$ on its own component, and distribute every blue vertex's weight to its white neighbours without creating charge:
+\begin{itemize}
+  \item Each blue leaf gives $b_1$ to its unique white neighbour.
+  \item Each marked special blue gives $b_1$ to its isolate and $h = b_2 - b_1$ to its other white neighbour. Each unmarked special blue gives its full $b_2$ to its non-isolated neighbour.
+  \item Each non-special blue of degree $2$ or $3$ splits its weight equally among its white neighbours ($b_2/2$ or $g = b_3/3$), with one exception at $d = 4$: a degree-$3$ blue meeting a $C_4$ twice and a $C_7$ once gives $a = 103/4$ to each $C_4$ neighbour and $b_3 - 2a = 49/2$ to its $C_7$ neighbour (satisfying $g \le a \le \min(b_1, b_2/2)$ and $0 \le b_3 - 2a \le g$).
+\end{itemize}
+Total charge equals $F(D)$. Now verify each component type:
+\begin{itemize}
+  \item \emph{Isolates ($P_1$):} Each isolate receives $w + d\,b_1 \ge T$ (in fact equality holds in all three rows) and costs $1$.
+  \item \emph{Cycles ($C_L$):} No special blue touches $C_4$ or $C_7$. For $d = 4$, only $C_4$ and $C_7$ exist, receiving at least $4(w + 2a) = 738 = 2T$ and $7(w + 2(b_3 - 2a)) = 1274 \ge 1107 = 3T$, covering costs $2$ and $3$. For $d \in \{5, 6\}$, $C_4$ and $C_7$ receive at least $4(w + (d-2)g) \ge 2T$ and $7(w + (d-2)g) \ge 3T$, while every other cycle $C_L$ receives at least $w + (d-2)h \ge 2T/5$ per vertex, covering $\lceil L/3 \rceil \le 2L/5$.
+\end{itemize}
+
+\paragraph{Exact inclusion--exclusion at a white edge $P_2$.}
+Consider a white edge $uv$. Each endpoint has white degree $1$, hence at least $d - 1$ blue incidences; retain an arbitrary set of $d - 1$ blue incidences at $u$ and $d - 1$ at $v$. (A non-special blue adjacent to both $u$ and $v$ contributes separately on both incidences under equal splitting; the $d=4$ square rule never involves a $P_2$ endpoint.) Every retained incidence delivers at least $g$, except a marked special blue, which delivers $h$.
+
+For each distinct white isolate $x_i$ appearing among the retained marked special blues at $u$ or $v$, let $a_i$ and $b'_i$ be the numbers of retained marked specials from $x_i$ incident to $u$ and $v$, respectively. Because a special blue has only two white neighbours ($x_i$ and one non-isolate), the $a_i$ options hitting $u$ and the $b'_i$ options hitting $v$ are disjoint subsets of the $d$ marked blues at $x_i$, even when both occur at the same $x_i$. Together with the parallel-special bound ($< r = \lceil d/2 \rceil$), the multiset of pairs $\{(a_i, b'_i)\}$ satisfies
+\begin{equation}
+  0 \le a_i, b'_i < r, \qquad
+  1 \le a_i + b'_i \le d, \qquad
+  \sum_i a_i \le d - 1, \qquad
+  \sum_i b'_i \le d - 1.
+  \label{eq:profile}
+\end{equation}
+Let $s = \sum_i (a_i + b'_i) \in \{0, \dots, 2d-2\}$ be the total number of retained marked special incidences. Using only the retained options (unretained choices can only increase coverage probability), independence across distinct isolates and inclusion--exclusion give the exact probability $Q$ that both $u$ and $v$ are hit:
+\begin{equation}
+  Q \;=\; 1 - \prod_i \Bigl(1 - \frac{a_i}{d}\Bigr)
+            - \prod_i \Bigl(1 - \frac{b'_i}{d}\Bigr)
+            + \prod_i \Bigl(1 - \frac{a_i + b'_i}{d}\Bigr).
+  \label{eq:inc-exc}
+\end{equation}
+The edge $uv$ therefore has expected cost at most $1 - Q$ and receives total charge at least $2w + s h + (2d - 2 - s) g$.
+
+Exhaustive enumeration of all multisets satisfying~\eqref{eq:profile} (generated lexicographically with nondecreasing pairs $(a_i, b'_i)$) yields $30$, $245$, and $598$ profiles for $d = 4, 5, 6$ respectively ($873$ in total). Table~\ref{tab:profiles} records the exact minimum probability $Q_s = \min Q$ at each $s$. For every row $d \in \{4, 5, 6\}$ and every $s \in \{0, \dots, 2d-2\}$, exact rational arithmetic verifies
+\[
+  2w + s h + (2d - 2 - s) g \;\ge\; T\,(1 - Q_s).
+\]
+Summing the component inequalities over all isolates, cycles, and edges shows $F(D) \ge T\,\mathbb{E}[|A|]$ (linearity of expectation holds regardless of correlations between different edge components), completing the proof of Theorem~\ref{thm:main}.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}rrl@{}}
+\toprule
+$d$ & Profiles & Exact minimum hit-both probabilities $Q_s$ for $s = 0, \dots, 2d-2$ \\
+\midrule
+$4$ & $30$ & $0,\; 0,\; 0,\; 0,\; \tfrac{7}{64},\; \tfrac{13}{64},\; \tfrac{9}{32}$ \\
+$5$ & $245$ & $0,\; 0,\; 0,\; 0,\; 0,\; \tfrac{9}{125},\; \tfrac{18}{125},\; \tfrac{29}{125},\; \tfrac{38}{125}$ \\
+$6$ & $598$ & $0,\; 0,\; 0,\; 0,\; 0,\; 0,\; \tfrac{91}{1296},\; \tfrac{91}{648},\; \tfrac{23}{108},\; \tfrac{89}{324},\; \tfrac{53}{162}$ \\
+\bottomrule
+\end{tabular}
+\caption{Exact exhaustive minima of the hit-both probability~\eqref{eq:inc-exc} over all $873$ admissible endpoint profiles.}
+\label{tab:profiles}
+\end{table}
+
+\section{A 155-Vertex Counterexample to the Claim~F Move}
+\label{sec:claimf}
+
+In Claim~F of Bujt\'as's degree-five preprint~\cite{Buj19} (arXiv v2), a proposed move selects two special blues incident to the two endpoints $u, v$ of a white edge $P_2$. When both selected special blues lead to the \emph{same} white isolate $x$, they are still distinct vertices (each having only two white neighbours), yet selecting both covers only three white vertices $\{x, u, v\}$ rather than four.
+
+\begin{proposition}[Lean-checked in \code{Domination.ClaimF}]
+\label{prop:claimf}
+There exists a finite simple graph $G_{155}$ on $155$ vertices with $\delta(G_{155}) \ge 5$ and a residual dominating state $D$ containing a white edge $uv$ and white isolate $x$ joined by two distinct special blues such that, under the integer weights of~\cite{Buj19} ($w = 35$, $b_1 = 14$, $b_2 = 17$, $b_3 = 19$, target $T = 105$ per vertex), selecting those two special blues drops the potential from $2824$ to $2664$---a drop of $160$, strictly below the required drop $2T = 210$.
+\end{proposition}
+
+\begin{proof}[Construction]
+Start the induced white subgraph with the edge $uv$ and the isolate $x$. Attach to $x$ the two special blues $s_u$ (joining $x$ to $u$) and $s_v$ (joining $x$ to $v$), plus three further degree-$2$ blues each paired with a fresh white vertex belonging to a fresh white edge. At each of $u$ and $v$, attach three further degree-$3$ blues, each paired with two fresh white vertices on distinct fresh white edges. Add private blue leaves to bring every remaining white vertex to degree $5$. Finally, add a red clique $K_6$ joined to every blue vertex and set $D = V(K_6)$ so that $\delta(G_{155}) \ge 5$ and the residual state realizes the exact white/blue configuration (total order $155$). Selecting $\{s_u, s_v\}$ turns $x, u, v$ red, removes $s_u$ and $s_v$, drops three degree-$2$ blues by one white neighbour each, and drops six degree-$3$ blues by one white neighbour each. The exact potential drop is
+\[
+  3(35) + 2(17) + 3(17 - 14) + 6(19 - 17) \;=\; 105 + 34 + 9 + 12 \;=\; 160 \;<\; 210. \qedhere
+\]
+\end{proof}
+
+Proposition~\ref{prop:claimf} diagnoses the stated two-special move when the isolate is shared (other good moves can still exist in $G_{155}$). The proof of Theorem~\ref{thm:main} completely bypasses Claims~F and~L by replacing them with the parallel-special reduction and the exact joint probability calculation of Section~\ref{sec:terminal}.
+
+\section{Formal Verification and Reproducibility}
+\label{sec:verify}
+
+The entire proof of Theorem~\ref{thm:main} and Proposition~\ref{prop:claimf} is formalized in Lean~4.34.0 (pinned toolchain commit \code{293d5d0c0c3f}) inside \code{lean/}, using only Lean's bundled \code{Init} library (empty \code{lake-manifest.json}, no Mathlib or external packages). The project comprises $38$ Lean source files totalling $4{,}653$ lines.
+
+\paragraph{Zero-hypothesis specification.}
+In \code{lean/Domination/Graph.lean}, a finite simple graph \code{SimpleGraph n} is defined directly as a symmetric, irreflexive Boolean adjacency matrix on \code{Fin n}; \code{degree G v} counts adjacent vertices; and \code{IsDominating G D} asserts that every vertex belongs to \code{D} or is adjacent to a vertex in \code{D}. The three exported declarations in \code{lean/Domination.lean} quantify over \emph{all} \code{n : Nat} and \emph{all} \code{G : SimpleGraph n} with no external axioms or side hypotheses:
+\begin{itemize}
+  \item \code{domination_min_degree_4}: $(\forall v, 4 \le \mathrm{degree}\,G\,v) \to \exists D,\; D.\mathrm{Nodup} \wedge \mathrm{IsDominating}\,G\,D \wedge 369 \cdot D.\mathrm{length} \le 133 \cdot n$.
+  \item \code{domination_min_degree_5}: $(\forall v, 5 \le \mathrm{degree}\,G\,v) \to \exists D,\; D.\mathrm{Nodup} \wedge \mathrm{IsDominating}\,G\,D \wedge 3104 \cdot D.\mathrm{length} \le 1019 \cdot n$.
+  \item \code{domination_min_degree_6}: $(\forall v, 6 \le \mathrm{degree}\,G\,v) \to \exists D,\; D.\mathrm{Nodup} \wedge \mathrm{IsDominating}\,G\,D \wedge 400 \cdot D.\mathrm{length} \le 121 \cdot n$.
+\end{itemize}
+Additionally, \code{Domination.ClaimF.counterexample} checks Proposition~\ref{prop:claimf} on the explicit $155$-vertex graph.
+
+\paragraph{Kernel audit and independent checker.}
+Starting from \code{lake clean}, the verification commands in \code{lean/} are:
+\begin{verbatim}
+lake build
+lake env lean Verify.lean
+lake env leanchecker Domination
+\end{verbatim}
+On the recorded local run (arm64 macOS, Lean~4.34.0), \code{lake build} completed all $39$ jobs in $134.65$\,s with zero warnings and zero errors; \code{lake env lean Verify.lean} completed in $2.19$\,s, type-checking all three headline signatures and printing axioms for $45$ declarations, every one a subset of \code{propext}, \code{Classical.choice}, \code{Quot.sound} (with \code{local_certificates}, \code{charge_certificates}, and \code{Profiles.profile_counts} depending on no axioms); and the independent kernel replayer \code{lake env leanchecker Domination} exited silently with status $0$ in $51.63$\,s. A ripgrep scan across all \code{*.lean} files returned zero matches for \code{sorry}, \code{admit}, \code{axiom}, \code{native_decide}, \code{unsafe}, \code{implemented_by}, and \code{@[extern}.
+
+\paragraph{Independent exact Python verification.}
+Independently of the Lean proof, running \code{python3 -B verify_r1.py} checks all $140$ move inequalities (including every admissible order in the diameter-two recurrence), all $873$ endpoint profiles (cross-checked via both inclusion--exclusion and a four-state integer outcome counter), $26{,}005$ concrete residual move tests, $4{,}521$ terminal graph tests, $9{,}192$ rooted triangle-free diameter-two instances for the four exceptional parameter pairs, $3{,}027$ nonterminal residual tests on orders $5$--$7$, and the $155$-vertex Claim~F witness. The SHA-256 digests of the accompanying source files are \code{220104e6...71464ee} (\code{R1_REPORT.md}) and \code{978cd8da...14dfe45} (\code{verify_r1.py}).
+
+\section{Status, Limitations and Provenance}
+\label{sec:status}
+
+\textbf{Status.} All three domination theorems and the $155$-vertex counterexample were checked locally via Lean~4 (\code{lake build}, \code{Verify.lean}, and \code{leanchecker}) and independently by \code{verify_r1.py}. The manuscript has not yet undergone independent peer review.
+
+\textbf{Limitations.} For $\delta \ge 4$, our bound $133/369$ improves the published $4/11$ result but remains above the $16/45$ universal bound implied by Bujt\'as's 2022 conference abstract~\cite{Buj22} and above the $71/200$ bound for $4$-regular graphs~\cite{HY26}. For $\delta \ge 6$, the bound $121/400 = 0.3025$ narrows the gap toward $3/10$ but does not reach $3/10$. For $\delta \ge 5$, the gap to known lower constructions remains open.
+
+\textbf{Provenance.} The mathematical refinements, certificate weights, Python verification suite, and Lean~4 formalization were developed with AI coding agents operated by the author in December 2026. No external Lean code was imported; the project depends solely on the Lean core library. The proof builds directly upon Bujt\'as's residual potential method~\cite{Buj19} and the minimum-degree domination literature~\cite{SY09,BH21,BH25,Buj22,HY26}.
+
+\begin{thebibliography}{9}
+\bibitem{Buj19} Bujt\'as, degree-five domination bound ($1/3$), arXiv:1912.13499 (version v2 cited for Claim~F).
+\bibitem{Buj22} Bujt\'as, conference abstract on minimum degree four (2022), \url{https://www.9ccgt.agh.edu.pl/rytro2022/abstracts/2022/Bujtas.pdf}.
+\bibitem{BH21} Bujt\'as and Henning, degree-six domination bound ($127/418$), Discrete Math.\ (2021), doi:10.1016/j.disc.2021.112449.
+\bibitem{BH25} Bujt\'as and Henning, 2025 comparison of domination bounds, Discrete Math.\ (2025), doi:10.1016/j.disc.2025.114424.
+\bibitem{HY26} Henning and Yeo (2026), Theorem~4 ($71/200$ for $4$-regular graphs), J.\ Graph Theory, doi:10.1002/jgt.70013.
+\bibitem{SY09} Sohn and Yuan (2009), degree-four domination bound ($4/11$), J.\ Korean Math.\ Soc.\ \textbf{46} (2009), no.~4, doi:10.4134/JKMS.2009.46.4.759.
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,406 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{microtype}
+\usepackage{xcolor}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\urlstyle{tt}
+\def\UrlBreaks{\do\.\do\_\do\/\do\-\do\,\do\ }
+\emergencystretch=1.5em
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\T}{\mathbb{T}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\sinc}{\operatorname{sinc}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\dd}{\mathsf{d}}
+\newcommand{\DD}{\mathsf{D}}
+\newcommand{\one}{\mathbf{1}}
+
+\title{\textbf{Improved Lower Bounds for Difference Bases, Restricted Rulers, and the First Autocorrelation Constant: A Machine-Checked Proof in Lean~4}}
+\author{Ali Uyar\\
+\small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A finite set $A \subset \Z$ is a \emph{difference basis} with respect to $n \ge 1$ if $\{1,\ldots,n\} \subseteq A - A$, and a \emph{restricted ruler} if also $A \subseteq [0,n]$. Writing $\DD(n)$ for the minimum size of a difference basis with respect to $n$, R\'edei and R\'enyi proved that $\dd^* = \lim_{n \to \infty} \DD(n)^2 / n$ exists, and Leech~(1956) established $\dd^* \ge 2 - 2\inf_{\theta \ne 0} \sinc\theta = 2.4344672564\ldots$ ($\sinc x = \sin x / x$). Bernshteyn and Tait~\cite{BT19} proved a qualitative strict improvement over Leech without an explicit constant. In the reciprocal continuous problem, the Barnard--Steinerberger first autocorrelation constant $C_{1c}$ is the supremum of $m$ such that some nonnegative measurable integrable $f : \R \to \R$ with $\int_{\R} f = 1$ satisfies $\int_{\R} f(x)f(x+t)\,dx \ge m$ on $[-1,1]$; Sonny~\cite{Son26} reported $C_{1c} \le 0.410767175$ (reciprocal $2.4344691125\ldots$).
+
+I prove and machine-check end-to-end in Lean~4.34.0 (with Mathlib~v4.34.0) three unconditional bounds: $|A|^2 > \frac{9{,}737{,}931}{4{,}000{,}000}\,n = 2.43448275\,n$ for every $n \ge 1$ and every finite difference basis $A \subset \Z$ of arbitrary diameter ($\dd^* \ge 2.43448275$); $m < \frac{4{,}000{,}000}{9{,}737{,}931} \approx 0.41076487398$ for every nonnegative integrable unit-mass density with autocorrelation floor $m$ on $[-1,1]$ ($C_{1c} \le \frac{4{,}000{,}000}{9{,}737{,}931}$); and $|A|^2 > \frac{24{,}347}{10{,}000}\,n = 2.43470\,n$ for every restricted ruler $A \subseteq [0,n]$. The proof combines barycentric finite line pruning and empirical transfer to nonharmonic spectral kernels, a maximizing parabolic window with shared concentric Fourier budgets and coupled multi-radius probes, degree-$5$ and degree-$19$ harmonic kernels, overlap and shifted support-bin majorants, and $50$-branch rectangular covers joined with Leech's finite Fourier estimate for small $n$. All three theorems are verified across $137$ Lean files ($13{,}794$ lines) with zero forbidden tokens, zero build warnings, standard axioms only (\code{propext}, \code{Classical.choice}, \code{Quot.sound}), and independent \code{leanchecker} replay over all $135$ modules. Complementary doubled-circle threshold exclusions, primal constructions on the short circle ($< 2.434654377$) and real line ($< 2.436776645$), a winding/flow lift exclusion ($> 2.4503331759$), a refutation of a fixed-circle factorization step in~\cite{YL22}, and a positive-spectrum obstruction are certified outside Lean by exact integer/rational Python scripts.
+\end{abstract}
+
+\section{Introduction and Main Results}
+\label{sec:intro}
+
+For an integer $n \ge 1$, a finite set $A \subset \Z$ is a \emph{difference basis} with respect to $n$ if $\{1,\ldots,n\} \subseteq A - A = \{a - b : a, b \in A\}$. If in addition $A \subseteq [0,n]$, then $A$ is a \emph{restricted difference basis} (or \emph{restricted ruler}). Let $\DD(n)$ denote the minimum cardinality of an unrestricted difference basis with respect to $n$. R\'edei and R\'enyi proved that the asymptotic constant $\dd^* = \lim_{n \to \infty} \DD(n)^2 / n$ exists and satisfies $\dd^* \ge 2 + 4/(3\pi) \approx 2.4244$; see~\cite{BT19} for the classical background. Optimizing the Fourier test parameter in the R\'edei--R\'enyi argument, Leech~\cite{Lee56} obtained
+\[
+  \dd^* \;\ge\; 2 - 2\inf_{\theta \ne 0} \frac{\sin\theta}{\theta} \;=\; 2.43446725642244\ldots,
+\]
+where the global minimum of $\sinc x = \sin x / x$ is attained at the unique root $\theta \in (\pi, 3\pi/2)$ of $\sin x - x\cos x = 0$, bracketed in $[4.493409457909, 4.493409457910]$.
+
+In 2019, Bernshteyn and Tait~\cite{BT19} showed that Leech's bound is not sharp: there exists $\varepsilon > 0$ such that $\dd^* \ge \varepsilon + 2 - 2\inf_{\theta \ne 0}\sinc\theta$. Their argument analyzes limits on the single circle $\T_L = \R / L\Z$ of circumference $L = 2\pi/\theta \approx 1.3983113$, extracts an atom at equality, and introduces a fixed-circle optimization constant $2 + \mathsf{a}$ whose relation to $\dd^*$ was left open. The reciprocal continuous problem is the Barnard--Steinerberger first autocorrelation constant~\cite{Tao1c}:
+\[
+  C_{1c} \;=\; \sup\Bigl\{\,\inf_{t \in [-1,1]} \int_{\R} f(x) f(x+t)\,dx \;:\; f \in L^1(\R),\; f \ge 0,\; \int_{\R} f(x)\,dx = 1\,\Bigr\}.
+\]
+Every finite difference basis $A$ of arbitrary diameter transfers directly to an admissible density $f$ with autocorrelation floor $n / |A|^2$ on $[-1,1]$ (Section~\ref{sec:transfer}; cf.~\cite[Theorem~3.1]{Kra20}), so any upper bound $C_{1c} \le 1/C$ yields $\dd^* \ge C$ (and a strict density exclusion yields $|A|^2 > C n$ for every $n \ge 1$). On December~1, 2026, Sonny~\cite{Son26} released a certificate reporting $C_{1c} \le 0.410767175$, corresponding to reciprocal cost $40{,}000{,}000 / 16{,}430{,}687 \approx 2.43446911258$.
+
+Two notes on related literature are needed for transparency. First, Yang and Liao~\cite{YL22} published $\dd^* > 2.4421$, but their eq.~(4.4) infers a positive-measure decomposition using a square root of the residual in~(4.3); Section~\ref{sec:obstructions} verifies a feasible measure on $\T_L$ at cost $< 2.434654377$ that satisfies~(4.3) below $2.435$ and drives the inferred fifth-mode real part below $-1$, refuting that circle inference (independently noted in a December~3, 2026 preprint~\cite{ARR26}, which also claims a restricted-ruler upper bound below $2.436778$ whose combinatorial transfer I have not verified). Neither the present work nor the public references settle worldwide priority for the integer problem independently. Second, real-line constructions upper-bound $c_{\R} = 1/C_{1c}$: our verified real spline gives $c_{\R} < 2.436776645$, while SeanSagait's construction in~\cite{Tao1c} gives about $2.4367766378$.
+
+\begin{theorem}[Main theorem; machine-checked in Lean~4, Section~\ref{sec:lean}]
+\label{thm:main}
+The following three inequalities hold unconditionally:
+\begin{enumerate}
+  \item \emph{(Unrestricted difference bases, \code{DiffBases.difference_basis_lower_bound}):} For every integer $n \ge 1$ and every finite $A \subset \Z$ with $\{1,\ldots,n\} \subseteq A - A$, $|A|^2 > \frac{9{,}737{,}931}{4{,}000{,}000}\,n = 2.43448275\,n$; hence $\DD(n) \ge \lfloor \sqrt{9{,}737{,}931\,n / 4{,}000{,}000} \rfloor + 1$ and $\dd^* \ge 2.43448275$.
+  \item \emph{(First autocorrelation constant, \code{DiffBases.autocorrelation_1c_upper_bound}):} For every measurable nonnegative integrable $f : \R \to \R$ with $\int_{\R} f = 1$ and every $m \in \R$ satisfying $m \le \int_{\R} f(x)f(x+t)\,dx$ for all $t \in [-1,1]$, $m < \frac{4{,}000{,}000}{9{,}737{,}931} = 0.410764873975796\ldots$; hence $C_{1c} \le \frac{4{,}000{,}000}{9{,}737{,}931}$.
+  \item \emph{(Restricted rulers, \code{DiffBases.restricted_ruler_lower_bound}):} For every integer $n \ge 1$ and every finite $A \subseteq [0,n]$ with $\{1,\ldots,n\} \subseteq A - A$, $|A|^2 > \frac{24{,}347}{10{,}000}\,n = 2.43470\,n$.
+\end{enumerate}
+\end{theorem}
+
+Item~1 improves Leech's constant by more than $1.549 \times 10^{-5}$ and Sonny's reciprocal bound by more than $1.363 \times 10^{-5}$ (cutting the $C_{1c}$ upper bound by more than $2.30 \times 10^{-6}$). Item~3 crosses the certified fixed-circle ceiling $2.434654377$ for every restricted ruler, using the same diameter-$\le 1.001$ exclusion that covers every unit-diameter real probability measure with the prescribed floor.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Result / milestone & Verification & Exact value or bound & Cost \\
+\midrule
+Leech (1956)~\cite{Lee56} & Published & $2 - 2\sinc\theta$ & $2.43446726$ \\
+Sonny (Dec.\ 1, 2026)~\cite{Son26} & Reported ($C_{1c}$ cert.) & $40{,}000{,}000 / 16{,}430{,}687$ & $2.43446911$ \\
+Round~1 (\code{verify_r1.py}) & Python exact & $1{,}217{,}239 / 500{,}000$ & $2.43447800$ \\
+Round~2 (\code{verify_r2.py}) & Python exact & $4{,}868{,}961 / 2{,}000{,}000$ & $2.43448050$ \\
+\textbf{Round~3 (unrestricted)} & \textbf{Lean~4 + Python exact} & $\mathbf{9{,}737{,}931 / 4{,}000{,}000}$ & $\mathbf{2.43448275}$ \\
+\midrule
+R1 short-circle array (upper) & Python exact & rational (49-digit num.) & $< 2.43465438$ \\
+R3 doubled circle, $s_0 \le 0.0005$ & Python exact & $1{,}521{,}659 / 625{,}000$ & $> 2.43465440$ \\
+R3 doubled circle, $s_0 = 0$ & Python exact & $2{,}434{,}671 / 1{,}000{,}000$ & $> 2.43467100$ \\
+\textbf{Round~3 (restricted rulers)} & \textbf{Lean~4 + Python exact} & $\mathbf{24{,}347 / 10{,}000}$ & $\mathbf{2.43470000}$ \\
+R1 real-line spline (upper, $c_{\R}$) & Python exact & rational (27-digit num.) & $< 2.43677665$ \\
+R2 lifts of R1 circle witness (lower) & Python exact & $> 2.4503331759$ & $> 2.45033318$ \\
+\bottomrule
+\end{tabular}
+\caption{Lower and upper bounds in cost normalization $c = 1/m$. ``Lean~4 + Python exact'' marks unconditional Lean~4.34.0 proofs replayed by \code{leanchecker} and checked by \code{verify_r3.py}; ``Python exact'' marks exact integer/rational checks outside Lean.}
+\label{tab:comparison}
+\end{table}
+
+Theorem~\ref{thm:main} culminates three rounds: Round~1 (\code{verify_r1.py}, $2.434478$) combined a degree-$5$ kernel, four-branch splitting, and iterated window recentering with the primal short-circle and real-line constructions; Round~2 (\code{verify_r2.py}, $2.4344805$) introduced the single maximizing window, exact coupling $p = a(1-x)$, whole-arc variance charging, $50$ angular branches, degree-$12$ overlap majorants, and the $2.4503331759$ lift exclusion; Round~3 adds barycentric line pruning with empirical transfer, a shared concentric Fourier budget with a degree-$19$ kernel, and coupled multi-radius probes on the same seed. Sections~\ref{sec:transfer}--\ref{sec:window} present the complete proof of Theorem~\ref{thm:main}, Section~\ref{sec:obstructions} summarizes the complementary Python-certified obstructions and constructions, Section~\ref{sec:lean} documents the Lean~4 audit and SHA-256 digests, and Section~\ref{sec:status} states status, limitations, and provenance.
+
+\section{Thickening, Finite Cutoffs, and Circle Projections}
+\label{sec:transfer}
+
+\subsection{From finite difference bases to continuous densities}
+Let $A \subset \Z$ be a finite difference basis for $\{1,\ldots,n\}$ of size $k = |A|$. Place mass $1/k$ uniformly on each $[a/n, (a+1)/n)$ ($a \in A$), defining $f(x) = \frac{n}{k}\sum_{a \in A}\one_{[a/n,\,(a+1)/n)}(x)$, which is measurable, nonnegative, integrable, and satisfies $\int_{\R} f = 1$ (\code{Thickening.lean}). Let $r_A(j) = |\{(a,b) \in A^2 : a - b = j\}|$. Because the autocorrelation of $\one_{[0,1/n)}$ is $(1/n - |t|)_+$, $(f*\widetilde f)(t) = \int_{\R} f(x)f(x+t)\,dx$ is affine on every $[j/n, (j+1)/n]$ with node value $n r_A(j)/k^2$. Since $r_A(0) = k \ge 1$ and $r_A(j) = r_A(-j) \ge 1$ for $1 \le j \le n$,
+\begin{equation}
+  (f * \widetilde f)(t) \;\ge\; \frac{n}{k^2} \qquad \text{for every } t \in [-1,1],
+  \label{eq:thickening}
+\end{equation}
+for arbitrary diameter. Excluding \eqref{eq:thickening} at floor $m = 1/C$ for every density $f$ yields $|A|^2 > C n$ for every $n \ge 1$ (\code{Reductions.basis_bound_of_density_bound}). For a restricted ruler $A \subseteq [0,n]$, $\supp(f) \subseteq [0, 1 + 1/n] \subseteq [0, 1.001]$ whenever $n \ge 1000$. Smoothing a general Radon probability measure by a density of diameter $s < 1$ and rescaling by $1/(1-s)$ preserves a factor $1-s$ of the floor on $[-1,1]$, so arbitrary Radon measures and $L^1$ densities share the same optimal cost $c_{\R} = 1/C_{1c}$.
+
+\subsection{Finite Leech Fourier inequality for small \texorpdfstring{$n$}{n}}
+For any $\theta \in (0, (2n+1)\pi)$ with $\sin\theta \le 0$ and $u = \theta/(2n+1) \in (0,\pi)$, summing $1 - \cos(2uk) \ge 0$ over one pair $(a,b) \in A^2$ per $k \in \{-n,\ldots,n\}$ and using $\sum_{a,b \in A} \cos(2u(a-b)) = |\sum_{a \in A} e^{2iua}|^2 \ge 0$ (\code{Coverage.lean}, \code{FiniteLeech.lean}) yields
+\[
+  |A|^2 \;\ge\; 2n + 1 - \frac{\sin\theta}{\sin u} \;\ge\; (2n+1)\Bigl(1 - \frac{\sin\theta}{\theta}\Bigr).
+\]
+At the rational trial frequency $\theta_0 = 4{,}493{,}409{,}457{,}909 / 10^{12}$, $17$ cosine-doubling steps from $z = 3\pi/2 - \theta_0$ (\code{TrialFrequency.lean}) certify $\sinc\theta_0 \le -217{,}233{,}628{,}210{,}721{,}657 / 10^{18}$ and $L = 2\pi/\theta_0 \in (1.398311319284,\, 1.398311319288)$, giving (\code{FiniteLeech.finite_leech_lower_bound})
+\begin{equation}
+  2.434467256421\,\Bigl(n + \frac{1}{2}\Bigr) \;<\; |A|^2 \qquad \text{for every } n \ge 1.
+  \label{eq:finite-leech}
+\end{equation}
+Hence $|A|^2 > 2.43448275\,n$ for $1 \le n \le 78{,}563$ and $|A|^2 > 2.43470\,n$ for $1 \le n \le 5{,}229$ (arbitrary diameter). In Theorem~\ref{thm:main}(3) we may therefore assume $n > 5{,}229 \ge 1000$, ensuring $\supp(f) \subseteq [0, 1.001]$ (\code{Reductions.restricted_bound_of_density_bound}).
+
+\subsection{Fourier deficit identity and the 50 angular branches}
+Let $c > 2$, $m = 1/c$, and $b = 1 - 2m$. Given a unit-mass density $f \ge 0$ with autocorrelation floor $m$ almost everywhere on $[-1,1]$, project $\mu_0 = f\,dx$ to $\T_L = \R/L\Z$ (unrestricted case, multiplicity $M = 2$) or $\T_{2L} = \R/(2L\Z)$ (diameter-$\le 1.001$ case and doubled-circle studies, $M = 1$). Writing $\mu$ for the projected law and $G = \mu * \widetilde\mu$, periodizing \eqref{eq:thickening} gives
+\[
+  G \;=\; m W(t)\,dt + H, \qquad W(t) \;=\; \sum_{j \in \Z} \one_{[-1,1]}(t + j P), \qquad H \ge 0,
+\]
+with $P \in \{L, 2L\}$, $H(\T_P) = b$, $W \le 2$ on $\T_L$ ($W = 1$ on $|t|_L < L - 1 \approx 0.39831$), and $W \le 1$ on $\T_{2L}$. Setting $d(t) = 1 - \cos(\theta_0 t)$ and $z_j = \int e^{ij\theta_0 t}\,d\mu(t)$ (\code{ContinuousFourier.lean}) gives
+\begin{equation}
+  |z_1|^2 + \int d(t)\,dH(t) \;=\; D \;=\; b + 2m\sinc\theta_0, \qquad |z_j|^2 \;\le\; b + 2m\sinc(j\theta_0) \quad (j \ge 1).
+  \label{eq:fourier-budget}
+\end{equation}
+On $\T_L$, $d$ vanishes only at $0$; on $\T_{2L}$, $d$ vanishes at $0$ and $L$, where we isolate the antipodal pole mass $s_0 = H(B_{0.15}(L)) = G(B_{0.15}(L))$, which vanishes whenever $\supp(f) \subseteq [0, 1.001]$ (since $L - 0.15 > 1.24$). Given a certified upper bound $D_{\mathrm{up}} \ge D$ ($795{,}527{,}230{,}409 / 125 \times 10^{15}$ unrestricted; $11{,}949{,}294{,}500{,}179 / 125 \times 10^{15}$ restricted), partitioning $|z_1|/\sqrt{D_{\mathrm{up}}} \in [0,1]$ into $50$ closed intervals $[j/50, (j+1)/50]$ ($0 \le j \le 49$) yields $|z_1| \le \frac{j+1}{50}\sqrt{D_{\mathrm{up}}}$ and $\int d\,dH \le \delta_j := (1 - j^2/2500)D_{\mathrm{up}}$ rounded upward (\code{Branches.lean}).
+
+\section{Line Pruning, Empirical Transfer, and Spectral Kernels}
+\label{sec:pruning}
+
+\subsection{Barycentric finite line pruning and empirical transfer}
+Projecting immediately to $\T_L$ discards all frequencies outside $\theta_0 \Z$, and the fixed-circle primal witness of Section~\ref{sec:obstructions} proves that $\T_L$ alone cannot reach $2.434654377$. Round~3 extracts additional real-line information \emph{before} projecting by pruning long-range pairs while preserving short-lag correlation.
+
+\begin{lemma}[Finite line pruning; \code{Pruning.finite_line_pruning}]
+\label{lem:pruning}
+Let $x : \iota \to \R$ on a finite index set $\iota$, and let $w : \iota \to \R_{\ge 0}$ satisfy $\sum_{i \in \iota} w_i = 1$. Call $v : \iota \to \R_{\ge 0}$ a \emph{clique law} if $\sum_i v_i = 1$ and $|x_a - x_b| \le 1$ whenever $v_a > 0$ and $v_b > 0$. Define the vector of one-site and off-diagonal short-pair moments
+\[
+  \Phi_x(w) \;=\; \Bigl(w,\;\bigl(\one_{\{p_1 \ne p_2,\; |x_{p_1} - x_{p_2}| \le 1\}}\, w_{p_1} w_{p_2}\bigr)_{p \in \iota \times \iota}\Bigr).
+\]
+Then $\Phi_x(w)$ lies in the convex hull of $\{\Phi_x(v) : v \text{ is a clique law}\}$.
+\end{lemma}
+
+\begin{proof}[Proof idea]
+If $w$ is already a clique law, we are done. Otherwise choose $i \ne j$ with $w_i, w_j > 0$ and $|x_i - x_j| > 1$. Define two merged weight vectors $w^{(i \leftarrow j)}$ (moving mass $w_j$ onto $i$) and $w^{(j \leftarrow i)}$ (moving mass $w_i$ onto $j$), each having strictly smaller support cardinality. Taking the convex combination with weights $w_i/(w_i+w_j)$ and $w_j/(w_i+w_j)$ preserves every one-site mass $w_k$, and for every short distinct pair $(k,l)$ with $|x_k - x_l| \le 1$, at least one of $k,l$ lies outside $\{i,j\}$, so its weight is fixed in both merges and the product averages to $w_k w_l$. Induction on $|\supp(w)|$ completes the proof.
+\end{proof}
+
+To extend Lemma~\ref{lem:pruning} to arbitrary real probability measures without invoking weak compactness or the strong law of large numbers, Lean formalizes an exact $n$-sample empirical transfer (\code{Empirical.line_pruning_transfer}).
+
+\begin{lemma}[Empirical transfer; \code{Empirical.line_pruning_transfer}]
+\label{lem:empirical}
+Let $\mu_0$ be a probability measure on $\R$, let $\varphi \in L^1(\mu_0)$ and $\psi \in L^1(\mu_0 \otimes \mu_0)$ satisfy $\psi(a,a) = 0$ for all $a \in \R$ and $\psi(a,b) = 0$ whenever $|a - b| > 1$, and let $M \in \R$. If every finite clique law $(x, w)$ on $\mathrm{Fin}\,n$ satisfies
+\[
+  \sum_{i=1}^n \varphi(x_i) w_i + \sum_{i,j=1}^n \psi(x_i, x_j) w_i w_j \;\le\; M,
+\]
+then $\int_{\R} \varphi\,d\mu_0 + \int_{\R^2} \psi\,d(\mu_0 \otimes \mu_0) \le M$.
+\end{lemma}
+
+\begin{proof}[Proof idea]
+For each $n \ge 1$ and $x \in \R^n$, Lemma~\ref{lem:pruning} applied to the uniform weights $w_i = 1/n$ gives $n\sum_i \varphi(x_i) + \sum_{i,j} \psi(x_i,x_j) \le n^2 M$. Integrating over i.i.d.\ draws $x \sim \mu_0^{\otimes n}$ (on \code{Measure.infinitePi}) yields $n^2 \int \varphi\,d\mu_0 + n(n-1) \int \psi\,d(\mu_0 \otimes \mu_0) \le n^2 M$, since off-diagonal pairs $(x_i,x_j)$ ($i \ne j$) have exact law $\mu_0 \otimes \mu_0$ while diagonal terms vanish. Dividing by $n^2$ and letting $n \to \infty$ gives the inequality.
+\end{proof}
+
+Applying Lemmas~\ref{lem:pruning} and~\ref{lem:empirical} to the short-lag Fourier test $\psi(a,b) = \one_{\{0 < |a-b| \le 1\}}(1 - \cos(\xi(a-b)))$ shows that for every \emph{arbitrary real frequency} $\xi \in \R$, the pruned clique mixture satisfies
+\[
+  \E|\widehat\nu(\xi)|^2 \;=\; 1 - \int_{0 < |t| \le 1} (1 - \cos(\xi t))\,dG_0(t) \;\le\; u(\xi)^2 \;:=\; b + 2m\sinc\xi,
+\]
+where $G_0 = \mu_0 * \widetilde{\mu_0}$ (\code{SpectralPruning.lean}, \code{DensityMeasure.lean}). For any clique $\nu$ (support diameter $\le 1$) and any projected center $c \in \T_L$, choosing the real representative of $c$ nearest the midpoint of $\supp(\nu)$ places all clique points inside $c + [-1.201, 1.201]$ (since $1/2 + L/2 < 1.201$). Similarly, for an arbitrary projected arc $B_s$ of radius $s \le 0.15$, consecutive lifts of $B_s$ are separated by $L - 2s > 1$, so every clique meets at most one lift of $B_s$, and centering at that lift's barycenter places all clique points within $[-1.30, 1.30]$ (\code{CliqueGeometry.lean}).
+
+\subsection{Four certified families of spectral kernels}
+Given any even trigonometric polynomial $P(t) = p_0 + \sum_j p_j \cos(\xi_j t)$ with $P(0) = 1$, nonnegative on the relevant spatial interval, and quadratic minorant $P(t) \ge 1 - K t^2$ with $K \ge \sum_j |p_j| \xi_j^2 / 2$, applying Cauchy--Schwarz across the clique mixture (or directly on $\T_L$ when $\xi_j \in \theta_0 \Z$) yields the spectral cap
+\begin{equation}
+  a_s(1 - K v_s) \;\le\; p_0 + \sum_j |p_j|\,u(\xi_j),
+  \label{eq:spectral-cap}
+\end{equation}
+where $a_s$ and $v_s$ are the mass and normalized variance of the tested arc of radius $s$ (\code{CliqueKernel.lean}, \code{ProjectedCaps.lean}). Our proof combines four explicitly certified kernel families:
+\begin{enumerate}
+  \item \emph{Degree-$5$ Fej\'er-like harmonic kernel (\code{Kernels.lean}):} $Q(t) = \bigl|\sum_{j=0}^5 w_j e^{ij\theta_0 t}\bigr|^2 = q_0 + \sum_{j=1}^5 q_j \cos(j\theta_0 t)$ with $1000w = (66,174,260,260,174,66)$, nonnegative coefficients $q_j$, $Q(0)=1$, and curvature cap $\kappa \approx 35.091486$. On branch $j$, $Q * \mu \le U = \sum_{i=0}^5 q_i u_i$ everywhere.
+  \item \emph{Degree-$19$ harmonic cosine kernel (\code{maximum_r3.py}, \code{Harmonics.lean}, \code{Bernstein.lean}):} a degree-$19$ cosine polynomial in $\cos(\theta_0 t)$ certified nonnegative on $[-1,1]$ via power-to-Bernstein conversion over a rational subdivision, with curvature cap $\kappa_{\mathrm{ext}} \approx 41.368211$. Its Fourier bound through mode $19$ tightens both the peak cap and local arc caps whenever $\kappa_{\mathrm{ext}} r^2 \le 1$.
+  \item \emph{Nonharmonic pruned core kernel (\code{pruned_r3.py}, \code{PrunedKernel.lean}):} a $14$-frequency cosine polynomial at quarter-integer frequencies $\xi \in \frac{1}{4}\Z$ certified nonnegative on $[-1.32, 1.32]$ by exact rotated fixed-point evaluation on a $2{,}000$-per-unit grid plus second-derivative interpolation error $\sup |P''| h^2/8$. Via Lemma~\ref{lem:empirical}, it bounds arbitrary projected arcs and concentric annuli up to radius $s \le 0.15$ for unrestricted line densities.
+  \item \emph{Overlap majorants and $25$ shifted support-bin kernels:} on $\T_L$, the overlap band $J = \{|t|_L \ge L - 1 - \rho\}$ ($\rho \le 0.015$) is bounded using three degree-$12$ period-$L$ Bernstein-certified cosine majorants from R2 (\code{arc_majorant_r2.py}, \code{Kernels.lean}) together with six nonharmonic pruned overlap kernels (\code{overlap_kernels_r3.json}, \code{OverlapKernelChecks.lean}) majorizing $\one_{[0.383, 1.015]}(|t|)$ on $[-1.201, 1.201]$. Subtracting the disjoint seed contribution gives
+  \begin{equation}
+    \mu(J) \;\le\; p_0 + \sum_j |p_j|\,u(\xi_j) - a\max\bigl(0,\, P(0) - K v\bigr)
+    \label{eq:overlap-cap}
+  \end{equation}
+  (\code{SeedOverlap.lean}). For the restricted case $\supp(f) \subseteq [0, 1.001]$, reflecting the support places the seed barycenter inside $[0, 0.5005]$; $25$ overlapping subintervals of width $0.02 + \text{margin}$ cover this half-interval, each equipped with a dedicated sine--cosine kernel $P(t) = p_0 + \sum_j (c_j \cos\xi_j t + s_j \sin\xi_j t)$ (\code{support_kernels_r3.json}, \code{SupportKernelChecks.lean}) certified nonnegative on the corresponding relative support interval, with spectral bound $p_0 + \sum_j \sqrt{c_j^2 + s_j^2}\,u(\xi_j)$ (using the branch-specific first mode at $\theta_0$ and vanishing linear Taylor term at the seed barycenter).
+\end{enumerate}
+
+\section{Maximizing Window, Annular Budgets, and Coupled Probes}
+\label{sec:window}
+
+\subsection{Maximizing parabolic window and exact mass--variance coupling}
+For a seed radius $r > 0$, define $f_r(t) = (1 - |t|_P^2 / r^2)_+$ on $\T_P$ and $P_r = f_r * \mu$. By continuity on the compact circle, $P_r$ attains a global maximum $p = \max_{\T_P} P_r$. Translate a maximizer to $0$ and write $\sigma = \mu|_{B_r}$, $a = \mu(B_r)$, $v = a^{-1} \int_{B_r} t^2\,d\mu(t)$, and $x = v/r^2 \in [0,1]$. Testing the maximizing window directly at any displacement $h \in \R$ (\code{Window.maximum_window_barycenter}) avoids differentiating under the integral sign: on $B_r$, $1 - (h-t)^2/r^2 = (1 - t^2/r^2) + (2ht - h^2)/r^2 \le f_r(h-t)$, so integrating against $\mu|_{B_r}$ and applying $P_r(h) \le P_r(0)$ yields $2h \int_{B_r} t\,d\mu \le h^2 a$ for all $h \in \R$. Setting $h = (\int_{B_r} t\,d\mu)/(a+1)$ forces $\int_{B_r} t\,d\mu = 0$ (and on $\R$ the endpoint mass vanishes too), giving exact peak--mass--variance coupling:
+\begin{equation}
+  p \;=\; a(1 - x), \qquad a \;=\; \frac{p}{1 - x}, \qquad v \;=\; r^2 x.
+  \label{eq:peak-coupling}
+\end{equation}
+
+\subsection{Local second-moment cap and shared concentric annular budget}
+For any arc $B_s$ of radius $s$ with $2s < L - 1$, mass $a_s$, and normalized variance $v_s$, every internal difference lies inside the single-baseline arc $|t|_P \le 2s$, where $t^2/d(t)$ is increasing (since $\sinc(y)$ decreases on $[0,\pi/2]$). Integrating $t^2$ over $B_s \times B_s$ gives $2 a_s^2 v_s \le T(s) := \frac{16}{3} m s^3 + (2s)^2 \delta / d(2s)$. Combining this with \eqref{eq:spectral-cap} for any admissible kernel $(U_*, K_*)$ gives $a_s(1 - K_* v_s) \le U_*$, hence
+\[
+  a_s \;\le\; A(s) \;=\; \min\Bigl\{1,\; \frac{U_* + \sqrt{U_*^2 + 2 K_* T(s)}}{2}\Bigr\}
+\]
+(\code{MassCaps.arc_mass_cap}), taking the tightest bound over the degree-$5$, degree-$19$, and (for $s \le 0.15$) pruned/support kernels.
+
+For a \emph{concentric} arc $B_s \supset B_r$ around the maximizing seed with $h_s = 1 - K_* s^2 > 0$, every unit of seed mass already spends at least $1 - K_* v$ of the barycenter Fourier budget $U_*$, while each unit of mass in the annulus $B_s \setminus B_r$ spends at least $h_s$. Whenever $1 - K_* v \ge h_s$, this sharpens the mass cap to
+\begin{equation}
+  \mu(B_s) \;\le\; A_*(s) \;=\; \min\Bigl\{A(s),\; \frac{U_* - a(1 - K_* v - h_s)}{h_s}\Bigr\}
+  \label{eq:concentric}
+\end{equation}
+(\code{MassCaps.concentric_arc_cap}, \code{PhysicalConcentric.lean}).
+
+\subsection{Single-radius window test and coupled multi-radius probes}
+For any probe radius $t > 0$, writing $I_t = \int f_t\,dG = \int P_t\,d\mu$, the baseline decomposition yields the exact balance identity
+\begin{equation}
+  b + \frac{4}{3} m t \;=\; I_t + \int (1 - f_t)\,dH.
+  \label{eq:window-balance}
+\end{equation}
+At $t = r$, since $1 - f_r(y) \le d(y)/d(r)$ off the antipode and $I_r \le p$, \eqref{eq:window-balance} gives the initial peak floor $p \ge b + \frac{4}{3}mr - \delta/d(r) - s_0$.
+
+To control $P_t$ outside a concentric inner arc $B_S$, choose $\rho^2 \ge t^2 + v$ and $e \le a t^2/\rho^2$. Because the seed $\sigma$ has barycenter $0$ and variance $v$, averaging $1 - (z - y)^2/\rho^2$ over $y \sim \sigma/a$ gives the reflected-window minorant $f_\rho * \widetilde\sigma \ge e f_t$ (\code{Window.centered_window_minorant}), and convolving with $\mu$ yields $e P_t \le f_\rho * G$ (\code{CircleWindow.circle_reflected_convolution}). Iterating once more with $\eta^2 \ge \rho^2 + v$ and $e_2 \le a\rho^2/\eta^2$ gives a second-convolution upper bound on $P_\rho$ at distant residual lags. Outside $B_S$, the baseline contribution to $P_t$ is at most $h = 4 M m \rho / (3e)$ per unit mass; on $\T_L$ ($M = 2$), points outside $J = \{|y|_L \ge L - 1 - \rho\}$ see only one copy of the baseline, yielding the alternative outer baseline cap $(h/2)(1 - \mu(B_S) + \mu(J))$ paired with \eqref{eq:overlap-cap}.
+
+We apply two distinct families of upper bounds on $I_t + \int (1 - f_t)\,dH$ inside each parameter box $[p_l, p_h] \times [x_l, x_h]$:
+\begin{enumerate}
+  \item \emph{Single-radius test ($t = r$, \code{SingleRejection.lean}):} Write $\pi = \mu(B_S)$ and $\ell = \min(p_h, p_{\mathrm{cap}})$. The inner integral $\int_{B_S} P_r\,d\mu$ satisfies two simultaneous bounds:
+  \begin{itemize}
+    \item Whole-arc variance charge: $Q - f_r \ge g t'^2$ on $|t'| \le 2S$ (certified from the degree-$6$ alternating Taylor minorant of $Q$), giving $\int_{B_S} P_r\,d\mu \le U\pi - k(\pi - U)$ with $k = 2 g U / \kappa > U$ (\code{SingleInnerBound.lean}, \code{SlopeSoundness.lean}).
+    \item Seed-spread deduction: $\int_{B_S} P_r\,d\mu \le \ell\pi - V$, where
+    \[
+      V \;=\; \Bigl[a^2\bigl\{\max\bigl(\tfrac{x}{2},\, 2x - 4x^{3/2} - x^2\bigr) - 2\kappa r^2 x\bigr\} - (U - \ell) A(r)\Bigr]_+
+    \]
+    (\code{SecondInner.lean}). Adding the outer baseline $h_0(1-\pi)$ ($h_0 = \min(h,\ell)$) to the minimum of these two affine functions maximizes at their crossing (\code{MassCaps.inner_window_cap}):
+    \[
+      h_0 + (\ell - h_0)\min\Bigl\{A_*(S),\; \frac{kU + V}{k + \ell - U}\Bigr\} - V,
+    \]
+    or the half-baseline overlap alternative $(h/2)\mu(J)$ when $h/2 \le \ell$. Residual lags $|y| \ge S - \rho$ are covered by $12$ closed shells dividing $[S-\rho, S]$ and $[S, 2S]$ into six subintervals each plus the tail, taking the tightest of the global $P_\rho$ cap, the repeated-convolution cap $(4 M m \eta / 3 + \delta / d(l - \eta))/e_2$, and the central transition cap $(1 - (S - u)_+^2/\rho^2)\min\{A(\rho), A(u+\rho) - a\}$ (\code{ShellCover.lean}, \code{SingleSpill.lean}).
+  \end{itemize}
+  \item \emph{Coupled multi-radius probes ($t = \frac{\text{frac}}{100} r$, \code{ProbeRejection.lean}):} Keeping the \emph{same} seed $\sigma$ of radius $r$, test twelve probe fractions $\text{frac} \in \{60, 70, 80, 85, 90, 95, 100, 105, 110, 120, 130, 150\}$ and nine inner radii $S = \max(r + t, \text{mult} \cdot t / 100)$. For $t \le r$, $\|P_t\|_\infty \le p$; for $t > r$, the pointwise interpolation $f_t \le (r/t)^2 f_r + (1 - r^2/t^2)\one_{B_t}$ gives a cap $p_t^+$. For any point outside $B_r$, splitting the seed at distance $g \in \{j r / 20\}$ and applying Markov's inequality on the tail bounds the mean seed potential seen by an exterior point by
+  \[
+    T_0 \;=\; \min\Bigl(1,\; \min_{g}\Bigl\{\bigl[1 - (r - g)^2/t^2\bigr]_+ + \frac{v}{g^2}\Bigr\}\Bigr).
+  \]
+  Decomposing pairs in $I_t$ into seed--all ($\le a p_t^+$), exterior--seed ($\le a T_0[A_*(r+t) - a]$), bulk--bulk with first point in $B_S \setminus B_r$ (whose second point lies in $B_{S+t} \setminus B_r$), and outer baseline gives the upper bound
+  \begin{equation}
+    I_t \;\le\; a p_t^+ + a T_0\bigl[A_*(r+t) - a\bigr] + h(1 - a) + \bigl[A_*(S) - a\bigr]\bigl[A_*(S+t) - a - h\bigr]_+,
+    \label{eq:probe}
+  \end{equation}
+  together with the overlap alternative replacing $h$ by $h/2$ and adding $(h/2)\mu(J)$, plus the residual charge starting at $S - \rho$.
+\end{enumerate}
+
+A box $[p_l, p_h] \times [x_l, x_h]$ is discarded whenever any direct cap ($p_l > p_{\mathrm{cap}}$, $a > A$, or a local pruned/support seed-variance cap), any single-radius witness, or any coupled-probe witness contradicts \eqref{eq:window-balance} throughout the box; otherwise it bisects along the longer scaled coordinate ($3(p_h - p_l) > x_h - x_l$ splits $p$, else $x$). Table~\ref{tab:trees} reports the exact cover sizes verified by kernel reduction in \code{Certificate/Results.lean}.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Cover (Lean + R3) & Trial cost & Seed $r$ & Branches & Internal & Accepted & Empty \\
+\midrule
+Unrestricted line & $9{,}737{,}931/4{,}000{,}000$ & $0.011$ & $50$ & $1{,}054$ & $1{,}100$ & $4$ \\
+Restricted diameter ($\le 1.001$) & $24{,}347/10{,}000$ & $0.039$ & $50$ & $2{,}997$ & $3{,}047$ & $0$ \\
+\midrule
+Combined leaf breakdown & \multicolumn{6}{r}{$2{,}156$ single-radius, $1{,}426$ probe, $484$ local-cap, $81$ peak, $4$ empty} \\
+\bottomrule
+\end{tabular}
+\caption{Exact subdivision tree statistics for the two main covers (\code{DiffBases.Certificate.line_tree_counts} and \code{diameter_tree_counts}). Nonempty nodes visited equal internal plus accepted leaves ($2{,}154$ and $6{,}044$, matching \code{verify_r3.py}).}
+\label{tab:trees}
+\end{table}
+
+\section{Obstructions, Antipodal Mass, and Primal Witnesses (Python-Certified)}
+\label{sec:obstructions}
+
+The complementary results in this section explain the exact boundary between our unrestricted bound ($2.43448275$), the fixed-circle ceiling ($2.434654377$), and the real-line spline ceiling ($2.436776645$). All statements in this section are verified in exact integer and rational arithmetic by standard-library Python scripts (\code{verify_r3.py}, \code{verify_r2.py}, \code{verify_r1.py}); they are \emph{not} formalized in Lean~4.
+
+\subsection{Primal constructions and the fixed-circle obstruction}
+Given an unnormalized nonnegative measure of mass $M$ whose autocorrelation dominates $g$ times the required baseline, its normalized cost is at most $M^2/g$. Two frozen integer arrays in \code{r1_primal_witnesses.json.gz} are scored exactly at every real lag by \code{verify_r3.py}:
+\begin{itemize}
+  \item \emph{Fixed short-circle witness ($\T_L$):} an atom $623{,}141{,}788/10^9$ at $0$ plus $2N = 262{,}144$ piecewise-constant cells around $\T_L$, verified by carry-free integer polynomial products with conservative handling of the baseline jump cell, certifying
+  \[
+    2 + \mathsf{a} \;\le\; \frac{4182704367006667092434075509582307675159919943729}{1717986917329713820945012249365400151654400000000} \;<\; 2.434654377.
+  \]
+  Because this measure satisfies the full measure domination condition $G \ge m W\,dx$ on $\T_L$ at $c = 2.435$, no finite Toeplitz relaxation or polynomial in the modes of $\T_L$ alone can reach $2.435$. Evaluating Yang and Liao's rotated fifth-mode formula~\cite[eqs.~(4.4)--(4.6)]{YL22} on this witness at $c = 2.435$ with outward interval arithmetic gives numerator $< -(1 - \beta) - 0.16196014$ (where $\beta = \sqrt{1 - 2/c}$), forcing $\operatorname{Re}\eta_5 < -1$, which no probability measure can satisfy.
+  \item \emph{Real-line linear spline ($\R$):} an atom $626{,}600{,}000/10^9$ at $0$ plus a nonnegative linear spline on $16{,}384$ equal subintervals of $[0,1]$, whose piecewise-cubic autocorrelation is lower-bounded across every cell via exact cubic Bernstein coefficients, certifying
+  \[
+    c_{\R} \;\le\; \frac{872{,}156{,}329{,}865{,}685{,}544{,}009{,}814{,}643}{357{,}913{,}939{,}997{,}277{,}214{,}408{,}474{,}624} \;<\; 2.436776645.
+  \]
+\end{itemize}
+In addition, R1 proves the quantitative long-circle convergence bound $c_P \le c_{\R} \le (1 + 1/P)^2 c_P$ for every circumference $P > 2$ by a cut-and-copy lifting argument.
+
+\subsection{Doubled-circle antipodal thresholds, ablations, and separation}
+On the doubled circle $\T_{2L}$, the antipodal pole charge $s_0 = G(B_{0.15}(L))$ is bounded using the $L$-periodicity of $Q$: for $\rho \le 0.06$, disjointness of $B_r(0)$ and $B_{0.15+\rho}(L)$ yields $P_\rho(y) \le \mu(B_{0.15+\rho}(L)) \le (U - a(1 - \kappa v)) / \min_{|u| \le 0.21} Q(u)$, reducing the pole multiplier to $1 + P_\rho^{\mathrm{cap}}/e$. Table~\ref{tab:ablations} lists all seven rectangular-cover exclusions verified by \code{verify_r3.py}; once $s_0 \le 0.0005$, the doubled-circle bound crosses the short-circle ceiling $2.434654377$.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Hypothesis or ablation (\code{verify_r3.py}) & Certified exclusion & Seed $r$ & Nodes \\
+\midrule
+R3 short projection $\T_L$ only (coupled probes + annular budget) & $> 2.4344808$ & $0.011$ & $1{,}316$ \\
+\textbf{R3 unrestricted line (Lean~4 + R3)} & $\mathbf{> 2.43448275}$ & $\mathbf{0.011}$ & $\mathbf{2{,}154}$ \\
+R3 doubled circle $\T_{2L}$, $s_0 \le 0.007$ & $> 2.43450$ & $0.023$ & $1{,}900$ \\
+R3 doubled circle $\T_{2L}$, $s_0 \le 0.002$ & $> 2.43460$ & $0.033$ & $2{,}036$ \\
+R3 doubled circle $\T_{2L}$, $s_0 \le 0.0005$ & $> 2.4346544$ & $0.036$ & $2{,}854$ \\
+R3 doubled circle $\T_{2L}$, $s_0 = 0$ & $> 2.434671$ & $0.037$ & $2{,}568$ \\
+\textbf{R3 support diameter $\le 1.001$ (Lean~4 + R3)} & $\mathbf{> 2.43470}$ & $\mathbf{0.039}$ & $\mathbf{6{,}044}$ \\
+\bottomrule
+\end{tabular}
+\caption{Matched ablations and doubled-circle exclusions verified in \code{verify_r3.py}. All seven runs close all $50$ angular branches; ``Nodes'' counts nonempty subdivision boxes visited.}
+\label{tab:ablations}
+\end{table}
+
+Three further Python-certified results constrain any hypothetical survivor below $2.434654377$:
+\begin{enumerate}
+  \item \emph{Winding and max-flow lift exclusion (\code{verify_r2.py}):} On a $256$-cell discretization of $\T_L$, any doubled-circle lift of the frozen R1 short-circle projection must cut a sheet-switching graph whose exact integer max-flow forces a residual deficit $\ge 20{,}234{,}390{,}531 / 3{,}125 \times 10^9$ and cost $> 2.4503331759$.
+  \item \emph{Diffuse antipodal split caps (\code{antipode_r3.py}):} Testing short lags with $(1 - \cos(5\theta t/2))\one_{|t| \le w}$ ($w = 0.398 - r_0 - r_1$) proves that at $c = 2.434654377$ and combined mass $a_0 + a_1 \ge 0.4$ in opposite arcs of radii $r_0 = r_1$ at $0$ and $L$, the mass ratio satisfies $a_1/a_0 < 0.015$ ($r_i = 0.0001$), $< 0.020$ ($r_i \in \{0.001, 0.002\}$), and $< 0.050$ ($r_i = 0.005$), extending R2's atomic cap $0.013$ to diffuse arcs.
+  \item \emph{Three-sample total-variation separation (\code{antipode_r3.py}):} For $\epsilon = 0.05$ and the projected short-neighbor functional $F_\epsilon(u) = \int_{|z-u|_L < L - 1 - \epsilon/2} d((|z-u|_L - \epsilon/2)_+)\,d\bar\mu(z)$, triple-sampling yields $s_0 \le 2 A_\epsilon \delta / \inf_u F_\epsilon(u) + \delta/d(\epsilon)$. At $c = 2.43450$ ($A_\epsilon < 0.417$), $\inf_u F_\epsilon(u) \ge 0.001732$ forces $s_0 \le 0.00699831 < 0.007$, contradicting Table~\ref{tab:ablations}. Binning each frozen projection into $1{,}024$ cells shows $\inf_u F_{0.05} > 0.0268349$ for the short-circle witness and $> 0.0251487$ for the projected real spline, proving that any survivor at $2.43450$ has total variation distance $> 0.02510$ from the frozen short-circle projection and $> 0.02341$ from the projected real spline.
+\end{enumerate}
+
+\subsection{Spectral obstruction to frequency mixtures and finite audits}
+At $c = 2.43450$, frequency $5\theta/2$ alone yields $s_0 < 0.053745$. Could a better positive mixture of real-frequency tests reduce this universal bound on $s_0$ to the $0.007$ or $0.0005$ level needed in Table~\ref{tab:ablations}? An explicit positive pair law in \code{antipode_r3.py} proves it cannot: adding mass $b - s$ at $0$ and symmetric masses $s_j/2$ at $\pm j L$ with $(s_1, s_5, s_7) = (0.05168, 0.00123, 0.00021)$ ($s = 0.05312$) to the interval baseline yields a Fourier transform strictly above $1/200{,}000$ on $[0,12]$ (verified on a $1/1000$ grid with second-derivative error) and strictly positive beyond $12$. Hence the optimal universal bound on $s_0$ from baseline, residual positivity, and positive Fourier transform alone lies in $[0.05312, 0.053745]$. Similarly, across all nonzero real wells $B_{0.15}(jL)$ ($j \ne 0$), the PSD-only relaxation optimum at $c = 2.43450$ lies in $[0.06168, 0.063708]$ (and is $< 0.064436$ at $2.434654377$). Pushing $s_0$ further therefore requires genuinely autocorrelation-specific constraints beyond positive-definite pair laws.
+
+Finally, \code{verify_r3.py} certifies four forced-pole doubled-circle profiles in \code{forced_witnesses_r3.json.gz} (feasible costs $\le 2.4385940$, $2.4440108$, $2.4508746$, and $2.5013551$ at certified pole masses $\ge 0.00102972$, $0.00502671$, $0.01002333$, and $0.05025723$), audits six small optimal rulers and an unbounded-span ruler (diameter $> 10^{18}$), and enumerates the $360$-mark AlphaEvolve basis~\cite{AE25}, confirming coverage of $[1, 49{,}109]$, first missing difference $49{,}110$, span $55{,}033$, and five-mode Fourier slack $> 0.064647542$.
+
+\section{Formal Verification in Lean~4 and Reproducibility}
+\label{sec:lean}
+
+The three headline theorems of Theorem~\ref{thm:main} are formalized end-to-end in Lean~4.34.0 (\code{leanprover/lean4:v4.34.0}) with Mathlib~v4.34.0 (commit \code{5ed2965256430c3649e86755f9576b54eca72435} in \code{lean/lake-manifest.json}). The staged \code{lean/} tree contains $137$ \code{.lean} files ($13{,}794$ lines): $135$ library modules under \code{DiffBases} plus \code{Verify.lean} and \code{VerifyProved.lean}.
+
+\subsection{Architecture of the Lean proof}
+The Lean build runs independently of the Python scripts and exporter (\code{lean/Certificate/export.py}), checking both the analytic inequalities and every fixed-point certificate decision inside Lean's kernel across four layers (all $135$ modules are listed in \code{LEAN_AUDIT.md}):
+\begin{enumerate}
+  \item \emph{Candidate placement:} \code{InputSoundness}, \code{PeakInputs}, \code{SeedState}, \code{SeedProjection}, and \code{Candidate} assign a putative counterexample density to one of the $50$ branches, locate an actual maximizing parabolic window with its barycenter and variance, and locate an accepted leaf containing $(p, x)$.
+  \item \emph{Spectral and arc caps:} \code{HarmonicInputs}, \code{KernelCurvature}, \code{SlopeSoundness}, \code{PrunedKernel}, \code{KernelRanges}, \code{ProjectedCaps}, \code{SeedOverlap}, and \code{PhysicalConcentric} (with companion data and check modules) prove the harmonic bounds through mode~$19$, quadratic minorants and slopes, pruned-kernel nonnegativity on $[-1.32, 1.32]$, continuous interpolation across all $25$ support-bin and $6$ overlap kernels, and concentric annular caps.
+  \item \emph{Leaf rejection and replay soundness:} \code{Certificate/Replay.lean} and \code{Certificate/Bounds.lean} check all $100$ branch trees ($2{,}154$ unrestricted and $6{,}044$ restricted nonempty nodes) via \code{decide +kernel}; \code{SimpleLeaves}, \code{SingleRejection}, \code{ProbeRejection}, \code{SingleProgram}, and \code{ProbeProgram} link executable replay to the analytic bounds on the actual candidate.
+  \item \emph{Headline reductions:} \code{MainTheorems.lean} proves \code{line_rejection} and \code{diameter_rejection}, and \code{HeadlineReductions.lean}, \code{Reductions.lean}, \code{Thickening.lean}, and \code{FiniteLeech.lean} deduce all three statements of Theorem~\ref{thm:main}.
+\end{enumerate}
+
+During formalization, Lean surfaced a fixed-point edge condition: at grid radius $x = 1$ (real radius $10^{-14}$), the evaluator returns \code{dist line00 (2*x)} $= -2$ and \code{moment line00 x} $= -49{,}999{,}999{,}999{,}997$, where division bounds would be unsound if invoked. To rule out any division-by-nonpositive artifact, \code{ReplayDomain.lean} formalizes denominator positivity for every replay call, and four domain-check modules (\code{LineReplayDomains}, \code{DiameterReplayDomains1--3}) with \code{DomainLocation} and \code{DomainResults} verify those preconditions across all $100$ branch trees for the witness containing the candidate.
+
+\subsection{Audit results and exact reproduction}
+The final Lean audit (December~5, 2026; full transcript in \code{LEAN_AUDIT.md}) passed all gates:
+\begin{itemize}
+  \item \emph{Forbidden-token scan:} all $137$ project-owned \code{.lean} files contain $0$ occurrences of \code{sorry}, \code{admit}, \code{axiom }, \code{native_decide}, \code{implemented_by}, \code{unsafe}, \code{opaque }, \code{partial }, and \code{extern }.
+  \item \emph{Build:} \code{lake build} completes all $3{,}308$ jobs with exit code $0$ and $0$ warnings.
+  \item \emph{Public interface and axioms:} \code{lake env lean Verify.lean} exits $0$, type-checking all three theorems of Theorem~\ref{thm:main} and printing strictly \code{[propext, Classical.choice, Quot.sound]} for each.
+  \item \emph{Independent kernel replay:} \code{lake env leanchecker -v DiffBases} exits $0$, replaying all $135$ compiled project modules.
+\end{itemize}
+
+Independently of Lean, running \code{python3 -B verify_r3.py} in the staged directory exits $0$ ($\approx 86$\,s CPU time, standard library only), re-verifying all seven covers in Table~\ref{tab:ablations}, both primal witnesses, the Yang--Liao counterexample, the spectral obstructions, the forced-pole profiles, and the finite ruler audits. Table~\ref{tab:sha256} records the SHA-256 digests of the primary verification artifacts.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\begin{tabular}{@{}ll@{}}
+\toprule
+File (relative to track root) & SHA-256 digest \\
+\midrule
+\code{verify_r3.py} & \code{bcc923525b7b76973b5840529df4768c5a8a89a136a10e5bea5a24c95c7cde88} \\
+\code{lean/Verify.lean} & \code{b20add82736f754ae0fa04dc2eecbcbf388683a0297a5a68968b79b469769311} \\
+\code{overlap_kernels_r3.json} & \code{617908008b9fcaecb0ffccafaed0dbeb64ebce7d221b321c96912119ec151da2} \\
+\code{support_kernels_r3.json} & \code{03a6cc37ea5f1409bbcd4d9e8033c2f3f80db4c6ae3db5277730fd527a645c77} \\
+\code{forced_witnesses_r3.json.gz} & \code{613e9d5ed0ce56747f7aa5ef0a49dc96cb6efb24397208e748e5838c8240733f} \\
+\code{r1_primal_witnesses.json.gz} & \code{64308c77c2b1d1fa9b5ffb0939ef83abb721318540860fd1eb0fdad33f5d8784} \\
+\bottomrule
+\end{tabular}
+\caption{SHA-256 checksums of the primary verification scripts, public Lean check file, and frozen certificate data files.}
+\label{tab:sha256}
+\end{table}
+
+\section{Status, Limitations, and Provenance}
+\label{sec:status}
+
+\textbf{Status.} All three statements of Theorem~\ref{thm:main} are machine-checked locally in Lean~4.34.0 (\code{lake build}, \code{Verify.lean}, and \code{leanchecker} replay over all $135$ modules) and cross-checked by \code{verify_r3.py}; the work has not yet undergone independent peer review.
+
+\textbf{Limitations.} A gap of about $0.00229$ remains between $2.43448275$ and the real-line spline ceiling $2.436776645$, and crossing the fixed-circle ceiling $2.434654377$ without a support-diameter or antipodal-mass assumption remains open. Positive frequency mixtures alone cannot push the universal antipodal-mass cap below $0.05312$, leaving a wide gap to the $0.0005$--$0.007$ regime where the doubled-circle window certificate overtakes $\T_L$; closing it requires either a uniform lower bound on $\inf_u F_\epsilon(u)$ or an autocorrelation-specific bound on exterior antipodal pairs. Lean~4 proves all three statements of Theorem~\ref{thm:main} (all finite difference bases, restricted rulers, and unit-mass $L^1$ densities on $\R$); the doubled-circle threshold runs, primal arrays, winding/flow exclusion, Yang--Liao counterexample, and spectral obstructions are verified by exact Python arithmetic outside Lean.
+
+\textbf{Provenance.} The mathematical refinements across rounds~1--3, exact Python verifiers, primal arrays, and $137$-file Lean~4 formalization were developed with AI coding agents operated by the author (December 2026), building on R\'edei--R\'enyi and Leech~\cite{Lee56}, Bernshteyn and Tait~\cite{BT19}, Kravitz~\cite{Kra20}, and Sonny~\cite{Son26}.
+
+{\small\raggedright
+\begin{thebibliography}{9}\setlength{\itemsep}{2pt}
+\bibitem{AE25} Google DeepMind AlphaEvolve repository, \emph{Difference bases construction data} (pinned commit \code{8f447457}), \url{https://github.com/google-deepmind/alphaevolve_repository_of_problems/blob/8f447457957deac61e28bf1676746f0753b3b2f8/experiments/difference_bases/difference_bases.ipynb}.
+\bibitem{ARR26} Preprint ARR-2026-3Y19VD63TP8SHBP5 (version~1, December~3, 2026), \url{https://airr.science/papers/ARR-2026-3Y19VD63TP8SHBP5/versions/v1/}.
+\bibitem{BT19} A.~Bernshteyn and M.~Tait, \emph{Improved Lower Bound for Difference Bases}, arXiv:1901.09411 (2019).
+\bibitem{Kra20} N.~Kravitz, Theorem~3.1, arXiv:2004.06611 (2020).
+\bibitem{Lee56} J.~Leech (1956), lower bound $\dd^* \ge 2 - 2\inf_{\theta \ne 0} \sin(\theta)/\theta$ building on R\'edei and R\'enyi, as cited in~\cite{BT19}.
+\bibitem{Son26} Sonny, \emph{Autocorrelation constant $C_{1c}$ upper bound certificate (v2)}, December~1, 2026, doi:10.5281/zenodo.24730598, \url{https://gocheckyourself.org/reports/gcy-p78-autocorrelation-1c-upper-v2/}.
+\bibitem{Tao1c} T.~Tao (maintainer), \emph{Constant 1c (Barnard--Steinerberger autocorrelation constant)}, Optimization Problems repository, \url{https://teorth.github.io/optimizationproblems/constants/1c.html}.
+\bibitem{YL22} Yang and Liao (2022), Theorem~1.3 and equations~(4.3)--(4.5), doi:10.1360/SSM-2020-0323.
+\end{thebibliography}
+}
+
+\end{document}

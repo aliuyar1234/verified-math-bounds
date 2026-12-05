@@ -1,0 +1,423 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{microtype}
+\usepackage{xcolor}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\urlstyle{tt}
+\def\UrlBreaks{\do\.\do\_\do\/\do\-\do\,\do\ }
+\emergencystretch=1.5em
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\E}{\mathbb{E}}
+
+\title{\textbf{A Universal Triangle-Cover Bound Below $27/10$ for Tuza's Conjecture}}
+\author{Ali Uyar\\
+\small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For a finite simple graph $G$, let $\nu(G)$ denote the maximum number of pairwise edge-disjoint triangles in $G$, and let $\tau(G)$ denote the minimum number of edges meeting every triangle of $G$. Tuza's conjecture asserts that $\tau(G) \le 2\nu(G)$ for every finite simple graph. Building on the two-stage book-packing and signed-graph framework of Haxell, Wang~\cite{Wan26}, and Hughes~\cite{Hug26}---the latter giving the universal bound $\tau(G) \le \frac{81}{29}\nu(G) \approx 2.7931\,\nu(G)$---I prove the universal upper bound
+\[
+  4{,}047{,}556{,}046{,}005{,}029{,}645{,}126{,}619\,\tau(G)
+  \;\le\;
+  10{,}928{,}244{,}366{,}737{,}908{,}115{,}816{,}011\,\nu(G),
+\]
+whose ratio is $2.699961221667\ldots$, strictly below $27/10$ by approximately $3.878 \times 10^{-5}$.
+
+The proof introduces three structural ingredients inside a joint lexicographic hierarchy of two-stage signed packings: (i) simultaneous page reordering of three-page residual books to eliminate all paired opposites in the inner residual graph, (ii) a preferred-spoke classification showing that unique book contacts of one-spare singles avoid third-page books and form matchings inside red charge representatives, and (iii) an exhaustive finite obstruction theorem for exterior all-blue triangles meeting clean three-spare singles, enabling fair-cut leg deletion in the deterministic default cover. An exact integer linear certificate over $62$ inequalities and $88$ nonnegative variables, paired with an exact primitive primal ray attaining equality on every row, verifies that this rational constant is the exact optimum of the retained linear relaxation. The linear certificate, independent row reconstruction, finite obstruction backtracking ($120$ all-blue shapes and $92$ two-spare shapes), and extensive finite-graph stress suites are verified in exact integer and rational arithmetic by standard-library Python scripts; the underlying graph-exchange arguments are presented as written proofs and are not formalized in Lean~4.
+\end{abstract}
+
+\section{Introduction}
+
+For a finite simple graph $G$, write $n = \nu(G)$ for the maximum size of a family of pairwise edge-disjoint triangles (a \emph{triangle packing}) and $t = \tau(G)$ for the minimum size of an edge set meeting every triangle of $G$ (a \emph{triangle transversal}). The trivial bound $t \le 3n$ buys all three edges of a maximum packing, while Tuza's conjecture predicts $t \le 2n$ universally.
+
+Following the old-edge decomposition, book-packing exchanges, and random-cut covers developed by Haxell and Wang~\cite{Wan26}, and the root/helper spine-opposite coupling introduced by Hughes~\cite{Hug26} to reach $t \le \frac{81}{29}n \approx 2.793103\,n$, I developed a sequence of five successively stronger linear relaxations on coupled two-stage book packings. The final fifth-round relaxation crosses below $27/10$.
+
+\begin{theorem}
+\label{thm:main}
+For every finite simple graph $G$, with $n = \nu(G)$ and $t = \tau(G)$,
+\[
+  4{,}047{,}556{,}046{,}005{,}029{,}645{,}126{,}619\,t
+  \;\le\;
+  10{,}928{,}244{,}366{,}737{,}908{,}115{,}816{,}011\,n.
+\]
+Equivalently, $\tau(G) \le c\,\nu(G)$ with
+\[
+  c \;=\; \frac{10{,}928{,}244{,}366{,}737{,}908{,}115{,}816{,}011}{4{,}047{,}556{,}046{,}005{,}029{,}645{,}126{,}619}
+  \;\approx\; 2.6999612216671275.
+\]
+\end{theorem}
+
+The gap below $27/10$ is exactly
+\[
+  \frac{27}{10} - c
+  \;=\;
+  \frac{1{,}569{,}574{,}756{,}719{,}260{,}258{,}603}{40{,}475{,}560{,}460{,}050{,}296{,}451{,}266{,}190}
+  \;\approx\; 3.877833 \times 10^{-5},
+\]
+improving the November~2026 bound $81/29$ of Hughes~\cite{Hug26} by approximately $0.093142$. Table~\ref{tab:progression} summarizes the progression from Hughes's bound through all five development rounds of this project.
+
+\begin{table}[h]
+\centering
+\footnotesize
+\begin{tabular}{@{}llr@{}}
+\toprule
+Source / milestone & Exact fraction & Decimal \\
+\midrule
+Hughes~\cite{Hug26} (November 2026) & $81/29$ & $2.79310345$ \\
+This project, Round~1 (\code{REPORT\_R1.md}) & $16{,}105 / 5{,}831$ & $2.76196193$ \\
+This project, Round~2 (\code{REPORT\_R2.md}) & $1{,}707 / 623$ & $2.73996790$ \\
+This project, Round~3 (\code{REPORT\_R3.md}) & $37{,}157{,}938{,}639 / 13{,}644{,}906{,}853$ & $2.72320940$ \\
+This project, Round~4 (\code{REPORT\_R4.md}) & $29{,}064{,}182{,}371{,}059 / 10{,}729{,}884{,}608{,}867$ & $2.70871341$ \\
+\addlinespace[2pt]
+\textbf{This paper, Round~5 (Theorem~\ref{thm:main})} & $\dfrac{\mathbf{10{,}928{,}244{,}366{,}737{,}908{,}115{,}816{,}011}}{\mathbf{4{,}047{,}556{,}046{,}005{,}029{,}645{,}126{,}619}}$ & $\mathbf{2.69996122}$ \\
+\bottomrule
+\end{tabular}
+\caption{Progression of universal upper bounds on $\tau(G)/\nu(G)$ across the prior November~2026 benchmark and the five exact linear relaxations in this repository.}
+\label{tab:progression}
+\end{table}
+
+\paragraph{Verification boundary.}
+It is important to state precisely what is machine-checked and what is not. There is no Lean~4 formalization in this track. The final linear combination of $62$ inequalities over $88$ nonnegative variables, its matching primitive primal ray, the independent reconstruction of all $62$ primitive integer rows from the cover formulas, the exhaustive finite case analyses for the all-blue clean-rich obstruction lemma ($120$ shapes, $49{,}727$ exact search states) and the two-spare outside-red obstruction lemma ($92$ shapes), and extensive exact finite-graph and signed-frame stress suites are verified in exact integer and rational arithmetic using only Python's standard library. The graph-theoretic exchange and probabilistic-cover arguments establishing that each of the $62$ inequalities holds for every finite simple graph $G$ are written mathematical proofs (summarized in Sections~\ref{sec:setup}--\ref{sec:cuts} and reproduced in self-contained detail in \code{REPORT\_R5.md} and its Appendices~A--C) and have not yet undergone independent peer review.
+
+\section{First-Stage Book Systems and Dual Signed Graphs}
+\label{sec:setup}
+
+Throughout, every intersection, disjointness, deletion, or avoidance statement concerning triangles or books refers to \emph{edges}. A \emph{page} is a triangle. A \emph{single} is a single triangle; an \emph{ordinary double} consists of two pages $uvx, uvy$ sharing a \emph{spine} $uv$, with \emph{tips} $x, y$, four \emph{spokes} $ux, uy, vx, vy$, and \emph{opposite pair} $xy$ (called the \emph{opposite edge} when present); an \emph{ordinary triple} consists of three pages sharing a spine (seven edges); and a \emph{mark} is a complete $K_4$ (six edges, any two faces of which may be designated as its pages). Books in a system have pairwise edge-disjoint supports. Choosing one page per book yields a triangle packing. For $n = 0$, $G$ is triangle-free and $t = 0$, so assume $n \ge 1$.
+
+\subsection{First-stage systems and inherited bounds}
+Two first-stage book systems are selected on $G$:
+\begin{enumerate}
+  \item \emph{First system (A/C).} Among systems of singles, ordinary doubles, ordinary triples, and marks with pairwise edge-disjoint supports, maximize
+  \[
+    S_A \;=\; 4N + a + \frac{F+z}{2},
+  \]
+  breaking ties lexicographically by $(N, a, F)$, where $N$ counts all books, $a$ counts all nonsingles, $F$ counts marks, and $z$ counts ordinary triples. Picking one page per book gives $N \le n$. Simultaneous rotation on the functional digraph of chargeable opposites (assigning each representative double to rotate along its better spoke pair whenever incoming free spokes exceed bad requests, with an odd-cycle parity correction) produces a rotation saving $g \ge 0$ and nonrepresentative count $p \ge 0$ satisfying $t \le 3N - a - p - g$ and $a - F - 5p - 3g + 4z \le 0$ (\code{REPORT\_R5.md}, Appendix~A). Eliminating $p$ and dropping $2g \ge 0$ yields the retained row \code{A.rotation}:
+  \[
+    5t \;\le\; 15N - 6a + F - 4z.
+  \]
+  \item \emph{Second system (B/E).} Allowing only singles, ordinary doubles, and marks, maximize $4M + o + 2L$, breaking ties first by $M$ and then by maximizing the mark count $L$, where $M$ counts books and $o$ counts ordinary doubles (system~B). Let $H$ denote the minimum mark count attainable at the same primary score $4M + o + 2L$ and book count $M$ (system~E, with $O = o + 2L - 2H$ ordinary doubles). Using system~E as a competitor for $S_A$ gives \code{E.comparison}, while covering every unpaid ordinary opposite by a perfect matching inside each mark (forced by the $L$-tie rule) gives \code{B.top} (\code{REPORT\_R5.md}, Appendix~B):
+  \[
+    M \le n, \qquad
+    t \le 3M - 2o - L, \qquad
+    8M + 2o + 4L - H \le 8N + 2a + F + z.
+  \]
+\end{enumerate}
+
+\subsection{Dual signed graphs and the joint lexicographic hierarchy}
+From these two optima, construct two edge-colored residual graphs (with independent copies of all second-stage variables, prefixed by \code{B} and \code{C} in the certificate):
+\begin{itemize}
+  \item \textbf{Signed graph B:} Delete one designated back page from each of the $o$ ordinary doubles of system~B (prefix size $P = o$), leaving all $L$ marks intact. Color all surviving ordinary front edges, top singles, and all edges of the $L$ marks \emph{blue}; color all remaining edges \emph{red}.
+  \item \textbf{Signed graph C:} Delete one back page from each of the $a$ nonsingles of system~A, deleting one chosen face from each of the $F$ marks (prefix size $P = a$). Color surviving ordinary fronts, top singles, and surviving marked stars \emph{blue}, and all remaining edges \emph{red}.
+\end{itemize}
+By the first-stage exchange lemmas (\code{REPORT\_R5.md}, Appendices~A--B), every surviving triangle in both signed graphs has at most one red edge (i.e., at least two blue edges).
+
+Inside each signed graph, select a triangle packing $P'$ maximizing its number $b$ of one-red pages and then its total size $m$; in B break remaining ties by maximizing the number of internal marked faces in $P'$, and in C maximize jointly over the deleted marked faces. Delete all blue edges of $P'$ to form the residual triangle family $S_0$; by maximality of $(b, m)$, every triangle of $S_0$ has exactly one red edge, and that edge lies in the set $N_R$ of red spines of $P'$. Recursively take maximum packings $Q$ of $S_0$ (size $c$), delete the blue edges of $Q$ to form $S_1$, take a maximum packing $Q_1$ of $S_1$ (size $d$), delete the blue edges of $Q_1$ to form $S_2$, and take a maximum packing $Q_2$ of $S_2$ (size $f$). Crucially, \emph{among all choices attaining the preceding optima, maximize $(c, d, f)$ lexicographically} (including ties in $P'$ and C's deleted faces). Adjoining the prefix yields $P + m \le n$.
+
+Each of the $c$ pages of $Q$ pairs with a unique one-red page of $P'$ on its red spine to form a red-spine double. A paired book is \emph{private} if its $Q$ page is its unique page in $S_0$; let $\rho + h_0$ count private books, where $\rho$ counts \emph{roots} (books whose opposite is a present red edge outside $N_R$), $r \le \rho$ counts distinct outside-red root opposites, and $u$ counts \emph{root helpers} (books whose opposite equals a root spine). Buying all unpaired $P'$ singles and all $c$ paired red spines leaves some number $v$ of distinct present unpaid blue opposites. Selecting one charge representative per distinct unpaid opposite ($r$ red representatives and $v$ blue representatives) leaves $p = c - r - v$ nonrepresentatives and yields the default cover allowance
+\[
+  D_0 \;=\; 3(P + m) - 2c + r + v.
+\]
+Roots, root helpers, and books with chargeable blue opposites are all private (\code{REPORT\_R5.md}, Appendix~A), so $v + u \le h_0$ and $\rho + h_0 + d \le c$. Let $e$ count paired books whose opposite is absent in the signed graph.
+
+\subsection{Classification of unpaired one-red singles}
+Write $W$ for the $2(b - c)$ blue legs of the unpaired one-red singles of $P'$. On such a single's red spine, a \emph{spare} is another one-red page avoiding $W$; it is \emph{usable} if every paired book has a page avoiding it (unusable spares are internal crosses of \emph{helping books} whose opposite is the single's red), and \emph{clean} if it is usable and also avoids all unpaired all-blue singles of $P'$. Partition the $b - c$ unpaired one-red singles by their number of usable tips:
+\begin{itemize}
+  \item $X$: at most one usable tip;
+  \item $J$: at least three usable tips, refined into $J_g$ (\emph{good}, at least three \emph{clean} spares) and $J_l$ (\emph{low}, at most two clean spares);
+  \item $A$ and $T$: exactly two usable tips $s, t$. Call a spine endpoint \emph{captured} if its two edges to $s, t$ are spokes of a single paired book. Then $T$ counts doubly captured singles (whose two capturing books are necessarily distinct), and $A$ counts singles with at most one captured endpoint. Write $U \le A$ for uncaptured singles, and $Z \le A - U$ for singly captured singles whose capturing book has spine $st$ and absent opposite.
+\end{itemize}
+For $V \in \{X, A, T, J\}$, let $h(i)$ be the number of helping books of single $i \in V$, let $h_V = \sum_{i \in V} h(i)$, and let $j_V$ count members of $V$ with $h(i) > 0$. Because the $r + v$ representatives, the $e$ absent-opposite books, and all single helpers are pairwise disjoint categories, $e + h_X + h_A + h_T + h_J \le p$. For $V \in \{X, A, T\}$, define the exact nonlinear sums
+\[
+  s_V \;=\; \sum_{i \in V} b_V\,4^{-h(i)}, \qquad b_X = \tfrac{1}{4}, \quad b_A = b_T = \tfrac{1}{8}.
+\]
+Because the secant line through consecutive integers $k, k+1$ minorizes $4^{-h}$ on all $h \in \Z_{\ge 0}$, separating the $h = 0$ summands yields the exact linear lower bounds
+\[
+  s_V \;\ge\; b_V(V - j_V) + b_V 4^{-k}\!\left[\bigl(1 + \tfrac{3k}{4}\bigr)j_V - \tfrac{3}{4}h_V\right]
+\]
+for every integer $k \ge 0$ (the retained \code{save} rows use $k \in \{1, 2, 4\}$).
+
+\section{Reordering Three-Page Residual Books}
+\label{sec:reorder}
+
+The first new ingredient exploits the freedom to permute the three pages of each $Q_1$ book inside the joint lexicographic optimum.
+
+\begin{lemma}[Absent inner opposites]
+\label{lem:absent-inner}
+After simultaneous page reordering of the $d$ three-page books formed by $(P', Q, Q_1)$, the joint lexicographic optimum $(b, m, \text{internal faces}, c, d, f)$ remains attained and all $d$ opposites of the $(Q, Q_1)$ paired books are absent in $S_0$.
+\end{lemma}
+
+\begin{proof}
+Each of the $d$ three-page books has three tips; their three unordered pairs cannot all be red because every triangle in the signed graph contains at most one red edge. Simultaneously assign a nonred tip pair to the $Q$ and $Q_1$ pages of each such book and assign the third tip to $P'$. Because the blue supports of distinct books are edge-disjoint, the set of red spines in each level is unchanged, all-blue $P'$ pages (and hence the internal-face tie count) are unchanged, and the union of blue edges across the first three levels is unchanged, so $Q_2$ remains a valid packing in $S_2$. Thus $(b, m, \text{internal faces}, c, d, f)$ cannot decrease; by optimality it remains maximal.
+
+Now consider the opposite $xy$ of any $(Q, Q_1)$ book in $S_0$. By construction $xy$ is not red. If $xy$ were present and blue, its two cross triangles with the book's red spine endpoints would be all-blue triangles surviving in $S_0$---impossible, since every triangle in $S_0$ has a unique red edge in $N_R$. Hence $xy$ is absent in $S_0$.
+\end{proof}
+
+Lemma~\ref{lem:absent-inner} eliminates every internal-cross charge and every helping book when covering $S_0$. Write $I_X, I_A, I_T, I_J, I_U$ for the single-class counts of the $c - d$ unpaired $Q$ singles inside $S_0$, write $h = \rho + h_0$ for the private $Q$ singles (which belong to $I_X$ and have no spare in $S_0$), and put $E_0 = 3(P + m) - b$ for the prefix and all $P'$ blues.
+
+\begin{proposition}[Inner residual covers]
+\label{prop:inner}
+The cost of covering $S_0$ is bounded above by each of the following expressions:
+\begin{enumerate}
+  \item \emph{(Deterministic leg deletion, \code{inner.cleanleg}):}
+  \[
+    3c - 2d - h - 2I_J - \tfrac{1}{2}I_A - \tfrac{3}{2}I_U.
+  \]
+  \item \emph{(All-four-or-none probabilistic inner cover, \code{inner.q1/3}):} for any $q \in [0, 1]$,
+  \[
+    3c - 2d + 4qd - q I_X - (1 - q)h - q I_A + (q - q^2)I_U - q(2 - q)I_T.
+  \]
+  \item \emph{(Elementary three-level covers, \code{tail3a}, \code{tail3b}):} with $h_1, h_2$ counting private $Q_1, Q_2$ spines in $S_1, S_2$,
+  \[
+    2c + 3d - 2f + h_2 - h_1 \qquad\text{and}\qquad 2c + 2d + 3f - h_2.
+  \]
+\end{enumerate}
+Adding $E_0$ gives valid bounds on $t$ in B; adding $E_0 - F + 5(n - a - m)$ gives valid lifted bounds on $t$ in C via the packing-slack mark repair (\code{REPORT\_R5.md}, Appendix~B).
+\end{proposition}
+
+\begin{proof}[Proof outline]
+For (1), buy all unpaired $Q$ pages and the $d$ paired spines, delete the $h$ private single reds (keeping their two front legs), and delete both legs of $I_J$ and $I_U$ and the remote leg of singly captured $I_A$ singles except for one restored leg per matching conflict in absent-opposite groups. Because every $(Q, Q_1)$ opposite is absent in $S_0$, the two-spare obstruction lemma (\code{REPORT\_R5.md}, Appendix~C) applies without a vertex cut, and conflicts form a matching on remote legs.
+
+For (2), keep all unpaired legs and the $d$ spines, and independently buy all four spokes of each $(Q, Q_1)$ paired book with probability $q$ (or none). By maximality of $Q_1$ in $S_1$, every spare meets a book spoke. Because all paired opposites are absent, every triangle on an outside red already hits an unpaired leg, all $h$ private reds drop with probability $1$, and usable spares succeed with probability at least $q$ on $I_X$, $q^2$ on $I_U$, $q$ on singly captured $I_A$, and $q(2 - q)$ on $I_T$ (whose two capturing books are distinct).
+
+For (3), buy all $2c$ blue edges of $Q$ and apply the two elementary residual covers (\code{REPORT\_R5.md}, Appendix~A) to $(Q_1, Q_2)$. In C, the packing-slack repair retains every bought $P'$ blue edge and changes only the covering of $S_0$, so it lifts every residual cover in Propositions~\ref{prop:inner} and~\ref{prop:preferred-inner}.
+\end{proof}
+
+\section{Preferred Spokes and Biased Covers}
+\label{sec:preferred}
+
+Every clean spare of an unpaired one-red single must meet at least one book spoke; otherwise it avoids all $P'$ blues and all of $Q$, contradicting maximality of $Q$. If both blue edges of a spare hit the same paired book, the spare is either an internal page or an internal cross of that book, impossible since its red spine is unpaired and the spare is usable. Hence two spoke contacts occur in two distinct books.
+
+Call a book spoke \emph{preferred} if it is the sole book contact of the unique clean spare of some $X$-single.
+
+\begin{lemma}[Structure of preferred spokes]
+\label{lem:preferred}
+Under the joint lexicographic optimum of Section~\ref{sec:setup}:
+\begin{enumerate}
+  \item At most one spoke in each page of a paired book is preferred.
+  \item No paired book that has a third page in $Q_1$ contains any preferred spoke.
+  \item Within any selected red charge representative, the set of preferred spokes forms a matching (at most two vertex-disjoint spokes).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Suppose both blue spokes $as, bs$ of a page on red spine $ab$ are preferred. Since a single clean spare with one contact cannot witness both spokes and an $X$-single has at most one clean spare, their witnessing spares $asx$ and $bsy$ belong to distinct unpaired red spines. If $x = y$, then $sx$ is blue (distinct reds), forcing an all-red triangle $abx$, impossible. Thus $asx$ and $bsy$ are edge-disjoint. Keeping the book's other page in $P'$, dropping the contacted page from $Q$, and adding both $asx$ and $bsy$ to $Q$ preserves $P'$'s one-red count and size while increasing $c$, a contradiction.
+
+(2) Suppose a book with third page in $Q_1$ has tips $s, t, z$ and a witnessing clean spare $T$ hits exactly one spoke of its first two pages. If $T$ avoids the third page, choosing two of the three pages avoiding $T$ and adding $T$ to $Q$ increases $c$. Thus $T$ must also hit a spoke of the third page. Two spokes in this three-page book sharing a vertex form a spare on an unpaired red spine only if that red joins $z$ to one of $s, t$ (say $s$). Then both cross triangles on $sz$ (one at each spine endpoint) avoid $W$, are usable, and meet only one of the first two pages, giving two usable spares and contradicting membership in $X$.
+
+(3) A selected red representative has four vertices spanning both a red spine and a present outside-red opposite. Swapping the two red axes preserves $(b, m, c)$ and the internal-face tie count, while keeping all blue spokes, unpaired fronts, spares, and one-contact witnesses unchanged. Applying (1) before and after this swap shows that no two preferred spokes in the representative can share a vertex; hence they fit in a matching.
+\end{proof}
+
+Partition $X = X_r + X_s + X_d$, where $X_r$ (resp.\ $X_s$) counts $X$-singles having a unique clean spare with a single book contact located inside a selected red representative (resp.\ outside selected red representatives), and $X_d$ counts all remaining $X$-singles (zero clean spares, nonclean automatic coverage, or two distinct book contacts). By Lemma~\ref{lem:preferred}(1)--(2), at most $2(c - r - d)$ distinct preferred spokes serve $X_s$. The exact same one-contact and third-page arguments apply inside $S_0$ with $(Q, Q_1, Q_2)$ replacing $(P', Q, Q_1)$ by joint maximality of $d$, yielding at most $2(d - f)$ preferred spokes on $(Q, Q_1)$ books.
+
+\begin{proposition}[Biased inner cover, \code{innerbias7/12}]
+\label{prop:preferred-inner}
+For any $q \in [0, 1]$, writing $H_q = q(2 - q)$, the cost of covering $S_0$ is bounded above by
+\[
+  3c - 2d + 2(q + H_q)d - 2(H_q - q)f - H_q I_X - (1 - H_q)h - q^2 I_A - H_q^2 I_T.
+\]
+\end{proposition}
+
+\begin{proof}
+Keep all unpaired $Q$ legs and the $d$ paired spines. Buy each spoke independently with probability $H_q$ if it is preferred (at most $2(d - f)$ positions) and with probability $q$ otherwise. A one-spare single is covered with probability at least $H_q$ whether it has one preferred contact (probability $H_q$) or two distinct contacts (probability at least $1 - (1 - q)^2 = H_q$). Because two distinct spares of the same single use disjoint blue edges, success probabilities are at least $q^2$ on $I_A$ and $H_q^2$ on $I_T$ (at least one spoke per spare in distinct capture books, with two contacts each). Including the $h$ private reds gives the displayed bound; the certificate instantiates $q = 7/12$ (and $q = 1/3$ in Proposition~\ref{prop:inner}(2)).
+\end{proof}
+
+\section{All-Blue Obstructions and Fair-Cut Leg Deletion on Good Singles}
+\label{sec:obstruction}
+
+Recall that $J_g$ counts \emph{good} $J$-singles having at least three \emph{clean} spares, and $J_l = J - J_g$. Deleting crossing front legs of good singles in the deterministic default cover risks exposing an exterior \emph{all-blue} triangle (since all packed reds and charged red opposites remain bought, and the older one-red three-spare lemma already excludes any missed outside-red triangle with one or two omitted leg contacts).
+
+\begin{lemma}[Finite all-blue clean-rich obstruction lemma; checked by \code{r5\_obstructions.py}]
+\label{lem:allblue}
+Let $T_0$ be an exterior all-blue triangle avoiding all retained single purchases (including all unpaired all-blue singles) and all purchased book spines and opposites, and meeting the omitted front legs of good $J$-singles in one or two edges.
+\begin{enumerate}
+  \item If $T_0$ meets exactly one good single leg, a packing augmentation preserving $b$ and increasing $m$ exists (impossible).
+  \item If $T_0$ meets legs of two good singles, the only non-augmentable configurations have the common front tip of both singles at the common vertex of the two affected legs, and each single's three-element clean spare list contains both red spine endpoints of the other single.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+The proof is an exhaustive exact integer backtracking search executed by \code{r5\_obstructions.py}. Label $T_0 = 012$, with affected front $023$ on $02$ and (in the two-front case) affected front $124$ on $12$ ($4 \ne 3$ because fronts are edge-disjoint). Enumerate both choices of red spine per front and all identifications of three distinct spare tips per spine among existing labels plus consecutive fresh labels, rejecting edge-color inconsistencies, front-blue hits, and triangles with two or more red edges. Let the \emph{pool} consist of $T_0$ and all spare blue edges outside the named fronts. Any paired book not touching the pool on both pages can keep a pool-avoiding page; enumerate all remaining valid support-disjoint candidate books meeting the pool on both pages (excluding books blocking $T_0$ on both pages, since $T_0$ would then be an already-paid internal cross) and preserving individual usability of every clean spare.
+
+Given a set of selected books, search exhaustively for a packing of one one-red triangle on every named red spine together with one additional all-blue triangle using known blue edges. If no such packing exists, the branch is a surviving obstruction; otherwise, in any counterexample, some unselected book must block the chosen packing on both pages, so branching on every valid support-disjoint blocker is complete. Fresh private vertices outside the initial pool cannot create edge collisions upon identification with actual vertices because book supports are pairwise edge-disjoint.
+
+Running \code{r5\_obstructions.py} enumerates $4$ one-list shapes ($0$ survivors, $32$ search states) and $116$ two-list shapes ($2$ survivors, $49{,}695$ search states; $120$ shapes and $49{,}727$ states in total). Both surviving shapes have red spines $03, 14$ (so vertex $2$ is the common front tip) and spare-tip lists $\{1, 4, 5\}$ and $\{0, 3, z\}$ with $z \in \{5, 6\}$.
+\end{proof}
+
+\begin{proposition}[Clean-rich deterministic cover, \code{cleanRichrepeat}]
+\label{prop:cleanrich}
+\[
+  t \;\le\; D_0 - \tfrac{11}{16} J_g + \tfrac{1}{2}\bigl(c - \rho - v - u - e - \textstyle\sum_V h_V\bigr).
+\]
+\end{proposition}
+
+\begin{proof}
+Start from the default cover $D_0$ and apply an independent fair vertex $2$-coloring to omit crossing front legs of good singles. No triangle has three crossing edges, and outside-red triangles with one or two omitted legs are excluded by the three-spare lemma. For the all-blue exception of Lemma~\ref{lem:allblue}, if a good single has four or more clean spares, fix a three-element sublist avoiding one required endpoint; among the remaining good singles sharing a front tip, their red spine endpoint pairs are vertex-disjoint (front legs are disjoint), so a three-element tip list can contain both spine endpoints of at most one partner. Hence exceptional pairs form a matching on good singles.
+
+In each exceptional pair, restore the crossing legs on whichever side has fewer crossing legs. Conditional on the common front-tip bit, the two crossing-leg counts are independent $\operatorname{Bin}(2, 1/2)$ variables, whose minimum has expectation $(3/4)^2 + (1/4)^2 = 5/8$. Thus each paired good single keeps an expected net saving of at least $1 - 5/16 = 11/16$ (and unpaired good singles save $1$). Finally, if an omitted crossing leg was a previously paid blue opposite of some book, restore that edge. Every such source lies outside the disjoint categories of $\rho$ roots, $v$ blue representatives, $u$ root helpers, $e$ absent-opposite books, and $\sum_V h_V$ single helpers; each is omitted with probability at most $1/2$.
+\end{proof}
+
+\section{Representative Captures, Rotated Covers, and Cut Rows}
+\label{sec:cuts}
+
+\subsection{Representative captures and restoration accounting}
+In any selected charge representative, replacing its spine and opposite by either matching of its four blue spokes preserves coverage (with nonrepresentatives keeping their spines and restoring opposites if an internal cross is unhit; see \code{REPORT\_R5.md}, Section~5). Two structural lemmas sharpen the accounting of rotating representatives.
+
+\begin{lemma}[Blue-representative helper privacy and $T$-capture bounds]
+\label{lem:rep-bounds}
+Every paired book whose opposite is the red spine of a blue charge representative is private. Write $T_r$ (resp.\ $T_R$) for the number of $T$-singles having a selected red representative (resp.\ any selected representative) as one of their two capturing books. Then
+\[
+  T_r \;\le\; 2(\rho - r + u), \qquad
+  T_R \;\le\; 2(\rho - r + h_0 - v), \qquad
+  T_R \;\le\; T.
+\]
+\end{lemma}
+
+\begin{proof}[Proof outline]
+For a blue representative $K$ with spine $st$, tips $x, y$, and chargeable blue opposite $xy$, and a helper with spine $ab$ and tips $s, t$, any receiver book $D$ containing $xy$ as a spoke shares only $\{x, y\}$ with $K$ and avoids $\{a, b\}$ (otherwise an all-blue triangle using one spoke from each of the helper, $K$, and $D$ augments $m$). If the helper had a third residual page in $S_0$, combining it with a red cross $ast$ of the helper and a blue cross $sxy$ of $K$ (switching $D$ to its avoiding page) replaces two one-red pages by two one-red pages and one all-blue page, contradicting maximality of $m$.
+
+For any $T$-single with spare pair $st$, at most one capturing book is a representative. Charge the single to its \emph{other} capturing book (whose tip pair is $st$); each such other book can be assigned at most two singles (its two red spine endpoints cannot both have red edges to the same representative vertex without creating a red triangle). For $T_r$, the other book is a duplicate red source or a root helper (at most $\rho - r + u$ books); for $T_R$, it may also be a duplicate chargeable blue source or a helper of a blue representative, all of which are distinct private nonroots outside the $v$ blue representatives (at most $\rho - r + h_0 - v$ books).
+\end{proof}
+
+By the same disjoint-source count, when either red representatives alone or all representatives rotate independently (while nonrotating books independently buy all four spokes with probability $q \le 1/2$), the expected number of extra opposite restorations is at most $(1 - q)\delta$, where $\delta = \rho - r + u$ (red-only rotation) or $\delta = \rho - r + h_0 - v$ (all-representative rotation). Moreover, an analysis of singly captured $A$-singles on a rotating representative (\code{REPORT\_R5.md}, Section~5) shows that a red representative forces the remote endpoint to be captured as well, while a blue representative admits at most one exceptional singly captured $A$-single (with remote vertex fixed as the other tip of the receiver $D$ of its blue opposite, where $D$ is never a biased red representative), so rotating all representatives deducts at most $qv/2$ from the $A$-class allowance.
+
+\subsection{Rotated probabilistic covers}
+Retaining all single blue legs and deleting any single red whose usable spares and helper crosses are all hit produces the following cover families (\code{REPORT\_R5.md}, Section~6):
+
+\begin{enumerate}
+  \item \textbf{Biased full-or-empty experiment (\code{preferred}, \code{helpconv}).} Rotate either the selected red representatives alone ($(D, \delta, T_*) = (c - r, \rho - r + u, T_r)$) or all representatives ($(D, \delta, T_*) = (p, \rho - r + h_0 - v, T_R)$). Each selected red representative picks the spoke matching containing its preferred spokes (Lemma~\ref{lem:preferred}(3)) with probability $p_0 \ge 1/2$ and the complementary matching with probability $1 - p_0$; other rotating representatives pick uniformly; nonrotating books keep default purchases and independently buy all four spokes with probability $q \in (0, 1/2]$. Put $l = \min(q, 1 - p_0)$ and $d_l = l(2 - l)$. Starting from expected initial cost $D_0 + 4qD + (1 - q)\delta$, the pre-helper usable-spare savings are at least
+  \begin{align*}
+    X &: q X_s + p_0 X_r + d_l X_d, &
+    A &: qA - (q - l^2)U - \tfrac{qv}{2}\mathbf{1}_{\text{all}}, \\
+    T &: q(2 - q)T - \bigl[q(2 - q) - q\bigr]T_*, &
+    J_l &: l^2 J_l.
+  \end{align*}
+  Since every helper of a single is nonrotating and independent of its usable spares, the secant inequality $q^k \ge 2q - q^2 - kq(1 - q)$ for $k \ge 1$ bounds the helper deduction on class $V \in \{X, A, T\}$ with individual upper allowance $L$ by $L[(1 - q)^2 j_V + q(1 - q)h_V]$, and on $J_l$ by $l^2(1 - q)h_J$. The certificate uses $(q, p_0) = (1/6, 5/6)$ and $(1/12, 1/2)$ (red-only), $(5/12, 7/12)$ (all representatives), and the unsplit $(1/2, 1/2)$ variant (\code{helpconv}).
+  \item \textbf{Deterministic preferred endpoint (\code{freepreferredY}).} Choose the preferred matching in every selected red representative, pay at most $\rho - r + u$ exposed old purchases, and add all at most $2(c - r - d)$ preferred spokes outside red representatives, giving
+  \[
+    t \;\le\; D_0 + \rho - r + u + 2(c - r - d) - X_r - X_s + j_X.
+  \]
+  \item \textbf{Page-buying helper covers (\code{pagesxrich}, \code{pagespatchrich}, \code{hybridN}).} Rotating all representatives uniformly, buying a uniformly random complete page (two spokes) in every single helper (automatically hitting all helper crosses), and buying each disjoint spoke matching independently with probability $1/2$ in remaining nonrepresentatives gives pre-discount cost $D_0 + 2p + (p - e - \sum_V h_V)/4$ and usable-spare saving $S = X/2 + X_d/4 + A/4 + J_l/4 + T/2$ (\code{pagesxrich}); patching absent preferred spokes outside red representatives at mean cost at most $c - r - d$ raises $X_s$ saving from $1/2$ to $1$ (\code{pagespatchrich}). Replacing the nonhelper nonrepresentative choices by fair full-or-empty decisions yields \code{hybridN}:
+  \[
+    t \;\le\; D_0 + 2p + \tfrac{1}{2}(\rho - r + h_0 - v) - S - \tfrac{1}{4}Z + \tfrac{1}{4}T_R.
+  \]
+\end{enumerate}
+
+\subsection{Cut rows and shared-spoke grouping}
+Using independent fair vertex bits with baseline cut price
+\[
+  B_0 \;=\; K + (b - c) + \tfrac{1}{2}b + \tfrac{1}{4}\rho + \tfrac{1}{8}u, \qquad
+  K_B = \tfrac{3}{2}M + 2o + \tfrac{3}{2}L, \quad
+  K_C = \tfrac{3}{2}N + 2a - \tfrac{1}{2}F + \tfrac{1}{2}z,
+\]
+the leg-deletion cut gives $t \le B_0 - J - A/2 - U/2 + Z/8$, and accounting for repeated outside-red opposites lowers the $3\rho/8$ outside-red fee to $(2r + \rho)/8$, saving a further $(\rho - r)/4$ (\code{legstrongrepeat0}, \code{both2repeat0exactt}).
+
+Grouping $T$-singles at secondary capture endpoints into at most $2(p - j_X - j_A - j_T)$ groups (and optionally grouping $Z$-singles into at most $2e$ additional groups) replaces per-group red demand by the minimum of agreeing red partners and crossing spokes from the captured endpoint, with expected cost $g(k) = 1 - (1 + k/4)2^{-k} \le \lambda_i k + \gamma_i$, where $\lambda_i = (i + 3)/2^{i+3}$ and $\gamma_i = g(i) - i\lambda_i$ ($i \in \{1, 2, 3\}$). For helped $V \in \{A, T\}$, the extra unusable-page price is bounded above by $j_V/2$, $3h_V/8$, or the exact allowance $V/2 - 4s_V$ (since the $2h(i)$ helper vertices of a single are distinct, giving probability $(1 - 4^{-h(i)})/2$), yielding the retained \code{expanded}, \code{adapt}, and \code{both} cut rows (\code{REPORT\_R5.md}, Section~7).
+
+\section{Exact Integer Certificate and Computational Verification}
+\label{sec:cert}
+
+All $62$ retained inequalities are written in primitive integer form $a_r \cdot x \le 0$ over $88$ nonnegative variables $x \in \R_{\ge 0}^{88}$ (including $n, t$, the first-stage counts $N, a, F, z, M, o, L, H, k_0, k_1, k_2, k_3, y$, and the separate B and C second-stage variables). Dropping a nonnegative term from the left-hand side before integer scaling preserves validity.
+
+\begin{proposition}[Exact Farkas certificate and LP tightness; checked by \code{r5\_certificates.py}]
+\label{prop:farkas}
+There exist $62$ strictly positive integer multipliers $w_r > 0$ and a nonnegative primitive integer vector $x^* \in \Z_{\ge 0}^{88}$ ($\gcd(x^*) = 1$) such that:
+\begin{enumerate}
+  \item $\sum_{r=1}^{62} w_r\,a_r$ has coefficient $+4{,}700{,}086{,}841{,}517{,}776{,}504{,}395{,}352{,}008{,}704$ on $t$, coefficient $-12{,}690{,}052{,}210{,}565{,}926{,}710{,}615{,}405{,}029{,}376$ on $n$, and a nonnegative integer coefficient on each of the other $86$ variables.
+  \item Every one of the $62$ rows satisfies $a_r \cdot x^* = 0$ exactly, and
+  \[
+    \frac{x^*_t}{x^*_n}
+    \;=\;
+    \frac{12{,}949{,}969{,}574{,}584{,}421{,}117{,}241{,}973{,}035}{4{,}796{,}353{,}914{,}515{,}960{,}129{,}475{,}043{,}515}
+    \;=\;
+    \frac{10{,}928{,}244{,}366{,}737{,}908{,}115{,}816{,}011}{4{,}047{,}556{,}046{,}005{,}029{,}645{,}126{,}619}.
+  \]
+\end{enumerate}
+\end{proposition}
+
+Because every variable is nonnegative, item~(1) implies Theorem~\ref{thm:main} directly upon dividing out the greatest common divisor $1{,}161{,}216$ of the $t$- and $n$-coefficients. Item~(2) establishes by strong LP duality that no strictly smaller bound can be derived from the retained $62$-row linear system (though $x^*$ is merely a numerical ray of the relaxation and need not correspond to any graph). On the normalized primal ray, $B_X/n \approx 0.362$, $B_A/n \approx 0.137$, and $B_T/n \approx 0.021$; the largest dual contributions to the $t$-coefficient come from \code{B.default} ($15.1\%$), \code{B.top} ($14.9\%$), and \code{A.rotation} ($9.9\%$).
+
+\subsection{Reproducibility and audit summary}
+All verification scripts require only Python's standard library (zero floating-point tolerances and no external LP solver in the verification path). Table~\ref{tab:repro} summarizes the verification suite and SHA-256 digests of the primary proof scripts.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}lp{7.6cm}@{}}
+\toprule
+Command (in \code{122-tuza-universal/}) & Exact checks performed \\
+\midrule
+\code{python3 -B r5\_certificates.py} & Verifies $62$ positive integer multipliers, $88$-coordinate primitive ray ($\gcd = 1$), all $62$ rows at exact equality, nonnegativity of all $86$ remaining dual entries, and exact rational primal--dual objective equality. \\
+\code{python3 -B r5\_lp\_explore.py} & Independently rebuilds all $62$ primitive integer rows from cover formulas and inherited rows, checking every projected sign. \\
+\code{python3 -B r5\_obstructions.py} & Exhaustive exact backtracking for Lemma~\ref{lem:allblue}: $120$ shapes ($4$ one-list, $116$ two-list), $49{,}727$ search states, exactly $2$ surviving three-by-three shapes. \\
+\code{python3 -B r5\_gadgets.py} & Checks $15$ targeted signed frames (realizing both clean-rich survivors, preferred-spoke structures, and exceptional blue-representative geometry), $40$ layered systems, $9{,}728$ clean-rich cuts, $994$ rotated covers, $618$ weighted rotations, and $544$ biased residual configurations. \\
+\code{python3 -B r5\_stress.py} & Checks $1{,}975{,}492$ admissible labeled signed inputs (orders $1$--$6$), $9{,}728$ jointly selected systems, $16{,}566$ rotated covers, and $38{,}466$ weighted configurations. \\
+\code{python3 -B r5\_systems.py} & Checks $33{,}867$ labeled graphs on orders $1$--$6$ ($208$ isomorphism classes; $1{,}401$ B and $1{,}415$ C systems; $94{,}287$ row evaluations) plus $120$ seeded graphs on orders $7$--$10$ ($240$ systems; $8{,}040$ row evaluations). \\
+\bottomrule
+\end{tabular}
+\caption{Exact verification and stress-check commands in \code{122-tuza-universal/}.}
+\label{tab:repro}
+\end{table}
+
+Table~\ref{tab:sha122} records the SHA-256 digests of the three primary verification files.
+
+\begin{table}[h]
+\centering
+\footnotesize
+\begin{tabular}{@{}ll@{}}
+\toprule
+File & SHA-256 digest \\
+\midrule
+\code{r5\_certificates.py} & {\scriptsize\code{f54901b3b297aeb569992b49b79d765b0546f60eb264fb17377fe0683adedd50}} \\
+\code{r5\_lp\_explore.py} & {\scriptsize\code{605d61bd69ae429aa3ac2a7b60f8b7085f3f8c74651e455d24a3734ebc02654c}} \\
+\code{r5\_obstructions.py} & {\scriptsize\code{eabf68fb42d000f4bd3b44185d42fa8a1427bba59fc3a152c4bdaf007a03334a}} \\
+\bottomrule
+\end{tabular}
+\caption{SHA-256 digests of the primary exact verification scripts in \code{122-tuza-universal/}.}
+\label{tab:sha122}
+\end{table}
+All three core verifiers (\code{r5\_certificates.py}, \code{r5\_lp\_explore.py}, \code{r5\_obstructions.py}) were re-executed inside the staged directory and exited with status~$0$. Full tables of all $62$ integer multipliers, all $88$ primitive-ray coordinates, and self-contained Appendices~A--C reproducing the inherited Rounds~1--4 exchange proofs are archived in \code{REPORT\_R5.md}.
+
+\section{Status, Limitations and Provenance}
+\label{sec:status}
+
+\paragraph{Status.}
+The exact linear certificate, independent row reconstruction, finite obstruction backtrackers, and small-graph stress suites were verified locally using standard-library Python. The graph-theoretic proof steps establishing the $62$ inequalities for arbitrary finite simple graphs have not been formalized in a proof assistant and have not yet undergone independent peer review.
+
+\paragraph{Limitations.}
+Theorem~\ref{thm:main} reduces the universal Tuza constant below $27/10$, but leaves a gap of roughly $0.70$ to Tuza's conjectured $2\nu(G)$ (and stops short of $2.695$). Proposition~\ref{prop:farkas}(2) shows that the retained $62$-row linear relaxation is exactly exhausted at $c \approx 2.69996122$; any further improvement requires genuinely new valid inequalities outside this system.
+
+\paragraph{Provenance.}
+The proof strategy, exchange analyses, obstruction backtrackers, LP certificates, and verification scripts were produced in December~2026 with AI coding agents operated by Ali Uyar. The starting two-stage decomposition, book arguments, and colored cut framework build on Haxell, Wang~\cite{Wan26}, and Hughes~\cite{Hug26}, as cited above; all $62$ inequalities and verification artifacts in this repository were derived and checked independently.
+
+\begin{thebibliography}{9}
+\bibitem{Hug26}
+Hughes, \emph{An $81/29$ upper bound for Tuza's conjecture}, preprint (sixth edition, November 2026), \url{https://mathdiscoveries.org/results/tuza-triangle-cover}.
+
+\bibitem{Wan26}
+S.~Wang, \emph{A Bound Below $2.8$ for Tuza's Conjecture}, preprint (September 2026), \href{https://arxiv.org/abs/2609.13831}{arXiv:2609.13831}.
+\end{thebibliography}
+
+\end{document}

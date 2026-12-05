@@ -1,0 +1,43 @@
+{
+  "slug": "lebesgue-universal-cover-0844088",
+  "kind": "original",
+  "scope": "original",
+  "rankTier": "archive",
+  "domain": "Convex & Discrete Geometry",
+  "featured": true,
+  "title": "A Certified Two-Stage Cut for Lebesgue's Universal Covering Problem with Area Below 0.844087886357655",
+  "short": "Lebesgue universal cover area < 0.844087886357655",
+  "date": "2026-12-05",
+  "metric": "Area < 0.844087886357655 (prior published: Gibbs 0.8440935944; net saving > 5.708 × 10⁻⁶)",
+  "verificationBadge": "Exact rational interval certificate",
+  "finding": "Intersecting Gibbs's slanted universal cover at slant σ = 157/100 = 1.57° with two half-planes meeting at an interior bend vertex W = (1 − d)X(−2/25) between R = X(21/50) and L = γ(21/50) at d = 27/50000 yields a convex universal cover for all planar sets of diameter at most 1 (allowing reflection) with certified area in [0.84408788635765170997, 0.84408788635765484900] < 0.844087886357655. This achieves a certified net saving of at least 5.7080288338 × 10⁻⁶ over Gibbs's exact cover at 1.5494°. Separately, an explicit Reuleaux pentagon at pressure parameter 0.42698 certifies that the single symmetric straight chord at t = 0.427 (and hence 0.43 and 0.44) fails to be universal, while the symmetric straight chord at t = 0.3643 contains our certified cover, bracketing universal symmetric straight chords at 1.57° in [0.3643, 0.427]. All geometric bounds, 49,891 proof-tree nodes, and fifth-order Taylor-jet Green integrals are checked in exact integer/rational interval arithmetic by r3_cert.py, resting on Vrećica's constant-width completion theorem and Gibbs's starting-cover theorem.",
+  "contribution": "Improves Gibbs's 2018 upper bound (0.8440935944) for Lebesgue's universal covering problem to strictly below 0.844087886357655 (net saving > 5.708 × 10⁻⁶) via a two-stage bent-cut bootstrap and support-value bisection, while certifying a Reuleaux-pentagon obstruction against the symmetric 0.427 straight chord.",
+  "abstract": "Lebesgue's universal covering problem (1914) seeks the convex planar set of minimum area containing a congruent copy (allowing translation, rotation, and reflection) of every planar set of diameter at most one. Building on the slanted-hexagon framework of Pál, Sprague, and Baez-Bagdasaryan-Gibbs, Gibbs constructed in 2018 a convex universal cover of area 0.84409359438649… (published as 0.8440935944) at slant angle 1.5494°.\n\nWorking at rational slant σ = 157/100 = 1.57° and trimming Gibbs's upper boundary between R = X(21/50) and L = γ(21/50) with two segments meeting at (1 − e)X(−2/25), I prove through a two-stage universality bootstrap (d₀ = 59/200000 then d = 27/50000) that the resulting convex cover is universal with area strictly below 844087886357655/10¹⁵ = 0.844087886357655 (net saving > 5.708 × 10⁻⁶ over Gibbs's exact 1.5494° cover). Separately, an explicit Reuleaux-pentagon obstruction certifies that the single symmetric straight chord at t = 0.427 fails to be universal at 1.57°, while the symmetric straight-chord cover at t = 0.3643 contains our certified cover. The entire proof—49,891 proof-tree nodes across 107 initial cases, 17,733 support-value bisections, 24,901 continuous rotation-bracket leaves, fifth-order Taylor-jet Green integrals on a 10⁻³⁸ mesh, and the straight-chord obstruction—is verified by the standalone standard-library Python checker r3_cert.py. The proof invokes constant-width completion and Gibbs's starting-cover theorem and is not formalized in Lean 4.",
+  "whyItMatters": "Lebesgue's universal covering problem is one of the oldest open optimization problems in planar convex geometry, where improvements over the past century have often required delicate case analyses near Reuleaux-pentagon extremizers. Combining a two-stage universality bootstrap with exact support-value bisection yields a saving more than fifty thousand times larger than local chord-shaving while rigorously mapping the nearby obstruction boundary at t = 0.427.",
+  "setup": "Standalone standard-library Python exact integer/rational interval checker: python3 -IBS r3_cert.py (SHA-256 e1715c50...5b89ad3; exits 0 in ~50-56 s; 10⁻³⁸ integer mesh, 5th-order Taylor-jet Green integration over 512/192 cells, 107 initial cases, 49,891 visited nodes, 7,159 witness splits, 17,733 support-value splits, 98 excluded leaves, 24,901 rotation-bracket leaves, max depth 29, plus the 0.427 straight-chord obstruction over 189 angular cells; rejects python3 -O). Independent NumPy/SciPy floating-point stress suite: python3 -B r3_stress.py (~18 s; 825 constant-width bodies, vertical-strip area 0.844087886357634, and three corruption checks). No Lean 4 formalization.",
+  "methods": [
+    "Two-stage universality bootstrap",
+    "Support-value bisection",
+    "Rational polar hulls",
+    "Continuous rotation brackets",
+    "Fifth-order Taylor-jet Green integration"
+  ],
+  "leanLines": 0,
+  "leanFiles": 0,
+  "leanChecked": false,
+  "originalTheorem": "Lebesgue's universal covering problem (1914); prior best published upper bound 0.8440935944 (Gibbs, 2018).",
+  "rootIds": [],
+  "prs": [],
+  "folder": "137-lebesgue-universal-cover",
+  "pdfUrl": "/papers/math/lebesgue-universal-cover-0844088.pdf",
+  "codeUrl": "https://github.com/aliuyar1234/verified-math-bounds/tree/main/137-lebesgue-universal-cover",
+  "tags": [
+    "lebesgue-covering",
+    "universal-cover",
+    "constant-width",
+    "convex-geometry",
+    "interval-arithmetic"
+  ],
+  "credits": "Builds on Pál (1920), Sprague (1936), Vrećica (1981), Baez-Bagdasaryan-Gibbs (2015), and Gibbs (2018); two-stage cut construction, exact interval checker, obstruction proof, and stress suites produced with AI coding agents operated by Ali Uyar (December 2026).",
+  "statusNote": "Verified locally via standalone exact integer/rational interval Python checker and independent floating-point stress suite; awaiting independent peer review."
+}

@@ -1,0 +1,440 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage{xcolor}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\urlstyle{tt}
+\def\UrlBreaks{\do\.\do\_\do\/\do\-\do\,\do\ \do\0\do\1\do\2\do\3\do\4\do\5\do\6\do\7\do\8\do\9\do\a\do\b\do\c\do\d\do\e\do\f}
+\emergencystretch=1.5em
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\D}{\mathbb{D}}
+\DeclareMathOperator{\artanh}{artanh}
+
+\title{\textbf{A Computer-Assisted Lower Bound Above $0.515$ for the Locally Univalent Bloch and Landau Constants}}
+\author{Ali Uyar\\
+\small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $B_\infty$ denote the locally univalent Bloch constant---the infimum, over locally univalent holomorphic maps $f : \D \to \C$ normalized by $f'(0) = 1$, of the supremal radius of an open Euclidean disk on which $f$ admits a holomorphic right inverse---and let $L$ denote Landau's constant, where the infimum is taken over all holomorphic maps $f : \D \to \C$ with $f'(0)=1$ and the supremum is over open disks contained in $f(\D)$. Using 33 radial bands covering $[0.050, 0.860]$, cubic Hermite interpolation of $\log f'$ via positive Hermitian Toeplitz moment tests of degrees $80$ and $100$, moving disk centers controlled by the low logarithmic coefficients $(c_2, c_3)$, and an excess-length inequality penalizing angular turning along lifted rays across 14 conditional stages, I prove by an exact integer interval-arithmetic certificate that
+\begin{align*}
+  L \;\ge\; B_\infty &\;\ge\; \frac{67536072992928323810021}{131072000000000000000000} \\
+  &\;=\; 0.51525934595434817359940338134765625 \;>\; 0.51525.
+\end{align*}
+This improves upon Wikstr\"om's September 2026 enclosure $0.5100305329\dots$ by more than $0.00522881$ and clears the earlier Round~1 certificate ($0.51050130$) by $0.00475804$. I also certify two explicit obstructions: the fixed Round~2 witness library cannot certify any radius above $0.51594083$ on $f'(z) = \exp(z^2)$, and an explicit degree-$72$ entire Bloch-normalized map $F$ has opposite real escape points $\pm D$ with $D < 0.517917$, proving that the projected-clearance inequality $R_\theta - \Re(w e^{-i\theta}) \ge R$ cannot reach $0.520$ for any choice of center $w$ or witness library.
+
+The complete numerical certificate is checked by a standalone standard-library Python program (\code{verify_r2.py}) in both packed-integer and scalar modes. An accompanying Lean~4.34.0 / Mathlib library (25 files, 2{,}330 lines, 49 audited theorems passing \code{leanchecker}) formalizes the analytic backbone---including Bloch normalization and transfer, the Liu--Minda distortion estimate, positive Toeplitz moment rows, cubic Hermite remainder bounds, excess-length and turning-cost inequalities, moving-center leaf checks, and holomorphic inverse construction from radial lifts---while the end-to-end universal inverse-disk certificate transfer remains open in Lean.
+\end{abstract}
+
+\section{Introduction}
+
+Let $\D = \{z \in \C : |z| < 1\}$. For a locally univalent holomorphic map $f : \D \to \C$, write $r(f)$ for the supremum of the radii of open Euclidean disks $B(w, R) \subset \C$ admitting a holomorphic right inverse $g : B(w, R) \to \D$ with $f(g(z)) = z$ (where the center $w$ may vary with $f$). For an arbitrary holomorphic map $f : \D \to \C$, write $\lambda(f)$ for the supremum of the radii of open Euclidean disks contained in $f(\D)$. The locally univalent Bloch constant $B_\infty$ and Landau's constant $L$ are defined by
+\begin{align*}
+  B_\infty &\;=\; \inf\bigl\{r(f) : f \text{ locally univalent on } \D,\ f'(0) = 1\bigr\}, \\
+  L &\;=\; \inf\bigl\{\lambda(f) : f \text{ holomorphic on } \D,\ f'(0) = 1\bigr\}.
+\end{align*}
+Classical distortion estimates yield $L \ge B_\infty \ge 1/2$, with exact equality $1/2$ for guarantees restricted to origin-centered disks because the extremal map $f(z) = (1 - \exp(-2z/(1-z)))/2$ is Bloch-normalized, locally univalent, and omits $1/2$. On the upper side, Rademacher~\cite{Rad43} established
+\[
+  L \;\le\; G \;=\; \frac{\Gamma(1/3)\,\Gamma(5/6)}{\Gamma(1/6)} \;=\; \frac{1}{2}\prod_{k=1}^{\infty}\!\left(1 + \frac{1}{18k^2 + 3k - 1}\right) \;\in\; (0.5432589653,\, 0.5432589654),
+\]
+conjecturing that $L = G$. Moving beyond $1/2$ required breaking symmetry around the origin; Chen and Shiba~\cite{CS04} obtained $1/2 + 2 \cdot 10^{-8}$, and in September 2026 Wikstr\"om~\cite{Wik26a} introduced a computer-assisted method based on the logarithm $g = \log f'$, positive Toeplitz moment relaxations of degree~$24$, and Arb interval arithmetic over $1{,}179$ seven-dimensional coefficient boxes, certifying $L \ge B_\infty \ge 0.5100305329006052049176652 \pm 4.18 \cdot 10^{-26}$. (A subsequent preprint of Wikstr\"om~\cite{Wik26b} concerns the globally univalent Bloch--Landau constant $U$, a different quantity.)
+
+This paper establishes a substantially stronger certified lower bound for $B_\infty$ and $L$, while documenting two sharp barriers to the proof framework itself.
+
+\begin{theorem}[Certified by \code{verify_r2.py}; see Sections~\ref{sec:verify} and~\ref{sec:lean}]
+\label{thm:main}
+The locally univalent Bloch constant $B_\infty$ and Landau's constant $L$ satisfy
+\begin{align*}
+  L \;\ge\; B_\infty &\;\ge\; \frac{67536072992928323810021}{131072000000000000000000} \\
+  &\;=\; 0.51525934595434817359940338134765625 \;>\; 0.51525.
+\end{align*}
+\end{theorem}
+
+Table~\ref{tab:comparison} summarizes the progression from the classical baseline through Wikstr\"om's certificate and the two rounds of this work, alongside the certified obstructions and Rademacher's upper bound.
+
+\begin{table}[h]
+\centering
+\footnotesize
+\begin{tabular}{@{}llr@{}}
+\toprule
+Source / Milestone & Scope & Value (8 dec., down) \\
+\midrule
+Classical Liu--Minda distortion~\cite{LM92} & Origin-centered exact ceiling & $0.50000000$ \\
+Chen--Shiba~\cite{CS04} & Published lower bound & $0.50000002$ \\
+Wikstr\"om~\cite{Wik26a} (Sept.\ 2026) & Published Arb enclosure & $0.51003053$ \\
+This work, Round 1 (\code{verify_r1.py}) & $1672810669573/3276800000000$ & $0.51050130$ \\
+Round 1 library ceiling ($f' = e^{z^2}$) & Limit of R1 witness bank & $0.51236387$ \\
+\textbf{This work, Round 2 (\code{verify_r2.py})} & $\mathbf{67536072992928323810021 / (131072 \cdot 10^{18})}$ & $\mathbf{0.51525934}$ \\
+Round 2 library ceiling ($f' = e^{z^2}$) & Limit of R2 witness bank & $0.51594082$ \\
+Entire Bloch obstruction $F$ (Sec.~\ref{sec:obstructions}) & Limit of projected-ray inequality & $< 0.51791653$ \\
+Rademacher upper bound~\cite{Rad43} & Conjectured value of $L$ & $0.54325896$ \\
+\bottomrule
+\end{tabular}
+\caption{Comparison of lower bounds on $L \ge B_\infty$, certified method ceilings, and Rademacher's upper bound. Wikstr\"om's full enclosure is $0.5100305329006052049176652 \pm 4.18 \cdot 10^{-26}$; his $0.5165$ diagnostic suppresses an interpolation loss on an earlier cover.}
+\label{tab:comparison}
+\end{table}
+
+Compared with Wikstr\"om~\cite{Wik26a} and our Round~1 certificate (which already used moving centers depending on three real coordinates $(a, p, v)$ and $23$ reference annuli), four ingredients produce the $+0.004758$ jump to $0.51525934$:
+\begin{enumerate}
+  \item \emph{Cubic Hermite band interpolation:} on each of $33$ radial bands covering $[0.050, 0.860]$, $\Re g(r\xi)$ is minorized pointwise by a cubic Bernstein polynomial whose fourth-order error $\Delta^4/(1-h)^5 + T_N(h)$ requires no sampled derivative bounds.
+  \item \emph{Higher-degree and nonsymmetric Toeplitz moment banks:} $1{,}620$ degree-$100$ symmetric rows and $1{,}528$ degree-$80$ nonsymmetric rows capture complex phase sensitivity in $(\Re d_2, \Re d_3, \Im d_2, \Im d_3)$.
+  \item \emph{Excess-length turning cost:} writing $J = \int \ell(r)(ds - dr) \ge 0$ along any lifted ray connects the radial bands via a single path budget across $14$ conditional tightening stages, shrinking admissible source-angle windows whenever $J$ is small.
+  \item \emph{Eight-corner trilinear box reduction:} common profile and band selections across a box allow the moving-center clearance bound to be certified at just the eight box corners over $444$ leaves.
+\end{enumerate}
+
+The verification boundary is stated explicitly up front: Theorem~\ref{thm:main} is certified by the standalone integer interval-arithmetic checker \code{verify_r2.py} (both packed and scalar modes), not yet by Lean~4. An accompanying Lean~4.34.0 / Mathlib library (\code{lean/}, 25 files, 2{,}330 lines) machine-checks 49 foundational analytic and structural theorems for this proof architecture, but the end-to-end universal inverse-disk transfer remains open in Lean (Section~\ref{sec:lean}).
+
+\section{Normalization, Logarithm, and Liu--Minda Baseline}
+\label{sec:norm}
+
+\begin{lemma}[Bloch normalization and uniformization transfer]
+\label{lem:norm}
+To prove $L \ge B_\infty \ge R$, it suffices to prove $r(f) \ge R$ for every locally univalent holomorphic map $f : \D \to \C$ satisfying
+\begin{equation}
+\label{eq:bloch-norm}
+  f(0) = 0, \qquad f'(0) = 1, \qquad (1 - |z|^2)\,|f'(z)| \le 1 \quad (z \in \D).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Given any locally univalent $f$ with $f'(0) = 1$ and $0 < s < 1$, set $f_s(z) = f(sz)$. Since $(1-|z|^2)|f_s'(z)|$ is continuous on $\overline{\D}$ and vanishes on $\partial\D$, it attains its maximum $M \ge s$ at some $b \in \D$. Let $T$ be a disk automorphism with $T(0) = b$, and define $F(z) = (f_s(T(z)) - f_s(b)) / (f_s \circ T)'(0)$. Because $(1-|z|^2)|T'(z)| = 1 - |T(z)|^2$ and $|(f_s \circ T)'(0)| = M$, the map $F$ satisfies~\eqref{eq:bloch-norm}. Undoing the affine transformation and composing an inverse disk of radius $R'$ for $F$ with $z \mapsto s\,T(z)$ yields an inverse disk of radius $M R' \ge s R'$ for $f$. Letting $s \uparrow 1$ gives $r(f) \ge R$.
+
+For an arbitrary holomorphic map $f : \D \to \C$ with $f'(0) = 1$, set $\Omega = f(\D)$. If $\C \setminus \Omega$ has at most one point, then $\Omega$ contains arbitrarily large disks. Otherwise, by the uniformization theorem, the maximum principle, and Little Picard's theorem, the universal covering surface of $\Omega$ is conformally $\D$. Choose a universal covering map $P : \D \to \Omega$ with $P(0) = f(0)$. By simple connectedness, $f$ lifts to a holomorphic map $h : \D \to \D$ with $h(0) = 0$ and $f = P \circ h$. The Schwarz lemma gives $|h'(0)| \le 1$, hence $|P'(0)| = 1/|h'(0)| \ge 1$. Since $P$ is locally univalent and every inverse disk for $P$ lies in $\Omega$, we obtain $\lambda(f) \ge r(P) \ge |P'(0)| B_\infty \ge B_\infty$, so $L \ge B_\infty$.
+\end{proof}
+
+For a locally univalent map $f$ satisfying~\eqref{eq:bloch-norm}, integrating $f''/f'$ yields a unique holomorphic logarithm $g = \log f'$ on $\D$ with $g(0) = 0$. Setting $q(s) = -\log(1 - s^2)$, the Bloch condition~\eqref{eq:bloch-norm} becomes the linear one-sided constraint
+\begin{equation}
+\label{eq:log-bound}
+  \Re g(z) \;\le\; q(|z|) \qquad (z \in \D).
+\end{equation}
+Expanding $g(z) = \sum_{k \ge 1} c_k z^k$ and comparing with $q(r) = r^2 + O(r^4)$ as $r \downarrow 0$ forces $c_1 = 0$ and $|c_2| \le 1$. Applying $f(z) \mapsto e^{-i\theta} f(e^{i\theta} z)$ multiplies $c_k$ by $e^{ik\theta}$ while preserving~\eqref{eq:bloch-norm} and $r(f)$; conjugation reflects all $c_k$. By rotating $c_2$ onto $[0,1]$, applying rotation by $\pi$ if needed to flip the sign of $c_3$, and conjugating if needed, we may assume
+\begin{equation}
+\label{eq:low-coords}
+  c_2 = a, \qquad c_3 = p + i v, \qquad a \in [0, 1],\quad p, v \ge 0.
+\end{equation}
+For any $s \in (0, 1)$, the nonnegative function $q(s) - \Re g(se^{it})$ has mean $q(s)$ and $k$-th Fourier coefficient $-c_k s^k / 2$ ($k \ge 2$), giving the universal Fourier cap
+\begin{equation}
+\label{eq:fourier-cap}
+  |c_k| \;\le\; 2 q(s)\, s^{-k} \qquad (k \ge 2,\ 0 < s < 1).
+\end{equation}
+
+The radial baseline is the classical distortion theorem of Liu and Minda~\cite{LM92}.
+
+\begin{lemma}[Liu--Minda baseline]
+\label{lem:liu-minda}
+For every $f$ satisfying~\eqref{eq:bloch-norm}, every $|\xi| = 1$, and every $r \in [0, 1)$,
+\[
+  |f'(r\xi)| \;\ge\; \ell(r) := \frac{e^{-2r/(1-r)}}{(1-r)^2},
+  \qquad
+  E(r) := \int_0^r \ell(s)\,ds \;=\; \frac{1 - e^{-2r/(1-r)}}{2}.
+\]
+In particular, $\ell$ is strictly decreasing on $[0, 1)$ and $E(1^-) = 1/2$.
+\end{lemma}
+
+\begin{proof}
+For $\Re t > 0$, define $H(t) = 2\log(1+t) - g(\xi t/(1+t))$. Since $|t/(1+t)|^2 = |t|^2/(|t|^2 + 2\Re t + 1)$, direct substitution into~\eqref{eq:log-bound} gives $\Re H(t) \ge \log(1 + 2\Re t) > 0$, while $g'(0) = 0$ yields $H(t) = 2t + O(t^2)$ near $0$. Half-plane Schwarz--Pick at $t > 0$ and $x > 0$ states
+\[
+  \frac{\Re H(t)\,\Re H(x)}{|H(t) + \overline{H(x)}|^2} \;\ge\; \frac{x\,\Re t}{|t + x|^2}.
+\]
+Dividing by $x$ and letting $x \downarrow 0$ yields $\Re(1/H(t)) \ge 1/(2t)$, hence $\Re H(t) \le |H(t)|^2 \Re(1/H(t))$ is superseded directly by $\Re H(t) \le 1/\Re(1/H(t)) \le 2t$. Setting $t = r/(1-r)$ gives $\Re g(r\xi) \ge 2\log(1/(1-r)) - 2r/(1-r)$, which exponentiates to $|f'(r\xi)| \ge \ell(r)$.
+\end{proof}
+
+\section{Toeplitz Moment Witnesses and Cubic Hermite Band Bounds}
+\label{sec:bands}
+
+Fix a source direction $\xi = e^{i\phi}$ and put $d_k = c_k \xi^k$. We work at truncation degrees $N = 100$ and $N = 80$. Evaluating~\eqref{eq:fourier-cap} at $s_* = 0.995$ certifies $|d_k| < 16$ for all $2 \le k \le 100$, and for $0 < r < s_*$ the tail after degree $N$ satisfies
+\begin{equation}
+\label{eq:tail}
+  \left|\sum_{k > N} d_k r^k\right| \;\le\; T_N(r) := 2 q(s_*)\,\frac{(r/s_*)^{N+1}}{1 - r/s_*}.
+\end{equation}
+
+We assemble linear inequalities $A x \le b$ on the real vector $x = (\Re d_2, \Im d_2, \dots, \Re d_N, \Im d_N)$ from two families of valid tests:
+\begin{itemize}
+  \item \emph{Point evaluations} at $s e^{i\alpha}$ ($s < s_*$), yielding rows with entries $s^k \cos(k\alpha)$ on $\Re d_k$ and $-s^k \sin(k\alpha)$ on $\Im d_k$, with right-hand side $q(s) + T_N(s)$.
+  \item \emph{Tapered Hermitian Toeplitz moment rows:} integrating the nonnegative defect $q(s) - \Re g(s\xi e^{it})$ against the normalized nonnegative trigonometric square
+  \[
+    \frac{\bigl|\sum_{j=0}^N w_j e^{ij(t-\alpha)}\bigr|^2}{\sum_{j=0}^N w_j^2},
+    \qquad w_j = (j+1)(N+1-j),
+  \]
+  multiplies both entries at degree $k$ by the autocorrelation taper $h_k = \sum_{j=0}^{N-k} w_j w_{j+k} / \sum_{j=0}^N w_j^2$ and requires no tail addition, giving right-hand side $q(s)$.
+\end{itemize}
+The degree-$80$ bank keeps both real and imaginary entries ($1{,}528$ distinct rows); the degree-$100$ bank averages opposite offsets $\pm\alpha$, cancelling the sine terms ($1{,}620$ distinct rows). Complex conjugation doubles every nonsymmetric witness by negating its imaginary low-degree slopes.
+
+Given any real linear objective $u^T x$ and any nonnegative dual vector $y \ge 0$, validity of $Ax \le b$ implies
+\[
+  u^T x \;\ge\; -y^T b + (u + A^T y)^T x.
+\]
+Retaining the four low coordinates $(\Re d_2, \Re d_3, \Im d_2, \Im d_3)$ explicitly and charging every remaining coordinate $|(u + A^T y)_j| \cdot 16$ produces an affine lower bound in those four coordinates. To keep all arithmetic rigorous, the verifier encloses each matrix entry, rounds it down, increases the right-hand side by $16$ times the sum of entry widths, and charges all rounding errors of the objective and low slopes against the verified coefficient caps.
+
+To avoid sampling derivatives along a radial band $[l, h]$ ($\Delta = h - l$, $u = (r-l)/\Delta$), we use cubic Hermite interpolation of each monomial $r^k$ in the cubic Bernstein basis $B_j(u) = \binom{3}{j} u^j (1-u)^{3-j}$ ($j = 0,1,2,3$).
+
+\begin{lemma}[Whole-logarithm cubic Hermite band bound]
+\label{lem:hermite}
+On $[l, h] \subset [0, s_*)$, the cubic Hermite interpolant of $r^k$ has Bernstein control values
+\[
+  l^k,\qquad l^k + \tfrac{1}{3}\Delta k l^{k-1},\qquad h^k - \tfrac{1}{3}\Delta k h^{k-1},\qquad h^k.
+\]
+If $H_0, H_1, H_2, H_3$ are valid affine lower bounds for the corresponding four linear combinations of $(\Re d_2, \dots, \Re d_N)$ minus the common remainder
+\begin{equation}
+\label{eq:hermite-err}
+  \varepsilon_N(l, h) \;=\; \frac{\Delta^4}{(1-h)^5} + T_N(h),
+\end{equation}
+then for every $r \in [l, h]$ and every positive rational $m > 0$,
+\[
+  \Re g(r\xi) \;\ge\; \sum_{j=0}^3 H_j B_j\!\left(\frac{r-l}{\Delta}\right)
+  \quad\text{and}\quad
+  \int_l^h \exp\!\bigl(\Re g(r\xi)\bigr)\,dr \;\ge\; \Delta m\!\left(1 - \log m + \frac{1}{4}\sum_{j=0}^3 H_j\right).
+\]
+\end{lemma}
+
+\begin{proof}
+The cubic polynomial with the listed Bernstein controls matches $r^k$ and $k r^{k-1}$ at $r = l, h$. By the repeated-node Hermite remainder formula, its error on $[l, h]$ is zero for $k \le 3$ and at most $\frac{k(k-1)(k-2)(k-3)}{24} h^{k-4} \frac{\Delta^4}{16} = \binom{k}{4} h^{k-4} \frac{\Delta^4}{16}$ for $k \ge 4$ (using $(r-l)^2(h-r)^2 \le \Delta^4/16$). Multiplying by $|d_k| \le 16$ and summing over $4 \le k \le N$ gives at most $\Delta^4 \sum_{k \ge 4} \binom{k}{4} h^{k-4} = \Delta^4/(1-h)^5$. Adding $T_N(h)$ bounds the omitted degrees $k > N$. Since $B_j(u) \ge 0$, $\sum_j B_j(u) = 1$, and $\int_l^h B_j((r-l)/\Delta)\,dr = \Delta/4$, applying the tangent inequality $e^z \ge m(1 - \log m + z)$ pointwise and integrating yields the band estimate.
+\end{proof}
+
+Each of the $33$ bands covering $[0.050, 0.860]$ carries $19$ symmetric four-control profiles, $8$ nonsymmetric profiles, and their $8$ conjugates ($35$ profiles per band). On each of $512$ closed source-angle sectors, expressing $(\Re d_2, \Re d_3, \Im d_2, \Im d_3)$ in terms of $(a, p, v)$ via $e^{2i\phi}$ and $e^{3i\phi}$ and enclosing the sine and cosine intervals produces four lower controls affine in $(a, p, v) \in [0,1] \times [0,3]^2$. For any image bin and set of admitted source sectors, taking the componentwise minimum of each control over the admitted sectors preserves validity even if the source angle varies continuously within the band.
+
+\section{Excess Length, Turning Cost, and Unconditional Source Windows}
+\label{sec:turning}
+
+Fix an image direction $e^{i\theta}$ and continue the local inverse germ of $f$ at $0$ along the ray $t e^{i\theta}$, obtaining a lifted path $z(t) \in \D$ on $[0, R_\theta)$, where $R_\theta \in (0, \infty]$ is the maximal continuation length. If $R_\theta < \infty$, then $|z(t)| \to 1$ as $t \uparrow R_\theta$; otherwise an interior accumulation point $z_* \in \D$ would carry a local inverse agreeing with $z(t)$ near $R_\theta$ and extending the lift strictly past $R_\theta$.
+
+Write $s$ for source arclength along $z$, $r = |z|$, and $m(t) = \max_{0 \le b \le t} |z(b)|$ for the running maximum radius. On every compact initial subpath, $r$ and $m$ are absolutely continuous with $0 \le dm \le ds$, and $dm$ is supported on the \emph{record set} $\{t : |z(t)| = m(t)\}$.
+
+\begin{proposition}[Record-radius excess-length inequality]
+\label{prop:excess}
+Suppose on each selected band $B_k = [l_k, h_k]$, every record point $z$ with $|z| \in B_k$ satisfies $|f'(z)| \ge \omega_k(|z|)$ for a continuous minorant $\omega_k$ with $\int_{l_k}^{h_k} \omega_k(r)\,dr \ge I_k$. Define the radial bound $\rho = \tfrac{1}{2} + \sum_k \bigl(I_k - (E(h_k) - E(l_k))\bigr)$ and the total turning excess
+\[
+  J \;=\; \int \ell(r)\,(ds - dr) \;\ge\; 0.
+\]
+Then the maximal continuation length along $e^{i\theta}$ satisfies
+\begin{equation}
+\label{eq:excess}
+  R_\theta \;\ge\; \rho + J.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Because $|f'(z)| - \ell(r) \ge 0$ by Lemma~\ref{lem:liu-minda} and $0 \le dm \le ds$, integrating $|f'(z)|\,ds$ over a compact initial subpath reaching radius $r_0$ yields
+\[
+  \int |f'(z)|\,ds \;\ge\; \int \ell(r)\,ds + \int \bigl(|f'(z)| - \ell(r)\bigr)\,dm
+  \;=\; E(r_0) + \int \ell(r)(ds - dr) + \int \bigl(|f'(z)| - \ell(m)\bigr)\,dm.
+\]
+On the support of $dm$ we have $r = m$; applying the change of variables for the continuous nondecreasing function $m$ integrates each selected band $[l_k, h_k] \subset [0, r_0]$ exactly once, even when $z$ backtracks. Passing to $r_0 \uparrow 1$ uses $E(1^-) = 1/2$ and gives~\eqref{eq:excess}.
+\end{proof}
+
+Inequality~\eqref{eq:excess} turns any upper budget $J \le b$ into an angular coupling between an earlier anchor radius $u \le l$ and any record point at radius $r \in [l, h]$.
+
+\begin{lemma}[Two turning-cost bounds]
+\label{lem:turning}
+Let $z$ be a lifted ray with excess $J \le b$. Consider a record point at radius $r \in [l, h]$ and the last crossing of an earlier anchor radius $u \le l$ before that record point, so $u \le |z| \le r$ throughout the subpath. Let $d \in [0, \pi]$ be the principal angular distance between the endpoints, and set $e = b / \ell(h)$. Then:
+\begin{align}
+  1 - \cos d &\;\le\; \frac{2(h-u)e + e^2}{2lu}, \label{eq:turn-chord} \\
+  d^2 &\;\le\; b\!\left(2\int_u^h \frac{dx}{\ell(x)\,x^2} + b\max_{u \le x \le h}\frac{1}{\ell(x)^2 x^2}\right). \label{eq:turn-cs}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+Since $\ell$ decreases, $\ell(|z|) \ge \ell(h)$ on the subpath, so $J \le b$ forces its source length $S$ to satisfy $S \le r - u + e$. Comparing $S^2$ with the squared chord length $(r-u)^2 + 2ru(1-\cos d)$ gives $2lu(1-\cos d) \le 2ru(1-\cos d) \le 2(r-u)e + e^2 \le 2(h-u)e + e^2$, proving~\eqref{eq:turn-chord}.
+
+For~\eqref{eq:turn-cs}, in source arclength parametrization we have $r^2 (\phi')^2 = 1 - (r')^2$ almost everywhere. Applying Cauchy--Schwarz to $d \le \int |\phi'|\,ds$ with factors $\sqrt{\ell(r)(1-r')}$ and $\sqrt{(1+r')/(\ell(r)r^2)}$, and writing $1 + r' = (1 - r') + 2r'$, yields
+\[
+  d^2 \;\le\; \left(\int \ell(r)(1-r')\,ds\right)\!\left(\int \frac{1-r'}{\ell(r)r^2}\,ds + 2\int \frac{r'}{\ell(r)r^2}\,ds\right).
+\]
+The first factor is at most $J \le b$. In the second factor, the second integral depends only on the endpoint radii (even with backtracking) and is at most $2\int_u^h dx/(\ell(x)x^2)$, while the first integral is bounded by $\max_{u \le x \le h} (\ell(x)^{-2} x^{-2}) \int \ell(r)(1-r')\,ds \le b \max_{u \le x \le h} (\ell(x)^{-2} x^{-2})$. Note that $(\log(x\ell(x)))' = 1/x - 2x/(1-x)^2$ changes sign only from positive to negative, so the maximum is attained at an endpoint $u$ or $h$. In the verifier, the integral $\int_u^h dx/(\ell(x)x^2)$ is partitioned into intervals of length $0.005$ with $1/\ell$ evaluated at the right endpoint and $1/x^2$ at the left endpoint.
+\end{proof}
+
+To seed the turning constraints at every anchor radius, we use unconditional source-angle enclosures derived from Schwarz--Pick and a directional Taylor estimate (as established in \code{R1_REPORT.md}, Section~5):
+\begin{itemize}
+  \item \emph{Iterated Schwarz--Pick enclosure:} for $0 < r < s < 1$, put $K = \artanh(s)/s$, $\gamma = 1/K$, $D_s = K - \gamma$, and $\tau = r/s$. Integrating~\eqref{eq:bloch-norm} gives $|f(w)| \le \artanh|w|$, so $H(\zeta) = f(s\zeta)/(s\zeta K)$ maps $\D$ into $\overline{\D}$ with $H(0) = \gamma$ and $H'(0) = 0$. Applying the disk automorphism $\mu_\gamma(w) = (w-\gamma)/(1-\gamma w)$ gives $\chi(\zeta) = \mu_\gamma(H(\zeta)) = \zeta^2 \psi(\zeta)$ with $|\psi| \le 1$, $\psi(0) = c_2 s^2/(3 D_s)$, and $\psi'(0) = c_3 s^3/(4 D_s)$. For upper bounds $A, C$ on $|c_2|, |c_3|$ with $b = A s^2/(3 D_s) < 1$, setting $\kappa = \min(1, C s^3/[4 D_s(1-b^2)])$ and $\eta = (\kappa+\tau)/(1+\kappa\tau)$ gives $|\chi| \le \delta := \tau^2(b+\tau\eta)/(1+b\tau\eta)$, and hence
+  \[
+    |\arg(f(z)/z)| \;\le\; \arcsin\!\left(\frac{\delta D_s}{1 - \delta^2}\right) \qquad (|z| \le r).
+  \]
+  \item \emph{Directional Taylor refinement:} writing $f'(z) = \sum d_k z^k$ gives $\sum |d_k|^2 s^{2k} \le (1-s^2)^{-2}$ on $|z| = s$, whence Cauchy--Schwarz yields
+  \[
+    \left|\frac{f(z)}{z} - 1 - \frac{a z^2}{3}\right| \;\le\; \frac{|c_3| r^3}{4} + \sqrt{\bigl((1-s^2)^{-2} - 1\bigr)\sum_{k \ge 4}\frac{(r/s)^{2k}}{(k+1)^2}} \qquad (|z| \le r).
+  \]
+  On each of $64$ coarse source sectors and each subannulus, enclosing $1 + az^2/3$ in a rectangle certifies tighter upper and lower argument shifts whenever the preceding Schwarz--Pick bound is strictly below $\pi/2$.
+\end{itemize}
+
+Under a turning budget $J \le b$, we enlarge each earlier anchor's unconditional source window (at the upper endpoint of its closed band) by the minimum angular offset certified by~\eqref{eq:turn-chord} or~\eqref{eq:turn-cs}, and intersect the resulting circle intervals with the current band's unconditional window. If a wrapped copy can bridge the opposite ends of the current interval, the checker falls back conservatively so that less than a full turn of angular displacement is never assumed.
+
+\section{Box Cover, Conditional Stages, and Disk Construction}
+\label{sec:boxes}
+
+The normalized coefficient triple $x = (a, p, v)$ starts in the root box $[0, 1] \times [0, 3]^2$. The cap $|c_3| < 3$ is itself certified from the Toeplitz moment rows applied to $-\Re d_3$. Additional linear cuts come from $\Re c_4 \ge -4.04$ and real-radius Taylor expansions, together with the quadratic contraction $p^2 \le 32(1-a)$ (proved by bounding $|c_k| \le 5(5/4)^{k-4}$ at radius $4/5$, giving $p \le (1-a)/t + 8t$ for $0 < t \le 1/4$). Every binary split shares its splitting face between children and rounds cut endpoints outward, yielding a complete cover of all admissible triples by $887$ tree nodes and $444$ certified leaves.
+
+On each leaf box, write any point $x = (a, p, v)$ as the trilinear convex combination $x = \sum_e \lambda_e e$ of its eight corners $e$ ($\lambda_e \ge 0$, $\sum_e \lambda_e = 1$). Because each source-sector control bound is affine in $x$ and all Bernstein weights and exponential tangent slopes are nonnegative, fixing common profile selectors and band choices across the leaf yields
+\[
+  \min_j F_j(x) \;\ge\; \sum_e \lambda_e \min_j F_j(e)
+\]
+for every angular minimum. Letting $\rho_{s,e}(I)$ denote the resulting radial lower bound at corner $e$, image bin $I$, and conditional stage $s$, the leaf supplies eight complex centers $w_e$ verified to satisfy $|w_e| < 1/2$ and sets $w(x) = \sum_e \lambda_e w_e$. Define the corner projected clearance
+\[
+  C_s(I) \;=\; \min_e \left(\rho_{s,e}(I) - \sup_{\theta \in I} \Re(w_e e^{-i\theta})\right),
+\]
+with the supremum bounded above by a trigonometric rectangle.
+
+Stage~$0$ uses unconditional windows alone ($b_0 = \infty$). The $14$ conditional stages use budgets $b_1, \dots, b_{14}$ equal (in units of $10^{-5}$) to
+\[
+  500,\; 300,\; 200,\; 140,\; 100,\; 70,\; 50,\; 35,\; 25,\; 17,\; 11,\; 7,\; 4,\; 2.
+\]
+
+\begin{proposition}[Conditional stage clearance and inverse disk]
+\label{prop:stages}
+If the verifier stops at stage $k \in \{0, \dots, 14\}$ on image bin $I$, then for every $x$ in the leaf and every $\theta \in I$,
+\begin{equation}
+\label{eq:stage-min}
+  R_\theta - \Re\bigl(w(x) e^{-i\theta}\bigr) \;\ge\; \min\bigl\{C_0(I) + b_1,\; C_1(I) + b_2,\; \dots,\; C_{k-1}(I) + b_k,\; C_k(I)\bigr\}
+\end{equation}
+(where the minimum is simply $C_0(I)$ for $k = 0$). If this minimum is at least $R$ for every image bin $I$, then the open disk $B(w(x), R)$ admits a holomorphic right inverse of $f$.
+\end{proposition}
+
+\begin{proof}
+Suppose toward a contradiction that $R_\theta - \Re(w(x) e^{-i\theta})$ were strictly smaller than the right-hand side of~\eqref{eq:stage-min}. By Proposition~\ref{prop:excess} at stage~$0$, $R_\theta - \Re(w(x) e^{-i\theta}) \ge C_0(I) + J$, forcing $J < b_1$. Hence the stage-$1$ turning-tightened source windows are valid along the same ray $z(t)$, so Proposition~\ref{prop:excess} at stage~$1$ gives $R_\theta - \Re(w(x) e^{-i\theta}) \ge C_1(I) + J$, forcing $J < b_2$. Inducting up to stage~$k$ gives $R_\theta - \Re(w(x) e^{-i\theta}) \ge C_k(I) + J \ge C_k(I)$, contradicting the assumption.
+
+Finally, let $S = \bigcup_{\theta} \{t e^{i\theta} : 0 \le t < R_\theta\}$ be the starlike union of all open radial continuations from $0$. Covering any compact radial segment by finitely many local inverse neighborhoods with agreeing branches on overlaps shows that $S$ is open and carries a single holomorphic right inverse of $f$. For any $t e^{i\theta} \notin S$, we have $t \ge R_\theta$ and hence
+\[
+  |t e^{i\theta} - w(x)| \;\ge\; \Re\bigl((t e^{i\theta} - w(x)) e^{-i\theta}\bigr) \;=\; t - \Re(w(x) e^{-i\theta}) \;\ge\; R_\theta - \Re(w(x) e^{-i\theta}) \;\ge\; R.
+\]
+Thus $B(w(x), R) \subset S$, completing the proof of Theorem~\ref{thm:main}.
+\end{proof}
+
+\section{Two Certified Obstructions}
+\label{sec:obstructions}
+
+To locate how close Theorem~\ref{thm:main} lies to the ceiling of the method, \code{verify_r2.py} simultaneously certifies two explicit upper bounds on what the proof strategy can deliver.
+
+\subsection{Fixed-library ceiling on $f'(z) = \exp(z^2)$}
+
+The map $f'(z) = \exp(z^2)$ satisfies~\eqref{eq:bloch-norm} (since $\Re(z^2) \le |z|^2 \le -\log(1-|z|^2)$) and attains $(a, p, v) = (1, 0, 0)$. Its positive and negative imaginary source rays map onto the corresponding imaginary image rays without turning ($J = 0$), so both source directions survive every unconditional and conditional angular window. At $\phi = \pm\pi/2$, the four projected low coordinates are $(-1, 0, 0, 0)$, so a witness plane with intercept $A$ and first slope $B$ evaluates to $A - B$. Letting $M_k$ be the mean of the largest value $A - B$ over all witnesses at each of the four controls in band~$k$ (even allowing distinct witnesses per control and the exact exponential rather than a tangent), the best possible radial estimate from this fixed witness bank is at most
+\[
+  H \;=\; \frac{1}{2} + \sum_{k=1}^{33} \max\!\bigl\{0,\; \Delta_k \exp(M_k) - (E(h_k) - E(l_k))\bigr\}.
+\]
+Because the center corrections $-\Re(w e^{\mp i\pi/2}) = \pm \Im w$ cancel on opposite imaginary rays, the guaranteed projected radius cannot exceed $H$. Exact interval evaluation in \code{verify_r2.py} certifies
+\[
+  0.51594082069606431550 \;\le\; H \;\le\; 0.51594082069606431983,
+\]
+showing that Theorem~\ref{thm:main} ($0.51525934$) sits within $6.82 \times 10^{-4}$ of the ceiling of the Round~2 witness library. (For $f'(z) = \exp(z^2)$ itself, $|f'(z)| \ge e^{-|z|^2}$ gives an actual origin-centered inverse radius of $\int_0^1 e^{-r^2}\,dr \approx 0.746824$.)
+
+\subsection{Library-independent obstruction to reaching $0.520$}
+
+Even with exact knowledge of all Taylor coefficients, all source windows, and the true radial escape lengths $R_\theta$, the projected-ray inequality $R_\theta - \Re(w e^{-i\theta}) \ge R$ cannot reach $0.520$.
+
+\begin{proposition}[Certified by \code{verify_r2.py}]
+\label{prop:obstruction}
+Define the degree-$36$ polynomial $P(w) = \frac{997}{10^{10}}\sum_{k=1}^{36} n_k w^k$ with integer coefficients $n_1, \dots, n_{36}$ given in Table~\ref{tab:obstruction-poly}, and let $F(z) = \int_0^z \exp(P(\zeta^2))\,d\zeta$. Then $F$ is an entire locally univalent map satisfying~\eqref{eq:bloch-norm} on $\D$, and its inverse germ escapes along the real rays at $\pm D$, where
+\[
+  D \;=\; \int_0^1 \exp(P(r^2))\,dr \;\in\; [0.51776027150914938498,\; 0.51791652150914938513].
+\]
+Consequently, for every choice of center $w \in \C$, $\min_{\theta \in \{0, \pi\}} (R_\theta - \Re(w e^{-i\theta})) = D - |\Re w| \le D < 0.517917$.
+\end{proposition}
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+$n_{1\dots 6}$ & $-9999000$ & $-38472857$ & $-15099104$ & $-54535768$ & $-8970302$ & $-53185818$ \\
+$n_{7\dots 12}$ & $-16769972$ & $-50582305$ & $-5188857$ & $-57279651$ & $-14110438$ & $-36870960$ \\
+$n_{13\dots 18}$ & $-9612579$ & $-55483740$ & $-1932055$ & $-32392162$ & $-14379714$ & $-38105410$ \\
+$n_{19\dots 24}$ & $-690939$ & $-30984336$ & $-6879692$ & $-28954216$ & $-304156$ & $-21370827$ \\
+$n_{25\dots 30}$ & $-6398785$ & $-17779931$ & $-3428717$ & $-17038830$ & $7681832$ & $-12806281$ \\
+$n_{31\dots 36}$ & $-9003189$ & $-10133797$ & $969798$ & $2194953$ & $2393729$ & $-14514467$ \\
+\bottomrule
+\end{tabular}
+\caption{Exact integer coefficients $n_1, \dots, n_{36}$ of the entire Bloch-normalized obstruction polynomial $P(w) = \frac{997}{10^{10}}\sum_{k=1}^{36} n_k w^k$.}
+\label{tab:obstruction-poly}
+\end{table}
+
+\begin{proof}[Verification sketch]
+Writing $u = |z|^2$ and $a_k = 997 n_k / 10^{10}$, admissibility $\Re P(u e^{i\alpha}) \le -\log(1-u)$ is equivalent to $A(u, \alpha) := \sum_{k=1}^{36} a_k u^{k-1} \cos(k\alpha) \le Q(u) := -\log(1-u)/u$, where $Q$ is convex with $Q(0) = 1$, $Q'(0) = 1/2$, and $Q'(u) = (1/(1-u) - Q(u))/u$. At each radial grid node (step $0.005$ on $[0, 0.8]$, $0.001$ on $[0.8, 0.98]$, $0.0002$ on $[0.98, 1]$), the verifier samples $\alpha \in [0, \pi]$ at spacing $\pi/2048$, adds the angular chord remainder $(\pi/2048)^2 \sum k^2 |a_k| u^{k-1}/8$ and the radial chord remainder $(h-l)^2 \sum_{k \ge 3} (k-1)(k-2)|a_k| h^{k-3}/8$, and confirms both endpoints lie strictly below the tangent $Q(l) + Q'(l)(u-l)$. Because $F$ is odd and $F' > 0$ on $(-1, 1)$, its inverse along $\pm\R_+$ escapes at $\pm D$. Checking $\sum_{k=1}^j k n_k < 0$ for all $1 \le j \le 36$ proves $P'(u) < 0$ on $[0, 1]$ by Abel summation, so $6{,}400$-panel left and right Riemann sums with outward exponential enclosures certify the displayed interval for $D$.
+\end{proof}
+
+\section{Arithmetic Architecture and Reproduction}
+\label{sec:verify}
+
+The complete numerical proof is embedded in the single standalone Python~3 file \code{verify_r2.py} ($2{,}524{,}258$ bytes, SHA-256 \code{85efdfb995aa74acb793cf9fece1ee810b6e8664bf1cf0daa140dbdb6b6b905f}), using only the Python standard library and exact integer arithmetic. No floating-point linear program solver enters the trusted computation. Key scales and routines are:
+\begin{itemize}
+  \item Analytic interval scale $10^{-20}$; log-plane scale $10^{-8}$; coefficient-box grid $1/65536$; angle grid $65{,}536$ ticks per turn with $512$ source and image bins; disk centers in units of $10^{-7}$; dual row multipliers in units of $10^{-14}$; exponential tangent slopes in units of $10^{-7}$; final clearances over the common denominator $4000 \cdot 10^7 \cdot 10^8 \cdot 65536 = 2.62144 \times 10^{23}$.
+  \item Transcendental enclosures: $\log$ via powers of two, reciprocation to $[1,2]$, and the $\artanh$ series through degree~$47$ with geometric tail; $\exp$ via halving to $[0, 1/2]$, degree-$20$ series with twice the next term as tail, and squaring back; $\pi$ via Machin's identity with alternating $\arctan$ series; $\sin$ via degree-$23$ alternating series on $[0, \pi/2]$ and exact symmetries; outward integer square root \code{isqrt}.
+  \item Two independent corner-arithmetic implementations: the default packed mode packs $4$ controls $\times$ $8$ corners into $32$ biased $64$-bit integer digits (with guard bits and verified widening to $128$-bit corner accumulators), while \code{--scalar} computes every control and corner separately with ordinary signed integers.
+\end{itemize}
+
+Reproduce the complete Round~2 verification (and the earlier Round~1 certificate \code{verify_r1.py}, SHA-256 \code{2d42091231c57dbe51020b099d7e6f155f2a55cd973fc630305667adf0d565c5}) via:
+\begin{verbatim}
+python3 -I -B verify_r2.py
+python3 -I -B verify_r2.py --scalar
+\end{verbatim}
+On CPython~3.14.9 (using up to $8$ forked workers over the $444$ leaves), the packed run exited~$0$ in $173.76\text{ s}$ elapsed ($105.10\text{ s}$ user CPU), and the scalar run exited~$0$ in $340.48\text{ s}$ elapsed ($360.22\text{ s}$ user CPU). Both printed the exact rational bound of Theorem~\ref{thm:main} and identical intervals for $H$ and $D$.
+
+\section{Formal Verification Library and Remaining Lean Obligations}
+\label{sec:lean}
+
+The staged directory \code{lean/} contains a Lean~4.34.0 project built on Mathlib~\code{v4.34.0} (commit \code{5ed2965256430c3649e86755f9576b54eca72435}) totaling $25$ \code{.lean} files and $2{,}330$ lines. \textbf{The universal inverse-disk bound above $0.51003053$ is not yet proved in Lean.} Rather, the Lean project establishes a kernel-checked supporting library of $49$ public theorems (audited in \code{Verify.lean}) covering the analytic core and moving-center data of Sections~\ref{sec:norm}--\ref{sec:boxes}; see Table~\ref{tab:lean-modules}.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.29\textwidth}>{\raggedright\arraybackslash}p{0.66\textwidth}@{}}
+\toprule
+Lean modules & Machine-checked results \\
+\midrule
+\code{Normalize}, \code{Transfer} & \code{transfer_normalized}: reduces the target universal inverse-disk statement at every $0 < C < R$ to Bloch-normalized maps via compact shrinking and disk automorphisms. \\
+\code{Logarithm}, \code{HalfPlane}, \code{Distortion}, \code{Baseline} & \code{exists_normalized_log}, \code{liu_minda}, \code{density_antitone}, \code{density_integral}, \code{baseline_limit}: existence of $\log f'$, Harnack/Schwarz--Pick proof of Liu--Minda distortion, and $E(1^-)=1/2$. \\
+\code{Moments}, \code{MomentRows}, \code{Coefficients}, \code{Tail} & \code{explicit_logarithmic_row}, \code{coefficient_cap_100}, \code{logarithmic_tail}: positive semidefinite Hermitian Toeplitz rows, $|c_k| \le 16$ at $s_* = 199/200$, and analytic tail bound $T_N(r)$. \\
+\code{Hermite}, \code{BandPolynomial}, \code{BandIntegral} & \code{cubic_hermite_bound}, \code{band_fourth_bound}, \code{exponential_band}: cubic Hermite remainder $1/384$, fourth-derivative bound $384\Delta^4/(1-h)^5$, and exponential-tangent band integral. \\
+\code{Dual} & \code{dual_plane}, \code{row_rounding}: nonnegative dual combinations retaining selected slopes and charging matrix enclosure widths. \\
+\code{Passage}, \code{Excess}, \code{Turning} & \code{firstPassageBand}, \code{band_gain}, \code{compact_excess_length}, \code{chord_turning_bound}, \code{angular_turning_bound}: backtracking-safe excess integral and both turning-cost inequalities. \\
+\code{SourceGrowth}, \code{SchwarzPick} & \code{source_growth}, \code{schwarzPick_modulus}: radial $\artanh$ growth bound and one-step disk Schwarz--Pick estimate. \\
+\code{Centers}, \code{CenterData}, \code{Stages} & \code{Bloch.Centers.all_valid}, \code{corner_projected_clearance}, \code{clearance_of_stages}: checks $|w_e|^2 \le 736423132770 \cdot 10^{-14} < 1/4$ on all $444 \times 8$ centers and proves the finite-stage clearance minimum. \\
+\code{Radial} & \code{inverseBranch_of_radialLifts}, \code{projected_clearance_le_dist}: constructs a holomorphic right inverse on a shifted disk from individual continuous radial lifts. \\
+\bottomrule
+\end{tabular}
+\caption{Scope of the 25-file, 2{,}330-line Lean~4.34.0 / Mathlib supporting library in \code{lean/}.}
+\label{tab:lean-modules}
+\end{table}
+
+\paragraph{Lean audit.} A recursive source scan across all $25$ \code{.lean} files finds zero occurrences of \code{sorry}, \code{admit}, \code{axiom}, \code{native_decide}, \code{unsafe}, \code{implemented_by}, or \code{extern}. With warm caches, \code{lake build} exits~$0$ with zero warnings ($175.81\text{ s}$), \code{lake env lean Verify.lean} exits~$0$ ($68.00\text{ s}$), and \code{lake env leanchecker Bloch Verify} replays all modules cleanly ($216.88\text{ s}$). Of the $49$ audited theorems, \code{Bloch.Centers.length_rows} uses no axioms, \code{Bloch.Centers.all_valid} uses only \code{propext}, and the remaining $47$ depend only on the standard Lean axioms \code{propext}, \code{Classical.choice}, and \code{Quot.sound}.
+
+\paragraph{Remaining obligations to close the Lean proof.} As documented in \code{LEAN_STATUS.md}, four pieces remain outside Lean: (i)~linking the rounded point/tapered moment rows to \code{explicit_logarithmic_row}, (ii)~formalizing the two-step iterated Schwarz--Pick and directional Taylor source-window derivations and coefficient-cut validity, (iii)~replaying the finite interval arithmetic over the $444$ leaves $\times$ $33$ bands $\times$ $512$ sectors ($7{,}501{,}824$ profile choices; auxiliary script \code{lean/compact_replay.py} documents coarsening benchmarks, including an unconditional $512$-bin, $0$-stage bound of $0.51161339$ and an adaptive $14$-stage bound of $0.51501632$ with $14.53\%$ fewer profile choices), and (iv)~connecting the maximal radial-lift escape argument to \code{compact_excess_length} and \code{inverseBranch_of_radialLifts}.
+
+\section{Status, Limitations, and Provenance}
+
+\paragraph{Status.} Theorem~\ref{thm:main} and the two obstructions in Section~\ref{sec:obstructions} were verified locally by the standalone exact integer interval-arithmetic program \code{verify_r2.py} in both packed and scalar modes; the supporting $49$-theorem Lean~4 library passed \code{lake build}, \code{Verify.lean}, and \code{leanchecker} locally. The work has not yet undergone independent peer review.
+
+\paragraph{Limitations.} A gap of approximately $0.02800$ remains between $0.51525934$ and Rademacher's conjectured value $G \approx 0.54325897$. Proposition~\ref{prop:obstruction} shows that crossing $0.518$ requires replacing the single-ray projected-clearance inequality $R_\theta - \Re(w e^{-i\theta}) \ge R$ with a geometric argument that does not evaluate all rays from the origin independently (or that jointly constrains higher coefficients across opposite rays). Moreover, the end-to-end numerical certificate replay is verified in Python rather than inside the Lean kernel.
+
+\paragraph{Provenance.} The analytic refinements, search scripts, standalone integer verifiers, and Lean~4 library were produced by AI coding agents operated by Ali Uyar (December 2026). The mathematical framework builds on the Liu--Minda distortion inequality~\cite{LM92}, Rademacher's upper bound~\cite{Rad43}, and Wikstr\"om's logarithmic Toeplitz-moment dualization~\cite{Wik26a}.
+
+\begin{thebibliography}{9}
+\bibitem{CS04} H.~Chen and M.~Shiba, \emph{On the locally univalent Bloch constant}, J.~Anal.\ Math.\ \textbf{94} (2004), 159--170, \href{https://doi.org/10.1007/BF02789045}{doi:10.1007/BF02789045}.
+\bibitem{LM92} X.~Liu and D.~Minda, \emph{Distortion theorems for Bloch functions}, Trans.\ Amer.\ Math.\ Soc.\ \textbf{333} (1992), 325--338, \href{https://doi.org/10.1090/S0002-9947-1992-1055809-0}{doi:10.1090/S0002-9947-1992-1055809-0}.
+\bibitem{Rad43} H.~Rademacher, \emph{On the Bloch--Landau constant}, Amer.\ J.\ Math.\ \textbf{65} (1943), 387--390, \href{https://doi.org/10.2307/2371689}{doi:10.2307/2371689}.
+\bibitem{Wik26a} F.~Wikstr\"om, \emph{A computer-assisted lower bound for Landau's constant}, preprint, September 2026, \href{https://arxiv.org/abs/2609.23236}{arXiv:2609.23236}.
+\bibitem{Wik26b} F.~Wikstr\"om, \emph{Bounds for the univalent Bloch--Landau constant}, preprint, November 2026, \href{https://arxiv.org/abs/2610.34580}{arXiv:2610.34580}.
+\end{thebibliography}
+
+\end{document}

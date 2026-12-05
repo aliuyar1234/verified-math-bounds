@@ -1,0 +1,293 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{microtype}
+\usepackage{xcolor}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\urlstyle{tt}
+\def\UrlBreaks{\do\.\do\_\do\/\do\-\do\,\do\ }
+\emergencystretch=1.5em
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\E}{\mathbb{E}}
+
+\title{\textbf{Every Distinct Covering System Has Minimum Modulus at Most $13{,}224$}}
+\author{Ali Uyar\\
+\small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A \emph{distinct covering system} of the integers is a finite collection of residue classes $a_i \bmod m_i$ with pairwise distinct positive moduli $1 < m_1 < m_2 < \dots < m_k$ whose union is all of $\Z$. Answering Erd\H{o}s's minimum-modulus problem in the negative, Hough~\cite{Hou15} proved that $m_1 \le 10^{16}$, Balister, Bollob\'as, Morris, Sahasrabudhe, and Tiba~\cite{BBMST22} improved this to $m_1 < 616{,}000$, and Dai, Li, Li, and Yi~\cite{DLLY26} established $m_1 < 14{,}000$ in Theorem~1.3(i) while separately reporting $m_1 \le 13{,}278$ in Remark~1.4. Working within the distortion-sieve and directionally convex comparison framework of~\cite{DLLY26} under the same general hypotheses (arbitrary prime powers, periods, and residue choices), I prove by an exact directed-integer C++20 certificate that every finite distinct covering system has minimum modulus at most $13{,}224$.
+
+Assuming instead that all moduli satisfy $m_i \ge 13{,}225$, the integer verifier certifies an upper bound of
+\[
+  \frac{18{,}013{,}764{,}182{,}923{,}982}{18{,}014{,}398{,}509{,}481{,}984}
+  \;=\;
+  \frac{18{,}013{,}764{,}182{,}923{,}982}{2^{54}}
+  \;<\; 1
+\]
+on the total charged mass across all primes, leaving a strictly positive uncovered mass of at least $634{,}326{,}558{,}002 / 2^{54} \approx 3.52 \times 10^{-5}$. This improves the $13{,}278$ bound reported in Remark~1.4 of~\cite{DLLY26} by $54$ and the formal bound $13{,}999$ of Theorem~1.3(i) by $775$. The improvement comes from a multi-tier backward dynamic program for the joint saving (combining a broad interval grid, a narrow divisor-profile bank through prime $100{,}003$, a three-identity active rough-prime tracker, and full backward propagation through the nine small primes $2$--$23$), an exact conditional stopping inequality using a certified empty-core floor, a finite dyadic-histogram extension through $3 \times 10^8$, and a segmented-sieve prime lower bound feeding the cubic infinite tail. The verifier \code{verify\_r4.py} compiles \code{certify\_r4.cpp} from source with undefined-behavior and unsigned-integer-overflow sanitizers enabled, runs all exact CRT and rational oracle checks, and replays the exact integer bound; there is no Lean~4 formalization in this track.
+\end{abstract}
+
+\section{Introduction}
+
+Erd\H{o}s asked whether finite distinct covering systems of $\Z$ can have arbitrarily large minimum modulus $m_1$. Hough~\cite{Hou15} resolved the question negatively by proving $m_1 \le 10^{16}$. Balister, Bollob\'as, Morris, Sahasrabudhe, and Tiba~\cite{BBMST22} introduced the distortion method and lowered the general bound to $m_1 < 616{,}000$ ($m_1 \le 615{,}999$). In November~2026, Dai, Li, Li, and Yi~\cite{DLLY26} introduced a scalar and joint directionally convex comparison principle for the distortion sieve, proving $m_1 < 14{,}000$ ($m_1 \le 13{,}999$) in Theorem~1.3(i) and reporting a further computational bound $m_1 \le 13{,}278$ in Remark~1.4.
+
+This paper proves the following general upper bound under the exact same unrestricted hypotheses (arbitrary finite periods, arbitrary prime-power moduli, and arbitrary residue choices).
+
+\begin{theorem}
+\label{thm:main}
+Every finite distinct covering system of the integers contains a modulus at most $13{,}224$.
+\end{theorem}
+
+Assuming every modulus in a finite distinct covering system is at least $K = 13{,}225$, the exact integer computation certifies that the total bad mass under the constructed probability measure on the Chinese Remainder Theorem (CRT) product space is strictly less than $1$:
+\[
+  \frac{18{,}013{,}764{,}182{,}923{,}982}{2^{54}}
+  \;=\;
+  1 - \frac{634{,}326{,}558{,}002}{18{,}014{,}398{,}509{,}481{,}984}
+  \;<\; 1.
+\]
+Hence some integer remains uncovered, contradicting the covering hypothesis. Table~\ref{tab:history} records the progression of general minimum-modulus upper bounds from Hough~\cite{Hou15} through Rounds~1--4 of this project, and Table~\ref{tab:accounting} gives the exact additive breakdown of the R4 integer certificate at both $K = 13{,}278$ and $K = 13{,}225$.
+
+\begin{table}[h]
+\centering
+\footnotesize
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Source / milestone & Upper bound on $m_1$ & Numerator at $K = m_1 + 1$ (denom.\ $2^{54}$) \\
+\midrule
+Hough~\cite{Hou15} & $10^{16}$ & --- \\
+Balister--Bollob\'as--Morris--Sahasrabudhe--Tiba~\cite{BBMST22} & $615{,}999$ & --- \\
+Dai--Li--Li--Yi~\cite{DLLY26}, Theorem~1.3(i) & $13{,}999$ & --- \\
+This project, Round~1 (\code{R1\_REPORT.md}) & $13{,}809$ & $18{,}012{,}557{,}666{,}933{,}475$ \\
+This project, Round~2 (\code{R2\_REPORT.md}) & $13{,}490$ & $18{,}014{,}129{,}569{,}132{,}945$ \\
+This project, Round~3 (\code{R3\_REPORT.md}) & $13{,}325$ & $18{,}014{,}391{,}553{,}439{,}327$ \\
+Dai--Li--Li--Yi~\cite{DLLY26}, Remark~1.4 & $13{,}278$ & --- \\
+\textbf{This paper, Round~4 (Theorem~\ref{thm:main})} & $\mathbf{13{,}224}$ & $\mathbf{18{,}013{,}764{,}182{,}923{,}982}$ \\
+\bottomrule
+\end{tabular}
+\caption{Progression of general upper bounds on the minimum modulus $m_1$ of a finite distinct covering system. Here $2^{54} = 18{,}014{,}398{,}509{,}481{,}984$.}
+\label{tab:history}
+\end{table}
+
+At the adjacent cutoff $K = 13{,}224$, the same frozen schedule and verifier return numerator $18{,}015{,}112{,}577{,}249{,}301$, exceeding $2^{54}$ by $714{,}067{,}767{,}317$; this identifies the exact one-integer crossing of the frozen sufficient test and gives no example of a covering system with minimum modulus $13{,}224$. At the benchmark $K = 13{,}278$, where R3 exceeded $1$ by $15{,}687{,}603{,}973{,}916 / 2^{54}$, R4 sits below $1$ by $14{,}658{,}302{,}486{,}257 / 2^{54}$.
+
+\begin{table}[h]
+\centering
+\footnotesize
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Signed contribution (denominator $2^{54}$) & $K = 13{,}278$ & $K = 13{,}225$ \\
+\midrule
+Early prime stages through $23$ & $+1{,}834{,}750{,}933{,}521{,}089$ & $+1{,}839{,}591{,}907{,}283{,}294$ \\
+Unrestricted scalar through $10^7$ & $+37{,}749{,}341{,}579{,}871{,}378$ & $+37{,}749{,}341{,}579{,}871{,}378$ \\
+Admissible-divisor exclusions & $-21{,}201{,}854{,}103{,}250{,}225$ & $-21{,}192{,}932{,}586{,}063{,}124$ \\
+Generic narrow backward calculation & $-351{,}200{,}662{,}261{,}735$ & $-351{,}049{,}332{,}411{,}403$ \\
+Additional single-rough-prime identities & $-5{,}318{,}757{,}654{,}795$ & $-5{,}278{,}606{,}811{,}679$ \\
+Additional terminal saving from full core calculation & $-23{,}681{,}148{,}244{,}158$ & $-23{,}624{,}169{,}447{,}924$ \\
+Additional backward saving through early primes & $-2{,}787{,}589{,}928{,}488$ & $-2{,}774{,}186{,}554{,}305$ \\
+Conditional stopping & $-140{,}872{,}655{,}778$ & $-141{,}250{,}540{,}694$ \\
+Finite extension ($10^7$ to $3 \times 10^8$) & $+456{,}490{,}184{,}593$ & $+456{,}490{,}184{,}593$ \\
+Infinite remainder (beyond $3 \times 10^8$) & $+174{,}337{,}413{,}846$ & $+174{,}337{,}413{,}846$ \\
+\midrule
+\textbf{Total numerator} & $\mathbf{17{,}999{,}740{,}206{,}995{,}727}$ & $\mathbf{18{,}013{,}764{,}182{,}923{,}982}$ \\
+\textbf{Total minus $2^{54}$} & $\mathbf{-14{,}658{,}302{,}486{,}257}$ & $\mathbf{-634{,}326{,}558{,}002}$ \\
+\bottomrule
+\end{tabular}
+\caption{Exact additive accounting of the frozen R4 integer certificate (all entries scaled by $2^{54} = 18{,}014{,}398{,}509{,}481{,}984$). Differences of nested lower bounds keep every saving credit strictly disjoint.}
+\label{tab:accounting}
+\end{table}
+
+\paragraph{Verification boundary.}
+There is no Lean~4 formalization in this track. Every numerical inequality in Table~\ref{tab:accounting} is computed in exact directed integer arithmetic (scale $2^{54}$, with 128-bit intermediate products where needed and zero floating-point arithmetic in the certificate path) by \code{certify\_r4.cpp}, compiled from source by \code{verify\_r4.py} using Clang C++20 with \code{-fsanitize=undefined,unsigned-integer-overflow -fno-sanitize-recover=all}. The analytical proofs establishing soundness of the distortion measure, directional convexity, backward saving recurrence, conditional stopping, and infinite prime tail are written mathematical arguments (Sections~\ref{sec:joint}--\ref{sec:stopping}) guarded by exact finite CRT and rational oracle tests in \code{test\_r1.py}--\code{test\_r4.py}.
+
+\section{The Distortion Sieve and Joint Saving Recurrence}
+\label{sec:joint}
+
+Represent the least common multiple $Q$ of the moduli in a finite distinct covering system via its CRT prime-power coordinates, adjoining unused primes and higher prime powers as needed without altering the covering property. Expose primes in increasing order. At prime $p$, conditional on the preceding coordinates, call a new coordinate value \emph{bad} if it is covered by a residue class whose modulus has largest prime factor $p$, and let $\alpha \in [0, 1]$ denote the uniform fraction of bad points in the fibre.
+
+Given a scheduled distortion parameter $\delta = \delta_p \in [0, 1/2]$, set $c = c_p = (1 - \delta)^{-1}$ and $g(x) = c(x - \delta)_+$. Redistribute the fibre's mass as follows: if $\alpha \le \delta$, place all mass uniformly on the good points (zero bad mass); if $\alpha > \delta$, assign relative density $c$ to good points and $g(\alpha)/\alpha$ to bad points (leaving a wholly bad fibre uniform). This preserves every earlier marginal, charges exact bad mass $g(\alpha)$ at stage $p$, and bounds the conditional density on the new coordinate by $\kappa(a) = (1 - \min(a, \delta))^{-1}$ for every upper bound $a \ge \alpha$. A covering system requires the sum of bad masses over all primes to be at least $1$.
+
+\begin{lemma}[Directionally convex comparison and joint Bellman operator~\cite{DLLY26}]
+\label{lem:bellman}
+Call a functional $\Phi$ on nonnegative arrays \emph{increasing directionally convex} if its increments $\Phi(x + u) - \Phi(x)$ in every nonnegative direction $u$ are nonnegative and nondecreasing in $x$.
+\begin{enumerate}
+  \item \emph{(Nested-indicator comparison)} For any finite sum of indicators of nonnegative weight vectors with conditional probability upper bounds $b_1 \ge \dots \ge b_m$, ordering the indicators by decreasing $b_i$ and bounding each increment by its value when all preceding indicators occur shows that the expectation is maximized by nested indicators $\mathbf{1}\{U \le b_i\}$ driven by a single uniform variable $U$. Applying this in reverse prime order replaces each prime coordinate under density cap $\rho$ by independent exponents $T_p$ with $\Pr(T_p \ge e) = \rho / p^e$ ($e \ge 1$). Because moduli are distinct, each pair $(d, p^e)$ contributes at most one class; padding all admissible pairs only increases the expectation.
+  \item \emph{(Two-branch Bellman preservation)} Let $a$ be the current upper fibre load, $A_0, A_1, \dots$ the nonnegative future columns with partial sums $S_v = \sum_{i=0}^v A_i$, and $\Phi$ an increasing directionally convex next-stage potential. Define
+  \[
+    B \;=\; \sum_{v \ge 1} p^{-v}\bigl(\Phi(S_v) - \Phi(S_{v-1})\bigr),
+    \qquad
+    K_\rho \Phi \;=\; \Phi(A_0) + \rho B.
+  \]
+  Then the two-branch upper bound
+  \[
+    \Psi(a, A) \;=\; \max\bigl\{g(a) + K_{\kappa(a)}\Phi,\; c(a - \delta) + K_c \Phi\bigr\}
+  \]
+  dominates the actual stage charge plus future potential and is itself increasing directionally convex in $(a, A)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}[Proof of (2)]
+For fixed $a$, each branch is a positive kernel on $\Phi$ plus a constant. For $a < \delta$, the difference in favor of the second branch is $(c - \kappa(a))(B - (1 - a))$, and $B$ is nondecreasing in every column (by increasing differences for $A_0$ and summation by parts over the affected tail for $A_i$, $i > 0$). On any positive rectangle in the columns where two intermediate corners select different branches, transferring their branch difference to the upper corner yields increasing differences. For fixed columns, the first branch below the switch has $a$-slope $B/(1-a)^2 \le 1/(1-a) \le c$, while the second has slope $c$; thus the selected $a$-slope increases in $a$ and in the columns across both the switch and $a = \delta$, where the two branches agree. Together with one-variable convexity in each column, this gives directional convexity.
+\end{proof}
+
+Now let $F^0$ denote the scalar-charge future propagated using only the independent full-cap kernels $K_c$, and let $D = F^0 - \Psi \ge 0$ denote the joint saving over this scalar upper bound. Subtracting the two branches of Lemma~\ref{lem:bellman}(2) from $c(a - \delta)_+ + K_c F^0$ yields the exact backward saving recurrence:
+\begin{equation}
+\label{eq:saving-rec}
+  D_{\mathrm{now}} \;=\; \min\bigl\{K_\kappa D + (c - \kappa)B^0,\; K_c D + c(\delta - a)_+\bigr\},
+\end{equation}
+where $B^0$ is the weighted increment of the scalar future $F^0$. Every term in~\eqref{eq:saving-rec} is nondecreasing in each lower bound for $D$ and $B^0$. When only an enclosing interval is known for the load $a$, taking the less favorable endpoint for each nonnegative bonus and (since $K_\kappa$ is affine in $\kappa$) the smaller endpoint value for $K_\kappa D$ yields a valid lower bound on $D_{\mathrm{now}}$. Likewise, dropping nonnegative terms or taking the pointwise maximum of multiple valid lower bounds for the same state preserves certification.
+
+\section{Scalar Charges and Admissible-Divisor Exclusions}
+\label{sec:scalar}
+
+Let $R = \prod_{q < p} q^{T_q}$ be the preceding reference integer under the independent full-cap law $\Pr(T_q \ge e) = c_q / q^e$ ($e \ge 1$), and write $h = \tau(R)$ for its divisor count. Each divisor $d \mid R$ contributes $p / [p^e(p - 1)]$ at prime $p$, where $e \ge 1$ is the least integer with $d p^e \ge K$. For $p \ge 29$ and $K \le 13{,}500$, one has $29^3 = 24{,}389 > K$, so at most two exponent layers are excluded, and the aligned upper load is
+\begin{equation}
+\label{eq:load}
+  Z \;=\; \frac{h}{p - 1} - \frac{D_j(R)}{p} - \frac{D_{j_2}(R)}{p^2},
+  \qquad
+  j = \lfloor (K - 1)/p \rfloor, \quad j_2 = \lfloor j/p \rfloor,
+\end{equation}
+where $D_u(R) = \#\{d \mid R : d \le u\}$. Subtracting the admissible charge $c(Z - \delta)_+$ from the unrestricted scalar charge $c(h/(p-1) - \delta)_+$ yields the exact exclusion credit
+\[
+  c\,\min\!\left\{\frac{D_j(R)}{p} + \frac{D_{j_2}(R)}{p^2},\; \left(\frac{h}{p - 1} - \delta\right)_+\right\}.
+\]
+
+The verifier splits the forward scalar calculation into three exact pieces:
+\begin{enumerate}
+  \item \textbf{Early prime stages ($p \le 23$).} For the nine small primes $2, 3, \dots, 23$, the frozen schedule starts with positive distortion at $2$. An upper bound on $\E Z$ is computed from the exact Euler product $\prod_{r < p}(1 + c_r/(r - 1)) / (p - 1)$ minus lower-bounded excluded terms (using aligned probability $(\prod_{r \mid d} c_r)/d$ for $d \mid R$). Writing $(Z - \delta)_+ = Z - \delta + (\delta - Z)_+$, whenever $Rp \ge K$ the single divisor $R$ already supplies $1/(p-1) \ge \delta_p$ (verified at runtime), so the shortfall $(\delta - Z)_+$ is supported solely on the finite list $R \le (K - 1)/p$, where upper atom weights and lower loads give an exact upper bound.
+  \item \textbf{Unrestricted finite scalar ($29 \le p \le 10^7$).} Using $\E(H - x)_+ = \E H - \E\min(H, x)$, the first moment is rounded upward by multiplying by $1 + c_p/(p - 1)$, while downward-rounded lower distributions of $H$ evaluate $\E\min(H, x)$. Up to $p = 997$, an exact table maintains both ordinary masses and size-weighted masses $H\,P(H)$ through height $2^{20}$; above $997$, the table retains independent size-weighted multipliers $2^i 3^j$ ($i \le 48$, $j \le 4$), evaluating $\E\min(H, x)$ via prefix sums of size-weighted masses and suffix sums of ordinary masses.
+  \item \textbf{Admissible-divisor exclusions ($29 \le p \le 10^7$).} The verifier enumerates all $892{,}644$ $23$-smooth core integers $n \le 10^{12}$ with downward-rounded exponent probabilities. For $29 \le p < 503$, every excluded divisor is either a core divisor or a single rough prime $r \ge 29$ times a core divisor (since $29^2 \cdot 29 > K$ and $29^2 > j$ above $16$, no rough prime divides an excluded $p^2$ term). Grouping core atoms by $(\tau(n), D_j(n), D_{j_2}(n))$ and exact small-divisor flags through $\lfloor j/29 \rfloor$, the verifier propagates the joint distribution of the rough divisor multiplier $w$ (folded down at $1{,}024$) and the active rough-prime exclusion sum $\sum_{r\text{ active}} D_{\lfloor j/r \rfloor}(n)$. For $p \ge 503$, all exclusions are purely core divisors ($j < 29$), evaluated against the ordinary rough height law folded down at $8{,}192$.
+\end{enumerate}
+
+\section{Integrated Multi-Tier Backward Bounds}
+\label{sec:backward}
+
+To evaluate $B^0$ in~\eqref{eq:saving-rec}, write $b = h/(q - 1)$ at a future rough prime $q$, $C_0 = D_j(R)/q + D_{j_2}(R)/q^2$, and $C_1 = D_{\lfloor j/r \rfloor}(n)/q$ for an earlier virtual rough prime $r$ (no product of three rough primes can be excluded). Subtracting consecutive hinges shows that the $v$-th scalar increment at $q$ is
+\[
+  c_q \left[\min\bigl\{b - \mathbf{1}_{v=1} C_1,\; (v+1)b - C_0 - C_1 - \delta_q\bigr\}\right]_+.
+\]
+Let $J_v$ denote the expected sum of the $v$-th increments over later primes under the full reference law. Because true increments are nondecreasing in $v$, given any independent lower bounds $b_0 \le J_1/(p - 1)$ and $u_2 \le J_2$, $u_3 \le J_3$, setting $v_1 = (p - 1)b_0$, $v_2 = \max(v_1, u_2)$, and $v_3 = \max(v_2, u_3)$ yields the exact three-layer geometric bound
+\begin{equation}
+\label{eq:three-layer}
+  B^0 \;\ge\; b_0 + \frac{v_2 - v_1}{p(p - 1)} + \frac{v_3 - v_2}{p^2(p - 1)}.
+\end{equation}
+
+The R4 verifier couples four backward tiers, taking pointwise maxima wherever two valid lower bounds apply to the same state so no saving is ever double-counted:
+\begin{enumerate}
+  \item \textbf{Broad interval grid ($p$ down from $3 \times 10^8$).} Maintains an interval grid of heights; at multiplier $d$, takes the minimum lower saving across all intersecting cells (and zero in the unbounded top cell). Because the universal local increment divided by $h$ is nondecreasing in $h$ and full multiplicative kernels preserve this normalized monotonicity, any universal lower bound $J(L)$ at cell endpoint $L$ yields $J(h) \ge (h/L)J(L)$ for $h \ge L$. Above $250{,}007$, constant-cap blocks of $m$ primes $[a, b]$ use explicit binomial lower bounds $(1 - c/a)^m \binom{m}{i} [c/(b - c)]^i$ ($i \le 5$) for increments and exact-double odds $(1 - 1/a)/b$ for nonmonotone savings.
+  \item \textbf{Narrow divisor-profile bank ($p \le 100{,}003$, heights $\le 4{,}096$).} Initialized at $100{,}003$ from the broad saving (using broad exits above height $4{,}096$), splits profiles by small-divisor bits once $j > 0$, propagates all three absolute $J_1, J_2, J_3$ rows alongside a normalized-slope first-increment grid plus its exact nonnegative divisor-profile correction, and uses the pointwise maximum.
+  \item \textbf{Three-identity rough-prime tracker and per-core rows ($29 \le p < 503$).} Tracks up to three active rough primes $\le j$ (forgetting any prime exceeding the next $j$, which can never again exclude a divisor). The frozen table retains exact three-identity multipliers through $64$ ($n \le 600$), $48$ ($600 < n \le 1{,}800$), and $18$ ($1{,}800 < n \le 10{,}000$), backed up at every state by the pointwise maximum with generic per-core rows (widths $256$ for $n \le 40{,}000$ and $48$ for $40{,}000 < n \le 500{,}000$, using the additive bound $\Omega(w)$ on active rough primes), complete small-divisor flag groups through $10^7$, and interval groups covering the remaining smooth census. The virtual-prime table covers every prime from $29$ through $113$ plus a single representative at $127$ (above which no mixed exclusion occurs).
+  \item \textbf{Small-prime backward propagation ($2 \le p \le 23$).} Feeds the largest certified terminal saving at each enumerated smooth atom into the exact difference recurrence~\eqref{eq:saving-rec} across the nine small primes (keeping numerical prefixes through $10^9$, rough-response smooth suffixes through $10^6$, and intervening small-prime suffixes through $300{,}000$), propagating four hinge layers against weights $p^{-1}, p^{-2}, p^{-3}, p^{-3}/(p-1)$. This produces the full joint credit $J$ (\code{joint} $= 382{,}726{,}295{,}225{,}311 / 2^{54}$), while averaging the terminal row under the independent full-cap core law yields the rough-only credit $J_R$ (\code{rough\_only} $= 379{,}952{,}108{,}671{,}006 / 2^{54}$).
+\end{enumerate}
+
+\section{Conditional Stopping, Finite Extension, and the Infinite Tail}
+\label{sec:stopping}
+
+\subsection{Conditional stopping at the $23$-smooth core boundary}
+Let $H_{\mathrm{early}}$ be the sum of the bad-set indicators through prime $23$, and let $F$ denote the padded conditional joint upper bound over primes $p \ge 29$. In any covering system, every fibre missed through $23$ must satisfy $F \ge 1$, while \emph{every} fibre satisfies $F \ge t$, where $t$ is a certified lower bound for the empty-core ($n = 1$) post-$23$ future. To compute $t$, the verifier retains only moduli with no prime factor $\le 23$ and takes the larger of an older uniform-kernel floor through $5{,}003$ and a direct backward run of the joint Bellman operator from $0$ after $100{,}003$ using the monotone lower load at height $h$ (bounding excluded primes by $\min(\lfloor \log_2 h \rfloor, \#\text{eligible})$). At $K = 13{,}225$, this certifies \code{floor23} $= t = 1{,}385{,}299{,}968{,}000 / 2^{54} \approx 0.0769$.
+
+On every fibre, $\mathbf{1}\{\text{covered}\} \le (1 - t) H_{\mathrm{early}} + F$; taking expectations gives $1 \le (1 - t)\E H_{\mathrm{early}} + \E F$. Writing $B$ for the early scalar upper bound and $C$ for the post-$23$ scalar upper bound (after exclusions and tails), we have $\E H_{\mathrm{early}} + \E F \le B + C - J$ and, applying the full-cap comparison through the core to $F$ alone, $\E F \le C - J_R$. Taking the convex combination yields
+\[
+  1 \;\le\; B + C - J - t\bigl(B + J_R - J\bigr)_+,
+\]
+which supplies the disjoint conditional-stopping credit of $141{,}250{,}540{,}694 / 2^{54}$ in Table~\ref{tab:accounting}.
+
+\subsection{Finite extension ($10^7$ to $3 \times 10^8$) and cubic infinite tail}
+From $10^7$ to $N = 3 \times 10^8$, the verifier evolves upper size-weighted masses $h P(H = h)$ on dyadic log bins through height $2^{34}$ with exact integer endpoints and 128-bit numerator products. Across each constant-cap block of $n$ primes $[a, b]$ (split at every schedule boundary), the total size-weighted multiplier is bounded by $W = (1 - cn/(a - 1))^{-1}$, retained configurations track zero masses, doubles, and triples (shifting triples up by $51/32$ log-levels since $3^{32} < 2^{51}$), and omitted configurations (a factor $\ge 4$, two factors $\ge 3$, or $9$ doubles) are sent to the top linear-loss bin via union bounds.
+
+Beyond $N = 3 \times 10^8$, the frozen schedule fixes $\delta_p = 1/2$ ($c_p = 2$). By calculus, $(y - x)_+ \le 4y^3 / (27 x^2)$ for $y, x > 0$, so stage $p$ costs at most $32 \E H^3 / [27(p - 1)^3]$. Summing the geometric exponent law multiplies $\E H^3$ by $1 + c(7u + 12u^2 + 6u^3)$ with $u = 1/(p - 1)$, which is bounded above by $1 + 14.1/(p - 1)$ for $p > 10^7$.
+
+\begin{lemma}[Segmented-sieve prime lower bound and infinite remainder]
+\label{lem:tail}
+Put $N = 3 \times 10^8$ and $I = \pi(N)$. A segmented sieve verifies $14\pi(n) \le n - 1$ for every $N \le n \le 2N$. For all $n > 2N$, putting $m = \lceil n/2 \rceil \ge N > 2^{28}$, the product of all primes in $(m, n]$ divides $\binom{n}{m} \le 2^n$ (even $n$) or $2^{n-1}$ (odd $n$), giving $14(\pi(n) - \pi(m)) \le n - m$. By induction, $p_i - 1 \ge 14i$ for every $i > I$.
+\end{lemma}
+
+Applying Lemma~\ref{lem:tail}, the third moment before prime $p_i$ ($i > I$) is at most $M_3 (i/I)^{14.1/14}$ by the harmonic-sum integral bound, and integrating $i^{14.1/14 - 3}$ bounds the entire infinite tail over $p > 3 \times 10^8$ by
+\[
+  \frac{32 M_3}{27 \cdot 14^2 \cdot (28 - 14.1)\,I^2},
+\]
+evaluated with directed integer arithmetic (carrying $M_3$ at scale $1{,}024$) to yield $+174{,}337{,}413{,}846 / 2^{54}$. This completes the proof of Theorem~\ref{thm:main} for arbitrary finite periods.
+
+\section{Reproducibility, Sanitizers, and Oracle Verification}
+\label{sec:verify}
+
+The complete theorem and all supporting exact tests are replayed from source in the staged directory \code{160-covering-systems-min-modulus/} (or from an extraction of \code{certificate\_r4.tar.gz}) via:
+\begin{center}
+\code{python3 -B verify\_r4.py}
+\end{center}
+Additional checks are \code{python3 -B verify\_r4.py 13278} (benchmark verification), \code{python3 -B verify\_r4.py 13224} (returns exit~$1$, confirming the adjacent boundary crossing), and \code{python3 -B verify\_r4.py --tests-only}.
+
+On execution, \code{verify\_r4.py} verifies exact regeneration of \code{bins.h}, checks the SHA-256 digest of the witness \code{schedule\_r4.txt} (specifying individual prime caps over $10{,}000$ through $100{,}003$, band endpoints through $3 \times 10^8$, and $\delta = 1/2$ thereafter), compiles \code{certify\_r4.cpp} using
+\begin{center}
+\code{clang++ -std=c++20 -O3 -fsanitize=undefined,unsigned-integer-overflow -fno-sanitize-recover=all}
+\end{center}
+and runs the full oracle test suite before evaluating $K = 13{,}225$:
+\begin{itemize}
+  \item Exhaustive small CRT enumerations ($1{,}728$, $41{,}472$, and $331{,}776$ assignments, finding $24$, $576$, and $5{,}424$ covers);
+  \item Exhaustive R4 oracle checks of all $15{,}410$ triple-mask identity transitions, $1{,}920$ explicit divisor-profile increment layers, $16$ small-chain finite six-prime rational enclosures (checking all $16$ combinations of test core and identity width against an independent exact rational oracle), and all inherited R1--R3 unit tests.
+\end{itemize}
+Re-executed inside the staged directory, \code{python3 -B verify\_r4.py} exited with status~$0$, printing the exact numerator $18{,}013{,}764{,}182{,}923{,}982 < 2^{54}$ together with the conclusion line ``\code{CERTIFIED minimum modulus at most 13224}''. Multi-threaded worker loops write disjoint cells and reduce in a fixed deterministic order; two independent clean extractions of \code{certificate\_r4.tar.gz} produced the identical integer numerator. Table~\ref{tab:sha160} records the SHA-256 digests of the main verification files.
+
+\begin{table}[h]
+\centering
+\footnotesize
+\begin{tabular}{@{}ll@{}}
+\toprule
+File & SHA-256 digest \\
+\midrule
+\code{schedule\_r4.txt} & {\scriptsize\code{2987c800c0aa7f28ec8363edfdb29dcde547810777d3eb49cdf04dae9ad50fc1}} \\
+\code{verify\_r4.py} & {\scriptsize\code{3d90adb16eac64047f0767cb5cd146c778b68e17dc2b0c008eaf53406bbcb21a}} \\
+\code{certify\_r4.cpp} & {\scriptsize\code{9ef8f3010330ae20dd0636a689f870be62fec971038e9c11c0f232d3dd5c3c80}} \\
+\code{certificate\_r4.tar.gz} & {\scriptsize\code{c411ce2f0bf069333602a3632787d7c9e581c9eb6655ca8677822376e581184b}} \\
+\bottomrule
+\end{tabular}
+\caption{SHA-256 digests of the frozen witness, verifier, C++20 engine, and self-contained source bundle in \code{160-covering-systems-min-modulus/}.}
+\label{tab:sha160}
+\end{table}
+
+\section{Status, Limitations and Provenance}
+\label{sec:status}
+
+\paragraph{Status.}
+The complete directed-integer C++20 certificate (with undefined-behavior and unsigned-overflow sanitizers active) and all exact CRT and rational oracle suites passed locally on a clean replay inside the staged directory. The theorem is not formalized in Lean~4 and has not yet undergone independent peer review or an exhaustive priority check beyond the November~2026 preprint~\cite{DLLY26}.
+
+\paragraph{Limitations.}
+Theorem~\ref{thm:main} reduces the general minimum-modulus upper bound to $13{,}224$, improving Remark~1.4 of~\cite{DLLY26} by $54$, while the largest known minimum modulus of an explicit distinct covering system remains far smaller. The schedule search (\code{R4\_REPORT.md}) does not establish global optimality of the frozen schedule, the $23$-smooth core boundary, or the stopping cut; extending the smooth core to $29$ or enlarging the forward/backward tables may yield further improvements.
+
+\paragraph{Provenance.}
+The distortion-sieve method and directionally convex scalar/joint comparison principles build on Balister, Bollob\'as, Morris, Sahasrabudhe, and Tiba~\cite{BBMST22} and Dai, Li, Li, and Yi~\cite{DLLY26}. The multi-tier backward saving recurrences, conditional stopping inequality, directed-integer C++20 certification engine, schedule witness, and exact oracle test suites were developed in December~2026 with AI coding agents operated by Ali Uyar.
+
+\begin{thebibliography}{9}
+\bibitem{BBMST22}
+P.~Balister, B.~Bollob\'as, R.~Morris, J.~Sahasrabudhe, and M.~Tiba, \emph{On the Erd\H{o}s covering problem: the density of the uncovered set}, Invent.\ Math.\ \textbf{228} (2022), no.~1, 377--414, \href{https://arxiv.org/abs/1811.03547}{arXiv:1811.03547}.
+
+\bibitem{DLLY26}
+X.~Dai, H.~Li, J.~Li, and S.~Yi, \emph{On the moduli of distinct covering systems}, preprint (November 2026), \href{https://arxiv.org/abs/2611.15110}{arXiv:2611.15110}.
+
+\bibitem{Hou15}
+B.~Hough, \emph{Solution of the minimum modulus problem for covering systems}, Ann.\ of Math.\ (2) \textbf{181} (2015), no.~1, 361--382, \url{https://annals.math.princeton.edu/2015/181-1/p06}.
+\end{thebibliography}
+
+\end{document}

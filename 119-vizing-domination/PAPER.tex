@@ -1,0 +1,578 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{microtype}
+\usepackage{xcolor}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\urlstyle{tt}
+\def\UrlBreaks{\do\.\do\_\do\/\do\-\do\,\do\ }
+\emergencystretch=1.5em
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\boxprod}{\mathbin{\square}}
+
+\title{\textbf{A Universal $1397/2000$ Domination Bound for Cartesian Products of Graphs}}
+\author{Ali Uyar\\
+\small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For finite simple undirected graphs $G$ and $H$, let $\gamma(G)$ be the domination number, $\rho(G)$ the maximum size of a packing (a set of vertices with pairwise disjoint closed neighborhoods), and $G \boxprod H$ the Cartesian product. Vizing's conjecture asserts that $\gamma(G \boxprod H) \ge \gamma(G)\gamma(H)$. Building on the packing-block partition of Aliabadi and Krop~\cite{AK26}, who established $\gamma(G \boxprod H) \ge \frac{2}{3}\gamma(G)\gamma(H)$, I prove
+\[
+  \gamma(G \boxprod H) \;\ge\; \frac{1397}{2000}\,\gamma(G)\gamma(H)
+  \;=\; 0.6985\,\gamma(G)\gamma(H),
+\]
+an increase of $191/6000 \approx 0.031833$ over $2/3$. Writing $p_F = \rho(F)/\gamma(F)$ for nonempty $F$, the same certificate establishes the $7/10$ threshold
+\[
+  \gamma(G \boxprod H) \;\ge\; \frac{7}{10}\,\gamma(G)\gamma(H)
+  \quad\text{whenever}\quad
+  \min(p_G,p_H) \ge \frac{3}{20}
+  \;\;\text{or}\;\;
+  \max(p_G,p_H) \ge \frac{1}{6}.
+\]
+
+The proof combines the Aliabadi--Krop partition identities with simultaneous capacity-$2,3,4$ residual cores, a recursive family of higher-rank local covering inequalities derived from F\"uredi's uniform fractional matching bound~\cite{Fur}, five bin-universal pointwise incidence inequalities, shared-cap overlap and frequency-splitting bounds, per-bin local second moments and slack products, five-layer directional missed-set rectangle bounds, dual allocations of the Hou--Lu integer residual cover~\cite{HL}, and a disjoint-copy multi-slice reduction. A Python verifier replays $472$ proof nodes ($13{,}694$ rational coordinate bounds and $359$ strict Farkas contradictions across four fixed slices covering $136$ vertical slabs) in exact rational arithmetic with no solver in replay. Conversely, exact rational feasible assignments at $3497/5000 = 0.6994$ (local-moment model) and at $6999/10000 = 0.6999$ and $7/10$ (full five-layer, $39$-bin model at $p_G = p_H = 7/50$) show that reaching $7/10$ universally on a fixed slice requires additional graph constraints. There is no Lean~4 formalization; the graph-theoretic derivations are written proofs checked against a finite-graph stress suite and await independent peer review.
+\end{abstract}
+
+\section{Introduction and Main Results}
+\label{sec:intro}
+
+All graphs are finite, simple, and undirected. For a vertex $v \in V(F)$, write $N_F(v)$ for its open neighborhood and $N_F[v] = N_F(v) \cup \{v\}$ for its closed neighborhood; put $N_F[S] = \bigcup_{v \in S} N_F[v]$. A set $C \subseteq V(F)$ \emph{dominates} a demand set $T \subseteq V(F)$ if $T \subseteq N_F[C]$, where centers in $C$ may lie anywhere in $V(F)$. Write $\gamma_F(T)$ for the minimum size of such a dominating set and $\gamma(F) = \gamma_F(V(F))$. A \emph{packing} is a subset $P \subseteq V(F)$ whose vertices have pairwise disjoint closed neighborhoods; write $\rho_F(T)$ for the maximum size of a packing inside $T$ and $\rho(F) = \rho_F(V(F))$. Every dominating set places a center in each closed neighborhood $N_F[v]$ ($v \in P$), so $\rho_F(T) \le \gamma_F(T)$ and the normalized packing ratio $p_F = \rho(F)/\gamma(F)$ lies in $(0,1]$ for nonempty $F$.
+
+The Cartesian product $G \boxprod H$ has vertex set $V(G) \times V(H)$ with $(g,h)$ adjacent to $(g',h')$ when either $g = g'$ and $hh' \in E(H)$, or $h = h'$ and $gg' \in E(G)$. Vizing's conjecture predicts $\gamma(G \boxprod H) \ge \gamma(G)\gamma(H)$. Prior universal approaches include the fractional product bound of Fisher~\cite{Fis}, the additive improvements of Suen and Tarr~\cite{ST} and Zerbib~\cite{Zer17} (whose additive terms vanish upon dividing by $\gamma(G)\gamma(H)$ after taking equal disjoint copies of both factors), the higher-capacity packing framework of Steiner~\cite{Ste26}, and the packing-block partition of Aliabadi and Krop~\cite{AK26} (version~3), which proves $\gamma(G \boxprod H) \ge \frac{2}{3}\gamma(G)\gamma(H)$.
+
+Through four successive strengthenings of the Aliabadi--Krop partition system (documented in \code{REPORT\_R1.md}--\code{REPORT\_R4.md}), I establish the following bounds and exact relaxation barriers.
+
+\begin{theorem}[Universal bound]
+\label{thm:main}
+For all finite simple graphs $G$ and $H$,
+\[
+  \gamma(G \boxprod H) \;\ge\; \frac{1397}{2000}\,\gamma(G)\gamma(H)
+  \;=\; 0.6985\,\gamma(G)\gamma(H).
+\]
+\end{theorem}
+
+\begin{theorem}[Conditional $7/10$ milestone]
+\label{thm:conditional}
+For all nonempty finite simple graphs $G$ and $H$ with $p_G = \rho(G)/\gamma(G)$ and $p_H = \rho(H)/\gamma(H)$,
+\[
+  \gamma(G \boxprod H) \;\ge\; \frac{7}{10}\,\gamma(G)\gamma(H)
+  \quad\text{whenever}\quad
+  \min(p_G,p_H) \ge \frac{3}{20}
+  \;\;\text{or}\;\;
+  \max(p_G,p_H) \ge \frac{1}{6}.
+\]
+\end{theorem}
+
+Theorem~\ref{thm:main} improves $2/3$ by $191/6000 \approx 0.031833$ and improves Round~3 ($1387/2000 = 0.6935$) by $1/200 = 0.005$. Theorem~\ref{thm:conditional} clears the entire Round~3 bottleneck around $p_G = p_H = 11/50 = 0.22$: any pair below $7/10$ must satisfy $\max(p_G,p_H) < 1/6$ and $\min(p_G,p_H) < 3/20$.
+
+\begin{theorem}[Exact primal obstructions for the relaxation]
+\label{thm:obstructions}
+\begin{enumerate}
+  \item At $p_G = p_H = 27/200$ and $t = 3497/5000 = 0.6994$ ($9/10000$ above Theorem~\ref{thm:main}), the five-layer, $21$-bin local-moment relaxation admits an exact rational feasible vector ($29{,}429$ coordinates, $191{,}896$ affine inequalities, $286$ continuous square bounds).
+  \item At $p_G = p_H = 7/50$, the refined five-layer, $39$-bin system---adding pairwise bin-slack products and bin-level capacity-$3,4$ cores---admits exact rational feasible vectors at both $t = 6999/10000 = 0.6999$ ($7/5000$ above Theorem~\ref{thm:main}) and $t = 7/10$, each satisfying $56{,}659$ coordinates, $376{,}032$ affine inequalities, exact rational product values, and $430$ continuous square bounds.
+\end{enumerate}
+\end{theorem}
+
+Table~\ref{tab:progression} summarizes the progression across all four rounds and their matching relaxation barriers. Primal obstructions concern only the scalar relaxation; they produce no graph with ratio below $1$.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Source / milestone & Status & Exact fraction & Decimal \\
+\midrule
+Aliabadi--Krop~\cite{AK26} (v3) & Preprint & $2/3$ & $0.666667$ \\
+Round~1 (\code{REPORT\_R1.md}) & Exact rational & $66719/100000$ & $0.667190$ \\
+Round~2 (\code{REPORT\_R2.md}) & Exact rational & $13777/20000$ & $0.688850$ \\
+Round~2 unlinearized obstruction & Primal witness & $34446747/50000000$ & $0.688935$ \\
+Round~3 (\code{REPORT\_R3.md}) & Exact rational & $1387/2000$ & $0.693500$ \\
+Round~3 full-system obstruction & Primal witness & $6939/10000$ & $0.693900$ \\
+Round~3 iterated-packing obstruction & Primal witness & $139/200$ & $0.695000$ \\
+\addlinespace[2pt]
+\textbf{Round~4 universal bound (Theorem~\ref{thm:main})} & \textbf{Exact rational} & $\mathbf{1397/2000}$ & $\mathbf{0.698500}$ \\
+Round~4 local-moment obstruction & Primal witness & $3497/5000$ & $0.699400$ \\
+Round~4 full $5$-layer $39$-bin obstruction & Primal witness & $6999/10000$ & $0.699900$ \\
+\textbf{Round~4 conditional bound (Theorem~\ref{thm:conditional})} & \textbf{Exact rational} & $\mathbf{7/10}$ & $\mathbf{0.700000}$ \\
+Round~4 milestone obstruction ($x=y=7/50$) & Primal witness & $7/10$ & $0.700000$ \\
+\bottomrule
+\end{tabular}
+\caption{Progression of universal domination bounds $\gamma(G \boxprod H)/(\gamma(G)\gamma(H))$, conditional $7/10$ bound, and exact rational primal obstructions for the corresponding relaxations.}
+\label{tab:progression}
+\end{table}
+
+\paragraph{Verification boundary.}
+There is no Lean~4 formalization in this track. The proof splits cleanly into two halves: (i) human-readable combinatorial proofs (Sections~\ref{sec:partition}--\ref{sec:layers} and \code{REPORT\_R4.md}) showing that every nonempty graph pair and product dominating set satisfies all inequalities of the relaxation, cross-checked empirically on finite graphs by \code{r4\_stress.py}; and (ii) exact integer and \code{fractions.Fraction} replay (\code{r4\_certificates.py}, \code{r4\_obstruction.py}, \code{r4\_diagnostics.py}) verifying every Farkas contradiction, coordinate tightening, vertical-slab coverage check, and primal obstruction without calling any numerical LP solver during replay. All exact replay scripts were verified locally in the staged directory (Exit~$0$); the written graph arguments await independent peer review.
+
+\section{Partition Framework, Simultaneous Cores, and Local Covering}
+\label{sec:partition}
+
+If either factor is empty, both sides of Theorems~\ref{thm:main} and~\ref{thm:conditional} vanish. Assume $V(G), V(H) \ne \varnothing$, and set $k = \gamma(G)$, $l = \gamma(H)$, $M = kl$, $x = \rho(G)/k$, and $y = \rho(H)/l$. Let $D \subseteq V(G \boxprod H)$ be a dominating set (its elements called \emph{tokens}), and put $t = |D|/M$ and $e = 3t - 2$. Write $D_g = \{h : (g,h) \in D\}$ and $D^h = \{g : (g,h) \in D\}$. A cell $(g,h)$ is dominated iff $D_g \cap N_H[h] \ne \varnothing$ or $D^h \cap N_G[g] \ne \varnothing$.
+
+In the primary orientation (packing in $H$), normalized row coordinates are divided by $l$, and for any function $v$ on $V(G)$ we write $[v] = k^{-1}\sum_{g \in V(G)} v_g$ and $[v]_S = k^{-1}\sum_{g \in S} v_g$ ($S \subseteq V(G)$). Thus $[d] = t$ for $d_g = |D_g|/l$, and $[uv]$ is the second moment of row coordinates $u, v$. Reversing $G$ and $H$ gives the primed orientation; symmetry permits assuming $x \le y$.
+
+\subsection{The Aliabadi--Krop partition and exact budget identities}
+
+Choose a packing $P \subseteq V(H)$ of size $pl$ ($p = y$ for a maximum packing). Partition $V(H)$ into $P$, $B_H = N_H[P] \setminus P$, and $W = V(H) \setminus N_H[P]$. Cover $W$ by a minimum dominating set of $fl = \gamma_H(W)$ centers in $H$ and assign each vertex of $W$ to one center dominating it, forming parts $\pi_1, \dots, \pi_{fl}$. Put $z = p + f - 1 \in [0, p]$. For each part $\pi_i$, set $T_i = \{g : D_g \cap \pi_i \ne \varnothing\}$ and $R_i = V(G) \setminus N_G[T_i]$.
+
+In row $g \in V(G)$, define the normalized counts
+\[
+  a_g = \frac{|D_g \cap P|}{l}, \quad
+  b_g = \frac{|D_g \cap B_H|}{l}, \quad
+  w_g = \frac{|D_g \cap W|}{l}, \quad
+  v_g = \frac{\#\{i : g \in T_i\}}{l}, \quad
+  m_g = \frac{\#\{i : g \in R_i\}}{l},
+\]
+together with $o_g = w_g - v_g \ge 0$, $C_g = b_g + w_g - m_g \ge 0$, $d'_g = a_g + b_g - \#\{h \in P : D_g \cap N_H[h] \ne \varnothing\}/l \ge 0$, and $u_g = b_g - d'_g \ge 0$. Here $C_g \ge 0$ because row $g \in R_i$ dominates $\pi_i$ using columns outside $P$, so $D_g \setminus P$ and the original centers of the other $fl - lm_g$ parts cover $W$. Put $a_* = [a]$, $b_* = [b]$, $w_* = [w]$, $C = [C]$, $O = [o]$, $d' = [d']$, $D_0 = C + O + d'$, and $L = (1 + p + z)/2 = (f + 2p)/2$.
+
+For any demand $S \subseteq V(F)$, greedily pairing vertices with a common dominator until only a packing $X$ remains yields the basic pairing bound
+\begin{equation}
+\label{eq:pairing}
+  2\gamma_F(S) \;\le\; |S| + |X| \;\le\; |S| + \rho_F(S).
+\end{equation}
+
+\begin{proposition}[Aliabadi--Krop exact partition identities~\cite{AK26}]
+\label{prop:partition}
+For any packing $P \subseteq V(H)$ of normalized size $p$, define
+$A = a_* + b_* - p$, $B = 2a_* + b_* - p(2-x)$, and $E = 2w_* + [m] - f(2-x)$.
+Then $A \ge d' \ge 0$, $B \ge d' \ge 0$, $C \ge 0$, $E \ge 2O \ge 0$,
+\begin{equation}
+\label{eq:budget}
+  A + B + C + E + (2-x)z \;=\; e + x - p,
+\end{equation}
+\begin{equation}
+\label{eq:abw}
+  a_* = p(1-x) + B - A, \qquad b_* = px + 2A - B, \qquad w_* = t - p - A,
+\end{equation}
+and pointwise in every row $g$,
+\begin{equation}
+\label{eq:rowdeg}
+  a_g + u_g \le p, \quad m_g + v_g \le f, \quad 2w_g + b_g \le f + C_g + o_g, \quad
+  2d_g \le 1 + z + a_g + C_g + o_g + d'_g.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+For each $h \in P$, the row projection of $D \cap (V(G) \times N_H[h])$ dominates $G$; summing over disjoint blocks gives $a_* + b_* - d' \ge p$, i.e., $A \ge d'$. Putting $Z_h = D^h$ and $S_h = V(G) \setminus N_G[Z_h]$, each $g \in S_h$ has a row-$g$ token in $N_H(h)$, and~\eqref{eq:pairing} gives $2k \le 2|Z_h| + |S_h| + \rho(G)$; summing gives $B \ge d'$. Similarly $2k \le 2|T_i| + |R_i| + \rho(G)$ with $\sum_i |T_i| = M(w_* - O)$ gives $E \ge 2O$. Expanding~\eqref{eq:budget} via $C = b_* + w_* - [m]$, $a_* + b_* + w_* = t$, and $p + f = 1 + z$ proves~\eqref{eq:budget}--\eqref{eq:abw}; \eqref{eq:rowdeg} is immediate from the definitions.
+\end{proof}
+
+Applying Proposition~\ref{prop:partition} to maximum packings ($p = y$ and $p' = x$) yields $e = 3t - 2 \ge |x - y|$ (hence $t \ge 2/3$~\cite{AK26}) and $t \ge \max(x, y, 2/3)$.
+
+\subsection{Simultaneous capacity-$2,3,4$ cores}
+
+For $T \subseteq V(F)$ and integer $q \ge 1$, let $L_q(T)$ be the maximum of $\sum_{v \in T} c_v$ over $0 \le c_v \le 1$ supported on $T$ with $\sum_{v \in N_F[a]} c_v \le q$ for all $a \in V(F)$. Set $\Phi_F(T) = L_2(T)/2$ (vertex weights in $[0,1/2]$, closed-neighborhood capacity $1$) and $\psi_F = \Phi_F(V(F))/\gamma(F)$. Since $\sum_{a \in N_G[g]} d_a \ge 1$, testing against an optimal weight $\mu$ for $\Phi_G(V(G))$ recovers Fisher's bound~\cite{Fis} $t \ge \gamma_f(G)/k \ge \psi_G \ge x/2$.
+
+On each residual $R_i \subseteq V(G)$, we build nested cores $c^2 \le c^3 \le c^4$ simultaneously:
+\begin{enumerate}
+  \item Greedily remove whole closed-neighborhood intersections of size $j \ge 5$, charging $j - 2$ to $h_5$; set $c^4 = \mathbf{1}_{R_{i,4}}$ on the remainder $R_{i,4}$.
+  \item Greedily remove whole size-$4$ intersections from $R_{i,4}$, charging $2$ each to $h_4$; set $c^3 = \mathbf{1}_{R_{i,3}}$ on the remainder $R_{i,3}$.
+  \item Take $c^2$ to maximize $L_2$ \emph{on} $R_{i,3}$ (zero outside $R_{i,3}$).
+  \item Let $h_3$ be the maximum matching size of size-$3$ neighborhood intersections in $R_{i,3}$; delete those triples and apply~\eqref{eq:pairing} to obtain a packing $Y_i \subseteq R_{i,3}$.
+\end{enumerate}
+
+One center dominates each deleted group, so $2\gamma_G(R_i) \le |R_i| - h_5 - h_4 - h_3 + |Y_i|$. Writing $\delta_q = |R_i| - \sum c^q$, we obtain $h_5 \le \delta_4 \le \frac{5}{3}h_5$, $\delta_3 - \delta_4 = 2h_4$, and (identifying $\delta_2 - \delta_3$ with the fractional transversal number of the $3$-uniform triple hypergraph on $R_{i,3}$ via $u_g = 1 - c^2_g$ and applying Lemma~\ref{lem:furedi} at $r = 3$) $h_3 \le \delta_2 - \delta_3 \le \frac{7}{3}h_3$, hence
+\begin{equation}
+\label{eq:corelosses}
+  \delta_2 \;\le\; \frac{5}{3}h_5 + 2h_4 + \frac{7}{3}h_3, \qquad
+  \delta_3 \;\le\; \frac{5}{3}h_5 + 2h_4, \qquad
+  \delta_4 \;\le\; \frac{5}{3}h_5.
+\end{equation}
+Fano-plane triples thus incur zero loss at capacity $3$, whereas at capacity $2$ the factor $7/3$ is sharp ($n$ disjoint copies of the $7$-point Fano plane with a clique of line and pair centers achieve $\gamma(R) = 3n$, $\rho = 1$, $h_3 = n$, and exact loss $7n/3$; \code{REPORT\_R4.md}, Appendix~A.2). Summing over parts $\pi_i$ and dividing by $l$ gives row weights $p_2 \le p_3 \le p_4 \le m$ with $\delta_q = m - p_q$, total masses $S_q = [p_q] = t - a_* - C - \Delta_q \le qf\psi_G$, packing frequency $Y_g = \#\{i : g \in Y_i\}/l \le p_3$, and budget $0 \le fx - [Y] \le E - 2O - [h_3 + h_4 + h_5]$.
+
+\subsection{Higher-rank local covering inequalities and Steiner's two-packing bound}
+
+\begin{lemma}[F\"uredi~\cite{Fur}]
+\label{lem:furedi}
+For every integer $r \ge 2$ and every finite $r$-uniform hypergraph $\mathcal{H}$,
+$\tau^*(\mathcal{H}) = \nu^*(\mathcal{H}) \le \bigl(r - 1 + \frac{1}{r}\bigr)\nu(\mathcal{H})$.
+\end{lemma}
+
+\begin{proof}
+Induct on the number of edges. Let $w$ be an optimal extreme fractional matching with positive support $\mathcal{E}$ ($|\mathcal{E}| = m \ge 1$). By the extreme-point rank condition, at least $m$ vertex constraints are tight. Since $\mathcal{E}$ has $rm$ incidences, some tight vertex meets at most $r$ positive edges, so some edge $e \in \mathcal{E}$ has $w_e \ge 1/r$. Summing the $r$ vertex constraints along $e$ and correcting the overcount on $e$ bounds the weight of all edges meeting $e$ by $r - (r-1)w_e \le r - 1 + 1/r$. Deleting those edges leaves $\mathcal{H}'$ with $\nu^*(\mathcal{H}) \le (r - 1 + 1/r) + \nu^*(\mathcal{H}')$ and $\nu(\mathcal{H}') \le \nu(\mathcal{H}) - 1$. Induction and LP duality finish the proof.
+\end{proof}
+
+\begin{theorem}[Higher-rank local covering inequalities]
+\label{thm:slopes}
+Put $(a_4, b_4) = (22/91, 51/91)$, and for every integer $r \ge 5$ define
+\[
+  g_r \;=\; \frac{r a_{r-1} - 1}{r - 1 + 1/r}, \qquad
+  a_r \;=\; a_{r-1} - g_r, \qquad
+  b_r \;=\; b_{r-1} + (r - 1) g_r.
+\]
+Then $1/(r+1) < a_r < 1/r$ and $g_r > 0$ for all $r \ge 5$, and for every finite graph $F$ and demand $T \subseteq V(F)$,
+\begin{equation}
+\label{eq:localcover}
+  \gamma_F(T) \;\le\; a_r |T| + b_r \Phi_F(T) + \frac{\rho_F(T)}{2}.
+\end{equation}
+Hence $\gamma_F(T) \le |T|/K + \rho_F(T)/2 + c_K \Phi_F(T)$ holds for the eight inherited pairs
+\[
+  (K, c_K) \;\in\; \Bigl\{
+    (2,0),\; (3,\tfrac{1}{3}),\; (\tfrac{7}{2},\tfrac{3}{7}),\; (4,\tfrac{15}{28}),\;
+    (\tfrac{91}{22},\tfrac{51}{91}),\; (5,\tfrac{331}{455}),\;
+    (6,\tfrac{2441}{2730}),\; (7,\tfrac{2831}{2730})
+  \Bigr\}
+\]
+and every recursive pair $(1/a_r, b_r)$ ($r \ge 5$; the certificate uses $r \in \{5,6,7,8,10,12,16,20\}$, starting with $(1911/367, 1451/1911)$ at $r=5$).
+\end{theorem}
+
+\begin{proof}
+Eliminating $h_T$ from $2\gamma_F(T) \le |T| - h_T + \rho_F(T)$, $|T| - \sum c^2 \le \frac{7}{3}h_T$, and $\sum c^2 \le 2\Phi_F(T)$ gives the base $(a_3, b_3) = (2/7, 3/7)$. For $r \ge 4$ assuming~\eqref{eq:localcover} at $r-1$ with $1/r < a_{r-1} < 1/(r-1)$, first delete all closed-neighborhood intersections of size $\ge r+1$ (each paying $\le 1/(r+1) < a_r$ per vertex) to leave $U$. Let $\mathcal{H}_r$ be the $r$-uniform hypergraph of size-$r$ intersections in $U$, with matching number $\nu$. Deleting $\nu$ disjoint $r$-sets and applying rank $r-1$ yields $\gamma_F(U) \le a_{r-1}|U| + b_{r-1}\Phi_F(U) + \rho_F(U)/2 - (ra_{r-1}-1)\nu$. For an optimal fractional transversal $u \in [0,1]^U$ of $\mathcal{H}_r$, $(\mathbf{1}_U - u)/(r-1)$ is feasible for $\Phi_F(U)$ (since $r - 1 \ge 3$), so Lemma~\ref{lem:furedi} gives $|U| - (r-1)\Phi_F(U) \le \tau^*(\mathcal{H}_r) \le (r - 1 + 1/r)\nu$. Substituting this lower bound for $\nu$ proves~\eqref{eq:localcover} at rank $r$. At $r = 4$, $(a_3, b_3) = (2/7, 3/7)$ yields $(a_4, b_4) = (22/91, 51/91)$. Since $a_r = (1 - (1 - 1/r)a_{r-1})/(r - 1 + 1/r)$ decreases in $a_{r-1}$, induction preserves $1/(r+1) < a_r < 1/r$ and $g_r > 0$. The remaining inherited pairs follow from~\eqref{eq:pairing}, convex interpolation, and greedy removal of size-$\ge K$ intersections.
+\end{proof}
+
+Across $22/91 \le \alpha \le 1/2$, the minimum $\beta$ in $\gamma_F(T) \le \alpha|T| + \beta\Phi_F(T) + \rho_F(T)/2$ is determined exactly as $1 - 2\alpha$ above $2/7$ and $9/7 - 3\alpha$ below $2/7$ (matched by pair-center cliques and joined Fano blocks). We also use the local form of Steiner's capacity-$2$ packing inequality~\cite{Ste26}:
+\begin{equation}
+\label{eq:steiner}
+  3\gamma_F(T) \;\le\; |T| + \rho^{\{2\}}_F(T) \;\le\; |T| + 2L_1(T).
+\end{equation}
+After deleting triples to leave $U$ (every neighborhood meeting $U$ at most twice), taking a maximum packing $Q \subseteq U$ and a maximum matching of size $j$ in the bipartite common-dominator graph between $Q$ and $U \setminus Q$ gives a cover of size $|U| - j$ and (by K\"onig's theorem) an independent set $I$ of size $|U| - j \ge \gamma_F(U)$; then $\mathbf{1}_I + \mathbf{1}_Q$ has capacity $2$ and mass $\ge \gamma_F(U) + \rho_F(U)$, and adding~\eqref{eq:pairing} cancels $\rho_F(U)$.
+
+\section{Pointwise Incidence Coupling, Overlap Bounds, and Frequency Splitting}
+\label{sec:incidence}
+
+In each packed-column residual $S_h = V(G) \setminus N_G[Z_h]$, dominate nontrivial components of $G[S_h]$ by smaller spanning-tree color classes and apply~\eqref{eq:pairing} to isolated vertices to obtain a packing $X_h \subseteq S_h$ with $2k \le 2|Z_h| + |S_h| + |X_h|$. Define normalized row frequencies
+\[
+  j_g = \frac{\#\{h \in P : g \in X_h\}}{l}, \quad
+  (s_0)_g = \frac{\#\{h \in P : g \in S_h\}}{l}, \quad
+  I = [j], \quad J = [jd], \quad F_0 = px - I,
+\]
+so $0 \le j_g \le (s_0)_g \le u_g = b_g - d'_g$ and $a_g + j_g \le p$. The same isolated-vertex extraction inside each $R_i$ yields packings $Y_i^0 \subseteq R_i$ with frequency $\eta_g = \#\{i : g \in Y_i^0\}/l \le m_g$.
+
+Motivated by Han~\cite[Theorem~6.1]{Han}, call an incidence $(g,h)$ with $g \in X_h$ \emph{good} if row $g$ dominates all of $N_H[h]$ and \emph{bad} otherwise, with normalized row count $e_g$. Distinct bad incidences require distinct open-neighbor witness tokens outside $S_h \cup Z_h$ (as $X_h$ is a packing and blocks are disjoint), giving
+\begin{equation}
+\label{eq:badbudget}
+  [e_g] \;\le\; \min(2A,\; B - F_0 - d').
+\end{equation}
+Meanwhile, row $g$'s noncenter tokens cover all $lm_g$ residual parts and every good block without using its center $h$; adjoining the centers of the remaining leftover parts and packed blocks dominates $H$, proving
+\begin{equation}
+\label{eq:exchange}
+  j_g \;\le\; z + C_g + e_g.
+\end{equation}
+
+\subsection{Five bin-universal incidence inequalities}
+
+In Round~3, the bin exchange inequality $I_{\mathrm{bin}} \le zN + C + \mathrm{bad}$ required a row-count variable $N$, which is absent on the lowest core bin $p_2 = 0$ outside $P_G$. Eliminating $N$ pointwise removes both Round~3 obstructions.
+
+\begin{proposition}[Five incidence inequalities on any set of rows]
+\label{prop:five}
+Pointwise in every row $g \in V(G)$ (with $L = (1 + p + z)/2$),
+\begin{align}
+  j w &\;\le\; f j + p o, \label{eq:five1} \\
+  j a &\;\le\; z a + p(C + e_g), \label{eq:five2} \\
+  j b &\;\le\; z b + p(C + e_g) + (p - z) d', \label{eq:five3} \\
+  j w &\;\le\; z w + f(C + e_g) + (p - z) o, \label{eq:five4} \\
+  j d &\;\le\; z d + L(C + e_g) + \frac{p}{2}(o + d'). \label{eq:five5}
+\end{align}
+Summing over any subset $S \subseteq V(G)$ yields linear constraints valid on every carrier bin, including bins without a row-count variable.
+\end{proposition}
+
+\begin{proof}
+Line~\eqref{eq:five1} uses $w = v + o$, $v \le f$, $j \le p$. Lines~\eqref{eq:five2}--\eqref{eq:five4} multiply~\eqref{eq:exchange} respectively by $a \le p$, $u = b - d' \le p$, and $v = w - o \le f$, adding back $j d' \le p d'$ or $j o \le p o$. For~\eqref{eq:five5}, put $d_0 = \max(0, d - (o+d')/2)$. By~\eqref{eq:rowdeg} and $a + j \le p$, we have $d_0 \le L + (C - j)/2$. If $C \ge j$, then $d_0 j \le Lj + (C - j)j/2 \le LC$ since $j/2 \le L$. If $C < j$, then $d_0 \le L$ and $j - z \le C + e_g$ by~\eqref{eq:exchange}, giving $d_0 j \le z d_0 + L(C + e_g)$. Adding back $j(o+d')/2 \le p(o+d')/2$ completes the proof.
+\end{proof}
+
+Separating packed centers from open block vertices similarly strengthens missed-column counts: for $U_g = V(H) \setminus N_H[D_g]$, exactly $(p - a_g - u_g)l$ packed centers lie in $U_g$, while by the cover exchange at most $(z + C_g)l$ of the $u_g l$ occupied open blocks without center tokens are completely dominated by row $g$, so
+\begin{equation}
+\label{eq:misssep}
+  \frac{|U_g \setminus W|}{l} \;\ge\; \max(p - a_g - u_g,\; p - z - a_g - C_g).
+\end{equation}
+
+\subsection{Shared-cap overlap bounds and frequency splitting}
+
+\begin{proposition}[Shared-cap overlap lemma]
+\label{prop:overlap}
+If $u, v \ge 0$ satisfy $u + v \le c + d$ with $c > 0$, $d \ge 0$, and $uv/(u+v) \le D$ whenever $u + v > 0$ (e.g., $D = UV/(U+V)$ or $U$ when $u \le U, v \le V$), then for every $h \in [0,1]$,
+\[
+  u v \;\le\; c\bigl(h^2 u + (1 - h)^2 v\bigr) + D d.
+\]
+\end{proposition}
+
+\begin{proof}
+Immediate for $u + v = 0$; otherwise $uv \le c\frac{uv}{u+v} + Dd$ and $h^2 u + (1-h)^2 v - \frac{uv}{u+v} = \frac{(hu - (1-h)v)^2}{u+v} \ge 0$.
+\end{proof}
+
+Evaluated at $h \in \{1/8, 2/8, \dots, 7/8\}$ on each bin (and globally), Proposition~\ref{prop:overlap} bounds $(a,j)$ and $(a,v_b)$ (cap $p$), $(v,p_q)$, $(v,\eta)$, and $(v,Y)$ (cap $f$), $(2v,j)$ and $(2v,v_b)$ (cap $f+C$, $D = 2fp/(2f+p)$), and $(a,2p_2)$ (cap $1+z+d'+o$, $D=p$).
+
+Setting $j_0 = \min(j, z)$ and $j_1 = j - j_0 \le \min(p - z, C + e_g)$ further splits incidence frequency. On the support of $j_1$, $a + j_1 \le p - z$, so Proposition~\ref{prop:overlap} gives $[ja]_S \le z[a]_S + (p-z)\{h^2[a]_S + (1-h)^2[C+e_g]_S\}$, while multiplying $a + b - d' \le p$ and $2(w-o) + b - d' \le f + C$ by $j_1$ forces center and open-block tokens to share one credit budget:
+\begin{align*}
+  [j(a+b)]_S &\;\le\; z[a+b]_S + p[C+e_g]_S + (p-z)[d']_S, \\
+  [j(2w+b)]_S &\;\le\; z[2w+b]_S + f[C+e_g]_S + (p-z)[C+2o+d']_S.
+\end{align*}
+Because $lz \in \Z$, assigning up to the first $lz$ occurrences in each row to $j_0$ and the rest to $j_1$ produces two integral subpackings inside each $X_h$ whose token moments and missed-column counts add exactly and separately obey Theorem~\ref{thm:slopes} and subpacking additivity $A_Q = \sum_i A_{Q_i}$, $B_Q = \sum_i B_{Q_i}$.
+
+\section{Local Second Moments, Slack Products, and Carrier Bins}
+\label{sec:moments}
+
+\subsection{Isolation budgets and packed-neighborhood prohibitions}
+
+No open neighbor of an isolated survivor $g \in X_h \subseteq S_h$ lies in $S_h \cup Z_h$, and any vertex sees at most one member of $X_h$; the identical reasoning holds for $Y_i^0 \subseteq R_i$. Summing over $h$ or $i$ gives
+\begin{equation}
+\label{eq:isolation}
+  \sum_{a \in N_G(g)} j_a \;\le\; p - a_g - (s_0)_g, \qquad
+  \sum_{a \in N_G(g)} \eta_a \;\le\; f - v_g - m_g.
+\end{equation}
+Similarly, the capacity-$2$ core $v_b \le s_0$ inside each $S_h$ has closed load $\le 2(p - a_g) - j_g$, and $p_q$ ($q \in \{2,3,4\}$) has closed load $\le q(f - v_g) - (q-1)\eta_g$.
+
+Let $P_G, B_G, W_G$ be the three row classes of a maximum packing $P_G \subseteq V(G)$, with joint token table $d_{ij} = |D \cap (i_G \times j_H)|/M$ ($i, j \in \{a,b,w\}$). Disjointness of packed neighborhoods, $M_a = [m]_{P_G} = d_{ab} + d_{aw} - [C]_{P_G}$, $Z_a = [v]_{P_G} = d_{aw} - [o]_{P_G}$, and distinct open-neighbor witnesses in $B_G$ yield
+\[
+  [j]_{B_G} \;\le\; \min\bigl(xp - d_{aa} - [s_0]_{P_G},\; d_{ba}\bigr), \qquad
+  [\eta]_{B_G} \;\le\; \min\bigl(xf - Z_a - M_a,\; d_{bw}\bigr),
+\]
+\[
+  [p_q]_{P_G \cup B_G} \;\le\; q(xf - Z_a) - (q-1)[\eta]_{P_G}, \qquad
+  [v_b]_{P_G \cup B_G} \;\le\; 2(xp - d_{aa}) - [j]_{P_G},
+\]
+while on $W_G$, $[\mu]_{W_G} \le \Phi_G(W_G)/k$ and each extracted packing restricted to $W_G$ has size $\le \rho_G(W_G)$.
+
+\subsection{Carrier-bin moments, slack products, and higher-capacity cores}
+
+Subdivide $[0, 1/2]$ into $m_{\mathrm{bin}} \in \{2, 6, 12\}$ equal intervals plus $(1/2, 1]$, partitioning each row class $P_G, B_G, W_G$ by $p_2$ into $3(m_{\mathrm{bin}} + 1) \in \{9, 21, 39\}$ carrier bins per orientation. On every bin $S$ with endpoints $[h_0, h_1]$, the model enforces four coupled constraint families:
+\begin{enumerate}
+  \item \emph{Sloped missed-set bounds (\code{r4\_slopes.py}, \code{r4\_missing.py}).} For any row weight $u \in \{j, \eta, Y, v_b, p_2, \mu, j_0, j_1\}$ and demand $E \in \{V(H), W\}$, write $M_E(u) = [u\,|E \setminus N_H[D_g]|/l]_S$ and let $P_{E^+}(u)$ denote its usable own-row moment. Theorem~\ref{thm:slopes} yields
+  \[
+    M_E(u) + K P_{E^+}(u) \;\ge\; K\Bigl(\frac{\gamma_H(E)}{l} - \frac{\rho_H(E)}{2l}\Bigr)[u]_S - K c_K V_E(u),
+  \]
+  where $V_E(u)$ bounds the weighted half-capped optimum of the actually missed set $U_g = E \setminus N_H[D_g]$. Using $\rho_H(U_g) \le 2\Phi_H(U_g) \le |U_g|$ and $\gamma_H(U_g) \ge \gamma_H(E) - |D_g \cap E^+|$ adds the four pointwise missed-set inequalities ($R = |U_g|/l$, $C_{\mathrm{use}} = |D_g \cap E^+|/l$, $q = \gamma_H(E)/l$, packing cap $b$, $\Phi$-cap $V$):
+  \[
+    R + C_{\mathrm{use}} \ge q, \quad
+    \Bigl(1 + \frac{Kc}{2}\Bigr)R + KC_{\mathrm{use}} \ge K\Bigl(q - \frac{b}{2}\Bigr), \quad
+    \Bigl(1 + \frac{K}{2}\Bigr)R + KC_{\mathrm{use}} + KcV \ge Kq,
+  \]
+  and $R + KC_{\mathrm{use}} + K(1+c)V \ge Kq$ (plus $2V \le R$ for actual optima), tested against class-restricted open-neighbor supplies (no row in $P_G$ supplies an open neighbor in $P_G \cup W_G$).
+  \item \emph{Local second moments (\code{r4\_local\_moments.py}).} Store $[uv]_S$ for $u,v \in \{a, b_0, w_0, p_2, j, Y\}$ ($b_0 = b - d'$, $w_0 = w - o$) and $[ue]_S$ for $e \in \{C, d', o, e_g, \delta_2\}$. These sum to global moments, obey $h_0[u]_S \le [p_2 u]_S \le h_1[u]_S$, $[u(2w_0 + b_0 + o + d')]_S \le f[u]_S + [uC]_S$, $[u e_g]_S \le [uj]_S$, and rational linearizations of $[(u - kv)^2]_S \ge 0$, $[(u \pm v \pm w)^2]_S \ge 0$, and (when $N$ exists) $[(u - k)^2]_S \ge 0$.
+  \item \emph{Pairwise slack products (\code{r4\_row\_products.py}).} The six primary slacks
+  \[
+    p_2 - h_0, \quad h_1 - p_2, \quad y - a - b_0, \quad b_0 - j, \quad f - w_0 - p_2, \quad f - w_0 - Y
+  \]
+  and five secondary slacks
+  \[
+    z + C + e_g - j, \quad f + C - 2w_0 - b_0 - o - d', \quad p_2 + \delta_2 - Y, \quad 1 + z + d' + o - a - 2p_2, \quad j - e_g
+  \]
+  are pointwise nonnegative. Expanding products of two distinct primary slacks, or one primary and one secondary slack, and summing over $S$ yields linear constraints in the stored local moments (omitting rows with nonzero constant term when $N$ is absent).
+  \item \emph{Higher-capacity bin cores (\code{r4\_deep\_bins.py}).} For $q \in \{3,4\}$, each bin tracks partial masses, token moments, and missed counts of $p_q$, applying covering slopes and degree bounds separately to $p_3 - p_2$, $p_3 - Y$, and $p_4 - p_3$, with open-load supply $q(f-v) - (q-1)\eta - p_q$.
+\end{enumerate}
+
+\section{Multi-Layer Rectangles, Dual Residual Covers, and Packing Replacement}
+\label{sec:layers}
+
+\subsection{Iterated five-layer packing decomposition and directional rectangles}
+
+Beginning at $R_0 = V(G)$, iteratively pick a maximum packing $P_i \subseteq R_i$, put $B_i = (N_G[P_i] \setminus P_i) \cap R_i$, and set $R_{i+1} = R_i \setminus N_G[P_i]$ for $0 \le i < \ell$ ($\ell \in \{3,4,5\}$). Let $R_i^+ = V(G) \setminus \bigcup_{j < i} P_j \supseteq N_G[R_i]$, and write $p_i, f_i, \psi_i$ for the normalized packing size, covering number, and half-capped optimum of $R_i$; define $P'_j, B'_j, R'_j, (R'_j)^+$ in $H$.
+
+\begin{proposition}[Directional missed-set rectangle bound]
+\label{prop:rect}
+Let $A = R_i \subseteq V(G)$ and $B = R'_j \subseteq V(H)$, with half-capped capacity-$1$ optima $\alpha, \beta$ supported on $A, B$ of normalized masses $s = [\alpha]$ and $s' = [\beta]'$. Let $U$ be the $\alpha$-weighted normalized count of cells in $A \times B$ missed horizontally, $V$ the $\beta$-weighted count missed vertically, $t_v = d(A^+, B)$, $t_h = d(A, B^+)$, $m = P_{B^+}(\alpha)$, $n = P_B(\alpha)$, $m', n'$ the reversed moments, and $c_D = M^{-1}\sum_{(g,h)\in D} \alpha_g \beta_h$. Then
+\begin{equation}
+\label{eq:rect}
+  \frac{U + V}{2} \;\le\; s s' + \frac{t_v + t_h}{2} - m - m' - \frac{n + n'}{2} + c_D,
+  \qquad 0 \;\le\; 2 c_D \;\le\; \min(n, n').
+\end{equation}
+Moreover, $U \le t_v - n$, $V \le t_h - n'$, and $U, V$ obey every slope of Theorem~\ref{thm:slopes}.
+\end{proposition}
+
+\begin{proof}
+Horizontally missed cells, vertically missed cells, and tokens in $D \cap (A \times B)$ are pairwise disjoint. Charging $\alpha_g(1/2 - \beta_h)$ on each horizontally missed cell $(g,h)$ to an open vertical witness $(a,h) \in D \cap (A^+ \times B)$ (where $\sum_{g \in N_G(a)} \alpha_g \le 1 - \alpha_a$), doing the reverse for vertical misses, adding $s s' = M^{-1}\sum_{A \times B} \alpha_g \beta_h$, and subtracting $c_D$ for token cells yields~\eqref{eq:rect}. Bounding $\alpha_g, \beta_h \le 1/2$ gives $2c_D \le \min(n, n')$.
+\end{proof}
+
+On full factors at $K = 2$, Proposition~\ref{prop:rect} yields $2t \ge (2-y)\psi_G + (2-x)\psi_H - 2\psi_G\psi_H$, directly excluding the Round~2 symmetric obstruction ($x=y\approx 0.0307$, $\psi \approx 0.4680$). A companion center-layer projection bound also charges misses $O_Q(E^+)$ on $Q \times E^+$ ($Q = P_i$) against $W_Q = V(G) \setminus N_G[Q]$ (covering ratio $u \ge 1 - p$):
+\[
+  K\Bigl(\frac{\gamma_H(E)}{l} - \frac{\rho_H(E)}{2l} - c_K\frac{\Phi_H(E)}{l}\Bigr) u
+  \;\le\; K\bigl(d(V,E^+) - d(Q,E^+) - O_Q(E^+)\bigr) + d(V,E) - d(Q,E).
+\]
+
+\subsection{Dual allocation of the Hou--Lu integer residual cover}
+
+By the ordinary-domination case of Hou and Lu~\cite[Theorem~3]{HL}, for any packing $P \subseteq V(H)$ of normalized size $p$, there exist integers $0 \le u_g \le l b_g$ with $[u/l] \le A$ such that $h_g = w_g + u_g/l$ obeys $\sum_{a \in N_G[g]} h_a \ge 1 - p$ for every $g \in V(G)$ (constructed by greedily taking an independent set of deficient rows in nondecreasing order of $L_g = \sum_{a \in N_G[g]} lw_a$ and setting $u_g = \sum_{i \in P} \min(b_i(g), n_i(g) - 1)$ there). Deleting those open tokens leaves a dominating projection in every packed block, simultaneously yielding the complementary cover
+\[
+  h_g^- \;=\; a_g + b_g - \frac{u_g}{l}, \qquad
+  \sum_{a \in N_G[g]} h_a^- \;\ge\; p \quad \forall g \in V(G).
+\]
+
+Round~4 allocates the \emph{same} auxiliary vector $u_g/l$ across all layer classes $P_i, B_i, R_\ell$ and couples $h$ and $h^-$ via $[vh^-]_J = [va]_J + [vb]_J - [vu/l]_J$. For each weight $v \in \{\mu, j, \eta, Y, v_b, p_2\}$ (closed cap $b_v$, pointwise cap $d_v$) and source class $J \in \{P_G, B_G, W_G\}$, set $D_J = [vh]_J$ (with $[vu/l]_J \le \min([vb]_J, d_v[u/l]_J)$) and let $S_J$ be $b_v[h]_J$ minus the known $w$-token deductions ($[(w-o)w]_J$ for $\eta, Y$; twice this plus $[\eta w]_J$ for $p_2$; $[jw]_J$ for $v_b$). Restricting to receivers in $P_G$, $W_G$, and $P_G \cup W_G$ gives
+\begin{align*}
+  (1-p)[v]_{P_G} &\;\le\; D_{P_G} + d_v[h]_{B_G}, \\
+  (1-p)[v]_{W_G} &\;\le\; S_{B_G} - D_{B_G} + S_{W_G}, \\
+  (1-p)[v]_{P_G \cup W_G} &\;\le\; D_{P_G} + S_{B_G} - D_{B_G} + S_{W_G},
+\end{align*}
+together with the corresponding three receiver inequalities for $h^-$ with target $p$, charging each auxiliary token at most once across both covers.
+
+\subsection{Packing-price iteration, covering surplus, and next-generation packings}
+
+For any packing $Q \subseteq V(G)$ of normalized size $\xi = |Q|/k$, reversing~\eqref{eq:budget} yields
+\[
+  a_Q \;=\; (2 - y)\xi - (e + y) + 2B_Q + C_Q + E_Q + (2 - y)z_Q.
+\]
+Iterating across the extracted packings $X_h$ in both orientations raises the slopes monotonically to the fixed point $K_G = 2 - y + \beta_G$, $K_H = 2 - x + \beta_H$, with $\beta_H = [K_G x - e - y]_+$ and $\beta_G = [K_H y - e - x]_+$ (valid for $t \le 71/100$, where $p + z_Q \le t + 2e/(2-t) \le 11759/12900 < 1$, forcing $L \le 1$). Combining $B_Q$ with $b_Q + K a_Q \ge H_K \xi$ ($H_K = K(1 - y/2 - c_K \psi_H)$) yields the family-additive price bound $(2K-3)a_Q + (e+y) \ge \{2H_K - (2-y)\}\xi$.
+
+Every extraction of $Q \subseteq R = V(G) \setminus N_G[T]$ also produces a cover of $V(G) \setminus N_G[Q]$ using $T$ plus at most $(|R| - |Q| - h)/2$ centers, giving $2k z_Q \le 2|T| + |R| + |Q| - 2k - h$. Summing over packed columns (with repeated rows and bad-incidence witnesses) yields $2\widetilde{z} + F_0 + d' + [e_g] \le B$, with matching bounds $2\widetilde{z} \le E - 2O - (fx - I_0)$ and $2\widetilde{z} \le E - 2O - (fx - [Y]) - [h]$ for leftover-part families. Finally, selecting in each factor a packing minimizing $m_H = a_Q + 2(y - |Q|/l)$ (and $m_G = a_Q + 2(x - |Q|/k)$) yields $x m_H \le J' + 2F'_0$ and $f' m_H \le J'_Y + 2(f'y - Y')$, while taking one disjoint copy of $G$ per packed column of $H$ and choosing $X_h$ in copy $h$ realizes a next-generation packing of exact mean size and center mass $(I/p, J/p)$ with $2p z_{\mathrm{next}} \le B - F_0 - d'$.
+
+\section{Disjoint-Copy Multi-Slice Reduction and Exact Farkas Certificate}
+\label{sec:certificate}
+
+\subsection{Disjoint-copy padding and multi-slice coverage}
+
+\begin{lemma}[Disjoint-copy padding reduction]
+\label{lem:padding}
+Let $c \le T = u/v < 1$ be rational ($u, v \in \Z_{>0}$). If no nonempty graph pair $(G,H)$ with $(p_G, p_H)$ in a closed rectangle $R \subseteq [0,1]^2$ admits a product dominating set of normalized size \emph{exactly} $T$, then no nonempty pair with $(p_G, p_H) \in R$ satisfies $\gamma(G \boxprod H) \le c\,\gamma(G)\gamma(H)$.
+\end{lemma}
+
+\begin{proof}
+Suppose $(G,H)$ has $(p_G, p_H) \in R$ and a dominating set $D$ with $|D| \le cM \le (u/v)M$ ($M = \gamma(G)\gamma(H)$). Put $G' = vG$ (disjoint union of $v$ copies) and $D' = vD$. Since $\gamma$ and $\rho$ add over disjoint unions, $p_{G'} = p_G$, $\gamma(G')\gamma(H) = vM$, and $|D'| = v|D| \le uM < vM \le |V(G' \boxprod H)|$. Adding $uM - |D'|$ unused vertices to $D'$ gives a dominating set of $(G', H)$ of exact normalized size $T$ with $(p_{G'}, p_H) = (p_G, p_H) \in R$, contradiction.
+\end{proof}
+
+By Proposition~\ref{prop:partition} and symmetry ($x \le y$), any pair with $\gamma(G \boxprod H) \le c\,\gamma(G)\gamma(H)$ lies in the packing-ratio band
+\[
+  \mathcal{B}(c) \;=\; \bigl\{(x,y) \in \R^2 : 0 \le x \le y \le \min(c,\; x + 3c - 2)\bigr\}.
+\]
+Excluding a finite list of closed rational rectangles $\{R_m\}$ covering $\mathcal{B}(c)$, where each $R_m$ is rejected at some fixed slice $T_m \in [c, 71/100]$, proves $\gamma(G \boxprod H) > c\,\gamma(G)\gamma(H)$ universally. Retaining only rectangles with $T_m = 7/10$ and covering $\mathcal{B}(7/10) \cap (\{x \ge 3/20\} \cup \{y \ge 1/6\})$ proves Theorem~\ref{thm:conditional}.
+
+\subsection{Exact rational Farkas replay and vertical-slab sweep}
+
+On a rational box $R = [x_0, x_1] \times [y_0, y_1]$ at fixed slice $T$, bilinear products $v = ab$ over $[a_0, a_1] \times [b_0, b_1]$ are relaxed via the four McCormick inequalities
+\[
+  v \ge a_i b + b_i a - a_i b_i \;\;(i=0,1), \qquad
+  v \le a_0 b + b_1 a - a_0 b_1, \qquad
+  v \le a_1 b + b_0 a - a_1 b_0,
+\]
+and convex curves by rational secants or tangents. For linear rows $r_j(u) = c_j + v_j \cdot u \ge 0$, box $l_i \le u_i \le h_i$, nonnegative rational multipliers $\lambda_j \ge 0$, and objective $w$, setting $q = w - \sum_j \lambda_j v_j$ certifies
+\begin{equation}
+\label{eq:farkas}
+  w \cdot u \;\ge\; -\sum_j \lambda_j c_j + \sum_i q_i \begin{cases} l_i & \text{if } q_i \ge 0, \\ h_i & \text{if } q_i < 0. \end{cases}
+\end{equation}
+With $w = 0$, a strictly positive right-hand side rejects $R$ at slice $T$; with $w = \pm e_i$, \eqref{eq:farkas} tightens physical coordinate $u_i$ (restricted to the $44$ cross-stage invariants in \code{COMMON\_NAMES} of \code{r4\_proof.py}, verified to occur once per orientation).
+
+In the certificate engine (\code{r4\_proof.py}, \code{r4\_pack.py}, \code{r4\_scale.py}, \code{r4\_coverage.py}):
+\begin{itemize}
+  \item Multipliers are stored as positive integer numerators over denominator $2^{40}$, delta-coded and compressed losslessly via \code{lzma} + base85. Before checking any node, \code{require\_rational} asserts every endpoint and coefficient has exact type \code{int} or \code{Fraction}.
+  \item Scaled stages substitute $T$ as an exact rational constant and divide each nonconstant row by its maximum absolute variable coefficient, preserving the feasible set exactly.
+  \item Coordinate tightenings are rounded \emph{outward} to resolution $10^{-6}$ (verifying any recorded weaker endpoint against~\eqref{eq:farkas}) and inherited only by child subrectangles at the \emph{same} slice $T$.
+  \item Coverage sorts all rectangle $x$-endpoints together with the domain floor and $c$; on each consecutive closed slab $[a,b]$, exact rational interval merging verifies that the rectangles spanning $[a,b]$ cover $[\max(a, y_{\min}),\, \min(c, b + 3c - 2)]$.
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrll@{}}
+\toprule
+Fixed slice $T$ & Leaves & Nodes & Stages used & Role in cover \\
+\midrule
+$7/10 = 0.7000$ & $261$ & $359$ & \code{s0,s,c,c2,j,z,l,L,w,o,q} & Universal + Thm.~\ref{thm:conditional} \\
+$699/1000 = 0.6990$ & $15$ & $15$ & \code{s,c2,w} & Universal band \\
+$559/800 = 0.69875$ & $2$ & $2$ & \code{s,w} & Universal band \\
+$1397/2000 = 0.6985$ & $81$ & $96$ & \code{s,c2,z,w,o,O,g,q} & Core bottleneck \\
+\midrule
+\textbf{Total catalogue} & \textbf{359} & \textbf{472} & \textbf{13{,}694 coord.\ bounds} & \textbf{136 vertical slabs} \\
+\bottomrule
+\end{tabular}
+\caption{Exact decomposition of the Round~4 proof forest (\code{r4\_certificate\_data.py}). All $359$ leaves are strict Farkas contradictions ($0$ empty-box shortcuts); the remaining $113$ nodes are internal splits. The $261$ milestone leaves independently cover $\min(p_G,p_H) \ge 3/20$ ($94$ slabs) and $\max(p_G,p_H) \ge 1/6$ ($110$ slabs).}
+\label{tab:catalogue}
+\end{table}
+
+Table~\ref{tab:catalogue} summarizes \code{r4\_certificate\_data.py}. Across all $472$ nodes, stage invocations are \code{w} ($187$), \code{s} ($186$), \code{j} ($70$), \code{c} ($63$), \code{c2} ($60$), \code{s0} ($45$), \code{o} ($40$), \code{z} ($27$), \code{l} ($25$), \code{O} ($11$), \code{q} ($4$), \code{L} ($1$), and \code{g} ($1$), progressing from core models (\code{s0,s,c,c2,z}) through $2$- and $6$-subdivision bin models (\code{j,l,L}), complete incidence/overlap/frequency-split models (\code{w}), local second moments (\code{o,O}), and four-layer higher-rank/missed-set/dual-Hou--Lu models (\code{g,q}). Theorem~\ref{thm:main} finishes at stage~\code{q} without invoking the further slack-product (\code{d2,d6}) or higher-core bin (\code{b2,b6,b12}) stages.
+
+From the staged directory \code{119-vizing-domination/}, the complete certificate replays (with assertions enabled and no solver called; NumPy and SciPy are imported only by inherited helper modules) via \code{python3 -B r4\_certificates.py --workers 6} ($3\text{m}\,12\text{s}$ locally on $6$ workers, Exit~$0$). Table~\ref{tab:hashes} lists the SHA-256 digests of the main scripts and data modules.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\begin{tabular}{@{}llr@{}}
+\toprule
+File & Role & SHA-256 prefix (16 hex) / size \\
+\midrule
+\code{r4\_certificates.py} & Universal + conditional entry point & \code{faeada9c3a51b98d} \;(940 B) \\
+\code{r4\_certificate\_data.py} & $472$-node dyadic Farkas catalogue & \code{d311979029b92a0f} \;(19.52 MB) \\
+\code{r4\_verify\_catalogue.py} & Forest replay and slab coordinator & \code{d75b57689c4be043} \;(3.9 KB) \\
+\code{r4\_proof.py} & Rational Farkas evaluator & \code{d14e58c5028cd26c} \;(7.8 KB) \\
+\code{r4\_coverage.py} & Exact vertical-slab coverage check & \code{8b8a304dfde2a181} \;(1.3 KB) \\
+\code{r4\_obstruction.py} & Exact obstruction verifier & \code{25c06814beb03bbb} \;(7.6 KB) \\
+\code{r4\_witness\_data.py} & $6999/10000$ obstruction ($39$ bins) & \code{1b9da97ec90887fa} \;(1.40 MB) \\
+\code{r4\_target\_obstruction\_data.py} & $7/10$ obstruction ($39$ bins) & \code{483bc9bf3c5bc13c} \;(1.65 MB) \\
+\code{r4\_local\_obstruction\_data.py} & $3497/5000$ obstruction ($21$ bins) & \code{7121e6b384ed0cf2} \;(827 KB) \\
+\code{r4\_diagnostics.py} & Exact refutation of R3/early points & \code{963703f1a97bbaf2} \;(3.5 KB) \\
+\code{r4\_stress.py} & Finite-graph falsification suite & \code{c157ca740295768e} \;(6.6 KB) \\
+\bottomrule
+\end{tabular}
+\caption{Primary verification scripts and exact rational data modules in the staged directory.}
+\label{tab:hashes}
+\end{table}
+
+\section{Exact Primal Obstructions and Empirical Graph Stress Suite}
+\label{sec:obstructions}
+
+\subsection{Diagnostics and exact obstruction hierarchy}
+
+Running \code{python3 -B r4\_diagnostics.py} ($1.2\text{s}$, Exit~$0$) evaluates Proposition~\ref{prop:five} directly on the immutable Round~3 obstructions: the $6939/10000$ point exhibits $39$ strict violations across both orientations and the $139/200$ point exhibits $15$ strict violations (both peaking on side~$1$, bin \code{bin\_w0\_}, inequality~\eqref{eq:five5}). An earlier Round~4 point at $t = 3499/5000$, $x = y = 7/25$ likewise violates the overlap bound by $> 1/1000$ and the joint-incidence bound by $> 1/200$ in \code{bin\_w0\_}.
+
+Conversely, \code{r4\_obstruction.py} verifies all three exact rational obstruction vectors of Theorem~\ref{thm:obstructions} (Table~\ref{tab:obstructions}). Each run checks every affine inequality, evaluates every bilinear product at its exact rational product value, confirms all partition interval closures (\code{r4\_param.py}), checks projections onto coarser bin subdivisions ($m_{\mathrm{bin}} \in \{2,6\}$), layer depths ($\ell \in \{3,4,5\}$), and supporting models (\code{r4\_small.py}, \code{r4\_cheapmodel.py}), confirms the exact symmetric packing-exchange equilibrium $\beta = \max(0, (x(2-x) - (3t-2+x))/(1-x))$, and verifies every underlying continuous square bound directly (\code{r3\_curves.py}, \code{r4\_squares.py}).
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrl@{}}
+\toprule
+Data module & Ratio $t$ & $x = y$ & Bins & Coords & Rows & Squares / status \\
+\midrule
+\code{r4\_local\_obstruction\_data} & $3497/5000$ & $27/200$ & $21$ & $29{,}429$ & $191{,}896$ & $286$ sq.; fails $134$ slack prods \\
+\code{r4\_witness\_data} & $6999/10000$ & $7/50$ & $39$ & $56{,}659$ & $376{,}032$ & $430$ sq.; $\beta = 207/8600$, pass \\
+\code{r4\_target\_obstruction\_data} & $7/10$ & $7/50$ & $39$ & $56{,}659$ & $376{,}032$ & $430$ sq.; $\beta = 51/2150$, pass \\
+\bottomrule
+\end{tabular}
+\caption{Exact rational obstruction vectors verified by \code{r4\_obstruction.py} (bins per orientation; runtimes $54\text{s}$, $97\text{s}$, and $99\text{s}$ locally, all Exit~$0$).}
+\label{tab:obstructions}
+\end{table}
+
+The $3497/5000$ vector passes the entire five-layer local-moment model (\code{r4\_local\_moments.py}) just $9/10000$ above Theorem~\ref{thm:main}, but violates $134$ of the $1{,}818$ pairwise slack-product rows (\code{r4\_row\_products.py}, maximum violation in $[0.01642, 0.01643)$). Both vectors at $x = y = 7/50$ ($6999/10000$ and $7/10$) survive both the slack products and higher-capacity ($q = 3,4$) bin constraints across $39$ bins per orientation. At the $6999/10000$ vector, the first-orientation budget satisfies $0.04209 \le A < 0.04210$, $0.00213 \le B < 0.00214$, $0.01608 \le C < 0.01609$, and $0.03897 \le E < 0.03898$, with $z = 1591/7116862$, $f = 76526154/88960775$, and $\psi = 2468703/6087671$. Open-block rows contribute $C_b < 10^{-5}$, leftover rows $0.01122 \le C_w < 0.01123$, and center rows $0.00485 \le C_a < 0.00486$, while $A + E$ absorbs over four fifths of $3t - 2 = 997/10000$. Reaching $7/10$ universally on a fixed slice therefore requires graph information outside this five-layer, $39$-bin system.
+
+\subsection{Empirical finite-graph stress verification}
+
+Every inequality family and its executable encoding is cross-checked on finite graphs by \code{r4\_stress.py} (run via \code{uv run --script} with pinned NetworkX, NumPy, SciPy, and HiGHS; see \code{REPORT\_R4.md}). The suite verifies: (i) all $1{,}252$ nonempty graph-atlas factors (through order~$7$) with a product partner and all $144{,}922$ factor demand subsets; (ii) all $171$ optimal products through order~$4$ and all $2{,}530$ exhaustively enumerated dominating sets through order~$3$; (iii) $210$ seeded dominating sets across $14$ named graph families (including Kneser $KG(6,2)$, Fano incidence, Paley~$13$, $Q_4$, split graphs, hyperplane incidence, and the doily); (iv) explicit split-graph squares of factor orders $30$, $246$, and $933$ (residual sizes $1,3,5$) and joined Fano-block products ($1$ and $2$ blocks); and (v) $36$ seeded random products, including $12$ full two-orientation model replays ($m_{\mathrm{bin}} \in \{2,6,12\}$) evaluating $439{,}916$ generated inequalities and verifying orientation-label separation between leftover-token moments and missed-column counts.
+
+\section{Status, Limitations, and Provenance}
+\label{sec:status}
+
+\paragraph{Status.}
+All exact rational verifiers (\code{r4\_certificates.py}, \code{r4\_diagnostics.py}, and all three \code{r4\_obstruction.py} modules) were re-executed locally in the staged directory (Exit~$0$); independent peer review is pending.
+
+\paragraph{Limitations.}
+There is no Lean~4 formalization; the trusted base comprises the written proofs in Sections~\ref{sec:partition}--\ref{sec:layers} (\code{REPORT\_R4.md}) and the Python rational replay engine (\code{r4\_proof.py}, \code{r4\_verify\_catalogue.py}, \code{r4\_coverage.py}, and model builders). Theorem~\ref{thm:main} leaves a gap of $3/2000$ to $7/10$ on the small-packing corner ($\max(p_G,p_H) < 1/6$, $\min(p_G,p_H) < 3/20$) and $603/2000$ to Vizing's constant $1$; an attempted universal cover at $559/800 = 0.69875$ left uncovered rectangles, leaving the relaxation optimum in $[0.6985, 0.6999]$ undetermined, while Theorem~\ref{thm:obstructions} rules out a fixed-slice $7/10$ contradiction within the present five-layer relaxation.
+
+\paragraph{Provenance.}
+The proof builds on Aliabadi and Krop~\cite{AK26}, Steiner~\cite{Ste26}, Fisher~\cite{Fis}, F\"uredi~\cite{Fur}, Hou and Lu~\cite{HL}, and Han~\cite{Han}, with scaling comparisons to Suen--Tarr~\cite{ST} and Zerbib~\cite{Zer17}. The proof architecture, rational certificates, primal obstructions, stress suite, and reports were produced with AI coding agents operated by Ali Uyar in December~2026.
+
+{\small\raggedright
+\begin{thebibliography}{9}
+\setlength{\itemsep}{1pt}
+\bibitem{AK26} M.~Aliabadi and E.~Krop, \emph{A $2/3$ Bound for Vizing's Conjecture}, version~3, \url{https://arxiv.org/abs/2607.01109v3}.
+\bibitem{Fis} D.~C.~Fisher, \emph{Domination, Fractional Domination, $2$-Packing, and Graph Products}, \url{https://doi.org/10.1137/S0895480191217806}.
+\bibitem{Fur} Z.~F\"uredi, \emph{Maximum degree and fractional matchings in uniform hypergraphs}, \url{https://doi.org/10.1007/BF02579271}.
+\bibitem{Han} M.~Han, \emph{Three results on Vizing's conjecture}, Section~6, \url{https://zenodo.org/records/24539624}.
+\bibitem{HL} Hou and Lu, Theorem~3, \url{https://www.sciencedirect.com/science/article/pii/S0012365X08004810}.
+\bibitem{Ste26} R.~Steiner, \emph{A constant-factor step towards Vizing's conjecture}, \url{https://arxiv.org/abs/2606.14414}.
+\bibitem{ST} Suen and Tarr, \url{https://doi.org/10.37236/15}.
+\bibitem{Zer17} Zerbib, \url{https://arxiv.org/abs/1706.03682}.
+\end{thebibliography}
+}
+
+\end{document}

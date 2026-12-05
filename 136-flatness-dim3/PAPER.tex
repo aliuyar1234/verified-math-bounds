@@ -1,0 +1,314 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage{xcolor}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\urlstyle{tt}
+\def\UrlBreaks{\do\.\do\_\do\/\do\-\do\,\do\ }
+\emergencystretch=1.5em
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+\DeclareMathOperator{\Flt}{Flt}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\interior}{int}
+
+\title{\textbf{A Rational Upper Bound of $3.91$ for the Three-Dimensional Flatness Constant}}
+\author{Ali Uyar\\
+\small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The three-dimensional flatness constant $\Flt(3)$ is the supremum of the lattice widths of compact convex bodies in $\R^3$ whose interiors contain no lattice points. Averkov, Codenotti, Macchia and Santos proved the published upper bound $\Flt(3) \le 1 + 2/\sqrt{3} + \sqrt[3]{6} \approx 3.97182 < 3.972$, while Codenotti and Santos constructed a hollow tetrahedron of lattice width $2 + \sqrt{2} \approx 3.41421$ and conjectured that it is optimal.
+
+By combining three-direction contracted hollow projections, polar-section packing deficits with explicit pairwise slab overlaps, primal and dual contact-edge recognition, coupled four-side bounding-box enclosures for planar shadows inside wide hollow triangles, and exact polar-feasibility polygon clipping over six coordinate-face witnesses, I prove that
+\[
+  \Flt(3) \le \frac{391}{100} = 3.91.
+\]
+This improves the unrounded Averkov--Codenotti--Macchia--Santos bound by $2/\sqrt{3} + \sqrt[3]{6} - 291/100 \approx 0.061821$ and its published decimal bound $3.972$ by $31/500 = 0.062$. The argument rests on Minkowski's second theorem, the three-dimensional symmetric Mahler inequality of Iriyeh and Shibata, Hurkens's planar flatness theorem, and the Averkov--Wagner planar contact-triangle classification (for which a self-contained proof is included in the Appendix). Every numerical inequality, profile split, geometric enclosure, and three-dimensional polar exclusion is checked by a standalone standard-library Python verifier (\code{r3\_cert.py}) using exact integer and rational arithmetic, with zero floating-point operations. The proof is not formalized in Lean~4, and closing the remaining gap to $2 + \sqrt{2}$ remains open.
+\end{abstract}
+
+\section{Introduction}
+
+Let $\Lambda \subset \R^d$ be a full-rank lattice with dual lattice $\Lambda^*$. A compact, full-dimensional convex body $K \subset \R^d$ is \emph{hollow} (or \emph{lattice-free}) if $\interior(K) \cap \Lambda = \emptyset$. Its \emph{lattice width} is
+\[
+  w(K) = \min_{0 \ne u \in \Lambda^*} \bigl(\max_{x \in K} u \cdot x - \min_{x \in K} u \cdot x\bigr),
+\]
+and the $d$-dimensional \emph{flatness constant} is $\Flt(d) = \sup \{w(K) : K \subset \R^d \text{ hollow convex body}\}$. In dimension two, Hurkens~\cite{Hur90} proved $\Flt(2) = 1 + 2/\sqrt{3} \approx 2.15470$. In dimension three, Codenotti and Santos~\cite{CS20} constructed a hollow tetrahedron of lattice width $2 + \sqrt{2} \approx 3.41421$, conjectured to achieve $\Flt(3)$, while Averkov, Codenotti, Macchia and Santos (ACMS)~\cite{ACMS} established the upper bound $\Flt(3) \le 1 + 2/\sqrt{3} + \sqrt[3]{6} \approx 3.97182 < 3.972$ by combining Hurkens's planar theorem with Minkowski's first theorem and the three-dimensional symmetric Mahler inequality of Iriyeh and Shibata~\cite{IS20}.
+
+\begin{theorem}[Certified by exact rational arithmetic; see Section~\ref{sec:verify}]
+\label{thm:main}
+Every three-dimensional convex body $K \subset \R^3$ with lattice-free interior has lattice width at most
+\[
+  \Flt(3) \le R = \frac{391}{100} = 3.91.
+\]
+\end{theorem}
+
+The key geometric advance beyond purely scalar volume bounds is to enforce that all three wide planar shadows produced along the three successive-minimum directions must arise from a single three-dimensional solid. In a wide hollow shadow enclosed by a contact triangle, two adjacent sides of the shadow's bounding rectangle meet near the same triangle vertex, coupling their inward displacements; applying the third integer coordinate of the contact triangle couples the opposite sides as well. Six points of the solid attaining its six coordinate extrema must lie simultaneously in the resulting face rectangles and admit a nonempty polar polytope in every orthant compatible with the successive-minimum gauge lower bounds.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Source / milestone & Status & Exact Value & Decimal \\
+\midrule
+Averkov--Codenotti--Macchia--Santos~\cite{ACMS} & Published & $1 + 2/\sqrt{3} + \sqrt[3]{6}$ & $3.971821$ \\
+This project (Round 1, \code{r1\_cert.py}) & Python exact & $247777/62500$ & $3.964432$ \\
+This project (Round 2, \code{r2\_cert.py}) & Python exact & $63/16$ & $3.937500$ \\
+\textbf{This work (Theorem~\ref{thm:main}, \code{r3\_cert.py})} & \textbf{Python exact} & $\mathbf{391/100}$ & $\mathbf{3.910000}$ \\
+Codenotti--Santos tetrahedron~\cite{CS20} & Lower bound & $2 + \sqrt{2}$ & $3.414214$ \\
+\bottomrule
+\end{tabular}
+\caption{Progression of upper and lower bounds for the three-dimensional flatness constant $\Flt(3)$.}
+\label{tab:progression}
+\end{table}
+
+\section{Lattice Normalization and Contracted Hollow Projections}
+
+Identify $\Lambda$ and $\Lambda^*$ with $\Z^3$ via a lattice basis, paired by the standard dot product. Suppose for contradiction that a compact, full-dimensional hollow convex body $K \subset \R^3$ has $w(K) \ge R$. Contracting $K$ about an interior point gives a hollow body of width exactly $w = R$. Set $C = K - K$, let $C^\circ = \{u : u \cdot c \le 1\ \forall c \in C\}$ be its polar, and write $h_D(v) = \max_{x \in D} v \cdot x$ for the support function of $D$. By separation, the gauge of $C$ satisfies $\|v\|_C = h_{C^\circ}(v)$, and $w = \min_{0 \ne u \in \Z^3} h_C(u)$. Define $B = w C^\circ$ and $U = B/2$. Because $B$ contains no nonzero interior lattice point, the integer translates of $U$ have pairwise disjoint interiors, so integrating over a fundamental torus gives $|U| \le 1$.
+
+Choose $v_1, v_2, v_3 \in \Z^3$ greedily to minimize $\|v_i\|_C$ outside $\operatorname{span}(v_1, \dots, v_{i-1})$, and write $\lambda_i = \|v_i\|_C$. These attain the successive minima of $C$ and are primitive lattice vectors (any nontrivial divisor $v'$ lies outside the same span with strictly smaller gauge). Set $x_i = w \lambda_i$ and $s_i = w - x_i$, so $x_1 \le x_2 \le x_3$ and $s_1 \ge s_2 \ge s_3$. Combining Minkowski's second theorem $\lambda_1 \lambda_2 \lambda_3 |C| \le 8$~\cite{Min2} with the three-dimensional symmetric Mahler inequality $|C||C^\circ| \ge 32/3$~\cite{IS20,FHMRZ} yields
+\begin{equation}
+  \label{eq:prod}
+  x_1 x_2 x_3 = w^3 \lambda_1 \lambda_2 \lambda_3 \le \frac{8 w^3}{|C|} \le \frac{3}{4} |B| = 6 |U| \le 6.
+\end{equation}
+
+For any primitive $v = v_i$ with $\lambda = \lambda_i < 1$, complete $v$ to a lattice basis and let $\pi : \R^3 \to \R^2$ be the projection along $v$ onto the quotient lattice $\Z^3 / \Z v \cong \Z^2$. Put $P = \pi K$. Since $v/\lambda \in K - K$, some chord of $K$ in direction $v$ has endpoints differing by $v/\lambda$; let $y_* \in P$ be its projection, and define the contracted projection
+\[
+  T = (1 - \lambda) P + \lambda y_*.
+\]
+Every point of $\interior(P)$ lifts to an interior point of $K$ (by extending a segment from the projection of an interior point of $K$, lifting the far endpoint, and interpolating); interpolating that interior lift with both ends of the longest chord places a closed segment of lattice length $1$ inside $\interior(K)$ above every point of $\interior(T)$. Hence $T$ is hollow in the quotient lattice. Lifting nonzero quotient covectors gives $w(T) \ge (1 - \lambda) w = s$. By duality,
+\begin{equation}
+  \label{eq:polar}
+  Q = B \cap v^\perp = w(P - P)^\circ = s(T - T)^\circ,
+\end{equation}
+where planar volumes are normalized so that a fundamental quotient or dual cell has area $1$.
+
+Fix the rational outward constants $H = 2154701/10^6 > 1 + 2/\sqrt{3}$, $X = 1817121/10^6 > \sqrt[3]{6}$, $a = R - H$, and $M_x = 6/a^2$. By~\eqref{eq:prod}, $x_1 < X < R$, so the first projection $T_1$ exists; Hurkens's theorem~\cite{Hur90} gives $s_1 < H$, hence $a < x_1 \le x_i \le M_x < 2$. Consequently all three contracted projections $T_1, T_2, T_3$ exist. The contact-triangle analysis below is applied only to indices where $s_i > 2$.
+
+\section{Wide Hollow Triangles, Polar Sections, and Basis Recognition}
+
+By the wide-triangle case of the Averkov--Wagner classification~\cite{AW12} (proved elementarily in the Appendix), every hollow planar convex body $T$ of lattice width $s > 2$ lies inside a hollow triangle $M = \conv(q_0, q_1, q_2)$ having one relative-interior lattice contact $p_i$ opposite each vertex $q_i$, such that $\conv(p_0, p_1, p_2)$ is a unimodular triangle and, in suitable cyclic order (indices modulo $3$),
+\[
+  p_i = (1 - t_i) q_{i+1} + t_i q_{i+2}, \qquad 0 < t_i < 1, \quad t_i + t_j > 1\ (i \ne j).
+\]
+Let $f_i$ be the affine barycentric coordinate of $p_i$ with respect to the unimodular contact triangle, and set $D = 1 - \sum t_i + \sum_{i<j} t_i t_j$. The contact matrix has determinant $D$, so $|M| = 1/(2D)$, and inverting it shows that $D$ times the increments of $(f_0, f_1, f_2)$ along $q_1 - q_0, q_2 - q_1, q_0 - q_2$ are the rows of
+\begin{equation}
+  \label{eq:diffmat}
+  \begin{pmatrix}
+    1 - t_1 & -t_0 & t_0 + t_1 - 1 \\
+    t_1 + t_2 - 1 & 1 - t_2 & -t_1 \\
+    -t_2 & t_0 + t_2 - 1 & 1 - t_0
+  \end{pmatrix}.
+\end{equation}
+Hence $f_i$ is minimized at $q_i$, and its other two vertex values exceed this minimum by $(1 - t_{i+1})/D < t_{i-1}/D$. Since $w(T) \ge s$ and $T \subset M$, we have $s D \le m := \min_i t_i$. If $m \le 1/2$, then the other two parameters exceed $1 - m$ and monotonicity gives $D \ge m(1 - m)$, contradicting $s > 2$. Thus $m > 1/2$. Sorting the parameters as $m, m + \alpha, m + \beta$ and writing $p = \alpha + \beta$, we obtain
+\begin{equation}
+  \label{eq:Dquad}
+  D = d(m) + (2m - 1) p + \alpha \beta, \qquad d(m) = \tfrac{1}{4} + 3\bigl(m - \tfrac{1}{2}\bigr)^2.
+\end{equation}
+In particular, $s \le m/d(m) \le 1 + 2/\sqrt{3}$, recovering Hurkens's bound directly.
+
+\paragraph{Polar section area.}
+Set $A = |Q/2| \le 1$. Choosing $z_i \in T$ minimizing $f_i$, the oscillation of $f_i$ on $T$ is at least $s$, so by~\eqref{eq:diffmat} the total $M$-barycentric weight of $z_i$ away from $q_i$ is at most
+\[
+  e_i = \frac{t_{i-1} - sD}{1 - t_{i+1}}.
+\]
+Arranging the three rows of barycentric weights into a row-stochastic matrix $Z$, the matrix $L = I - Z$ has zero row sums, nonnegative diagonal entries, nonpositive off-diagonal entries, nonnegative $2 \times 2$ principal minors, and $\det L = 0$. Expanding $\det(I - L)$ yields $\det Z \ge 1 - \sum_i e_i$. Whenever $E \ge \sum_i e_i$ satisfies $E < 1$, the inscribed triangle $N = \conv(z_0, z_1, z_2) \subset T$ has area $|N| \ge (1 - E)/(2D)$. Since every planar triangle satisfies $|(N - N)^\circ| = 3/(2|N|)$, inclusion and~\eqref{eq:polar} yield
+\begin{equation}
+  \label{eq:area}
+  A \le \min\!\left(1,\, \frac{3 m s}{4(1 - E)}\right).
+\end{equation}
+
+\paragraph{Primal recognition of the quotient basis.}
+Every nonzero quotient integer vector has unique contact coordinates $\sum k_i p_i$ ($k_i \in \Z$, $\sum k_i = 0$), with $M$-barycentric displacement entries $t_{i+1} k_{i+1} + (1 - t_{i-1}) k_{i-1}$. Its gauge in $M - M$ equals the positive mass (equivalently, maximum absolute value) of these entries. Contact edges have gauge $t_j$; higher multiples of edges have gauge at least $2m$; vectors with all $k_i \ne 0$ have gauge at least $1 - (\max t_i - m) \ge 1 - p$. Thus every nonzero non-edge has gauge at least $\min(2m, 1 - p)$.
+
+For any lift $v_j$ of $e = \pi_i v_j$, \eqref{eq:polar} implies $x_j = h_B(v_j) \ge s_i \|e\|_{T_i - T_i} \ge s_i \|e\|_{M_i - M_i}$. Call index $i$ \emph{oriented} if $s_i \min(2m_i, 1 - p_i) > M_x$. Then the projections of the other two successive minima must be independent signed contact edges of the unimodular contact triangle, so $(v_1, v_2, v_3)$ forms a lattice basis of $\Z^3$. This requires only a single oriented index. In the dual coordinates of its two quotient edges, the two primal coordinate forms are, up to independent signs, two distinct $f_i$ (modulo additive constants), so~\eqref{eq:diffmat} governs each recognized plane.
+
+\section{Three-Slab Packing Deficits and Scalar Filtering}
+
+Write $d_i = 2 - x_i$ and $d_* = 2 - a$. In a lattice basis, $U$ lies between $z_i = \pm x_i/2$, so in the torus slab $S_i = \{|z_i| < d_i/2\}$ only lattice shifts with $i$-th coordinate zero can enter. Every parallel slice $V$ of $U$ satisfies $|V| \le |(V - V)/2| \le A_i$, so the uncovered measure in $S_i$ is at least $d_i(1 - A_i)$.
+
+For an oriented index $i$, the central section $Q_i/2$ contains the explicit polar hexagon $J_i = (s_i/2)(M_i - M_i)^\circ$. Because the polar of the standard triangle's difference hexagon is its quarter-turn $J$, and a linear map $L$ satisfies $L^{-T} J = J L / \det L$, $J_i$ is $(s_i D_i / 2)$ times a quarter-turn of $M_i - M_i$ in unimodular quotient coordinates. Using~\eqref{eq:diffmat}, the chord length $l(y)$ of $J_i$ in either transverse coordinate direction at displacement $y$ satisfies
+\[
+  l(0) \ge c = \frac{s D}{\max t_i}, \qquad l(y) = l(0)\ (|y| \le b), \qquad b = \frac{s}{2}\min(2m - 1,\, 1 - \max t_i),
+\]
+with transverse radius at least $r = sm/2$. By concavity of chord lengths, whenever $d \le d_* < r$,
+\begin{equation}
+  \label{eq:chordloss}
+  \frac{1}{d} \int_0^d \bigl(1 - l(y)\bigr)\,dy \le \ell := 1 - c + c\,\frac{(d_* - b)_+^2}{2 d_*(r - b)}.
+\end{equation}
+For an oriented pair $i, j$ and any $(z_i, z_j)$ with $|z_i| < d_i/2$ and $|z_j| < d_j/2$, convexity between the chords of $J_i$ at $2z_j$ and $J_j$ at $2z_i$ yields a segment in $U$ along the third coordinate of length equal to the average of their chord lengths. Integrating shows that the uncovered measure common to $S_i \cap S_j$ is at most $d_i d_j (\ell_i + \ell_j)/2$. Two-term inclusion--exclusion over any subset of slabs (taking coefficient $0$ for one slab, $1/2$ for two slabs, and $1$ for three slabs) yields
+\begin{equation}
+  \label{eq:slabs}
+  1 - |U| \ge \sum_i D_i, \qquad D_i = \bigl[d_i(1 - A_i - \gamma d_* \ell_i)\bigr]_+,
+\end{equation}
+where $\gamma \in \{0, 1/2, 1\}$ matches the number of competing slabs.
+
+To filter ordered triples $(s_1, s_2, s_3)$ rigorously, the verifier covers $s \in [R - M_x, H]$ in width bins of step $2/1000$ and $m \in [1/2, 1]$ in bins of step $1/1000$. On each $(s, m)$ box $[l, h] \times [j, k]$, let $q = \max_{[j, k]} (m - l d(m))$ (evaluated at $1/2 + 1/(6l)$ clamped to $[j, k]$). If $q < 0$, the box is infeasible; otherwise for $j > 1/2$ we have $p \le P = q/[l(2j - 1)]$ and, when $g = 1 - k - P > 0$,
+\[
+  E = \frac{3q + [1 - 3l(2j - 1)]_+ P}{g}
+\]
+bounds $\sum e_i$ in~\eqref{eq:area}, while $c = \min(1, l d(j)/(k + P))$, $b = l \min(2j - 1, g)/2$, $r = lj/2$ bound~\eqref{eq:chordloss}. Flooring each slab penalty to millionths and testing~\eqref{eq:prod} combined with~\eqref{eq:slabs} over all ordered triples $(s_1, s_2, s_3)$ satisfying $s_1 \ge R - X$ and $x_1 x_2^2 \le 6$ tests $56{,}019$ width boxes and retains $22{,}505$ boxes for three-dimensional geometric exclusion.
+
+\section{Four-Side Normalized Shadow Enclosures and Dual Recognition}
+
+Once a single index passes the primal orientation test, $(v_1, v_2, v_3)$ forms a unimodular basis. Put $K' = K/R$ in this basis, let $W_i \ge 1$ be its coordinate widths, and translate and rescale each axis by $W_i$ to obtain a body $V \subset [0, 1]^3$ attaining all six faces of the unit cube.
+
+\paragraph{Coupled four-side shadow bounds.}
+Fix a recognized plane with width lower bound $s_0 \le s_i$ ($s_0 > 2$). Since $T_i$ is a translate of $s_i \pi_i K'$, a translate of $M_i/s_0$ encloses $\pi_i K'$. In contact coordinates $(f_0, -f_1)$ shifted to the lower corner, this outer triangle has vertices
+\[
+  O = (0, 0), \qquad A = (X, U), \qquad B = (V_0, Y),
+\]
+where $Z = s_0 D$ and $X = t_2/Z$, $U = (t_0 + t_2 - 1)/Z$, $V_0 = (1 - t_1)/Z$, $Y = t_0/Z$. Put $u = U/X$, $v = V_0/Y$, and $k = (Y - U)/(X - V_0)$; all are positive with $u, v < 1$. Because $x, y, x - y$ are nonzero lattice covectors, the physical shadow $\pi_i K'$ has width at least $1$ in each of these three directions, while the outer triangle has spans $X$, $Y$, and $H_d = t_1/Z$, respectively.
+
+Let $(a_0, b_0)$ be the actual lower-left corner of the shadow's bounding rectangle, with spans $W_x, W_y \ge 1$, and write $r_x = X - a_0 - W_x$, $r_y = Y - b_0 - W_y$. Every point of the triangle satisfies $y \ge ux$, $x \ge vy$, and $y \le U + k(X - x)$. Attainment of the four sides yields
+\begin{align*}
+  u a_0 &\le b_0, & v b_0 &\le a_0, \\
+  a_0 &\le D_a := \min\!\bigl(X - 1,\, (Y - 1)/u\bigr), &
+  b_0 &\le D_b := \min\!\bigl(Y - 1,\, (X - 1)/v\bigr).
+\end{align*}
+Hence at the leftmost face ($x = a_0$), the normalized ordinate lies in $[0,\, D_a(1/v - u)]$; interchanging axes bounds the bottom face. For the right and top faces, $x - y \le (1 - u)x$ and $y - x \le (1 - v)y$ together with $(1 - u)X + (1 - v)Y = H_d$ and physical diagonal width at least $1$ imply
+\[
+  (1 - u) r_x + (1 - v) r_y \le H_d - 1,
+\]
+so $r_x \le D_r := \min(X - 1,\, (H_d - 1)/(1 - u))$. On the rightmost face, putting $z = u \max(1, X - D_r)$, the physical ordinate lies in $[z, U + k D_r]$, forcing the normalized ordinate into
+\[
+  \Bigl[\max\bigl\{0,\, 1 - Y + z,\, (z - D_b)/Y\bigr\},\; \min\{1,\, U + k D_r\}\Bigr].
+\]
+Transposing $(u, X, U, k) \leftrightarrow (v, Y, V_0, 1/k)$ bounds the top face.
+
+In addition, for any physical coordinate $0 \le t \le X$, its normalized value satisfies $1 - X + t \le (t - a_0)/W_x \le t$. With common upper span $L$, the normalized triangle vertices lie in $[1 - L, 0]^2$, $[1, L] \times [1 - Y + U, U]$, and $[1 - X + V_0, V_0] \times [1, L]$; enclosing these three vertex boxes by finitely many supporting halfplanes and imposing the normalized diagonal width bound $L$ on $x - y$ tightens the face rectangles further.
+
+\paragraph{Dual recognition test.}
+When a plane fails the primal test $s_i \min(2m_i, 1 - p_i) > M_x$, its projected basis edges can still be recognized by a dual width test. Any primitive projected basis edge $e = \pi_i v_j$ has contact-coordinate magnitudes at most $x_j L$. When $x_j L < 3$, every primitive non-edge has contact coefficients $(1, 1, -2)$ up to sign and permutation, with annihilating dual covector $x + y$ in a cyclic chart. Its triangle gauge is
+\[
+  g_\Delta = \frac{\max(X + U,\, V_0 + Y)}{X Y - U V_0} = s_0 \max(t_0 + 2t_2 - 1,\, 1 + t_0 - t_1).
+\]
+Shapes with $g_\Delta > x_j$ cannot realize $e$. Moreover, the unit-width chords in $x$ and $y$ combined with the supporting slope $1/v$ of the difference hexagon force the physical width in $x + y$ to be at least
+\[
+  1 + \max\!\bigl\{U - (X - 1)/v,\; V_0 - (Y - 1)/u\bigr\}.
+\]
+Whenever this minimum over surviving shapes exceeds the known upper bound on the other global coordinate width, $e$ must be a contact edge, supplying a new width upper bound for the complementary axis and iterating across planes until a fixed point is reached.
+
+\paragraph{Rational enclosure of triangle parameters.}
+All geometric enclosures are computed on the integer grid $G = 10^5$. For each cached width level (rounded down to multiples of $5/1000$, capped at $2.150$, with levels below $2.010$ contributing the full square), the verifier subdivides $m$ in steps of $1/2000$ (with optional branching into four $m$-bands delimited by $0.500, 0.555, 0.575, 0.595, 1.000$), splits $[0, P]$ into $20$ intervals, splits $\alpha / p \in [0, 1/2]$ into $5$ intervals, and checks all $6$ permutations of the sorted parameters, using exact outward rounding throughout.
+
+\section{Three-Dimensional Face-Witness Exclusion}
+
+Assign the ordered projected widths $s_1, s_2, s_3$ to coordinate planes $01, 12, 20$, so the omitted axes $2, 0, 1$ correspond to the first, second, and third successive-minimum directions $v_1, v_2, v_3$. Any nonzero integer vector $v$ has gauge $\|v\|_{K' - K'}$ at least the largest available lower $x$-bound among its nonzero components (even when successive minima coincide).
+
+In each recognized plane, the two coordinate axes agree with two contact forms up to signs ($z \mapsto 1 - z$ on $[0, 1]$) and a swap. Global coordinate reflections normalize both signs in plane $01$ and the sign of axis $2$ in plane $12$, reducing all orientation assignments to $2 \times 4 \times 8 = 64$ representatives in $\{0, 1\} \times \{0, 1, 4, 5\} \times \{0, \dots, 7\}$.
+
+For each of the six faces of $[0, 1]^3$, a witness point $P_j \in V$ attains that coordinate extremum; its remaining two coordinates lie in the rectangle $F_j$ intersected from the two adjacent shadow enclosures, iteratively contracted by the supporting halfplanes and diagonal-width constraints. If any face rectangle becomes empty, the branch is excluded immediately.
+
+Otherwise, consider one of the $13$ nonzero directions $v \in \{-1, 0, 1\}^3$ (up to sign), with rank-dependent gauge lower bound $\tau > 0$. By polarity, there exists $n \in (K' - K')^\circ$ with $v \cdot n \ge \tau$. Fix the sign vector $\sigma \in \{-1, 1\}^3$ of $n$ and put $t_i = W_i |n_i| \ge 0$. Because $K' - K'$ contains the axis chord $e_i / x_i$, upper bounds $W_i \le L_i$ and $x_i \le X_i$ enforce $0 \le t_i \le L_i X_i$. Moreover, every ordered pair of witness rectangles $F_p, F_q$ imposes the necessary polar inequality
+\begin{equation}
+  \label{eq:polarineq}
+  \sum_{i=0}^2 t_i \Bigl(\min_{z \in F_p} \sigma_i z_i - \max_{z \in F_q} \sigma_i z_i\Bigr) \le 1.
+\end{equation}
+Setting $b_i = \sigma_i v_i$ when $\sigma_i v_i \ge 0$ and $b_i = \sigma_i v_i / L_i$ otherwise gives $\sum_i b_i t_i \ge v \cdot n \ge \tau$, and downscaling $t$ achieves equality $\sum_i b_i t_i = \tau$ while preserving~\eqref{eq:polarineq} and $0 \le t_i \le L_i X_i$. Eliminating one coordinate with $b_i > 0$ reduces feasibility in each orthant $\sigma$ to a bounded two-dimensional polygon clipped sequentially by~\eqref{eq:polarineq} using exact homogeneous integer coordinates (retaining closed boundary intersections). If the clipped polygon is empty in every relevant orthant, then $\|v\|_{K' - K'} < \tau$, contradicting the successive-minimum lower bound. When no single vector excludes a leaf uniformly, the proof tree bisects one face-witness interval into two closed halves and checks both children recursively.
+
+\section{Certificate Architecture, Verification, and Limits}
+\label{sec:verify}
+
+The complete proof is checked by a single standalone standard-library Python program \code{r3\_cert.py} (SHA-256 \code{eae95ede...adf7aa9a}) containing an embedded zlib/base85-compressed transcript of branching choices (width-profile splits, triangle $m$-band splits, face-witness bisections, and candidate directions $v$). Every inequality, rational bracket, geometric enclosure, and homogeneous integer polygon clip is recomputed from scratch with exact \code{int} and \code{fractions.Fraction} arithmetic.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}lr@{}}
+\toprule
+Exact certificate coverage (\code{r3\_cert.py} at $R = 391/100$) & Count \\
+\midrule
+Scalar minimum-parameter boxes evaluated & 3,686 \\
+Ordered width boxes tested after initial filters & 56,019 \\
+Width boxes retained for geometric exclusion & 22,505 \\
+Initial width-profile groups & 60 \\
+Group and orientation cases verified & 3,840 \\
+Width-profile tree nodes & 3,894 \\
+Triangle-shape tree nodes & 4,085 \\
+Face-witness tree nodes & 9,808 \\
+Leaves excluded by an integer-vector gauge & 4,521 \\
+Leaves excluded by an empty geometric enclosure & 2,371 \\
+Witness-inequality clips in successful gauge tests & 88,159 \\
+Permuted triangle-parameter boxes across 25 cached width levels & 3,007,674 \\
+\bottomrule
+\end{tabular}
+\caption{Exact coverage counts reported by \code{python3 -IBS r3\_cert.py}.}
+\label{tab:stats}
+\end{table}
+
+\paragraph{Reproducibility.}
+From the track directory, run:
+\begin{verbatim}
+python3 -IBS r3_cert.py
+python3 -B r3_stress.py
+\end{verbatim}
+In the staged directory, \code{r3\_cert.py} exits 0 and reproduces every count in Table~\ref{tab:stats} (recorded wall time $65.97$\,s / $18.87$\,s CPU in \code{R3\_PROOF.md}). The independent stress suite \code{r3\_stress.py} (SHA-256 \code{05cd45df...554692f0}, $13.49$\,s) verifies the exact width $2 + \sqrt{2}$ of the Codenotti--Santos tetrahedron in $\Q(\sqrt{2})$, checks $1{,}488$ direct gauges on $12$ random solids and $496$ on $4$ reconstructed solids, tests $120$ planar enclosures, $48$ polar exclusions against direct 3D gauges, $54$ slab-penalty comparisons, $12$ exact torus integrations, and verifies that deliberate corruptions (false rank, strictness, orbit, rounding, scalar constant, or dropped group) fail.
+
+\paragraph{Where the method loses information.}
+Exploratory searches at $3.908$ left a single unresolved group and orientation ($778$ width boxes in $[2.106, 2.156] \times [2.080, 2.096] \times [2.060, 2.070]$, orientation $(1, 1, 0)$), because retaining only six face rectangles loses part of the coupling among shared triangle parameters and translations. At $3.900$, even recognizing enough coordinate widths becomes an independent obstruction in some profile groups (e.g.\ $128$ scalar boxes in $[2.122, 2.156] \times [2.056, 2.064] \times [2.050, 2.060]$). Neither exploratory trial is a certified bound.
+
+\section{Status, Limitations and Provenance}
+
+\textbf{Status.} The bound $\Flt(3) \le 391/100$ was verified locally via the standalone exact rational checker \code{r3\_cert.py} and cross-checked with \code{r3\_stress.py}. It is not formalized in Lean~4 and has not yet undergone independent peer review.
+
+\textbf{Limitations.} The result relies on published theorems (Minkowski's second theorem, the Iriyeh--Shibata 3D symmetric Mahler inequality, Hurkens's planar flatness bound, and the Averkov--Wagner classification, with an elementary proof of the last given in the Appendix). A gap of $3.91 - (2 + \sqrt{2}) \approx 0.4958$ remains above the Codenotti--Santos tetrahedron; overcoming the $3.908$ bottleneck would require tighter joint tracking of translations, interior points, or three-dimensional lattice-parity constraints beyond six coordinate-face witnesses.
+
+\textbf{Provenance.} The geometric reductions, exact rational verifier, and stress suites (across Rounds~1--3) were produced with AI coding agents operated by Ali Uyar (December 2026), building on the framework of Averkov, Codenotti, Macchia and Santos~\cite{ACMS} and the planar theory of Hurkens~\cite{Hur90} and Averkov--Wagner~\cite{AW12}.
+
+\appendix
+\section{Elementary Proof of the Planar Classification Step}
+
+Let $T \subset \R^2$ be a compact hollow convex body of lattice width $w(T) > 2$. Order closed convex hollow supersets of $T$ by inclusion. The closure of the union of a chain is hollow, since an interior lattice point would lie strictly inside a small triangle with vertices in a single chain member. By Zorn's lemma, $T$ lies in a maximal closed convex hollow set $M$.
+
+Suppose $M$ were unbounded; passing to a limiting direction of points tending to infinity gives a ray direction $v$ such that $x + \R_{\ge 0} v \subset M$ for every $x \in M$. Sweeping an interior disk along an irrational ray meets $\Z^2$ by density of irrational rotation on the circle. For a rational ray, projecting onto a primitive integer normal yields an open interval of length $> 2$, which contains an integer, putting an entire lattice line inside the swept interior. Thus $M$ is bounded.
+
+Enclosing $M$ strictly in a box and separating each of the finitely many lattice points in the box from $\interior(M)$ by a closed halfplane identifies $M$ with a hollow polygon. If an edge of $M$ lacked a relative-interior lattice point, pushing that edge slightly outward would strictly enlarge $M$ while remaining hollow, contradicting maximality. Hence every edge contains a relative-interior lattice contact. Open chords between contacts on distinct edges lie in $\interior(M)$, so distinct contacts cannot share the same parity modulo $2$; therefore $M$ has $3$ or $4$ edges.
+
+An integer triangle whose only lattice points are its vertices is unimodular (otherwise a nonzero lattice class in the half-open fundamental parallelogram of two edges yields an extra lattice point in the triangle, after reflection across the parallelogram center if needed). Four relative-interior contacts on a quadrilateral form an empty integer quadrilateral; normalizing a primitive diagonal to $[0, e_1]$ puts the other two vertices at $(a, 1)$ and $(b, -1)$ with their segment crossing $(0, e_1)$, forcing $a + b = 1$, i.e.\ a unimodular parallelogram.
+
+Any hollow body containing the unit square $[0, 1]^2$ has width at most $2$. Indeed, no point lies strictly past $[0, 1]^2$ in two coordinate directions (else the intervening corner would be interior). Write the left, right, top, and bottom extrema as $(-a, l)$, $(1 + b, r)$, $(t, 1 + c)$, $(u, -d)$ with $a, b, c, d \ge 0$ and $l, r, t, u \in [0, 1]$. Testing the segments joining adjacent extrema against the four unit-square corners yields $ac \le (1 - l)t$, $ad \le lu$, $bc \le (1 - r)(1 - t)$, and $bd \le r(1 - u)$. When $c + d > 0$, Cauchy--Schwarz gives
+\[
+  a \le \frac{1}{c/t + d/u} \le \frac{ct + du}{(c + d)^2}, \qquad
+  b \le \frac{c(1 - t) + d(1 - u)}{(c + d)^2}
+\]
+(handling zero denominators by adding $\varepsilon > 0$ and letting $\varepsilon \to 0$). Thus $(a + b)(c + d) \le 1$, which also holds when $c + d = 0$, so $\min(1 + a + b, 1 + c + d) \le 2$.
+
+Consequently $M$ must be a triangle $\conv(q_0, q_1, q_2)$ whose unimodular contact triangle $\conv(p_0, p_1, p_2)$ has $p_i = (1 - t_i) q_{i+1} + t_i q_{i+2}$ ($0 < t_i < 1$). None of the three parallelogram fourth vertices $r_i = p_{i+1} + p_{i+2} - p_i$ can lie in $M$. On facet $i$, $r_i$ lies strictly inside the halfplane while $r_{i+1}$ and $r_{i+2}$ average to $p_i$, so each facet excludes at most one $r_j$. Thus the exclusion assignment is a fixed-point-free permutation on $\{0, 1, 2\}$, hence a $3$-cycle; evaluating the $q_i$-barycentric coordinate gives $t_{i+1} + t_{i+2} > 1$ for all $i$ after reversing orientation if necessary.
+
+\begin{thebibliography}{9}
+\bibitem{ACMS} G.~Averkov, G.~Codenotti, A.~Macchia, and F.~Santos, \emph{A local maximizer for lattice width of 3-dimensional hollow bodies}, arXiv:1907.06199.
+\bibitem{AW12} G.~Averkov and C.~Wagner, \emph{Inequalities for the lattice width of lattice-free convex sets in the plane}, Beitr.\ Algebra Geom.\ \textbf{53} (2012), 1--23, arXiv:1003.4365.
+\bibitem{CS20} G.~Codenotti and F.~Santos, \emph{Hollow polytopes of large width}, Proc.\ Amer.\ Math.\ Soc.\ \textbf{148} (2020), 835--850, arXiv:1812.00916.
+\bibitem{FHMRZ} M.~Fradelizi, A.~Hubard, M.~Meyer, E.~Rold\'an-Pensado, and A.~Zvavitch, Amer.\ J.\ Math., Theorem~1, arXiv:1904.10765.
+\bibitem{Hur90} C.~A.~J.~Hurkens, \emph{Blowing up convex sets in the plane}, Linear Algebra Appl.\ \textbf{134} (1990), 121--128.
+\bibitem{IS20} H.~Iriyeh and M.~Shibata, \emph{Symmetric Mahler's conjecture for the volume product in the three dimensional case}, Duke Math.\ J.\ \textbf{169} (2020), no.~6, 1077--1134, arXiv:1706.01749.
+\bibitem{Min2} Minkowski's second theorem (modern treatment), doi:10.1007/s00605-022-01713-1, \url{https://link.springer.com/article/10.1007/s00605-022-01713-1}.
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,6 @@
+name = "CrossingLemma"
+version = "0.1.0"
+defaultTargets = ["CrossingLemma"]
+
+[[lean_lib]]
+name = "CrossingLemma"

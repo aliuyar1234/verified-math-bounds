@@ -1,0 +1,16 @@
+name = "Polya"
+version = "0.1.0"
+buildDir = "../.lean-build"
+packagesDir = "../.mathlib-packages"
+defaultTargets = ["Polya", "Verify"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.34.0"
+
+[[lean_lib]]
+name = "Polya"
+
+[[lean_lib]]
+name = "Verify"

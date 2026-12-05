@@ -1,0 +1,262 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage{xcolor}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\urlstyle{tt}
+\def\UrlBreaks{\do\.\do\_\do\/\do\-\do\,\do\ }
+\emergencystretch=1.5em
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\ReTr}{\operatorname{ReTr}}
+
+\lstnewenvironment{leancode}{%
+  \lstset{basicstyle=\small\ttfamily,mathescape=false,columns=fullflexible,keepspaces=true,frame=single,rulecolor=\color{black!15},backgroundcolor=\color{black!2},xleftmargin=0.8em,xrightmargin=0.8em,aboveskip=0.7em,belowskip=0.7em,breaklines=true}%
+}{}
+
+\title{\textbf{Universal Lower Bounds for Individual Eigenvalues of Clamped Poly-Laplacians and the Clamped Buckling Problem}}
+\author{Ali Uyar\\
+\small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For an open set $\Omega \subset \R^n$ ($n \ge 2$) of finite positive volume $V = |\Omega|$, let $\Lambda_k^{(l)}(\Omega)$ denote the $k$-th eigenvalue of the clamped poly-Laplacian $(-\Delta)^l$ on $H_0^l(\Omega)$ ($l \ge 2$), let $\sigma_k(\Omega)$ denote the $k$-th clamped buckling eigenvalue (Rayleigh quotient $q_2/q_1$ on $H_0^2(\Omega)$), and write $W_k = (2\pi)^2(k/(\omega_n V))^{2/n}$ for the Weyl prediction. The classical individual consequence of the Levine--Protter mean inequality gives $\Lambda_k^{(l)} \ge \frac{n}{n+2l} W_k^l$ (yielding $1/3$ for the planar clamped plate $n = l = 2$), which is shown here to be sharp for any abstract eigenvalue sequence constrained only by Levine--Protter partial sums, Cheng--Yang and Wang--Xia gap inequalities, and convex Riesz means of order at least one.
+
+Using Fourier-space eigenfunction identities rather than spectral lists alone, I establish both an explicit closed-form universal bound for every integer $n, l \ge 2$ and exact rational conic certificates across dimensions $2 \le n \le 10$ for $l = 2, 3, 4$ and direct clamped buckling. First, the energy-orthogonality occupation cap $f \le \min(1, r^{-2l})$ proves
+\[
+  \Lambda_k^{(l)}(\Omega) \;\ge\; \frac{p}{p+1}\left(1 + \frac{8}{33(2p+1)^2}\right) W_k^l \;>\; \frac{n}{n+2l}\, W_k^l \qquad \bigl(p = \tfrac{n}{2l}\bigr)
+\]
+for every $n, l \ge 2$, $k \ge 1$, and finite-volume open $\Omega \subset \R^n$. Second, combining joint multi-order derivative Gram matrices (retaining the intermediate kinetic-energy matrix $G^1$), cyclic trace-word identities, two separately positive weighted coordinate-transition matrices, and a shifted-pencil reduction $P(\eta) = (2|\eta|^2 - 1)^2$ for buckling yields $36$ direct exact rational certificates verified by a standalone standard-library Python checker: in the plane, $\Lambda_k^{(2)} \ge 0.760115\, W_k^2$, $\Lambda_k^{(3)} \ge 0.726058\, W_k^3$, $\Lambda_k^{(4)} \ge 0.709818\, W_k^4$, and $\sigma_k \ge 0.910806\, W_k$, improving across all nine dimensions through $n = 10$. A $112$-cell rational primal witness brackets the planar clamped-plate continuum relaxation in $[0.760115,\, 0.769823)$. In Lean~4.34.0 (with Mathlib v4.34.0, 54 modules, 11,879 lines, kernel-checked with \code{leanchecker}), the universal all-order occupation bound for all $n, l \ge 2$, the spectral/pencil/Gram/Bernstein infrastructure, and the exact planar certificates $0.760115$ (plate) and $0.910806$ (buckling) over the explicit moment interface are machine-checked without \code{sorry}; constructing that moment interface from arbitrary finite-volume open-domain eigenfunctions and verifying the remaining $34$ table entries remain outside Lean.
+\end{abstract}
+
+\section{Introduction and Main Results}
+
+Let $\Omega \subset \R^n$ ($n \ge 2$) be an open set of finite positive volume $V = |\Omega|$, and write $\omega_n = |B_1(0)|$ and $W_k(\Omega) = (2\pi)^2(k/(\omega_n V))^{2/n}$. For an integer $l \ge 2$ and $u \in H_0^l(\Omega)$ with zero extension $\tilde u \in H^l(\R^n)$, define the homogeneous Fourier energy forms
+\[
+  q_j(u) \;=\; \int_{\R^n} |\eta|^{2j} |\widehat{\tilde u}(\eta)|^2\, d\eta \qquad (0 \le j \le l),
+\]
+using the unitary Fourier transform. The Friedrichs realization of the clamped poly-Laplacian $(-\Delta)^l$ on $H_0^l(\Omega)$ has discrete positive spectrum $0 < \Lambda_1^{(l)}(\Omega) \le \Lambda_2^{(l)}(\Omega) \le \dots$, and the clamped buckling problem on $H_0^2(\Omega)$ has spectrum $0 < \sigma_1(\Omega) \le \sigma_2(\Omega) \le \dots$ given by the min--max quotient $q_2(u)/q_1(u)$.
+
+The classical Levine--Protter mean inequality~\cite{LP85} gives $\frac{1}{k}\sum_{i=1}^k \Lambda_i^{(l)} \ge \frac{n}{n+2l} W_k^l$, which implies the individual bound $\Lambda_k^{(l)} \ge \frac{n}{n+2l} W_k^l$ ($1/3$ for the planar clamped plate $n = l = 2$). Subsequent works~\cite{CW09,CQW13,JX25,JL26,KKT92,KKZ,Lap97,Ily09,Her07} refined lower-order terms in partial sums or ratios, while gap inequalities of Cheng--Yang~\cite{CY06} and Wang--Xia~\cite{WX07,WX10,Xia} relate consecutive eigenvalues. However, lower-order mean improvements vanish relative to $W_k^l$ as $k \to \infty$ on any fixed domain, and the following observation shows that abstract eigenvalue lists cannot improve $\frac{n}{n+2l}$ at all.
+
+\begin{proposition}[Sharpness of $n/(n+4)$ for classical sum-and-gap spectral lists]
+\label{prop:flat-list}
+Let $A = 8(n+2)/n^2$. Every abstract nondecreasing sequence $(x_i)_{i \ge 1}$ obeying the Levine--Protter partial sums, all convex Riesz means of order $\ge 1$, the Cheng--Yang gap inequality $\sum_{i \le m}(x_{m+1}-x_i) \le \sqrt{A}\sum_{i \le m}\sqrt{x_i(x_{m+1}-x_i)}$, the Wang--Xia gap inequality $\sum_{i \le m}(x_{m+1}-x_i)^2 \le A\sum_{i \le m} x_i(x_{m+1}-x_i)$, and Weyl asymptotics has universal individual coefficient at most $n/(n+4)$ for the clamped plate ($l=2$).
+\end{proposition}
+\begin{proof}
+Take the genuine clamped-plate spectrum of a fixed smooth domain and replace its first $k$ eigenvalues by their arithmetic mean. Every partial sum stays fixed or increases, convex Riesz means of order $\ge 1$ survive by convexity of $(z-x)_+$, both gap inequalities hold trivially for $m < k$, and for $m \ge k$ the cutoff $z = x_{m+1}$ is unchanged while $\sqrt{x(z-x)}$ is concave and $(z-x)(z-(1+A)x)$ is convex on $[0,z]$, preserving both gap inequalities. Letting $k \to \infty$, the flattened $k$-th entry divided by $W_k^2$ tends to $n/(n+4)$.
+\end{proof}
+
+To break past $n/(n+2l)$ uniformly in $k$ and $\Omega$, one must exploit eigenfunction identities in Fourier space. Note also that by the Fourier power-mean inequality and min--max, $\Lambda_k^{(l)} \ge (\Lambda_k^{(m)})^{l/m}$ for $l \ge m \ge 1$ and $\sigma_k \ge \sqrt{\Lambda_k^{(2)}}$; thus the published planar Dirichlet Laplacian coefficient $2/3$~\cite{Spe26} transfers to $4/9 \approx 0.4444$ for the planar plate, and the November 2026 Wang--Xie Dirichlet functional~\cite{WXNov} transfers to about $0.4640$ (and our separate Dirichlet Track~140 bound $0.72532285$ transfers to $0.5260$). Working directly with the clamped poly-Laplacian and buckling forms yields substantially stronger universal coefficients.
+
+\begin{theorem}[Universal poly-Laplacian and buckling bounds]
+\label{thm:main}
+Let $n \ge 2$ be an integer, let $\Omega \subset \R^n$ be any open set of finite positive volume $V = |\Omega|$, and let $k \ge 1$ be any integer.
+\begin{enumerate}
+  \item \emph{(All dimensions and orders, Lean-checked from the occupation cap):} For every integer $l \ge 2$, setting $p = n/(2l)$,
+  \begin{equation}
+  \label{eq:closed-form}
+    \Lambda_k^{(l)}(\Omega) \;\ge\; \frac{p}{p+1}\left(1 + \frac{8}{33(2p+1)^2}\right) W_k(\Omega)^l \;>\; \frac{n}{n+2l}\, W_k(\Omega)^l.
+  \end{equation}
+  \item \emph{(36 direct certificates for $2 \le n \le 10$):} For every $n \in \{2,\dots,10\}$, $\Lambda_k^{(l)}(\Omega) \ge c_{n,l} W_k(\Omega)^l$ ($l = 2, 3, 4$) and $\sigma_k(\Omega) \ge b_n W_k(\Omega)$ hold for all Round~1 and Round~2 rational coefficients in Table~\ref{tab:results}.
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[h]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$n$ & Classical ($l{=}2$) & Plate ($l{=}2$) & Order $3$ & Order $4$ & Direct buckling & $\sqrt{\text{Plate}}$ \\
+\midrule
+2 & $1/3$ & $711459 \to \mathbf{760115}$ & $683356 \to \mathbf{726058}$ & $658389 \to \mathbf{709818}$ & $843480 \to \mathbf{910806}$ & $871845$ \\
+3 & $3/7$ & $745238 \to \mathbf{790606}$ & $712814 \to \mathbf{751953}$ & $689393 \to \mathbf{734340}$ & $863271 \to \mathbf{917828}$ & $889160$ \\
+4 & $1/2$ & $771973 \to \mathbf{814337}$ & $735762 \to \mathbf{772063}$ & $712929 \to \mathbf{754308}$ & $878619 \to \mathbf{923737}$ & $902406$ \\
+5 & $5/9$ & $793699 \to \mathbf{831313}$ & $755032 \to \mathbf{788812}$ & $726452 \to \mathbf{771517}$ & $890897 \to \mathbf{928581}$ & $911763$ \\
+6 & $3/5$ & $811706 \to \mathbf{846407}$ & $771717 \to \mathbf{802802}$ & $737320 \to \mathbf{782987}$ & $900947 \to \mathbf{932907}$ & $920003$ \\
+7 & $7/11$ & $826989 \to \mathbf{856170}$ & $786366 \to \mathbf{814482}$ & $734901 \to \mathbf{791911}$ & $909389 \to \mathbf{935455}$ & $925294$ \\
+8 & $2/3$ & $839673 \to \mathbf{867227}$ & $799801 \to \mathbf{824510}$ & $742407 \to \mathbf{801443}$ & $916336 \to \mathbf{937807}$ & $931250$ \\
+9 & $9/13$ & $850740 \to \mathbf{873821}$ & $811532 \to \mathbf{833683}$ & $758607 \to \mathbf{810502}$ & $922355 \to \mathbf{937927}$ & $934783$ \\
+10 & $5/7$ & $860917 \to \mathbf{881460}$ & $821663 \to \mathbf{839071}$ & $769588 \to \mathbf{817760}$ & $927856 \to \mathbf{948684}$ & $938861$ \\
+\bottomrule
+\end{tabular}
+\caption{Exact rational universal coefficients for $\Lambda_k^{(l)} \ge c_{n,l} W_k^l$ and $\sigma_k \ge b_n W_k$ across arbitrary finite-volume open sets $\Omega \subset \R^n$ and every $k \ge 1$. Every integer in the last five columns has denominator $10^6$ (rounded downward); each pair shows Round~1 $\to$ Round~2. All $36$ Round~2 entries have direct certificates in \code{verify_r2.py}, and direct buckling strictly beats the Cauchy--Schwarz transfer $\sqrt{c_{n,2}}$ in every dimension.}
+\label{tab:results}
+\end{table}
+
+\section{Normalization, Exhaustion, and the Closed-Form Bound}
+\label{sec:closed}
+
+Assume first that $\Omega \subset \R^n$ is bounded and open; as in the Dirichlet Laplacian case, Sobolev embedding on zero extensions plus local Rellich gives compact resolvent globally for any finite-volume open set, and exhausting $\Omega$ by $\Omega_R = \Omega \cap B_R(0)$ with $C_c^\infty(\Omega)$ approximation in form norm shows $\Lambda_k^{(l)}(\Omega_R) \downarrow \Lambda_k^{(l)}(\Omega)$ and $\sigma_k(\Omega_R) \downarrow \sigma_k(\Omega)$ (with compactness of the buckling denominator $q_1$ following from interpolation between strong $L^2$ convergence and bounded $H_0^2$ norm). Thus every bounded-domain universal coefficient extends to arbitrary finite-volume open sets without ever multiplying by unbounded coordinates.
+
+Set $s = 2l$ and dilate $\Omega$ by $(\Lambda_k^{(l)})^{1/s}$ so the normalized $k$-th eigenvalue equals $1$. Take a real orthonormal eigenbasis $\{u_i\}_{i \ge 1}$, let $U : \C^k \to L^2(\Omega)$ have columns $u_1,\dots,u_k$, and write $H = \operatorname{diag}(x_1,\dots,x_k) \le I_k$ ($x_i = \Lambda_i^{(l)}$). For $\xi \in \R^n$, put $r = |\xi|$, $\theta = \xi/r$ (any unit vector at $0$), $e = V^{-1/2} e^{i\xi\cdot x} \mathbf{1}_\Omega$, $z = U^* e$, $f = z^* z \le 1$, $d\mu = d\xi/\omega_n$, and $\kappa = (2\pi)^n/(V\omega_n)$. Plancherel gives
+\[
+  \int z z^*\,d\mu = \kappa I_k, \qquad \int r^s z z^*\,d\mu = \kappa H, \qquad M := \int f\,d\mu = \kappa k,
+\]
+so $\int r^s f\,d\mu \le M$ and $\Lambda_k^{(l)}/W_k^l = M^{-s/n}$ in original coordinates.
+
+For even $l$, put $Y_l = |D|^l$ ($D = -i\nabla$); for odd $l$, put $Y_l = D |D|^{l-1}$. Then $Y_l U H^{-1/2}$ is an isometry. Testing Bessel against $e$ (even $l$) or $\theta e$ (odd $l$) and integrating by parts through order $l$ on zero extensions yields $r^s z^* H^{-1} z \le 1$, and hence the poly-Laplacian occupation cap (extending~\cite{WXSep})
+\begin{equation}
+\label{eq:cap}
+  0 \;\le\; f(\xi) \;\le\; \min(1, r^{-s}).
+\end{equation}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}(1)]
+Substitute $t = r^s$ and $p = n/s$, so $d\mu = d(t^p)$ radially and $\int_0^\infty (t - 1) f\, d(t^p) \le 0$. Set $a = 1 + 1/p$. For every $t > 0$,
+\[
+  (a - 1)M \;\le\; \int_0^a (a - t) \min(1, t^{-1})\, d(t^p) \;=\; (a - 1)a^p - p \int_1^a (a-t)(t-1) t^{p-2}\, dt.
+\]
+Using $t^{p-2} \ge t^{-2}$ on $[1,a]$ and Jensen's inequality (or the supporting tangent line to the convex function $t \mapsto t^{-2}$ at the midpoint $(a+1)/2$) against the symmetric weight $(a-t)(t-1)$ gives
+\[
+  \frac{p}{a-1} \int_1^a (a-t)(t-1) t^{p-2}\, dt \;\ge\; \frac{p}{a-1} \cdot \frac{4}{(a+1)^2} \cdot \frac{(a-1)^3}{6} \;=\; \frac{2}{3p(a+1)^2}.
+\]
+Since $a^p = (1 + 1/p)^p \le e < 11/4$, this gives $M \le a^p\bigl(1 - \frac{8}{33p(a+1)^2}\bigr) = a^p\bigl(1 - \frac{8p}{33(2p+1)^2}\bigr)$. Applying the tangent bound $(1 - u)^{-1/p} \ge 1 + u/p$ yields
+\[
+  M^{-1/p} \;\ge\; \frac{1}{a}\left(1 + \frac{8}{33(2p+1)^2}\right) \;=\; \frac{p}{p+1}\left(1 + \frac{8}{33(2p+1)^2}\right) \;>\; \frac{n}{n+2l}. \qedhere
+\]
+\end{proof}
+
+\section{Joint Multi-Order Derivative Grams, Trace Words, and Weighted Transitions}
+\label{sec:grams}
+
+For even $i$, set $b_i(\eta) = |\eta|^i$; for odd $i$, set $b_i(\eta) = \eta |\eta|^{i-1}$. Define $Y_i = b_i(D)$ for $i \le l$, and define compressed matrices $B_i = U^* b_i(D) U$ (as Fourier forms on pairs of columns for $i > l$, with $B_s = H$). Embed an even vector $B_i z$ as $c_i = \theta B_i z$ and set $c_i = (B_{i,a} z)_a$ for odd $i$ (so $c_0 = \theta z$). With real parts of Hermitian inner products understood, store
+\[
+  m_i = \langle c_0, c_i \rangle, \qquad V_{ij} = \langle c_i, c_j \rangle, \qquad G^t_{ij} = \langle c_i, B_{2t} c_j \rangle, \qquad E = G^l.
+\]
+For $l = 2$ and buckling, the verifier retains both $G^1$ and $E$; for $l = 3, 4$, it retains $V$ and $E$ and uses the tangent enlargement below. Because $0 \le B_{2t} \le I$ by Fourier H\"older and every odd stacked compression through $s-1$ factors as $(Y_d U)^* Y_h U$ with even $d \le l$ and odd $h \le l$, every stored entry has absolute value at most $f = m_0$.
+
+\subsection{Joint multi-order derivative Grams}
+Fix a parity and derivative orders $t \le l$ of that parity, and put $A_t a = (Y_t U a_h)_h$ on vector-valued coefficient arrays. For even parity, set $w_* = \theta e$ and $w_i = Y_i U z$ (embedded along $\theta$ when $i$ is even). For odd parity, let $\Pi$ be the longitudinal Fourier projection $\eta\eta^\top/|\eta|^2$ and $L g = (\Pi(\mathbf{e}_h g))_h$ (an isometry since $\Tr \Pi = 1$); set $w_* = Le$, $w_i = L Y_i U z$ for even $i$, and $w_i = (\theta_h Y_i U z)_h$ for odd $i$. In both constructions,
+\[
+  A_t^* w_* = r^t c_0, \qquad A_t^* w_i = c_{t+i}, \qquad A_t^* A_u = B_{t+u} \quad (t \equiv u \pmod{2}).
+\]
+Adjoining columns $A_t c_j$ to $w_*, w_0, \dots, w_l$ yields entries $r^t m_j$, $V_{t+i,j}$, and $G^{(t+u)/2}_{jh}$ against $w_*$, $w_i$, and $A_u c_h$, proving positivity of the full joint Gram matrix without any inverse operators.
+
+For $l = 2$, taking even orders $t \in \{0, 2\}$ \emph{together} couples the cross term $G^1_{ij} = \langle U c_i, |D|^2 U c_j \rangle$ directly with the odd order-$1$ Gram whose exact lower block is the same matrix $G^1$. In particular, selecting columns $w_1, A_2 c_0, A_2 c_1, A_2 c_3$ recovers entry-for-entry the $4 \times 4$ inverse-energy matrix that violated and eliminated the Round~1 planar continuum witness (whose bound was $< 0.733911$). For $l = 3, 4$, each single-order master $t$ enlarges its exact lower block $B_{2t}$ using the polynomial tangent inequality
+\[
+  B_{2t} \;\preceq\; (1 - t/l)I + (t/l)H,
+\]
+certified algebraically by $l - t + t y^l - l y^t = (y-1)^2 \sum_{j=0}^{l-2} \bigl[(l-t)(j+1) - l(j-t+1)_+\bigr] y^j \ge 0$ ($y = |\eta|^2$). We also keep the $I - H$ and $H$ weighted Grams, $G^1 \preceq (V+E)/2$ (for $l=2$), the norm bounds $V_{ii} \le m_i$ (even $i$) and $V_{ii} \le f$ (odd $i$), and the projected exterior Gram with corner $1-f$, cross row $r^i f - m_i$, and lower block $m_{i+j} - V_{ij}$.
+
+\subsection{Cyclic and reversal trace-word links}
+By Plancherel, $\int b_i(\xi) z z^*\,d\mu = \kappa B_i$. For any triple $(p,i,j)$ of nonnegative indices with zero or two odd entries, every permutation gives the same real trace $\int r^p V_{ij} = \kappa \ReTr(B_p B_i B_j)$. For four entries $(p,i,2t,j)$ with an even central index $2t$ and zero or two odd indices, every cyclic shift and reversal yields the same real trace $\int r^p G^t_{ij} = \kappa \ReTr(B_p B_i B_{2t} B_j)$. In the planar plate and buckling systems this generates $49$ exact signed trace links across radii.
+
+\subsection{Two separately positive weighted coordinate-transition matrices}
+Let $K$ be a normalized spectral operator on the low subspace with differential symbol $P(\eta)$, low eigenvalues $x_h \le 1$, high eigenvalues $y_j \ge 1$, velocity compression $v_a = U^*(\partial_a P)(D)U$, Laplacian symbol compression $A = \frac{1}{2} U^*(\Delta_\eta P)(D)U$, and coordinate matrix elements $X_{jh}^a = \langle u_j, x_a u_h \rangle$. On a bounded open set, $x_a u_h, x_a^2 u_h \in H_0^l(\Omega)$ give $(y_j - x_h) X_{jh}^a = -i \langle u_j, (\partial_a P)(D) u_h \rangle_{\mathrm{form}}$ and $\sum_{j,a} (y_j - x_h)|X_{jh}^a|^2 = A_{hh}$, requiring only form-domain coordinate products.
+
+For any polynomial weight $q(x) = (1-x)h(x)$ with $h \ge 0$ on $[0,1]$, set $D_q(x,y) = (q(x)-q(y))/(y-x)$. Forming the high-transition Gram ($j > k, h \le k$) with coordinate column $\sqrt{\kappa q(x_h)(y_j-x_h)} X_{jh}^a$ and derivative columns $-\sqrt{\kappa q(x_h)/(y_j-x_h)} \langle u_j, \partial_a(-\Delta)^{(i-1)/2} u_h \rangle$ (odd $i \le l$, zero when $x_h = y_j = 1$), using low--low index exchange and enlarging $q(x)/(y-x) \le h(x)$ on the lower block via Parseval, yields a positive semidefinite transition matrix valid even at a cutoff inside a multiple eigenvalue:
+\begin{equation}
+\label{eq:transition}
+  \begin{pmatrix}
+    \kappa \Tr(q(K)A) - \frac{1}{2}\kappa \sum_{\text{low}} D_q |v|^2 &
+    \bigl(\frac{n+i-1}{2}\kappa \Tr(q(K) B_{i-1}) - \frac{1}{2}\kappa \sum_{\text{low}} D_q \operatorname{Re}(B_{i,a} v_a)\bigr)_i^\top \\
+    * & \bigl(\kappa \ReTr\, h(K)(B_{i+j} - \sum_a B_{i,a} B_{j,a})\bigr)_{ij}
+  \end{pmatrix} \;\succeq\; 0.
+\end{equation}
+For $P(\eta) = |\eta|^s$, $A = l(n+s-2)B_{s-2}$ and $v_a = s B_{s-1,a}$. Round~2 imposes~\eqref{eq:transition} separately for $q_0(x) = (1-x)^2$ ($D_0 = 2-x-y$) and $q_1(x) = x(1-x)$ ($D_1 = x+y-1$), strictly strengthening Round~1 (which summed the two into $q(x) = 1-x$).
+
+\section{Direct Shifted-Pencil Reduction for Clamped Buckling}
+\label{sec:buckling}
+
+While Cauchy--Schwarz $q_1(u)^2 \le q_0(u) q_2(u)$ gives the immediate transfer $\sigma_k \ge \sqrt{\Lambda_k^{(2)}}$, a sharper direct bound comes from shifting the buckling pencil. Normalize $\sigma_k = 1$. By min--max (or diagonalizing the compact form $q_1$ relative to $q_2$), the number of nonpositive directions of $q_2 - q_1$ counts the buckling modes up to cutoff $1$. Completing the square yields the ordinary $L^2$-normalized fourth-order operator with quadratic form
+\[
+  q_0 - 4q_1 + 4q_2, \qquad P(\eta) \;=\; (2|\eta|^2 - 1)^2,
+\]
+whose $k$-th eigenvalue equals $1$ exactly by inertia (with both non-strict and strict inequalities). Taking its first $k$ orthonormal eigenfunctions as $U$ gives the low matrix $K = I - 4B_2 + 4B_4$ satisfying $0 \le K \le I$. Hence $B_4 \le B_2$, and Fourier Cauchy--Schwarz on each unit vector yields $B_2 \le I$. Therefore every local clamped-plate Gram matrix remains valid, together with the additional positive cutoff block
+\[
+  G^1 - E \;=\; \langle c_i, (B_2 - B_4) c_j \rangle \;\succeq\; 0.
+\]
+Applying the weighted transition proof~\eqref{eq:transition} directly to $P(\eta) = (2|\eta|^2 - 1)^2$ uses
+\[
+  v \;=\; 16 B_3 - 8 B_1, \qquad A \;=\; 8(n+2) B_2 - 4n I,
+\]
+with $\kappa \Tr(K B_i) = \int P(r) m_i$, $\kappa \Tr(K^2 B_i) = \int P(r)(m_i - 4V_{2,i} + 4V_{4,i})$, and $K$-weighted low products $V - 4G^1 + 4E$. Rescaling yields $\sigma_k/W_k = M^{-2/n}$. As shown in Table~\ref{tab:results}, this direct pencil certificate strictly beats $\sqrt{c_{n,2}}$ in every dimension $2 \le n \le 10$ (reaching $0.910806$ vs $0.871845$ in the plane).
+
+\section{Exact Bernstein Certificates and Planar Continuum Ceiling}
+\label{sec:certs}
+
+For each of the $36$ entries in Table~\ref{tab:results}, \code{verify_r2.py} verifies a self-contained exact integer dual certificate with zero reliance on floating-point tolerances or external solvers. Signed link weights $L_\alpha$ are integers divided by $10^8$, and every positive matrix multiplier is a sum of integer row outer products divided by $10^{16}$. On each finite radial cell $[a,b] \subset [0, R]$ ($R = 33/20$ in the planar models), endpoint local multipliers are interpolated linearly and expanded exactly in the Bernstein basis of degree $s+1$ via exact binomial identities, augmented by per-coefficient homogeneous local tests; the homogeneous support bound $S(v)$ is integrated against the exact cap $\min(1, a^{-s})$ (or $1$ at $a=0$). On the tail $r \ge R$, cells in $u = 1/r \in [0, 1/R]$ factor out $r^s$ and bound a uniform residual $\epsilon_T$ by $\epsilon_T M$. With total finite constant and residual integrals $C$ and $D$, this yields $M \le (C + D)/(1 - \epsilon_T)$, and exact integer powers round $M^{-s/n}$ downward to millionths.
+
+\begin{proposition}[Planar clamped-plate continuum ceiling]
+\label{prop:ceiling}
+Let $c_{\mathrm{R2,opt}}$ be the exact optimal planar clamped-plate coefficient of the uncompressed continuum relaxation defined by the entry bounds, joint Grams, $49$ trace links, and two weighted transition matrices of Section~\ref{sec:grams}. An exact piecewise-linear rational feasible primal profile on $112$ radial cells covering $[0, 16/5]$ (verified in \code{verify_r2.py} by exact rational symmetric elimination on all Bernstein coefficient matrices and all $49$ trace equalities) has mass $M_*$ with $M_*^{-2} \approx 0.76982225747$, proving
+\[
+  \frac{760115}{10^6} \;\le\; c_{\mathrm{R2,opt}} \;\le\; M_*^{-2} \;<\; \frac{769823}{10^6}.
+\]
+\end{proposition}
+Notice that Round~2's certified lower bound $0.760115$ surpasses Round~1's verified planar continuum ceiling ($< 0.733911$) by more than $0.0262$. As always, $M_*^{-2}$ bounds only the stated continuum relaxation and places no upper limit below $1$ on genuine clamped plates.
+
+\section{Formal Verification in Lean 4 and Reproducibility}
+\label{sec:verify}
+
+The Lean~4 formalization in \code{lean/} builds under Lean~4.34.0 and Mathlib v4.34.0 (commit \code{5ed2965256430c3649e86755f9576b54eca72435}) across $54$ \code{.lean} files ($11{,}879$ lines). All four local audit checks passed from \code{lean/}: recursive scan found zero forbidden tokens (\code{sorry}, \code{admit}, \code{axiom}, \code{native_decide}, \code{unsafe}, \code{implemented_by}, \code{extern}); \code{lake build} exited $0$ ($3{,}801$ jobs, zero warnings); \code{lake env lean Verify.lean} audited $46$ declarations, every one depending exclusively on \code{[propext, Classical.choice, Quot.sound]}; and \code{LEAN_NUM_THREADS=4 lake env leanchecker Polya Verify} replayed all $54$ modules with exit $0$. Running \code{python3 -B lean/generate.py} reproduces all $34$ generated certificate modules byte-for-byte from \code{verify_r2.py}.
+
+The exact scope of the Lean~4 formalization is:
+\begin{itemize}
+  \item \textbf{Universal all-dimension, all-order occupation bound:} \code{Polya.polyharmonic_closed_form_bound}, \code{Polya.radial_profile_bound}, and \code{Polya.angular_occupation_bound} (\code{Polya/Radial.lean}, \code{Polya/Coordinates.lean}, \code{Polya/Angular.lean}) prove~\eqref{eq:closed-form} for every integer $n, l \ge 2$ and every measurable occupation profile $0 \le f \le \min(1, r^{-2l})$ with $0 < M = \int f\,d\mu$ and $\int r^{2l} f\,d\mu \le M$ (including angular averaging via Fubini).
+  \item \textbf{Planar clamped-plate and buckling certificates over the moment interface:} \code{Polya.clamped_plate_planar_record} ($760115/10^6 \le 1/P.M^2$, from $92$ finite cells on $[0, 33/20]$ and $20$ inverse-radius tail cells, $172{,}140$ integer multiplier entries, $M \le 573452079437/499962069950$) and \code{Polya.buckling_planar_record} ($910806/10^6 \le 1/P.M$, from $80$ finite and $20$ tail cells, $168{,}671$ integer entries, $M \le 21958559219/20000000000$), together with their physical-scale corollaries \code{clamped_plate_planar_scaled} and \code{buckling_planar_scaled} (\code{Polya/Records.lean}), quantify over \code{Polya.Dual.Primal} for \code{plateSpec} and \code{buckSpec}.
+  \item \textbf{Spectral, pencil, Gram, and Bernstein infrastructure:} \code{Fourier.lean}, \code{Spectral.lean}, \code{Pencil.lean}, \code{JointForms.lean}, \code{Bernstein.lean}, \code{CellGeometry.lean}, \code{LocalBridge.lean}, and \code{RowSquares.lean} formalize Plancherel occupation mass, the occupation cap, $q_1^2 \le q_0 q_2$, shifted-pencil inertia, $0 \le K \le I$, $B_4 \le B_2 \le I$, polynomial tangents, trace-word symmetries, joint/projected/cutoff Grams, and exact Bernstein degree elevation and cell reconstruction.
+  \item \textbf{Explicit PDE boundary:} Constructing \code{Polya.Dual.Primal} from the first $k$ eigenfunctions of an arbitrary finite-volume open set (form-domain integration by parts, coordinate commutator sum rules and Parseval limits, identifying the $49$ Fourier moment links with compressed matrix traces, min--max, and unbounded-domain exhaustion) remains the analytical PDE step in Sections~\ref{sec:closed}--\ref{sec:buckling}. The remaining $34$ entries of Table~\ref{tab:results} and the $112$-cell planar primal witness are certified in exact rational arithmetic by \code{verify_r2.py}.
+\end{itemize}
+
+\textbf{Standalone Python verifiers.} Both verifiers use only Python's standard library and exact integer, rational, and outward integer-interval arithmetic:
+\begin{itemize}
+  \item \code{python3 -B verify_r1.py} (SHA-256 \code{88818b31...35fcae4e2a79f9}): verifies all $27$ Round~1 poly-Laplacian certificates, order-comparison and buckling roundings, the Round~1 planar primal witness ($< 0.733911$) and its excluded inverse-energy direction, and exact spectral geometry checks on the clamped interval, unit disk, unit square, and $6/5 \times 1$ rectangle.
+  \item \code{python3 -B verify_r2.py} (SHA-256 \code{56a09c0b...a62185257bcf6}; 59.5~MB self-contained with embedded certificates): verifies all $36$ Round~2 direct certificates, the $112$-cell planar primal witness ($< 0.769823$), and independent exact geometry checks (clamped interval modes $\cosh\beta\cos\beta = 1$, disk modes $J_1(\beta)I_0(\beta)+J_0(\beta)I_1(\beta)=0$ and buckling mode $J_1(\beta)=0$, and Temple-enclosed ground states on the unit square and $6/5 \times 1$ rectangle with $80$ Navier comparisons each). On the local machine the staged copy exited $0$ in $13.46$ seconds wall time. Passing \code{--exact-masses} prints the unrounded rational dual mass for every entry.
+\end{itemize}
+
+\section{Status, Limitations, and Provenance}
+
+\textbf{Status.} All analytical proofs, exact Python verifiers, and the local Lean~4 build and \code{leanchecker} replay were verified locally in December 2026. The work has not yet undergone independent peer review.
+
+\textbf{Limitations.} The optimal universal P\'olya coefficients for clamped poly-Laplacians and buckling remain open; in the plane, the gap to the Weyl constant $1$ is about $0.2399$ for the clamped plate and $0.0892$ for buckling. For the planar plate relaxation of Section~\ref{sec:grams}, Proposition~\ref{prop:ceiling} confines further gains without new constraints to at most $0.00971$. In Lean~4, the PDE construction of \code{Polya.Dual.Primal} for arbitrary finite-volume open domains and the formalization of dimensions $3$ through $10$ remain open.
+
+\textbf{Provenance.} The proofs, exact rational certificate checkers, and Lean~4 formalization were developed with AI coding agents operated by Ali Uyar in December 2026. The framework builds on the Levine--Protter inequality~\cite{LP85}, the energy-orthogonality and Fourier-coupling approach of Wang and Xie~\cite{WXSep,WXNov}, and the clamped-plate and poly-Laplacian literature cited below.
+
+\begin{thebibliography}{15}
+\bibitem{CY06} Cheng and Yang, Trans.\ Amer.\ Math.\ Soc.\ (2006), doi:\href{https://doi.org/10.1090/S0002-9947-05-04023-7}{10.1090/S0002-9947-05-04023-7}.
+\bibitem{CQW13} Q.-M.~Cheng, X.~Qi, and G.~Wei, \emph{A lower bound for eigenvalues of the poly-Laplacian with arbitrary order}, \href{https://arxiv.org/abs/1012.3006}{arXiv:1012.3006}, doi:\href{https://doi.org/10.2140/pjm.2013.262.35}{10.2140/pjm.2013.262.35}.
+\bibitem{CW09} Q.-M.~Cheng and G.~Wei, \emph{A lower bound for eigenvalues of a clamped plate problem}, \href{https://arxiv.org/abs/0908.3829}{arXiv:0908.3829} (2009).
+\bibitem{Her07} Hermi, \href{https://arxiv.org/abs/0711.4067}{arXiv:0711.4067}.
+\bibitem{Ily09} Ilyin, \href{https://arxiv.org/abs/0909.2818}{arXiv:0909.2818}.
+\bibitem{JL26} Z.~Ji and Y.~Luo, \emph{Improved lower bounds for Dirichlet eigenvalues of the Laplacian and poly-Laplacian on bounded Euclidean domains}, \href{https://arxiv.org/abs/2604.20367}{arXiv:2604.20367v2} (2026).
+\bibitem{JX25} Z.~Ji and H.~Xu, \emph{Deep estimates for the higher eigenvalues of the poly-Laplacian}, \href{https://arxiv.org/abs/2508.04069}{arXiv:2508.04069v2} (2025).
+\bibitem{KKT92} Ku, Ku, and Tang (1992), doi:\href{https://doi.org/10.1016/0022-0396(92)90087-4}{10.1016/0022-0396(92)90087-4}.
+\bibitem{KKZ} Ku, Ku, and Zhang, Theorems~A and~B, \url{https://journals.math.tku.edu.tw/index.php/TKJM/article/download/4454/1503}.
+\bibitem{Lap97} Laptev, doi:\href{https://doi.org/10.1006/jfan.1997.3155}{10.1006/jfan.1997.3155}.
+\bibitem{LP85} Levine and Protter, doi:\href{https://doi.org/10.1002/mma.1670070113}{10.1002/mma.1670070113}.
+\bibitem{Spe26} R.~Speciel, \emph{Planar Dirichlet eigenvalue bounds from a trace identity}, \href{https://arxiv.org/abs/2610.05636}{arXiv:2610.05636} (October 2026).
+\bibitem{WX07} Wang and Xia, J.\ Funct.\ Anal.\ (2007), doi:\href{https://doi.org/10.1016/j.jfa.2006.11.007}{10.1016/j.jfa.2006.11.007}.
+\bibitem{WX10} Wang and Xia (2010), doi:\href{https://doi.org/10.1007/s11040-010-9077-8}{10.1007/s11040-010-9077-8}.
+\bibitem{WXSep} Y.~Wang and H.~Xie, \emph{Improved leading coefficient in the individual Berezin--Li--Yau bound via energy orthogonality}, \href{https://arxiv.org/abs/2609.23923}{arXiv:2609.23923} (September 2026).
+\bibitem{WXNov} Y.~Wang and H.~Xie, \emph{Improved Berezin--Li--Yau bounds for Dirichlet eigenvalues via Fourier coupling and frequency concentration}, \href{https://arxiv.org/abs/2611.01741}{arXiv:2611.01741v2} (November 2026).
+\bibitem{Xia} Xia, \S4.4, \url{https://library.impa.br/cbm/29CBM/29CBM_05.pdf}.
+\end{thebibliography}
+
+\end{document}

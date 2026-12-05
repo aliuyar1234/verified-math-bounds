@@ -1,0 +1,364 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage{xcolor}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\urlstyle{tt}
+\def\UrlBreaks{\do\.\do\_\do\/\do\-\do\,\do\ }
+\emergencystretch=1.5em
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\RePart}{\operatorname{Re}}
+
+\lstnewenvironment{leancode}{%
+  \lstset{basicstyle=\small\ttfamily,mathescape=false,columns=fullflexible,keepspaces=true,frame=single,rulecolor=\color{black!15},backgroundcolor=\color{black!2},xleftmargin=0.8em,xrightmargin=0.8em,aboveskip=0.7em,belowskip=0.7em,breaklines=true}%
+}{}
+
+\title{\textbf{Universal Lower Bounds for Individual Dirichlet Eigenvalues from Signed Fourier Moments, Weighted Coordinate Identities, and Fourier Gram Matrices}}
+\author{Ali Uyar\\
+\small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+P\'olya's conjecture asserts that every Dirichlet Laplacian eigenvalue $\lambda_k(\Omega)$ of an open set $\Omega \subset \R^n$ of finite positive volume $V = |\Omega|$ satisfies $\lambda_k(\Omega) \ge W_k := (2\pi)^2(k/(\omega_n V))^{2/n}$, where $\omega_n = |B_1(0)|$. Classical universal lower bounds replace the conjectured factor $1$ by the Li--Yau coefficient $n/(n+2)$. Recent advances by Wang and Xie~\cite{WXSep,WXNov} and Speciel~\cite{Spe26} improved this universal factor, achieving $2/3$ in the plane and an optimized variational bound near $0.681188$ in dimension two.
+
+In this note I establish two successive families of universal lower bounds $\lambda_k(\Omega) \ge c_n W_k$ valid for every open set $\Omega \subset \R^n$ ($n \ge 2$) of finite positive measure and every index $k \ge 1$, including cuts through multiple eigenvalues. First, retaining the exact signed Fourier momentum identity $\int r p f\,d\mu = \kappa \Tr B = \int v f\,d\mu$ alongside the residual Gram occupation cap and Yang's second-moment inequality strictly improves the optimized November Wang--Xie functional in every dimension $n \ge 2$ and yields exact rational certificates starting at $0.713446$ in dimension two, $0.773984$ in dimension three, and $0.813901$ in dimension four. Second, lifting the argument to polynomial weighted coordinate-transition measures, corrected Yang inequalities, a conditional planar inverse-trace matrix, local Fourier moment Grams, and whole-space longitudinal gradient projections yields exact rational certificates starting at $0.72532285$ in dimension two, $0.78224749$ in dimension three, and $0.82205650$ in dimension four, through $0.91710296$ in dimension ten. In the plane, exact rational primal witnesses locate the optimum of the Round~1 five-constraint relaxation in $[0.713446,\, 0.713450001]$, fix the Round~2 shell linear program to the exact rational constant $44638932187500000000/61543534733071650377$, and bracket the uncompressed degree-$5$ continuum relaxation in $[0.725322852857,\, 0.725900870215]$. In Lean~4.34.0 (with Mathlib v4.34.0), the universal all-dimension strict improvement, the entire Round~1 table from normalized Dirichlet Fourier and eigenfunction hypotheses, the operator and coordinate lemmas, and all $1{,}227$ Round~2 finite-program shell certificates are machine-checked without \code{sorry}; a formal obstruction in Lean simultaneously explains why closing the Round~2 physical-to-program transfer requires stronger planar trace and whole-gradient hypotheses than the abstract Round~1 input records.
+\end{abstract}
+
+\section{Introduction and Main Results}
+
+Let $\Omega \subset \R^n$ ($n \ge 2$) be an open set of finite positive Lebesgue measure $V = |\Omega|$, and let $0 < \lambda_1(\Omega) \le \lambda_2(\Omega) \le \dots$ be the eigenvalues of the Friedrichs Dirichlet Laplacian associated with the closed quadratic form $\int_\Omega |\nabla u|^2\,dx$ on $H_0^1(\Omega)$. Write $\omega_n = |B_1(0)|$ and denote the $k$-th Weyl benchmark by
+\[
+  W_k(\Omega) \;=\; (2\pi)^2 \left(\frac{k}{\omega_n V}\right)^{2/n}.
+\]
+P\'olya's conjecture asserts that $\lambda_k(\Omega) \ge W_k(\Omega)$ for all $k \ge 1$. For arbitrary open sets of finite measure, the classical Li--Yau bound gives the universal coefficient $n/(n+2)$ for individual eigenvalues (and for averages). In September 2026, Wang and Xie~\cite{WXSep} obtained improved universal individual coefficients across all dimensions via a Fourier energy-orthogonality cap ($0.538307$ in the plane). In October 2026, Speciel~\cite{Spe26} proved the exact planar coefficient $2/3$ using a subnormal multiplication operator on the planar energy Hilbert space. In November 2026 (first posted 1~November, revised 13~November), Wang and Xie~\cite{WXNov} introduced a projected-gradient deficit inequality whose variational functional gives an optimized planar coefficient enclosed in $[0.681187,\, 0.681188]$ and improves Li--Yau in every dimension $n \ge 2$.
+
+This paper strengthens those bounds in two stages:
+\begin{enumerate}
+  \item \textbf{Round~1 (Signed Fourier moment).} Retaining the exact sign of the radial Fourier momentum $\int r p f\,d\mu = \kappa \Tr B$ (which uses only one weak derivative on zero-extended $H_0^1$ eigenfunctions) together with the residual Gram occupation cap and Yang's spectral second-moment inequality yields a variational bound $C_n^{(1)}$ that strictly beats the optimized November Wang--Xie functional $C_n^{\mathrm{WX,Nov}}$ for every integer $n \ge 2$, and certifies $c_2 \ge 0.713446$ in dimension two.
+  \item \textbf{Round~2 (Weighted coordinate measures and Fourier Gram hierarchy).} Encoding polynomial moments of the low-to-high coordinate transition measures $T$ and $(y-1)T$, corrected Yang inequalities, a conditional form of the planar inverse-trace budget, local mixed-energy/current Gram matrices, and whole-space longitudinal gradient projections (including the operator inequality $B^2 \le \sum_j A_j H A_j$) yields a stronger variational hierarchy of polynomial order $D$ ($D=5$ for $n=2$, $D=3$ for $3 \le n \le 10$), certifying $c_2 \ge 0.72532285$ through $c_{10} \ge 0.91710296$.
+\end{enumerate}
+
+\begin{theorem}[Universal Dirichlet eigenvalue bounds]
+\label{thm:main}
+Let $n \ge 2$ be an integer, let $\Omega \subset \R^n$ be any open set of finite positive volume $V = |\Omega|$, and let $k \ge 1$ be any integer.
+\begin{enumerate}
+  \item \emph{(All dimensions, Lean-checked from Dirichlet hypotheses):} The signed-moment variational coefficient $C_n^{(1)}$ satisfies $\lambda_k(\Omega) \ge C_n^{(1)} W_k(\Omega)$ and strictly exceeds the optimized November Wang--Xie variational coefficient $C_n^{\mathrm{WX,Nov}}$ for every integer $n \ge 2$.
+  \item \emph{(Certified coefficients for $2 \le n \le 10$):} For every $n \in \{2,\dots,10\}$, $\lambda_k(\Omega) \ge c_n W_k(\Omega)$ holds for both the Round~1 and Round~2 coefficients listed in Table~\ref{tab:bounds}.
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$n$ & Li--Yau & Sep.\ W--X~\cite{WXSep} & Speciel~\cite{Spe26} & Nov.\ W--X opt.~\cite{WXNov} & Round~1 & Round~2 \\
+\midrule
+2 & $1/2$ & $0.538307$ & $2/3$ & $[0.681187,\,0.681188]$ & $0.713446$ & $\mathbf{0.72532285}$ \\
+3 & $3/5$ & $0.622248$ & --- & $[0.748346,\,0.748347]$ & $0.773984$ & $\mathbf{0.78224749}$ \\
+4 & $2/3$ & $0.681250$ & --- & $[0.792642,\,0.792644]$ & $0.813901$ & $\mathbf{0.82205650}$ \\
+5 & $5/7$ & $0.724595$ & --- & $[0.823896,\,0.823898]$ & $0.842031$ & $\mathbf{0.85005389}$ \\
+6 & $3/4$ & $0.757678$ & --- & $[0.847073,\,0.847074]$ & $0.862862$ & $\mathbf{0.87062891}$ \\
+7 & $7/9$ & $0.783719$ & --- & $[0.864921,\,0.864923]$ & $0.878866$ & $\mathbf{0.88640800}$ \\
+8 & $4/5$ & $0.804735$ & --- & $[0.879077,\,0.879079]$ & $0.891590$ & $\mathbf{0.89876011}$ \\
+9 & $9/11$ & $0.822044$ & --- & $[0.890572,\,0.890575]$ & $0.901904$ & $\mathbf{0.90883525}$ \\
+10 & $5/6$ & $0.836544$ & --- & $[0.900089,\,0.900091]$ & $0.910437$ & $\mathbf{0.91710296}$ \\
+\bottomrule
+\end{tabular}
+\caption{Universal lower bounds $c_n$ in $\lambda_k(\Omega) \ge c_n W_k(\Omega)$ for arbitrary finite-volume open sets $\Omega \subset \R^n$ and every $k \ge 1$. Li--Yau and Speciel are exact fractions; September W--X entries are rounded to six decimals; November W--X optimum intervals enclose the supremum over all trial parameters of~\cite[\S4]{WXNov}; Round~1 and Round~2 columns are exact rational lower bounds rounded downward.}
+\label{tab:bounds}
+\end{table}
+
+The verification boundary between Lean~4 and exact rational Python checking is explicit and is audited in Section~\ref{sec:lean}. In brief, Round~1 (the all-dimension strict improvement and all nine Round~1 coefficients in Table~\ref{tab:bounds}) is checked end-to-end in Lean~4.34.0 from normalized Dirichlet Fourier/eigenfunction and min--max exhaustion hypotheses. For Round~2, all nine finite-program shell certificates ($1{,}227$ shells in total), their exact mass ceilings, and the individual operator, coordinate-identity, and whole-gradient lemmas are checked in Lean~4, while the passage from arbitrary open sets to the Round~2 moment program is established analytically in Sections~\ref{sec:setup}--\ref{sec:variational} and checked by exact rational arithmetic in \code{verify_r2.py}.
+
+\section{Operators, Fourier Moments, and Finite-Measure Exhaustion}
+\label{sec:setup}
+
+First assume that $\Omega \subset \R^n$ is a nonempty bounded open set. By zero extension into an enclosing box, Rellich compactness, and the Poincar\'e inequality, the Friedrichs Dirichlet Laplacian $-\Delta_D$ on $H_0^1(\Omega)$ has compact resolvent and strictly positive spectrum $0 < \lambda_1 \le \lambda_2 \le \cdots$. Fix $k \ge 1$ and dilate $\Omega$ by $\sqrt{\lambda_k}$ so that the normalized $k$-th eigenvalue equals $1$. Until rescaling at the end, $V = |\Omega|$ and $\lambda_i$ denote the dilated volume and eigenvalues.
+
+Choose a real orthonormal eigenbasis $\{u_i\}_{i \ge 1}$ of $L^2(\Omega)$ for $-\Delta_D$. Let $U : \C^k \to L^2(\Omega)$ be the isometry whose columns are $u_1,\dots,u_k$, and define
+\[
+  P = UU^*, \qquad H = \operatorname{diag}(\lambda_1,\dots,\lambda_k) \le I_k, \qquad D_j = -i\partial_j, \qquad A_j = U^* D_j U, \qquad B = \sum_{j=1}^n A_j^2.
+\]
+Each $D_j$ maps $H_0^1(\Omega) \to L^2(\Omega)$. Integration by parts on zero extensions makes every finite $k \times k$ matrix $A_j$ Hermitian, with zero diagonal entries (and more generally $(A_j)_{\ell i} = 0$ whenever $\lambda_\ell = \lambda_i$). Bessel's inequality and the Dirichlet energy form give $0 \le B \le H \le I_k$.
+
+For each frequency $\xi \in \R^n$, set $r = |\xi|$, $t = r^2$, $\theta = \xi/r$ (choosing any fixed unit vector at $\xi = 0$), $A_\theta = \sum_{j=1}^n \theta_j A_j$, $e = V^{-1/2} e^{ix\cdot\xi} \mathbf{1}_\Omega$, and $z = U^* e \in \C^k$. Let $f(\xi) = z^* z \le 1$. On $\{f > 0\}$ write $w = z/\sqrt{f}$, $E = w^* H w$, $p = w^* A_\theta w \in \R$, and $v = w^* B w$, so that Cauchy--Schwarz gives $p^2 \le v \le E \le 1$. Set $d\mu = d\xi/\omega_n$ and $\kappa = (2\pi)^n/(V\omega_n)$. By Plancherel's theorem for zero extensions of $u_1,\dots,u_k \in H_0^1(\Omega)$, the following $k \times k$ matrix identities hold (integrals use $d\mu$ unless noted):
+\begin{equation}
+\label{eq:plancherel}
+  \int z z^* = \kappa I_k, \qquad \int \xi_j z z^* = \kappa A_j, \qquad \int t z z^* = \kappa H.
+\end{equation}
+Each identity uses at most one weak derivative on zero extensions; no second boundary derivative is invoked. Defining $M = \int f = \kappa k$, we have $\int t f = \kappa \Tr H \le M$, and in the original (undilated) coordinates $\lambda_k(\Omega)/W_k(\Omega) = M^{-2/n}$.
+
+\begin{lemma}[Finite-measure exhaustion]
+\label{lem:exhaustion}
+Every universal coefficient $c_n$ valid for all nonempty bounded open sets $\Omega \subset \R^n$ extends to every open set $\Omega \subset \R^n$ of finite positive measure.
+\end{lemma}
+\begin{proof}
+Zero extension and Sobolev embedding give a uniform $L^p(\R^n)$ bound for some $p > 2$ on every $H_0^1(\Omega)$-bounded sequence; H\"older's inequality bounds the $L^2$ tail outside $B_R(0)$ by $O(|\Omega \setminus B_R(0)|^{1-2/p})$. Combining this tail estimate with local Rellich compactness yields compact resolvent globally, and positive first eigenvalue since a zero-energy zero-extension function is constant and square-integrable on $\R^n$. Set $\Omega_R = \Omega \cap B_R(0)$. By min--max, $\lambda_k(\Omega_R) \downarrow L \ge \lambda_k(\Omega)$. Approximating the first $k$ eigenfunctions of $\Omega$ in $H_0^1(\Omega)$ by $C_c^\infty(\Omega)$ functions gives, for large $R$, a $k$-dimensional subspace of $H_0^1(\Omega_R)$ whose $L^2$ and energy Gram matrices converge to those of the eigenbasis, forcing $L = \lambda_k(\Omega)$. Since $|\Omega_R| \uparrow |\Omega|$, the inequality passes to $\Omega$.
+\end{proof}
+
+\section{Round 1: Signed Fourier Moment and Strict Improvement in All Dimensions}
+\label{sec:r1}
+
+On a bounded open set $\Omega$, multiplication by a coordinate $x_j$ preserves $H_0^1(\Omega)$, and the weak product rule gives $(-\Delta_D - \lambda_i)(x_j u_i) = -2\partial_j u_i \in L^2(\Omega)$, placing $x_j u_i$ in the operator domain. Setting $X_{\ell i}^j = \langle u_\ell, x_j u_i \rangle$ (conjugate-linear in the first slot), integration by parts and Parseval yield the two coordinate identities
+\begin{equation}
+\label{eq:coord}
+  \sum_\ell (\lambda_\ell - \lambda_i) |X_{\ell i}^j|^2 = 1, \qquad
+  \sum_\ell (\lambda_\ell - \lambda_i)^2 |X_{\ell i}^j|^2 = 4\|D_j u_i\|^2,
+\end{equation}
+with $4|(A_j)_{\ell i}|^2 = (\lambda_\ell - \lambda_i)^2 |X_{\ell i}^j|^2$. Weighting the first identity by $s_i = 1 - \lambda_i$, summing over $i \le k$ and $j$, and pairing low--low terms yields the projected-gradient bound of~\cite{WXNov},
+\begin{equation}
+\label{eq:wx-trace}
+  I := \Tr B \le \frac{n}{2} \Tr(I_k - H).
+\end{equation}
+Weighting the first identity by $s_i^2$, subtracting $s_i$ times the second, and summing cancels low--low terms and leaves nonpositive tail terms, giving Yang's inequality at level $1$:
+\begin{equation}
+\label{eq:yang}
+  \Tr\bigl(I_k - (2+4/n)H + (1+4/n)H^2\bigr) \le 0.
+\end{equation}
+
+Multiplying the middle identity in~\eqref{eq:plancherel} by $A_j$, summing in $j$, and taking traces yields the exact signed momentum identity
+\begin{equation}
+\label{eq:signed-moment}
+  \int r p f\,d\mu \;=\; \kappa \Tr B \;=\; \int v f\,d\mu \;\ge\; \int p^2 f\,d\mu,
+\end{equation}
+while taking traces in~\eqref{eq:plancherel} gives $\int tf = \int Ef$ and $\int tEf = \kappa \Tr H^2 \ge \int E^2 f$. Pointwise, in $L^2(\Omega;\C^n)$, subtracting the projections onto the unit vector $\theta e$ from $\theta Uw$ and $(D_1 Uw,\dots,D_n Uw)$ yields a $2\times 2$ positive semidefinite residual Gram matrix:
+\begin{equation}
+\label{eq:r1-cap}
+  (p - rf)^2 \le (1-f)(E - tf), \qquad\text{hence}\qquad f \le S(r,p,E) := \frac{E-p^2}{E-p^2 + (r-p)^2},
+\end{equation}
+with the convention $S=1$ when $p=r$ and $E=p^2$. Combining~\eqref{eq:wx-trace}--\eqref{eq:r1-cap} gives five scalar moment constraints:
+\begin{equation}
+\label{eq:five-constraints}
+\begin{aligned}
+  &\int f(E - t) = 0, \qquad \int f(p^2 - rp) \le 0, \qquad \int f\bigl(t + \tfrac{2}{n}rp - 1\bigr) \le 0, \\
+  &\int f\bigl[1 - (2+4/n)E + (1+4/n)tE\bigr] \le 0, \qquad \int f(E^2 - tE) \le 0.
+\end{aligned}
+\end{equation}
+
+For any parameters $a > 1$, $b > 0$, $u \in \R$, and $g,d \ge 0$, set $h = 2/n - b$, $K = 1-u$, $A = a-g$, $U_0 = u - g(2+4/n)$, $U_2 = g(1+4/n)-d$, and
+\begin{align*}
+  F(r,p,E) &= A - Kt - (U_0 + U_2 t)E - d E^2 - b p^2 - h r p, \\
+  J_n &= n \int_0^\infty r^{n-1} \max_{p^2 \le E \le 1} \bigl\{ S(r,p,E) [F(r,p,E)]_+ \bigr\}\,dr.
+\end{align*}
+Subtracting $u$ times the first constraint in~\eqref{eq:five-constraints}, $b$ times the second, $1$ times the third, $g$ times the fourth, and $d$ times the fifth from $(a-1)M$ yields $(a-1)M \le \int f F \le J_n$, hence
+\begin{equation}
+\label{eq:r1-bound}
+  \frac{\lambda_k(\Omega)}{W_k(\Omega)} \;\ge\; \left(\frac{a-1}{J_n}\right)^{2/n}.
+\end{equation}
+
+\begin{proposition}[Strict improvement over Wang--Xie in every dimension]
+\label{prop:strict}
+Let $C_n^{(1)}$ be the supremum of the right-hand side of~\eqref{eq:r1-bound} over valid trials, and let $C_n^{\mathrm{WX,Nov}}$ be the supremum of the November Wang--Xie functional~\cite[\S4]{WXNov}. Then $C_n^{(1)} > C_n^{\mathrm{WX,Nov}}$ for every integer $n \ge 2$.
+\end{proposition}
+\begin{proof}
+Set $u = g = d = h = 0$ and $b = b_0 := 2/n$. At fixed $(r,p)$, $S(r,p,E)$ increases in $E$, so $E=1$ is optimal, giving $S_1(p) = (1-p^2)/(1+r^2-2rp)$ for $r \ne 1$. For a prescribed occupation $0 \le f \le \min(1, r^{-2})$, the minimum $|p|$ compatible with~\eqref{eq:r1-cap} is $[rf - \sqrt{(1-f)(1-r^2 f)}]_+$, matching~\cite[(3.30), (4.1)--(4.2)]{WXNov} identically. Thus the unperturbed ratio $(a-1)/J_n(a,0)$ is the full November functional. It vanishes as $a \downarrow 1$ and as $a \to \infty$ (testing $p=0$ on $r \le \sqrt{a/2}$ gives $J_n(a,0)/a \ge (n/2)\int_0^{\sqrt{a/2}} r^{n-1}/(1+r^2)\,dr \to \infty$ for $n \ge 2$), so it attains its maximum at some finite $a_* > 1$.
+
+Fix $a_*$, set $b = b_0 - h$, and increase $h$ from $0$. The perturbation to the untruncated objective is $h S_1(p) p(p-r)$. At every $0 < r < \sqrt{a_*}$ ($r \ne 1$), every unperturbed maximizer satisfies $0 < p < \min(r, 1/r)$: the objective is positive with positive derivative at $p=0$, reflection improves negative $p$, and $S_1$ peaks at $\min(r,1/r)$ while the penalty $b_0 p^2$ strictly increases there. Consequently every active slope $S_1(p)p(p-r)$ is strictly negative. By Danskin's theorem for a compact parameter family and dominated convergence on the common bounded radial support, $\partial_h^+ J_n(a_*, 0) < 0$. Choosing a sufficiently small $h > 0$ yields $C_n^{(1)} > C_n^{\mathrm{WX,Nov}}$.
+\end{proof}
+
+By convex duality on measurable radial mixtures satisfying~\eqref{eq:five-constraints}, $C_n^{(1)}$ equals $(\sup \int f)^{-2/n}$ over all measurable states obeying $0 \le f \le S(r,p,E)$, $p^2 \le E \le 1$, and~\eqref{eq:five-constraints}. In dimension two, \code{verify_r1.py} certifies the trial $(a,u,b,g,d) = (2.188,\, 0.18598,\, 0.42509,\, 0.04572,\, 0.01055)$ via exact rational cell majorants to get $C_2^{(1)} \ge 0.713446$, and constructs a six-profile rational mixture on $480$ cells attaining exact equality in all five constraints in~\eqref{eq:five-constraints}, giving the sharp five-constraint bracket
+\[
+  0.713446 \;\le\; C_2^{(1)} \;\le\; 0.713450001.
+\]
+The same rational witness has $Z = \int f(rp - p^2) = 0$ and a nonzero fourth-moment residual $\int f(rp^3 - p^4)$ (ratio to mass in $(-0.0043, -0.0041)$), which violates the higher-moment estimate $|\int f(rp^3 - p^4)| \le 3\sqrt{Z L'} + 6Z$ (with $L' = \int f(rp - tp^2) \ge 0$), motivating the Round~2 hierarchy below.
+
+\section{Round 2: Weighted Coordinate Measures and Local Fourier Grams}
+\label{sec:variational}
+
+To surpass the five-constraint barrier, Round~2 retains polynomial spectral moments, two weighted coordinate-transition measures, local mixed Gram matrices, and whole-space longitudinal gradient projections.
+
+\subsection{Weighted coordinate measures and planar inverse-trace budget}
+Set $m_i = \kappa \Tr H^i$ ($m_0 = M$) and define the symmetric positive measure $K$ on $[0,1]^2$ with mass $\kappa \sum_j |(A_j)_{\ell i}|^2$ at $(\lambda_i, \lambda_\ell)$ ($i,\ell \le k$), whose moments are $K_{ab} = \kappa \sum_j \Tr(H^a A_j H^b A_j)$. Define the finite positive high-transition measure $T$ on $(\lambda_i, \lambda_\ell)$ ($i \le k < \ell$) with mass $\kappa(\lambda_\ell - \lambda_i)\sum_j |X_{\ell i}^j|^2$, so both $T$ and $(y-1)T$ are nonnegative finite measures with low-energy marginal moments $T_b$ and $U_b$.
+
+Pairing both orientations of each low--low transition in~\eqref{eq:coord} gives, for every polynomial $q$,
+\begin{equation}
+\label{eq:TU}
+  T(q) = n\, m(q) + 2K([q]), \qquad U(q) = 4\{m(xq) - K(q(x))\} - T((1-x)q),
+\end{equation}
+where $[q](x,y) = (q(x)-q(y))/(x-y)$ (and $q'(x)$ on the diagonal). Explicitly,
+\[
+  T_b = n m_b + 2\sum_{j=0}^{b-1} K_{j, b-1-j}, \qquad U_b = 4(m_{b+1} - K_{b0}) - T_b + T_{b+1}.
+\]
+In particular, $U(x^b(1-x)) \ge 0$ yields the corrected Yang hierarchy for all $b \ge 0$:
+\begin{equation}
+\label{eq:corr-yang}
+  n\, m\bigl(x^b(1-x)^2\bigr) - 4m\bigl(x^{b+1}(1-x)\bigr) \;\le\; -2K\bigl((1-x)(1-y)[x^b](x,y)\bigr) \;\le\; 0.
+\end{equation}
+For $b=1$ the correction term is $-2\kappa \sum_j \Tr((I-H)A_j(I-H)A_j)$.
+
+In dimension $n = 2$, the subnormal multiplication operator $L$ by $x_1 + i x_2$ on the energy Hilbert space (following Speciel~\cite{Spe26}) satisfies $L^*L - LL^* \ge 0$. Combining its diagonal $a_i = \sum_\ell (\lambda_i^{-1} + \lambda_\ell^{-1}) d_{i\ell}$ with the coordinate identity $\sum_\ell \lambda_\ell (\lambda_i^{-1} + \lambda_\ell^{-1}) d_{i\ell} = 8$, weighting $8 - \Lambda a_i$ by $(\Lambda - \lambda_i)_+$, passing to the planar Dirichlet Weyl limit $\Lambda \to \infty$, and scaling by $\kappa = 4\pi/V$ gives the full planar inverse-trace inequality
+\begin{equation}
+\label{eq:planar-budget}
+  \int (x^{-1} + y^{-1})\,dT(x,y) \;\le\; 4.
+\end{equation}
+For any real polynomials $a(x), b(x)$ of degree at most $D$, completing squares gives $\int (2a(x) + 2b(x) - x a(x)^2 - y b(x)^2)\,dT \le 4$, which is equivalent to the $(2D+3)\times(2D+3)$ positive semidefinite block matrix
+\begin{equation}
+\label{eq:planar-psd}
+  \begin{pmatrix}
+    4 & (T_i)_i^\top & (T_i)_i^\top \\
+    (T_i)_i & (T_{i+j+1}) & 0 \\
+    (T_i)_i & 0 & (T_{i+j} + U_{i+j})
+  \end{pmatrix} \;\succeq\; 0 \qquad (0 \le i,j \le D).
+\end{equation}
+Allowing $b$ to depend on the low energy $x$ retains conditional high-energy information lost by an unconditional Jensen bound.
+
+\subsection{Local moment arrays, links, and whole-space gradient projections}
+Fix a polynomial order $D \ge 1$ ($D=5$ in $n=2$; $D=3$ in $3 \le n \le 10$). All inner products below denote their real parts. Put $z_a = H^a z$, $x_a = \langle z, z_a \rangle$ ($0 \le a \le 2D+1$), and for $0 \le a,b \le D$ store the local coordinates
+\begin{align*}
+  J_{ab} &= \langle z_a, A_\theta z_b \rangle, &
+  V^+_{ab} &= \sum_{j=1}^n \langle A_j z_a, H A_j z_b \rangle, &
+  V^-_{ab} &= \sum_{j=1}^n \langle A_j z_a, (I-H) A_j z_b \rangle, \\
+  V_{ab} &= V^+_{ab} + V^-_{ab} = \langle z_a, B z_b \rangle, &
+  C_{ab} &= \langle A_\theta z_a, A_\theta z_b \rangle, &
+  d_a &= \langle B z, A_\theta z_a \rangle, \qquad b_2 = \|B z\|^2.
+\end{align*}
+Every stored local coordinate has modulus at most $f = x_0$. With $b_* = \kappa \Tr B^2$, multiplying~\eqref{eq:plancherel} by the corresponding finite matrices yields the exact moment links
+\begin{equation}
+\label{eq:r2-links}
+\begin{array}{lll}
+  \int x_i = m_i, & \int t x_i = m_{i+1}, & (0 \le i \le 2D+1), \\
+  \int r J_{ab} = K_{ab}, & \int V^+_{ab} = K_{a+b,1}, & \int V_{ab} = K_{a+b,0}, \\
+  & \int t V^+_{ab} = K_{a+b+1,1}, & \int t V_{ab} = K_{a+b+1,0}, \\
+  \int b_2 = b_*, & \int r d_0 = b_*, & b_* \le K_{10}.
+\end{array}
+\end{equation}
+
+At each frequency $\xi$, four families of affine positive semidefinite local matrices hold:
+\begin{enumerate}
+  \item \emph{Weighted low-space Grams:} Hankel moment matrices of $(x_i)$ on $[0,1]$, and for $Q \in \{H, I-H\}$ the Gram of $\theta Q^{1/2} z_i$ ($i < D$) and $(Q^{1/2} A_j z_a)_j$.
+  \item \emph{Transverse and contraction-defect Grams:} $V - C \succeq 0$ (projection onto $\theta^\perp$), the contraction defect $I - \mathcal{A}\mathcal{A}^*$ tested on $(\mathcal{A}z, \theta z_i)$ (where $\mathcal{A}w = (A_j w)_j$), and the Gram of $(z_i, Bz, A_\theta z_a)$.
+  \item \emph{Projected exterior Gram:} With $Du = (D_j u)_j$ and $P$ acting componentwise, the Gram of $\theta(I-P)e$ and $(I-P)D U z_a$ has top entry $1-f$, cross entries $r x_a - J_{0a}$, and lower block $x_{a+b+1} - V_{ab}$.
+  \item \emph{Whole-space longitudinal gradient Grams:} Let $\Pi$ be the Fourier projection onto longitudinal vector fields ($\eta\eta^\top/|\eta|^2$ at $\eta \ne 0$). Because $\Tr(\eta\eta^\top/|\eta|^2) = 1$, the map $L g = (\Pi(\mathbf{e}_j \tilde g))_{j=1}^n$ (on zero extensions $\tilde g$) is an isometry. Forming the Gram of $Le$, $LU z_i$, $(\theta_j D U z_b)_j$ ($b<D$), and $(D U A_j z_a)_j$ drops $\Pi$ against gradients and gives
+  \begin{equation}
+  \label{eq:whole-gram}
+    \begin{pmatrix}
+      1 & x_i & r x_b & r J_{0a} \\
+      * & (x_{i+j}) & (J_{ib}) & (V_{ia}) \\
+      * & * & (x_{b+c+1}) & (J_{b+1,a}) \\
+      * & * & * & (V^+_{ad})
+    \end{pmatrix} \;\succeq\; 0.
+  \end{equation}
+  Moreover, Bessel applied to $L(Uw)$ against the orthonormal low gradients $D u_i/\sqrt{\lambda_i}$ in each copy proves $\sum_j A_j H^{-1} A_j \le I$ (without needing any lower bound on $\lambda_1/\lambda_k$); taking the adjoint contraction gives $\mathcal{A}\mathcal{A}^* \le \operatorname{diag}(H,\dots,H)$ and hence $B^2 \le \sum_j A_j H A_j$, yielding the sharp defect Gram
+  \begin{equation}
+  \label{eq:defect-gram}
+    \begin{pmatrix}
+      V^+_{00} - b_2 & (J_{0,i+1} - d_i)_i^\top \\
+      (J_{0,i+1} - d_i)_i & (x_{i+j+1} - C_{ij})_{ij}
+    \end{pmatrix} \;\succeq\; 0 \qquad (0 \le i,j < D).
+  \end{equation}
+  Appending $LUBz$ to the $a=0$ specialization of~\eqref{eq:whole-gram} gives one additional enlarged Gram (its homogeneous principal block is also kept on the tail).
+\end{enumerate}
+The diagnostic value of~\eqref{eq:defect-gram} is explicit: before adding~\eqref{eq:defect-gram} and $LUBz$, a rational $D=5$ planar continuum witness of mass $137776588645227/10^{14}$ satisfied every other weighted trace, quartic-current, and conditional planar trace constraint, yet at $r = 162/95$ attained $V^+_{00} - b_2 = -166714627026881774778799 / 4410551332920000000000000000 < 0$.
+
+Globally, the variational program imposes Hankel moment matrices on $[0,1]$ for $m$ and $T$ through degree $2D+2$ and for $U$ and $(m_{j+1}-K_{j0})$ through degree $2D+1$; bivariate square tests $q(x,y)^2 x^e(1-x)^a y^f(1-y)^b$ ($e,a,f,b \in \{0,1\}$) for $K$; the Hilbert--Schmidt Gram of $(H^i, B)$ scaled by $\kappa$; $K_{10} - b_* \ge 0$; and~\eqref{eq:planar-psd} in dimension $n=2$. Because every matrix inequality is affine in the coordinates, spherical averaging preserves feasibility, proving that $M_*^{-2/n}$ (where $M_*$ is the supremum of $m_0$ over measurable radial arrays satisfying all constraints) is a universal Dirichlet eigenvalue coefficient for all open sets of finite positive measure.
+
+\section{Exact Finite Shell Certificates and Planar Obstructions}
+\label{sec:certs}
+
+To convert a floating-point conic dual solution into an exact rational theorem with zero floating-point trust, the verifier \code{verify_r2.py} executes the following exact Bernstein-shell reduction:
+\begin{enumerate}
+  \item \emph{Shifted Legendre coordinate bounds:} Changing basis from monomials $x^m$ to shifted Legendre polynomials $P_i(2x-1)$ via
+  \[
+    x^m = \sum_{i=0}^m \frac{(2i+1)(m!)^2}{(m-i)!(m+i+1)!}\, P_i(2x-1)
+  \]
+  gives $|P_i(2x-1)| \le 1$ on $[0,1]$, so every local coordinate is bounded in absolute value by $f$ and every homogeneous global coordinate by $M$ in the shifted basis. For any homogeneous linear form $a$, its elementary upper support $s(a)$ satisfies $a \le s(a) f$ (or $s(a) M$ globally), keeping signs on the mass term and positive parts on known nonnegative coordinates.
+  \item \emph{Degree-$2$ Bernstein radial shells:} Partition $[0,R]$ ($R=2$ in $n=2$, $R=8/5$ in $3 \le n \le 10$) into $N$ equal intervals ($N=150$ in $n=2$; $N \in \{115, 116, 175\}$ in $3 \le n \le 10$; plus $4$ reciprocal tail intervals in $u = 1/r \in [0, 1/R]$). On $[l,u]$ with $s=(r-l)/(u-l)$ and $w_0=(1-s)^2$, $w_1=2s(1-s)$, $w_2=s^2$, define bin integrals $X_j = \int w_j X\,d\mu$ and rational capacities $\nu_j = \int w_j\,d\mu$. Each linear radius-dependent Gram $A + rS$ is tested against $1-s$ and $s$, yielding the coupled shell inequalities
+  \[
+    (A+lS)(X_0) + \tfrac{1}{2}(A+uS)(X_1) \succeq 0, \qquad
+    \tfrac{1}{2}(A+lS)(X_1) + (A+uS)(X_2) \succeq 0.
+  \]
+  On the tail $r \ge R$, variables are $w_j t X$ integrated against $d\mu$ on four equal cells in $u = 1/r \in [0,1/R]$; homogeneous tail residuals are bounded using $\int tf \le M$.
+  \item \emph{Integer dual factors and exact greedy shell LP:} Signed rational link multipliers $L_i$ and positive matrix multipliers $\sum_b b b^\top / \texttt{UNIT}^2$ (with integer vectors $b$, $\texttt{UNIT} = 10^9$) reduce the global constraint to $(1-\epsilon_g)M \le c_g + \int \sum_i L_i A_i$ and each interior shell $k$ (of mass $m_k \in [0,\nu^{(k)}]$) to a two-piece concave upper envelope $H_k(m_k) = d_k \min(m_k, b_k) + e_k (m_k - b_k)_+$, rounded outward on a $10^{-9}$ grid. Maximizing $M = \sum_k m_k + m_{\mathrm{tail}}$ subject to $\alpha M \le C + \sum_k H_k(m_k)$ is solved exactly by sorting all segment slopes in decreasing order, filling greedily until the budget hits zero, and verifying capacities and exact budget equality in rational arithmetic.
+\end{enumerate}
+
+\begin{theorem}[Planar shell optimum and continuum $D=5$ obstruction]
+\label{thm:planar-obstruction}
+In dimension $n = 2$ at polynomial order $D = 5$:
+\begin{enumerate}
+  \item The exact optimal coefficient of the $N=150$ shell linear program is
+  \[
+    C_{\mathrm{shell}} \;=\; \frac{44638932187500000000}{61543534733071650377} \;=\; 0.725322852857\dots,
+  \]
+  attained by an explicitly verified rational shell-load allocation (\code{python3 -B verify_r2.py --dimension 2 --planar-loads}).
+  \item An independent piecewise-linear rational feasible profile on $228$ radial cells covering $[0,2]$ satisfies every constraint of the uncompressed $D=5$ continuum relaxation of Section~\ref{sec:variational} (verified by exact fraction-free elimination on all global, endpoint, and middle-Bernstein local matrices), proving
+  \[
+    0.725322852857\dots \;=\; C_{\mathrm{shell}} \;\le\; C_{\mathrm{continuum}} \;\le\; \frac{12500000000000}{17219982111761} \;=\; 0.725900870214\dots
+  \]
+\end{enumerate}
+\end{theorem}
+
+The remaining gap between the certified shell bound and the continuum relaxation ceiling in dimension two is below $0.0005781$. Because the continuum witness is compactly supported in frequency space (whereas zero extensions of genuine Dirichlet eigenfunctions are non-bandlimited by real analyticity of their Fourier transforms) and controls only the first high-energy moment of the tail measure $T$, this ceiling limits only the stated relaxation and places no upper bound below $1$ on genuine Dirichlet Laplacians.
+
+\section{Formal Verification in Lean 4 and Audit Boundary}
+\label{sec:lean}
+
+The accompanying Lean~4 project in \code{lean/} builds under Lean~4.34.0 and Mathlib v4.34.0 (478 \code{.lean} modules, 48,344 lines). All verification commands were run locally from \code{lean/}: \code{lake build} exited $0$ after $4{,}009$ jobs ($1{,}320$ warnings, all from original unchanged modules); \code{lake env lean Verify.lean} exited $0$ and audited $291$ declarations ($255$ using \code{propext}, \code{Classical.choice}, and \code{Quot.sound}; $18$ using only \code{propext}; $18$ using none); standalone \code{leanchecker -v} exited $0$ on the five updated/headline modules (\code{Polya.R2PhysicalMoments}, \code{Polya.R2PlanarObstruction}, \code{Polya.R2GlobalBox}, \code{Polya.AllResults}, \code{Verify}), complementing the full kernel replay of the $475$-module base snapshot; and a raw-byte scan across all files under \code{lean/} found zero occurrences of \code{sorry}, \code{admit}, \code{axiom}, \code{native_decide}, or \code{unsafe}.
+
+To avoid any ambiguity, the exact boundary of what Lean~4 checks is as follows:
+\begin{itemize}
+  \item \textbf{End-to-end Round~1 theorems (from Dirichlet hypotheses):} \code{Polya.finite_measure_R1_table} proves all nine Round~1 coefficients ($0.713446$ through $0.910437$) from normalized Dirichlet Fourier/eigenfunction records and min--max exhaustion hypotheses using $11{,}036$ rational integration cells (\code{Polya/FiniteResults.lean}, \code{Polya/FourierData.lean}). \code{Polya.signed_beats_wang_xie} and \code{Polya.finite_measure_strict_improvement} prove the strict improvement over the optimized November Wang--Xie functional in every dimension $n \ge 2$ (\code{Polya/WangXieFormula.lean}, \code{Polya/FiniteImprovement.lean}).
+  \item \textbf{Standalone operator and coordinate lemmas:} Weighted coordinate identities (\code{Polya.Coordinates.weighted_coordinate_T}, \code{weighted_coordinate_U}, \code{corrected_yang}), trace and gradient bounds (\code{Polya.two_trB_le}, \code{weighted_trHB_upper}, \code{weighted_trHB_lower}, \code{block_gradient_projection}, \code{Polya.WholeGradient.dirichlet_B_squared}), occupation caps (\code{Polya.EigenfunctionRealization.physical_vector_cap}, \code{physical_radial_cap}), the fourth-moment inequality (\code{Polya.signed_fourth_from_operators}), and the global moment boxes (\code{Polya.DirichletFourierData.r2_global_boxes}) are all machine-checked.
+  \item \textbf{Round~2 finite-program shell certificates:} \code{Polya.r2_dimension2} through \code{Polya.r2_dimension10} (\code{Polya/R2Results.lean}) verify all $1{,}227$ raw shell certificates ($154$ shells in $n=2$; $119$ in $n=3,4,6,7,8$; $179$ in $n=5,10$; $120$ in $n=9$), global budgets, rounded coefficients ($0.72532285$ through $0.91710296$), and attaining rational allocations (including the exact planar ceiling $61543534733071650377/44638932187500000000$) for the specified finite shell programs.
+  \item \textbf{Documented Round~2 bridge boundary:} Lean does \emph{not} currently derive the Round~2 finite-program feasibility from the abstract Round~1 input records. In fact, \code{Polya.R2PlanarObstruction.fails_of_two_energy_levels} (\code{Polya/R2PlanarObstruction.lean}) proves that on an abstract two-level spectral model of normalized mass $0.9$ (mass $31/100$ at energy $1/3$, mass $59/100$ at energy $1$, zero compressed momenta, occupied tail level $y = 3x$, and planar Weyl counting for a disk of radius $200$), the required planar global matrix \code{Bernstein.D2.glob26} evaluates to $-4/75 < 0$ on top coordinate $1$ and test polynomials $-4+3x$ and $-4/3+x$. This model satisfies the numerical eigenvalue inequality itself, showing that closing the physical-to-program bridge in Lean requires formalizing the stronger coordinate-operator planar trace structure (as in \code{PlanarRows}) and supplying a \code{WholeGradient} realization for genuine Dirichlet Laplacians rather than relying on the abstract Round~1 interface.
+\end{itemize}
+
+\section{Reproducibility and Independent Spectral Stress Tests}
+\label{sec:repro}
+
+The standalone standard-library Python checkers reproduce every numerical table, obstruction, and spectral stress test without external packages or optimizers:
+\begin{itemize}
+  \item \code{python3 -B verify_r1.py} (SHA-256 \code{3d3e0241...546a27765a1ad8}): verifies all Round~1 rational cell integrals, the November Wang--Xie optimum enclosures, the September benchmarks, the six-profile planar obstruction, and $69{,}893$ domain spectral stress tests (rectangles up to aspect ratio $100$, disks, balls, annuli, disconnected unions).
+  \item \code{python3 -B verify_r2.py} (SHA-256 \code{0ab40772...4633314635600c}): verifies all nine Round~2 exact Bernstein-shell certificates, the exact planar shell LP optimum and greedy load allocation, the $228$-cell $D=5$ planar continuum obstruction by fraction-free elimination, and exact separated-spectrum checks ($4{,}569$ rectangle/cuboid matrix and transverse-current tests, $51$ spherical tests, $294$ ball tests with nonzero ground-to-angular current, the first $80$ cube indices in each dimension, and $7$ planar disk frequencies with alternating Bessel enclosures). On the local machine the full run exited $0$ in about $41$ seconds wall time.
+\end{itemize}
+To replay the Lean~4 audit from \code{lean/}:
+\begin{leancode}
+lake build
+lake env lean Verify.lean
+for m in Polya.R2PhysicalMoments Polya.R2PlanarObstruction \
+         Polya.R2GlobalBox Polya.AllResults Verify; do
+  lake env leanchecker -v "$m" || exit 1
+done
+\end{leancode}
+
+\section{Status, Limitations, and Provenance}
+
+\textbf{Status.} All analytical proofs, exact Python verifiers, and local Lean~4 builds were verified on a local machine in December 2026. The work has not yet undergone independent peer review.
+
+\textbf{Limitations.} P\'olya's conjectured constant $1$ remains open; even in the plane, the Round~2 coefficient $0.72532285$ leaves a gap of about $0.2747$ to $1$. Within the $D=5$ planar moment relaxation, the rational continuum witness limits further gains without new constraints to less than $0.00058$. In Lean~4, the physical-to-program transfer is complete for Round~1 (from normalized Dirichlet Fourier and eigenfunction hypotheses) and open for Round~2 as documented in Section~\ref{sec:lean}.
+
+\textbf{Provenance.} The proofs, exact rational certificate checkers, and Lean~4 formalization were developed with AI coding agents operated by Ali Uyar in December 2026. The mathematical starting point builds on the energy-orthogonality and projected-gradient framework of Wang and Xie~\cite{WXSep,WXNov} and the planar subnormal multiplication argument of Speciel~\cite{Spe26}.
+
+\begin{thebibliography}{9}
+\bibitem{WXSep} Y.~Wang and H.~Xie, \emph{Improved leading coefficient in the individual Berezin--Li--Yau bound via energy orthogonality}, \href{https://arxiv.org/abs/2609.23923}{arXiv:2609.23923} (September 2026).
+\bibitem{Spe26} R.~Speciel, \emph{Planar Dirichlet eigenvalue bounds from a trace identity}, \href{https://arxiv.org/abs/2610.05636}{arXiv:2610.05636} (October 2026).
+\bibitem{WXNov} Y.~Wang and H.~Xie, \emph{Improved Berezin--Li--Yau bounds for Dirichlet eigenvalues via Fourier coupling and frequency concentration}, \href{https://arxiv.org/abs/2611.01741}{arXiv:2611.01741v2} (November 2026).
+\end{thebibliography}
+
+\end{document}

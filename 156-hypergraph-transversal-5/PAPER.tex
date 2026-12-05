@@ -1,0 +1,315 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage{xcolor}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\urlstyle{tt}
+\def\UrlBreaks{\do\.\do\_\do\/\do\-\do\,\do\ }
+\emergencystretch=1.5em
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Q}{\mathbb{Q}}
+
+\lstnewenvironment{leancode}{%
+  \lstset{basicstyle=\small\ttfamily,mathescape=true,columns=fullflexible,keepspaces=true,frame=single,rulecolor=\color{black!15},backgroundcolor=\color{black!2},xleftmargin=0.8em,xrightmargin=0.8em,aboveskip=0.7em,belowskip=0.7em,breaklines=true}%
+}{}
+
+\title{\textbf{Improved Transversal Bounds for Five- and Six-Uniform Hypergraphs and Total Domination}}
+\author{Ali Uyar\\
+\small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $H$ be a finite indexed hypergraph on $n$ vertices with $m$ edges (allowing repeated edges, arbitrary overlaps, and isolated vertices), and let $\tau(H)$ denote its transversal number. By combining degree-potential lifting with an exhaustive finite clique-trace certificate over $1{,}003$ trace-size profiles, I prove three zero-additive-term linear upper bounds on $\tau(H)$ and the corresponding total domination bounds $\gamma_t(G)$ for finite simple graphs $G$ of minimum degree $\delta(G) \ge k$: (1)~an entirely elementary bound $1425\,\tau(H) \le 369n + 176m$ when every edge has size at least $5$, giving $\gamma_t(G) \le \frac{109}{285}\,n \approx 0.382456\,n$ for $\delta(G) \ge 5$ (improving the $17/44 \approx 0.386364$ bound of Dorfling and Henning); (2)~$92625\,\tau(H) \le 23373n + 11542m$ for minimum edge size $5$, giving $\gamma_t(G) \le \frac{6983}{18525}\,n \approx 0.376950\,n$ (improving the $2453/6500 \approx 0.377385$ balanced coefficient from Eustis, Henning, and Yeo by $161/370500$); and (3)~$1012662\,\tau(H) \le 226387n + 112325m$ for minimum edge size $6$, giving $\gamma_t(G) \le \frac{56452}{168777}\,n \approx 0.334477\,n$ for $\delta(G) \ge 6$ (improving the $946/2821 \approx 0.335342$ bound of Henning and Yeo by $58850/68017131$, and standing $193/168777$ above $1/3$).
+
+All arguments are formalized in Lean~4.34.0 using only the Lean core library ($63$ files, $5{,}164$ lines, \code{leanchecker} exit status~$0$, axioms within \code{propext}, \code{Classical.choice}, \code{Quot.sound}). The elementary five-uniform and $\delta(G) \ge 5$ total domination theorems carry \emph{zero external mathematical hypotheses}. The stronger five- and six-uniform theorems take the published maximum-degree-four base inequalities explicitly as propositions (\code{Deg4BaseFive} and \code{Deg4BaseSix}, each derived in Lean from the stated published theorem of Eustis--Henning--Yeo and Henning--Yeo, respectively), while the lifting induction, all $1{,}003$ clique profiles, high-degree and open-neighborhood reductions, strict numerical comparisons, and cyclic lower-bound constructions ($\tau = 4$ on $\Z_{11}$ and $\Z_{13}$) are proved inside the Lean kernel.
+\end{abstract}
+
+\section{Introduction, Normalization, and Main Results}
+
+A \emph{transversal} (or hitting set) of a finite indexed hypergraph $H = (V, (e_1, \dots, e_m))$ is a vertex subset $T \subseteq V$ meeting every edge $e_i$; its minimum cardinality is the transversal number $\tau(H)$. Write $n = |V|$ and $m$ for the number of indexed edges, so repeated edges are counted with multiplicity and isolated vertices are permitted. When $G = (V, E)$ is a finite simple undirected graph, its \emph{open-neighborhood hypergraph} has vertex set $V$ and one indexed edge $N_G(v)$ for each $v \in V$ ($m = n$). A transversal of this hypergraph is precisely a \emph{total dominating set} of $G$, whose minimum size is the total domination number $\gamma_t(G)$. Thus any balanced transversal bound $\tau(H) \le c n$ for $m = n$ and minimum edge size $k$ immediately yields $\gamma_t(G) \le c n$ whenever $\delta(G) \ge k$.
+
+Throughout this paper, $c_k$ denotes the balanced constant $\sup \tau(H)/n$ over $k$-uniform hypergraphs with $m = n > 0$ (as opposed to Tuza's normalization $\sup \tau(H)/(n+m)$, which has a different domain and denominator). For minimum edge size $5$, Dorfling and Henning~\cite{DH15} proved $44\,\tau \le 10n + 7m$ (balanced coefficient $17/44$), and Eustis, Henning, and Yeo~\cite{EHY16} proved a degree-weighted independence theorem whose degree-$5$ weight $1 - 2453/6500$ gives $\gamma_t(G) \le (2453/6500)n$ for $\delta(G) \ge 5$ (recorded explicitly as Theorem~32 of Henning's survey~\cite{HenSurvey}). For minimum edge size $6$, successive total domination bounds of $5138/14145$~\cite{Deg6_2021}, $4549/13299$ (Henning and Yeo, Theorem~33 of~\cite{HenSurvey}), and $946/2821$ (Henning and Yeo~\cite[Theorems~5--6]{HY25}, from $2821\,\tau \le 571n + 375m$) narrowed the gap toward $1/3$.
+
+\begin{theorem}[Main transversal and total domination bounds]
+\label{thm:main}
+Let $H$ be any finite indexed hypergraph on $n$ vertices with $m$ edges (allowing repeated edges, arbitrary overlaps, and isolated vertices), and let $G$ be any finite simple graph on $n$ vertices.
+\begin{enumerate}
+  \item \emph{(Elementary $5$-uniform, zero external hypotheses):} If every edge of $H$ has size at least $5$, then
+  \[
+    1425\,\tau(H) \;\le\; 369n + 176m.
+  \]
+  Consequently, if $\delta(G) \ge 5$, then $285\,\gamma_t(G) \le 109n$.
+  \item \emph{(Stronger $5$-uniform, assuming the degree-$4$ theorem of~\cite{EHY16}):} If every edge of $H$ has size at least $5$, then
+  \[
+    92625\,\tau(H) \;\le\; 23373n + 11542m.
+  \]
+  Consequently, if $\delta(G) \ge 5$, then $18525\,\gamma_t(G) \le 6983n$.
+  \item \emph{(Six-uniform, assuming Theorem~2 of~\cite{HY25}):} If every edge of $H$ has size at least $6$, then
+  \[
+    1012662\,\tau(H) \;\le\; 226387n + 112325m.
+  \]
+  Consequently, if $\delta(G) \ge 6$, then $168777\,\gamma_t(G) \le 56452n$.
+\end{enumerate}
+\end{theorem}
+
+Table~\ref{tab:main} compares the resulting balanced coefficients against the published benchmarks. The improvements over $2453/6500$ and $946/2821$ are exactly $161/370500$ and $58850/68017131$, respectively. The six-uniform coefficient $56452/168777$ exceeds $1/3$ by $193/168777$. The five-uniform conjecture $c_5 = 4/11$ remains open.
+
+\begin{table}[h]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Min.\ edge size / proof & Linear bound on $\tau(H)$ & Balanced ($m=n$) & Published benchmark \\
+\midrule
+$5$, elementary (zero hyp.) & $(369n + 176m)/1425$ & $109/285 \approx 0.382456$ & $17/44 \approx 0.386364$~\cite{DH15} \\
+$5$, via degree-$4$~\cite{EHY16} & $(23373n + 11542m)/92625$ & $6983/18525 \approx 0.376950$ & $2453/6500 \approx 0.377385$~\cite{EHY16} \\
+$6$, via degree-$4$~\cite{HY25} & $(226387n + 112325m)/1012662$ & $56452/168777 \approx 0.334477$ & $946/2821 \approx 0.335342$~\cite{HY25} \\
+\bottomrule
+\end{tabular}
+\caption{Summary of linear transversal bounds, balanced coefficients ($m = n$, matching $\gamma_t(G)/n$ for $\delta(G) \ge k$), and published benchmarks.}
+\label{tab:main}
+\end{table}
+
+\section{Degree-Potential Lifting}
+\label{sec:lifting}
+
+Assume first that every indexed edge of $H$ has size exactly $k$. Vertex degrees $d(x)$ count indexed edge occurrences containing $x$. For a target maximum degree $D \le k$, choose rational weights $0 = w_0 < w_1 < \dots < w_D$ with marginal increments $p_i = w_i - w_{i-1}$ satisfying $p_1 \ge \dots \ge p_D > 0$, and define the degree potential $\Phi(H) = \sum_{x \in V} w_{d(x)}$.
+
+We use two reduction moves. First, selecting a vertex set $S$ deletes all indexed edges meeting $S$ (retaining all $k$ vertices on every surviving edge, and keeping selected vertices as degree-$0$ isolates). Second, given a vertex subset $C$ and a cover $T \subseteq C$ meeting every edge that intersects $C$, we delete all edges meeting $C$ and add $T$ to a residual transversal. In either move, paying $|S|$ or $|T|$ is valid whenever the drop in $\Phi$ is at least the number of selected vertices.
+
+Suppose $\tau(H) \le \Phi(H)$ is already established for all $k$-uniform hypergraphs of maximum degree at most $D - 1$. We prove $\tau(H) \le \Phi(H)$ for maximum degree at most $D$ by induction on the number of edges $m$. The empty hypergraph has $\tau = 0 \le \Phi$. Let $X = \{x \in V : d(x) = D\}$. If $X = \emptyset$, the lower-degree hypothesis applies immediately. Otherwise, define the simple graph $J$ on vertex set $X$ by joining distinct $u, v \in X$ whenever they share at least one indexed edge. Every $x \in X$ has $M = D(k-1)$ incident neighbor slots (counted with multiplicity). Fix an integer clique threshold $t \ge 2$ and set
+\[
+  L \;=\; M + 1 - t, \qquad q \;=\; \frac{L+1}{2}, \qquad B \;=\; \left\lfloor \frac{L}{2} \right\rfloor.
+\]
+Our weights are chosen to satisfy the exact payment identity
+\begin{equation}
+\label{eq:payment}
+  w_D + M p_D + q(p_{D-1} - p_D) \;=\; 1.
+\end{equation}
+The induction step branches into three exhaustive cases:
+
+\paragraph{Case A (Repeated neighbors of a single vertex).}
+For $x \in X$, list the $M = D(k-1)$ neighbor occurrences on its $D$ incident edges with multiplicity, and let $r_x$ be $M$ minus the number of distinct vertices in that list. If some $x \in X$ satisfies $r_x \ge q$, select $S = \{x\}$. Its own weight $w_D$ drops to $0$. At each neighbor, the first lost occurrence reduces $\Phi$ by at least $p_D$, and every subsequent lost occurrence reduces $\Phi$ by at least $p_{D-1}$ (since that neighbor's degree has already decreased by at least $1$, and the increments $p_i$ are nonincreasing). Summing across all $M$ neighbor occurrences gives a potential drop of at least $w_D + M p_D + r_x(p_{D-1} - p_D) \ge 1$ by~\eqref{eq:payment}. When Case~A does not apply, every $x \in X$ satisfies $r_x \le B$ by integrality (since $r_x < q = (L+1)/2 \iff r_x \le \lfloor L/2 \rfloor = B$). This includes coincidences arising from repeated indexed edges.
+
+\paragraph{Case B (Packing when $J$ is $K_t$-free).}
+Suppose $J$ contains no $t$-clique, and choose a maximum independent set $S \subseteq X$ of $J$, with $s = |S|$ and $N = |X|$. Every vertex in $X \setminus S$ has at least one neighbor in $S$. For each $x \in S$, the vertices of $X \setminus S$ whose \emph{unique} neighbor in $S$ is $x$ must form a clique in $J$ together with $x$ (otherwise two nonadjacent such vertices could replace $x$ and increase $|S|$). Since $J$ is $K_t$-free, at most $t - 2$ vertices of $X \setminus S$ have $x$ as their unique $S$-neighbor. Letting $P$ be the total number of vertices in $X \setminus S$ with a unique $S$-neighbor, we have $P \le (t-2)s$. Counting edges of $J$ between $S$ and $X \setminus S$ gives $2(N-s) - P \le e_J(S, X \setminus S) \le Ms$, whence
+\begin{equation}
+\label{eq:packing}
+  2N \;\le\; (M + t)s, \qquad (M + 1)s - N \;\ge\; \frac{M + 2 - t}{2}\,s \;=\; qs.
+\end{equation}
+Select all of $S$. Because $S$ is independent in $J$, the incident edge sets of vertices in $S$ are pairwise disjoint, causing $s$ full drops of $w_D$ on $S$ and exactly $Ms$ lost incidences at vertices outside $S$. Only the first lost incidence at a vertex of $X \setminus S$ (initially of degree $D$) can cost strictly less than $p_{D-1}$; there are at most $N - s$ such incidences, so at least $Ms - (N - s) = (M+1)s - N \ge qs$ lost incidences cost at least $p_{D-1}$ each. By~\eqref{eq:payment} and~\eqref{eq:packing}, the total drop in $\Phi$ is at least $s(w_D + M p_D + q(p_{D-1} - p_D)) = s$.
+
+\paragraph{Case C (A $t$-clique in $J$).}
+When Case~A fails and $J$ contains a $t$-clique $C \subseteq X$, define the \emph{trace} of an indexed edge $e$ meeting $C$ as $e \cap C$. Let $c_j$ be the number of indexed edges with $|e \cap C| = j$, let $m_C = \sum_{j=1}^k c_j$, let $h_e = k - |e \cap C|$ be the number of incidences of $e$ outside $C$, and let $h = \sum_e h_e = k m_C - Dt$. If the family of traces admits a cover $T \subseteq C$ of size
+\begin{equation}
+\label{eq:clique-budget}
+  |T| \;\le\; t w_D + h p_D,
+\end{equation}
+then deleting all $m_C$ edges meeting $C$ drops $\Phi$ by $t w_D$ on $C$ and by at least $h p_D$ on $V \setminus C$ (every lost incidence outside $C$ drops a vertex of degree at most $D$, so each loss is worth at least $p_D$, even when outside vertices coincide). Section~\ref{sec:clique-cert} certifies~\eqref{eq:clique-budget} across all admissible trace profiles.
+
+\section{Exhaustive Finite Clique Certificate}
+\label{sec:clique-cert}
+
+Fix a $t$-clique $C \subseteq X$ under the assumption that Case~A is unavailable ($r_v \le B$ for all $v \in C$). Because $C$ is a clique in $J$, every $v \in C$ meets each of the other $t - 1$ clique vertices in its $M$ neighbor slots. Writing $\lambda_{uv} \ge 1$ for the indexed codegree of $u, v \in C$ and $e_v = \sum_{e \ni v} h_e$ for the total number of outside holes on edges incident to $v$, the number of repeated \emph{internal} neighbor slots at $v$ satisfies
+\[
+  R_v \;=\; \sum_{u \in C \setminus \{v\}} (\lambda_{uv} - 1) \;=\; M - (t - 1) - e_v \;=\; L - e_v.
+\]
+Since $0 \le R_v \le r_v \le B$, we have $e_v \le L$, so every trace has size $j \ge \max(1, k - L)$, and every realizable trace-size histogram $(c_1, \dots, c_k)$ satisfies
+\begin{equation}
+\label{eq:profile-constraints}
+  \sum_{j=1}^k j c_j \;=\; Dt, \qquad
+  \sum_{j=1}^k j(k - j) c_j \;=\; \sum_{v \in C} e_v \;\le\; tL.
+\end{equation}
+Moreover, $R_v = L - e_v \le B - \max(0, e_v - (L - B))$. Because $\max(0, \sum_i a_i - b) \ge \sum_i \max(0, a_i - b)$ for nonnegative reals $a_i$ and $b \ge 0$, applying this to the incident holes $h_e$ at $v$ and summing over $v \in C$ yields $\sum_{v \in C} R_v \le R$, where
+\begin{equation}
+\label{eq:repeat-bound}
+  R \;=\; \min\!\left(tL - \sum_{j=1}^k j(k-j)c_j,\;\; tB - \sum_{j=1}^k j c_j \max(0, k - j - L + B)\right).
+\end{equation}
+
+\paragraph{Source-trace opening step.}
+For any $j$ with $c_j > 0$, define for each size-$j$ trace $F$ the internal pair excess $P(F) = \sum_{\{u,v\} \subseteq F} (\lambda_{uv} - 1)$. Summing $R_v \le B$ over $v \in F$ gives $P(F) \le \lfloor jB/2 \rfloor$. Summing $P(F)$ over all $c_j$ indexed $j$-traces, each pair $\{u,v\}$ of codegree $\lambda_{uv}$ appears on at most $\lambda_{uv} \le B + 1$ of them, while $\sum_{\{u,v\} \subseteq C} (\lambda_{uv} - 1) = \frac{1}{2}\sum_{v \in C} R_v \le R/2$. By averaging, some size-$j$ trace $F$ satisfies
+\[
+  P(F) \;\le\; P_j \;=\; \min\!\left(\left\lfloor \frac{jB}{2} \right\rfloor,\; \left\lfloor \frac{(B+1)R}{2 c_j} \right\rfloor\right).
+\]
+Selecting all $j$ vertices of this trace $F$ yields $jD$ total edge-vertex incidences. The source edge of $F$ accounts for $j - 1$ duplicate incidences, and each other edge meeting $F$ in $a \ge 1$ vertices accounts for $a - 1 \le \binom{a}{2}$ duplicate incidences; summing $\binom{a}{2}$ over all other edges equals exactly $P(F)$. Hence selecting $F$ hits at least
+\[
+  H_j \;=\; \max\bigl(1,\, j(D - 1) + 1 - P_j\bigr)
+\]
+indexed edges (including any distinct indexed edge having the same trace as $F$).
+
+\paragraph{Greedy finisher from trace sizes alone.}
+Let $A$ be a sorted (nondecreasing) list of positive integers. Suppose at most $b \le |A|$ traces survive on $u$ available clique vertices and their sorted sizes dominate the prefix $(A_1, \dots, A_a)$ entrywise (where $a \le b$ is the actual number of surviving traces). By averaging over the $u$ vertices, some vertex hits at least $\lceil (\sum_{i=1}^a \min(A_i, u))/u \rceil$ surviving traces, leaving at most $a - \lceil (\sum_{i=1}^a \min(A_i, u))/u \rceil$ traces. The function $a \mapsto a - \lceil (\sum_{i=1}^a \min(A_i, u))/u \rceil$ is nondecreasing (adding one term increases the ceiling by at most $1$), so the number of surviving traces after one greedy vertex choice is bounded above by the value at $b$, while the remaining sizes still dominate the initial prefix of $A$ and the number of available vertices drops to $u - 1$. Iterating until $b = 0$ defines a deterministic integer bound $G(A, u)$.
+
+For any histogram $(c_1, \dots, c_k)$, form the sorted list $A$ containing $c_j$ copies of $j$. We obtain the valid clique-cover upper bound
+\[
+  U \;=\; \min\!\Bigl(\{G(A, t)\} \;\cup\; \bigl\{j + G(A_j, t - j) : c_j > 0\bigr\}\Bigr),
+\]
+where $A_j$ removes one copy of $j$ from $A$ and keeps the smallest $\max(0, m_C - H_j)$ remaining entries.
+
+\paragraph{Exhaustive enumeration.}
+All nonnegative integer vectors $(c_1, \dots, c_k)$ satisfying~\eqref{eq:profile-constraints} with $c_j = 0$ whenever $k - j > L$ are enumerated by exact recursion on $j = 1, \dots, k$: starting with remaining incidence sum $I = Dt$ and remaining slot budget $A_{\mathrm{slot}} = tL$, at each $j < k$ branch over $0 \le z \le \min(\lfloor I/j \rfloor, \lfloor A_{\mathrm{slot}}/(j(k-j)) \rfloor)$ (or $z = 0$ if $k - j > L$), and at $j = k$ accept precisely when $k \mid I$ with $c_k = I/k$. Table~\ref{tab:profiles} reports the exact profile counts and strictly positive minimum surpluses $t w_D + h p_D - U$ across all five lifting steps ($1{,}003$ profile-row evaluations in total, with the $58$ profiles for $(5, 5, 18)$ evaluated under both elementary and strong weight tables).
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Weight table & $k$ & $D$ & $t$ & $q$ & Profiles & Exact minimum surplus \\
+\midrule
+Elementary five & $5$ & $4$ & $14$ & $2$ & $30$ & $3/35$ \\
+Elementary five & $5$ & $5$ & $18$ & $2$ & $58$ & $423/665$ \\
+Five (via~\cite{EHY16}) & $5$ & $5$ & $18$ & $2$ & $58$ & $3348/6175$ \\
+Six (via~\cite{HY25}) & $6$ & $5$ & $22$ & $5/2$ & $281$ & $418/423$ \\
+Six (via~\cite{HY25}) & $6$ & $6$ & $27$ & $5/2$ & $576$ & $4198/56259$ \\
+\bottomrule
+\end{tabular}
+\caption{Exhaustive finite clique certificates verifying $U \le t w_D + h p_D$ for all solutions of~\eqref{eq:profile-constraints}. Every minimum surplus is strictly positive.}
+\label{tab:profiles}
+\end{table}
+
+\section{Weight Tables and Bounded-Degree Bases}
+\label{sec:bases}
+
+At each lifting step in Table~\ref{tab:profiles}, solving~\eqref{eq:payment} for $w_D$ yields
+\[
+  w_D \;=\; w_{D-1} + \frac{1 - w_{D-1} - q(w_{D-1} - w_{D-2})}{M + 1 - q}.
+\]
+Table~\ref{tab:weights} displays the exact rational vertex weights; in every row the marginal increments $p_i = w_i - w_{i-1}$ are positive and nonincreasing.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Row & $w_0$ & $w_1$ & $w_2$ & $w_3$ & $w_4$ & $w_5$ & $w_6$ \\
+\midrule
+Elementary five & $0$ & $1/5$ & $9/35$ & $11/35$ & $37/105$ & $109/285$ & --- \\
+Five (via~\cite{EHY16}) & $0$ & $1/5$ & $9/35$ & $4/13$ & $26/75$ & $6983/18525$ & --- \\
+Six (via~\cite{HY25}) & $0$ & $5/28$ & $2/9$ & $16/63$ & $2/7$ & $926/2961$ & $56452/168777$ \\
+\bottomrule
+\end{tabular}
+\caption{Exact vertex-degree weights $w_i$ for $0 \le i \le k$.}
+\label{tab:weights}
+\end{table}
+
+\subsection{Self-contained base for the elementary five-uniform bound}
+
+\begin{lemma}[Maximum degree at most $2$]
+Every finite $5$-uniform indexed hypergraph $H$ of maximum degree at most $2$ satisfies $\tau(H) \le \frac{1}{5} n_1 + \frac{9}{35} n_2$, where $n_i$ is the number of vertices of degree $i$.
+\end{lemma}
+
+\begin{proof}
+Construct a loopless multigraph $K$ whose vertices are the $m$ indexed hyperedges of $H$, adding one edge between the two distinct hyperedge indices containing each degree-$2$ vertex of $H$. Then $|E(K)| = n_2$, $\Delta(K) \le 5$, and $5m = n_1 + 2n_2$. Letting $\nu = \nu(K)$ be the maximum matching size of $K$, selecting the shared vertex for each matched pair and one vertex per unmatched hyperedge gives $\tau(H) \le m - \nu$. (Conversely, assigning each hyperedge to a vertex of a transversal shows $\tau(H) = m - \nu$.)
+
+I claim $|E(K)| \le 7\nu(K)$ for every loopless multigraph $K$ with $\Delta(K) \le 5$. Proceed by induction on $|V(K)|$. If two vertices $u, v$ are joined by at least $3$ parallel edges, delete $u$ and $v$; this removes at most $5 + 5 - 3 = 7$ edges, and adding $uv$ to a matching of the remainder closes the induction. Otherwise $K$ has maximum edge multiplicity at most $2$. Fix a maximum matching $M_0$ of $K$, so the unmatched vertices form an independent set. For each matched pair $uv \in M_0$, let $h(uv)$ be the number of edge incidences between $\{u, v\}$ and unmatched vertices. If neither $u$ nor $v$ has an unmatched neighbor, $h(uv) = 0$. If only one endpoint does, $h(uv) \le 4$ because the matched edge uses one slot. If both do, their unmatched neighbors must coincide (two distinct unmatched neighbors would give an augmenting path of length $3$), so maximum multiplicity at most $2$ yields $h(uv) \le 2 + 2 = 4$. Charging $\frac{1}{2}(d_K(u) + d_K(v) + h(uv)) \le \frac{1}{2}(5 + 5 + 4) = 7$ to each matched pair counts every edge of $K$ exactly once (including parallel copies), proving $|E(K)| \le 7\nu$. Therefore
+\[
+  \tau(H) \;\le\; m - \frac{n_2}{7} \;=\; \frac{n_1 + 2n_2}{5} - \frac{n_2}{7} \;=\; \frac{1}{5} n_1 + \frac{9}{35} n_2. \qedhere
+\]
+\end{proof}
+
+For maximum degree $3$, selecting any degree-$3$ vertex deletes its $12$ other neighbor incidences (regardless of overlap), each worth at least $p_3 = 11/35 - 9/35 = 2/35$, so the potential drop is at least $11/35 + 12(2/35) = 1$. Inducting on $m$ establishes the elementary base up to degree $3$. Lifting through degrees $4$ and $5$ via the first two rows of Table~\ref{tab:profiles} completes the elementary potential proof with zero external dependencies.
+
+\subsection{Published maximum-degree-four bases for the stronger bounds}
+
+\paragraph{Five-uniform degree-$4$ base (\code{Deg4BaseFive}).}
+For connected simple $5$-uniform hypergraphs of maximum degree at most $4$, the independence theorem of Eustis, Henning, and Yeo~\cite{EHY16}, converted via $\tau = n - \alpha$ (since the complement of a maximum independent set is a minimum transversal), asserts
+\[
+  \tau(H) \;\le\; \frac{1}{5} n_1 + \left(\frac{1}{4} + \frac{1}{260}\right) n_2 + \left(\frac{3}{10} + \frac{2}{260}\right) n_3 + \left(\frac{7}{20} - \frac{1}{300}\right) n_4
+\]
+for every connected simple input except one unique exceptional isomorphism class. That exception is the $8$-vertex, $3$-edge hypergraph formed by disjoint sets $A, B, C, P$ of sizes $3, 2, 2, 1$ with edges $A \cup B$, $A \cup C$, $B \cup C \cup P$: it has $\tau = 2$, $n_1 = 1$, $n_2 = 7$, and violates the displayed inequality strictly ($1/5 + 7(33/130) = 257/130 < 2$). Raising the degree-$2$ weight from $33/130$ to $9/35$ pays for this exception with equality ($1/5 + 7 \cdot 9/35 = 2$) while dominating the published weights on every other connected component ($w_1 = 1/5$, $w_2 = 9/35 > 33/130$, $w_3 = 4/13$, $w_4 = 26/75$). Isolated vertices contribute $0$, and deduplicating repeated indexed edges leaves $\tau$ unchanged while only decreasing vertex weights. Summing over components establishes \code{Deg4BaseFive} for all finite indexed $5$-uniform hypergraphs of maximum degree at most $4$; the third row of Table~\ref{tab:profiles} lifts it to degree $5$. (Using the published degree-$5$ weight $2453/6500$ of~\cite{EHY16} instead gives the prior affine bound $(8218n + 4047m)/32500$.)
+
+\paragraph{Six-uniform degree-$4$ base (\code{Deg4BaseSix}).}
+Theorem~2 of Henning and Yeo~\cite{HY25} states that every $6$-uniform hypergraph of maximum degree at most $4$ satisfies
+\[
+  28\,\tau(H) \;\le\; 4n + 6m + 2\,\mathrm{sb}(H) + \mathrm{sb}^1(H),
+\]
+where $\mathrm{sb}(H)$ counts connected components consisting of the three pairwise unions of three disjoint triples ($9$ vertices of degree $2$, $\tau = 2$), and $\mathrm{sb}^1(H)$ is the maximum number of vertex-disjoint copies of that $3$-edge subhypergraph that become components upon deleting a single edge. On each special component, $9 w_2 = 9(2/9) = 2 = \tau$. On any other connected component with edges, $\mathrm{sb} = 0$, and every vertex of a subhypergraph counted by $\mathrm{sb}^1$ has degree $2$ or $3$ (all extra incidences lie on the single deleted edge), contributing at least $1$ to $2n_2 + n_3$. Disjointness yields $9\,\mathrm{sb}^1 \le 2n_2 + n_3$. Substituting this and $6m = \sum_i i n_i$ into Theorem~2 gives
+\[
+  28\,\tau \;\le\; 5n_1 + \left(6 + \frac{2}{9}\right) n_2 + \left(7 + \frac{1}{9}\right) n_3 + 8n_4,
+\]
+producing exactly the weights $w_1 = 5/28, w_2 = 2/9, w_3 = 16/63, w_4 = 2/7$ in Table~\ref{tab:weights}. Summing over components (with isolates contributing $0$ and deduplication reducing degrees monotonically) proves \code{Deg4BaseSix}, and the last two rows of Table~\ref{tab:profiles} lift it through degrees $5$ and $6$.
+
+\section{Arbitrary Degrees, Edge Sizes, Graphs, and Lower Examples}
+\label{sec:reductions}
+
+In each row of Table~\ref{tab:weights}, let $c = w_k$, $b = (1 - c)/k$, and $a = c - b$. Direct arithmetic verifies $a, b > 0$, $a + b = c$, $a + (k+1)b = 1$, and
+\[
+  w_i \;\le\; a + \frac{b}{k}\,i \qquad (0 \le i \le k),
+\]
+because equality holds at $i = k$ and $p_i \ge p_k \ge b/k$ for all $1 \le i \le k$. For any $k$-uniform hypergraph $H$ of maximum degree at most $k$, summing over all vertices and using $\sum_x d(x) = km$ yields $\tau(H) \le \Phi(H) \le an + bm$. For arbitrary degrees, induct on $n$: if some vertex $v$ has degree $d \ge k + 1$, select $v$ and delete $v$ together with its $d$ incident indexed edges, leaving $n - 1$ vertices and $m - d$ edges; then $\tau(H) \le 1 + a(n - 1) + b(m - d) \le an + bm$ since $a + (k+1)b = 1$.
+
+If $H$ is any finite indexed hypergraph whose edges all have size at least $k$, replace each edge by an arbitrary $k$-element subset while keeping all vertices and edge indices. Any transversal of the shrunk $k$-uniform hypergraph hits the original edges, proving all three hypergraph inequalities in Theorem~\ref{thm:main}. Finally, for any finite simple graph $G$ on $n$ vertices with $\delta(G) \ge k$, applying the hypergraph bound to its open-neighborhood hypergraph ($m = n$, every edge of size $\ge k$) yields $\gamma_t(G) \le (a + b)n = c n$.
+
+\paragraph{Extremal lower examples.}
+For $k = 5$, let $H_{11}$ be the $11$-vertex, $11$-edge $5$-uniform hypergraph formed by the cyclic translates of $\{1,3,4,5,9\}$ in $\Z_{11}$~\cite{TY07}. For $k = 6$, let $H_{13}$ be the $13$-vertex, $13$-edge $6$-uniform hypergraph formed by the cyclic translates of $\{1,3,4,9,10,12\}$ in $\Z_{13}$~\cite{HY25}. Exhaustive subset checks (proved inside Lean) establish $\tau(H_{11}) = 4$ and $\tau(H_{13}) = 4$, giving lower bounds $c_5 \ge 4/11$ and $c_6 \ge 4/13$. Their bipartite incidence graphs on $22$ and $26$ vertices are $5$- and $6$-regular with $\gamma_t = 8$, yielding the same lower bounds $4/11$ and $4/13$ for $\gamma_t(G)/n$.
+
+\section{Formal Verification and Reproducibility}
+\label{sec:verify}
+
+The Lean~4 formalization compiles under Lean~4.34.0 (arm64 macOS, commit \texttt{293d5d0c\allowbreak 0c3f3dde\allowbreak d4688b3c\allowbreak cd6a3393\allowbreak 9ac5102b}) using only the Lean core library with an empty package manifest. The staged directory \code{lean/} contains $63$ \code{.lean} files totaling $5{,}164$ lines ($61$ library modules under \code{HypergraphTransversal}, the root module, and \code{Verify.lean}).
+
+\paragraph{Exact theorem signatures and hypothesis boundary.}
+In \code{HypergraphTransversal/Headlines.lean} (checked by \code{Verify.lean}), \code{MinSize H k} means $\forall e \in \text{\texttt{H.edges}},\ k \le \text{\texttt{e.length}}$, and every edge is duplicate-free by \code{Hypergraph.nodup}:
+\begin{leancode}
+theorem transversal_ge5_elementary {n : Nat} (H : Hypergraph n) (hm : MinSize H 5) :
+    $\exists$ T, T.Nodup $\wedge$ IsTransversal H T $\wedge$ 1425*T.length $\le$ 369*n + 176*H.edges.length
+
+theorem total_domination_deg5_elementary {n : Nat} (G : SimpleGraph n)
+    (hm : $\forall$ v, 5 $\le$ graphDegree G v) :
+    $\exists$ T, T.Nodup $\wedge$ IsTotalDominating G T $\wedge$ 285*T.length $\le$ 109*n
+
+theorem transversal_ge5_record (hBase : Deg4BaseFive) {n : Nat}
+    (H : Hypergraph n) (hm : MinSize H 5) :
+    $\exists$ T, T.Nodup $\wedge$ IsTransversal H T $\wedge$ 92625*T.length $\le$ 23373*n + 11542*H.edges.length
+
+theorem transversal_ge6_record (hBase : Deg4BaseSix) {n : Nat}
+    (H : Hypergraph n) (hm : MinSize H 6) :
+    $\exists$ T, T.Nodup $\wedge$ IsTransversal H T $\wedge$ 1012662*T.length $\le$ 226387*n + 112325*H.edges.length
+\end{leancode}
+The corresponding graph theorems \code{total_domination_deg5_record} and \code{total_domination_deg6_record} carry the same explicit base arguments \code{Deg4BaseFive} and \code{Deg4BaseSix}. Inside Lean, \code{ehy_named_implies_deg4_base} and \code{ehy2016_implies_deg4_base} (\code{FiveBase.lean}) derive \code{Deg4BaseFive} from the published independence theorem of~\cite{EHY16} (including checking the $8$-vertex exception \code{ehy_tau}), while \code{deg4BaseSix_of_henningYeo2025} (\code{SixBase.lean}, \code{SixPacking.lean}) derives \code{Deg4BaseSix} from Theorem~2 of~\cite{HY25} (including checking the $9$-vertex special block \code{sb_tau} and $9\,\mathrm{sb}^1 \le 2n_2 + n_3$). The elementary theorems \code{transversal_ge5_elementary} and \code{total_domination_deg5_elementary} have \emph{zero} external mathematical hypotheses: the multigraph matching bound $|E(K)| \le 7\nu$ and $\tau + \nu = m$ are proved from scratch in \code{Matching.lean}--\code{Elementary.lean}. All $1{,}003$ clique profiles are proved exhaustive (\code{Profiles.Row.exhaustive}), duplicate-free (\code{Row.profiles_nodup}), and strictly positive in surplus (\code{Certificates.lean}, \code{CertificateCheck.lean}), alongside the strict benchmark comparisons (\code{elementary_improves}, \code{five_improves}, \code{six_improves}) and lower bounds (\code{z11_tau}, \code{z13_tau}).
+
+\paragraph{Audit and independent Python verification.}
+In a clean build from \code{lean/} (without \code{.lake/}), \code{lake build} completed $64$ jobs with zero warnings ($315.90$\,s), \code{lake env lean Verify.lean} audited all $1{,}120$ declarations and $845$ theorems across $61$ modules ($65.19$\,s, dependencies strictly within \code{propext}, \code{Classical.choice}, \code{Quot.sound}), and the standalone checker \code{lake env leanchecker} replayed \texttt{HypergraphTransversal} with exit~$0$ ($132.37$\,s). A ripgrep scan across all $63$ delivered Lean files found zero occurrences of \code{sorry}, \code{admit}, \code{axiom}, \code{native_decide}, \code{unsafe}, \code{implemented_by}, \code{@[extern]}, \code{ofReduceBool}, \code{trustCompiler}, or \code{partial def}. Independently, running \code{python3 -B verify_r1.py} (SHA-256 \texttt{1ebc5a6c\allowbreak 06020588\allowbreak 29ee3b2c\allowbreak ff0c3d3e\allowbreak e9c70a63\allowbreak b649c113\allowbreak 5cb5123c\allowbreak 8827ae47}) verifies all $1{,}003$ profile evaluations (reproduced by a second independent descending-order calculation), $13{,}914$ small uniform hypergraph instances, $3{,}150$ dense clique completions, and $3{,}638$ graph total-domination comparisons, printing \code{PASS} in under $7$\,s.
+
+\section{Status, Limitations and Provenance}
+
+\textbf{Status.} All Lean and Python checks were executed locally by the author; the manuscript and formalization have not yet undergone independent peer review.
+
+\textbf{Limitations.} While the elementary $109/285$ bound is proved completely from first principles in Lean~4, formalizing the two published maximum-degree-$4$ theorems of~\cite{EHY16} and~\cite{HY25} inside Lean remains an open engineering obligation; in the present audit they enter transparently as explicit theorem arguments. Mathematically, the conjectured five-uniform constant $c_5 = 4/11 \approx 0.363636$ remains open, and the six-uniform upper bound $56452/168777$ still sits $193/168777$ above $1/3$ (with lower bound $4/13$).
+
+\textbf{Provenance.} The mathematical certificates, Python verifier, and Lean~4 formalization were developed with AI coding agents operated by the author in December 2026. No external Lean libraries were used; the project depends exclusively on the Lean~4.34.0 core distribution.
+
+\begin{thebibliography}{9}
+\bibitem{DH15} Dorfling and Henning, five-uniform transversal bound $44\tau \le 10n + 7m$ (2015), \code{doi:10.2989/16073606.2014.981694}.
+\bibitem{EHY16} Eustis, Henning, and Yeo, \emph{Independence in $5$-uniform hypergraphs} (2016), \url{https://pure.uj.ac.za/en/publications/independence-in-5-uniform-hypergraphs/}.
+\bibitem{HenSurvey} Henning, survey on total domination and hypergraph transversals (Theorems~32--33), \url{https://bibliotekanauki.pl/articles/32313552.pdf}.
+\bibitem{Deg6_2021} Primary bound $5138/14145$ for minimum degree six (2021), \url{https://www.sciencedirect.com/science/article/pii/S0166218X21002304}.
+\bibitem{HY25} Henning and Yeo, six-uniform transversal and total domination bounds (2025, Theorems~2, 5, and~6, Corollary~14), \code{doi:10.1016/j.ejc.2025.104201}.
+\bibitem{TY07} Thomass\'e and Yeo, cyclic $5$-uniform extremal construction, \code{doi:10.1007/s00493-007-2020-3}.
+\end{thebibliography}
+
+\end{document}

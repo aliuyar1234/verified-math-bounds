@@ -1,0 +1,43 @@
+{
+  "slug": "flatness-constant-dim3-391",
+  "kind": "original",
+  "scope": "original",
+  "rankTier": "archive",
+  "domain": "Convex & Discrete Geometry",
+  "featured": true,
+  "title": "A Rational Upper Bound of 3.91 for the Three-Dimensional Flatness Constant",
+  "short": "3D flatness constant Flt(3) ≤ 3.91",
+  "date": "2026-12-05",
+  "metric": "Flt(3) ≤ 391/100 = 3.91 (prior published: 1 + 2/√3 + ∛6 ≈ 3.97182 < 3.972)",
+  "verificationBadge": "Exact rational certificate",
+  "finding": "Every three-dimensional compact convex body with lattice-free interior has lattice width at most 391/100 = 3.91, improving the unrounded Averkov-Codenotti-Macchia-Santos bound 1 + 2/√3 + ∛6 by approximately 0.061821 and its published decimal bound 3.972 by 31/500 = 0.062. The argument couples three-direction contracted hollow projections, polar-section slab-packing deficits, primal and dual contact-edge recognition, four-side shadow bounding-box enclosures, and six-face witness polar clipping. All finite arithmetic inequalities and 3,840 group-orientation cases are verified in exact integer and rational arithmetic by the standalone Python checker r3_cert.py, resting on Minkowski's second theorem, the Iriyeh-Shibata 3D symmetric Mahler inequality, Hurkens's planar theorem, and the Averkov-Wagner classification (with an elementary proof of the planar step included).",
+  "contribution": "Lowers the three-dimensional lattice flatness upper bound from the Averkov-Codenotti-Macchia-Santos bound 1 + 2/√3 + ∛6 < 3.972 to 391/100 = 3.91 via coupled three-projection shadow enclosures and six-witness polar feasibility clipping.",
+  "abstract": "The three-dimensional flatness constant Flt(3) is the supremum of the lattice widths of compact convex bodies in ℝ³ whose interiors contain no lattice points. Averkov, Codenotti, Macchia, and Santos proved the published upper bound Flt(3) ≤ 1 + 2/√3 + ∛6 ≈ 3.97182 < 3.972, while Codenotti and Santos constructed a hollow tetrahedron of width 2 + √2 ≈ 3.41421 conjectured to be optimal.\n\nCombining three-direction contracted hollow projections, polar-section torus packing deficits with explicit pairwise slab overlaps, primal and dual contact-edge recognition, coupled four-side bounding-box enclosures for planar shadows inside wide hollow triangles, and exact polar-feasibility polygon clipping over six coordinate-face witnesses, I prove Flt(3) ≤ 391/100 = 3.91. This improves the published bound 3.972 by 0.062 and the unrounded ACMS bound by roughly 0.061821. The finite geometric verification is certified by a standalone standard-library Python script (r3_cert.py) using exact integer and rational arithmetic over 56,019 ordered width boxes, 3,840 group-orientation cases, 9,808 witness-tree nodes, and 88,159 polar-clipping inequalities. The proof is not formalized in Lean 4, and closing the remaining gap to 2 + √2 remains open.",
+  "whyItMatters": "Khinchin's flatness theorem is a foundational tool in integer programming and the geometry of numbers, yet the exact flatness constant Flt(d) is known only in dimensions 1 and 2. Demonstrating that three wide planar shadows cannot coexist as projections of a single 3D hollow solid near width 3.91 moves beyond purely scalar volume-product bounds and identifies six-witness translation coupling as the next bottleneck near 3.908.",
+  "setup": "Standalone standard-library Python exact integer/rational checker: python3 -IBS r3_cert.py (SHA-256 eae95ede...adf7aa9a; exits 0 in ~66 s; 3,686 scalar parameter boxes, 56,019 ordered profile boxes tested, 22,505 retained in 60 groups, 3,840 group-orientation cases, 4,521 gauge exclusions, 2,371 empty-enclosure exclusions, 88,159 witness-inequality clips, 3,007,674 permuted triangle-parameter boxes across 25 cached levels). Independent exact stress suite: python3 -B r3_stress.py (~13.5 s, including Q(√2) verification of the Codenotti-Santos tetrahedron and negative corruption tests). No Lean 4 formalization.",
+  "methods": [
+    "Contracted hollow projections",
+    "Polar-section slab packing",
+    "Dual contact-edge recognition",
+    "Four-side shadow enclosures",
+    "Exact rational polar clipping"
+  ],
+  "leanLines": 0,
+  "leanFiles": 0,
+  "leanChecked": false,
+  "originalTheorem": "Three-dimensional flatness constant Flt(3); prior best published upper bound 1 + 2/√3 + ∛6 < 3.972 (Averkov-Codenotti-Macchia-Santos), conjectured optimum 2 + √2 (Codenotti-Santos).",
+  "rootIds": [],
+  "prs": [],
+  "folder": "136-flatness-dim3",
+  "pdfUrl": "/papers/math/flatness-constant-dim3-391.pdf",
+  "codeUrl": "https://github.com/aliuyar1234/verified-math-bounds/tree/main/136-flatness-dim3",
+  "tags": [
+    "flatness-theorem",
+    "lattice-width",
+    "geometry-of-numbers",
+    "hollow-bodies",
+    "exact-rational-certificate"
+  ],
+  "credits": "Builds on Minkowski's second theorem, Iriyeh-Shibata's 3D symmetric Mahler inequality, Hurkens's planar flatness theorem, Averkov-Wagner's planar classification, and the framework of Averkov, Codenotti, Macchia, and Santos; geometric reductions, exact verifier, and stress suites produced with AI coding agents operated by Ali Uyar (December 2026).",
+  "statusNote": "Verified locally via standalone exact integer/rational Python checker and independent exact stress suite; awaiting independent peer review."
+}

@@ -1,0 +1,427 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage{xcolor}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\urlstyle{tt}
+\def\UrlBreaks{\do\.\do\_\do\/\do\-\do\,\do\ }
+\emergencystretch=1.5em
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\crn}{\mathrm{cr}}
+\newcommand{\ocr}{\mathrm{ocr}}
+\newcommand{\pcr}{\mathrm{pcr}}
+
+\title{\textbf{Crossing Lemmas for Independent Odd Crossings and Graphs without Short Cycles}}
+\author{Ali Uyar\\
+\small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+I prove strengthened finite-order crossing lemmas of the form $X(G) \ge m^3/(Dn^2)$ (with no subtractive term) across the nine crossing-number variants tabulated by Alm\'asi and T\'oth and for bipartite, triangle-free, $C_4$-free, and girth-at-least-five simple graphs. Combining a fair bipartite cut transfer, random edge ordering with deterministic low-degree vertex pruning, vertex splitting for shared foreign endpoints, marked-edge replay, and a fractional-intercept lattice correction yields 41 exact rational cubic certificates. For the five weakest variants ($\ocr_-, \ocr, \pcr_-, \pcr, \crn_-$), a two-line fair-cut argument already lowers the reference denominator $243/4 = 60.75$ to $54$ for $m \ge 6n$, and the full certificate lowers it to $39.065$ for $m \ge 100n$ (a $55.510\%$ coefficient gain). Further certificates give $D = 36.196$ for $\ocr_*$ and $\ocr_+$, $D = 32.693$ for $\pcr_+$, $D = 15.723$ for bipartite $\crn$ (implying the bipartite midrange constant $c_b \ge 1000/15723 > 1/16$, with $D = 15.99 < 16$ already at $m \ge 11n$), $D = 18.369$ for triangle-free $\crn$, $D = 15.797$ for $C_4$-free $\crn$, and $D = 12.085$ for girth-at-least-five $\crn$ at $m \ge 100n$, together with sharpened $k$-planar edge-density bounds for all $k \ge 4$ and for $k \in \{2,3\}$. Separately, an explicit vertex-splitting and length-two path drawing construction gives a quartic bound $\crn(G) \ge L(m/n)\,m^4/n^3$ for all $C_4$-free simple graphs with $m \ge 4n$, yielding $\crn(G) \ge \frac{3286747}{784000000}\,m^4/n^3 \ge \frac{3286747}{7840000}\,m^3/n^2$ (cubic denominator below $2.386$) for $m \ge 100n$.
+
+All 41 cubic certificates, all local-planarity density corollaries, and all five quartic/cubic pairs and two cube-root $k$-planar bounds are machine-checked in Lean~4.34.0 using only the Lean core library (40 files, 4{,}315 lines, \code{leanchecker} exit status~0, axioms within \code{propext}, \code{Classical.choice}, \code{Quot.sound}), formulated on finite simple graphs and finite drawing interfaces with explicit geometric hypotheses for the published topological inputs and the plane disk-and-strip realization. A standalone standard-library Python script independently verifies every exact rational certificate and executes exhaustive finite-instance checks.
+\end{abstract}
+
+\section{Introduction and Main Results}
+
+The Crossing Lemma of Ajtai, Chv\'atal, Newborn, and Szemer\'edi and of Leighton asserts that every simple graph $G$ on $n$ vertices with $m \ge dn$ edges has crossing number at least $m^3/(Dn^2)$ for suitable positive constants $d, D$. Extending the classical probabilistic proof to finer crossing-number variants---such as the independent odd-crossing number $\ocr_-$, odd-crossing number $\ocr$, starred and positive odd-crossing numbers $\ocr_*, \ocr_+$, pair-crossing variants $\pcr_-, \pcr, \pcr_+$, and independent crossing number $\crn_-$---and to restricted graph classes (bipartite, triangle-free, $C_4$-free, and girth at least five) depends both on topological edge caps and on how efficiently finite probabilistic arguments convert affine lower bounds into cubic ones.
+
+In this note, every terminating decimal used as a certificate parameter, density threshold, or denominator denotes its \emph{exact rational value}. All crossing-number definitions follow T\'oth's survey~\cite{Toth25} and Alm\'asi and T\'oth~\cite{AT26}. Using only published geometric inputs for the finite-relation bounds, I establish the following main theorem.
+
+\begin{theorem}[Cubic crossing lemmas; Lean-checked under explicit geometric hypotheses]
+\label{thm:cubic}
+In each row of Table~\ref{tab:master}, every finite simple graph $G$ in the indicated class on $n \ge 1$ vertices with $m \ge dn$ edges satisfies
+\[
+  X(G) \;\ge\; \frac{m^3}{D n^2},
+\]
+with no subtractive term. Moreover, for bipartite graphs at $m \ge 11n$, $\crn(G) \ge m^3/(15.99\,n^2)$, already exceeding the $1/16$ coefficient.
+\end{theorem}
+
+\begin{table}[h]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Crossing number or class & Ref.\ $D$ at $d$ & Low-dens.\ $D$ at $d$ & $d=10$ & $d=100$ & Gain \\
+\midrule
+$\ocr_-,\ocr,\pcr_-,\pcr,\crn_-$ & $243/4$ at $9/2$ & $60.74999$ ($5$), \textbf{54} ($6$) & \textbf{45.54} & \textbf{39.065} & $55.510\%$ \\
+$\ocr_*,\ocr_+$ & $1323/32$ at $21/4$ & $40.11$ ($7$) & $38.26$ & \textbf{36.196} & $14.222\%$ \\
+$\pcr_+$ & $2187/64$ at $27/4$ & $33.983$ ($9$) & $33.811$ & \textbf{32.693} & $4.524\%$ \\
+Bipartite $\crn$ & $16875/1024$ at $75/16$ & $16.4784$ ($75/16$) & $16.036$ & \textbf{15.723} & $4.811\%$ \\
+Bipartite (Angelini et al.) & $289/16$ at $17/4$ & $18.060$ ($17/4$) & $17.168$ & \textbf{16.749} & $7.842\%$ \\
+Triangle-free $\crn$ & $81/4$ at $9/2$ & \textbf{19.879} ($9/2$) & $18.928$ & \textbf{18.369} & $10.240\%$ \\
+$C_4$-free $\crn$ & $114075/6272$ at $195/56$ & $18.181$ ($195/56$) & $16.277$ & \textbf{15.797} & $15.136\%$ \\
+Girth $\ge 5$, $\crn$ & $11163/800$ at $61/20$ & $13.95321$ ($61/20$) & $12.401$ & \textbf{12.085} & $15.463\%$ \\
+\bottomrule
+\end{tabular}
+\caption{Master comparison of certified denominators $D$ in $X(G) \ge m^3/(Dn^2)$. Parentheses in the third column give the density threshold $d$. The final column reports $100(D_{\mathrm{ref}}/D - 1)$ at the common density range $m \ge 100n$, rounded to three decimal places. Reference bounds continue to hold on their original thresholds; the unrestricted ordinary crossing number already has a published denominator below $27.3$~\cite{BFKP26} and inherits the weak-variant inequality without setting a new ordinary record.}
+\label{tab:master}
+\end{table}
+
+The weak-variant bound $D = 39.065$ at $d = 100$ applies to all nine crossing numbers in Table~1 of Alm\'asi and T\'oth~\cite{AT26} and improves the benchmark for the five weak variants in their Problem~3.2; even the short argument in Section~\ref{sec:weak} gives $D = 54$ at $d = 6$, an exact $12.5\%$ coefficient increase over $4/243$. For bipartite graphs, the existence of the midrange crossing constant $c_b$ (taking the minimum over bipartite graphs with at least $e$ edges along $n \ll e \ll n^2$) follows from Theorems~5--6 of Czabarka, Reiswig, Sz\'ekely, and Wang~\cite{CRSW18} (also recorded in~\cite{Toth25}). Since $e \ge 100n$ holds eventually along $n \ll e \ll n^2$, the $d = 100$ bipartite entry yields an immediate consequence.
+
+\begin{corollary}[Bipartite midrange crossing constant]
+The bipartite midrange crossing constant satisfies $c_b \ge 1000/15723 > 1/16$.
+\end{corollary}
+
+For $C_4$-free graphs (and hence graphs of girth at least five), Pach, Spencer, and T\'oth~\cite{PST00} established an asymptotic quartic lower bound $\crn(G) \ge 10^{-8} m^4/n^3$ for $m \ge 1000n$. A separate geometric construction using vertex splitting and length-two paths (Section~\ref{sec:quartic}) gives explicit finite-density quartic constants starting at $m \ge 4n$.
+
+\begin{theorem}[Explicit quartic bound for $C_4$-free graphs]
+\label{thm:quartic}
+Let $G$ be a finite simple $C_4$-free graph on $n \ge 1$ vertices with $m$ edges and average half-degree $d = m/n \ge 4$. Then
+\begin{equation}
+\label{eq:quartic}
+  \crn(G) \;\ge\; L(d)\,\frac{m^4}{n^3}, \qquad
+  L(d) \;=\; \frac{18}{17689}\left(\frac{13}{8}-\frac{1}{d}\right)^3
+             - \frac{5}{16 d^2}\left(3+\frac{1}{d}\right).
+\end{equation}
+In particular, for every $m \ge 100n$,
+\[
+  \crn(G) \;\ge\; \frac{3286747}{784000000}\,\frac{m^4}{n^3}
+          \;\ge\; \frac{3286747}{7840000}\,\frac{m^3}{n^2},
+\]
+whose pure cubic denominator is strictly less than $2.386$.
+\end{theorem}
+
+\section{Drawing Assumptions and External Geometric Inputs}
+\label{sec:inputs}
+
+Let $G = (V, E)$ be a finite simple host graph equipped with a symmetric, irreflexive conflict relation on $E$ such that every related pair of edges has four distinct endpoints. Let $X$ be the number of unordered related pairs. \emph{Restriction} to a vertex subset or edge subset keeps exactly those related pairs whose two edges survive. The finite probabilistic reductions in Section~\ref{sec:methods} require closure of the admissible family under \emph{both} vertex deletions and edge deletions; every class treated here has both properties.
+
+\begin{itemize}
+  \item \textbf{Five weak variants ($\ocr_-, \ocr, \pcr_-, \pcr, \crn_-$).} Relate two independent edges if they cross an odd number of times. Vertex and edge deletions preserve crossing parity. By the Strong Hanani--Tutte theorem~\cite{PSS07,Toth25}, a drawing with no independently odd-crossing pair represents an abstract planar graph, even if adjacent edges cross oddly. Deleting one edge from each conflict yields $X \ge m - 3n$ on general hosts and $X \ge m - 2n$ on bipartite hosts (with Euler caps $3(n-2)$ and $2(n-2)$ for $n \ge 3$). In any drawing, the count of independently odd pairs is at most the count of all odd pairs, all independent crossing pairs, all crossing pairs, or all independent crossing points; minimizing over drawings gives the implications for all five variants.
+  \item \textbf{Starred and positive odd crossings ($\ocr_*, \ocr_+$).} In drawings admitted by $\ocr_*$, every adjacent pair crosses evenly, so every odd-crossing pair is independent and deletions preserve admissibility. A residual drawing of maximum conflict degree at most $1$ is $1$-odd-plane, which has at most $4n-8$ edges for $n \ge 3$ by Alm\'asi and T\'oth~\cite[Theorem~1.4]{AT26}, while the zero-conflict cap is $3n-6$. Hence $X \ge 2m - 7(n-2)$ for $n \ge 3$ and $X \ge 2m - 7n$ at every order. Their proof of~\cite[Theorem~1.3]{AT26} yields exact denominator $1323/32 = 41.34375$ at $d = 21/4$ (rounded to $41.4$ in the statement). Drawings admitted by $\ocr_+$ form a subclass.
+  \item \textbf{Positive pair crossing ($\pcr_+$).} Adjacent crossings are forbidden, and a pair meeting multiple times counts once. Equations~(10)--(11) of T\'oth~\cite{Toth25} give $\pcr_+ \ge 4m - 18n$ (using caps $3,4,5,6$ times $n-2$). Standard sampling of that line gives exact denominator $2187/64 = 34.171875$ at $d = 27/4$, tighter than the rounded $34.2$.
+  \item \textbf{Ordinary crossing number ($\crn$) and bipartite graphs.} Starting from a crossing-minimal drawing in general position, standard redrawing exchanges remove adjacent crossings, repeated crossings between the same pair, and closed detours, yielding a good drawing in which each crossing is one independent pair~\cite[\S2, Observation~1]{Toth25}. Every restricted subdrawing remains good and has at least as many crossings as its abstract graph's minimum. For bipartite simple graphs on $n \ge 3$, Angelini et al.~\cite[Lemma~12, Theorem~10]{ABKPU17} establish $X \ge 3m - 17n/2 + 19$ (from the bipartite $2$-plane bound $7n/2 - 7$), and B\"ungener and Pfister~\cite[Theorems~6, 15--16]{BP24} prove the bipartite $3$-planar bound $4n - 8$, the line $X \ge 4m - 25n/2 + 27$ for $n \ge 3$, and denominator $16875/1024$ at $d = 75/16$. Weakening to the all-order lines with $n$ covers $n \in \{0,1,2\}$ by simplicity.
+  \item \textbf{Short-cycle classes.} Table~\ref{tab:shortcycle} summarizes the published planar and local-crossing caps from Bekos et al.~\cite{BBB+24} and Dowden~\cite{Dow16}. Weakening $N = n-2$ to $n$ handles orders $n \le 3$ (and small forests for girth at least five, where $5n/3$ holds componentwise; Theorem~8 of~\cite{BBB+24} states $12n/5$ without an $n-2$ offset).
+\end{itemize}
+
+\begin{table}[h]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Class & Geometric edge caps ($N = n-2$) & All-order line & Prior exact $(d, D)$ \\
+\midrule
+Triangle-free & $2N$ ($n\ge 3$), $3N$ ($n\ge 4$, Thm~5), $4N$ (Thm~10) & $3m - 9n$ (Thm~18) & $(9/2,\, 81/4)$ \\
+$C_4$-free & $15N/7$ ($n\ge 4$,~\cite{Dow16}), $5N/2$ ($n\ge 4$, Thm~6) & $2m - 65n/14$ (Thm~11) & $(195/56,\, 114075/6272)$ \\
+Girth $\ge 5$ & $5n/3$ (planar), $12n/5$ ($1$-planar, Thm~8) & $2m - 61n/15$ (Thm~15) & $(61/20,\, 11163/800)$ \\
+\bottomrule
+\end{tabular}
+\caption{Published geometric edge caps and all-order affine seeds for graphs without short cycles from Bekos et al.~\cite{BBB+24} and Dowden~\cite{Dow16}.}
+\label{tab:shortcycle}
+\end{table}
+
+For completeness, caps $c_i n$ on the edge count of drawings of maximum conflict degree at most $i$ ($i = 0, \dots, r-1$) imply $X \ge rm - (\sum_{i=0}^{r-1} c_i)n$: repeatedly delete an edge of maximum current conflict degree; for each $i$, at least $m - c_i n$ deletions have cost at least $i+1$, and summing yields the affine line.
+
+\section{Finite Probabilistic Amplification Methods}
+\label{sec:methods}
+
+\subsection{A short proof for the five weak variants}
+\label{sec:weak}
+
+Color the vertices of $G$ independently and uniformly with two colors, retaining only bichromatic edges on the original vertex set $V$. Every edge survives with probability $1/2$, and every counted conflict survives with probability $1/4$ because its four endpoints are distinct. Consequently, any global affine bound $X \ge Am - Bn$ valid on bipartite hosts with the same relation transfers to
+\[
+  X \;\ge\; 2Am - 4Bn
+\]
+on general hosts, with no density restriction. Applying this to the bipartite independent odd-crossing line $X \ge m - 2n$ yields $X \ge 2m - 8n$ for all finite simple drawings. Retaining each vertex independently with probability $p = 6n/m \le 1$ gives $p^4 X \ge 2p^2 m - 8pn$, hence
+\[
+  X(G) \;\ge\; \frac{m^3}{54 n^2} \qquad (m \ge 6n).
+\]
+This improves $243/4 = 60.75$ to $54$ using only Euler's formula, Strong Hanani--Tutte, and two elementary probabilistic steps. At $d = 10, 20, 50, 100$, combining the fair-cut transfer with the ordering bound below yields denominators $45.54, 40.64, 39.29, 39.065$.
+
+\subsection{Random edge ordering, vertex-degree pruning, and vertex splitting}
+\label{sec:ordering}
+
+Suppose $X \ge am - bn$ holds on every admissible subdrawing at all orders, with $a, b > 0$. For integers $j \ge 0$, define the decreasing, discretely convex ordering kernel
+\[
+  f_a(j) \;=\; \frac{1}{j+1}\sum_{i=0}^j (a - i)_+.
+\]
+Order the edges of $G$ uniformly at random, and form the kept subdrawing $K$ by retaining an edge $e$ if its count $i_e$ of earlier conflict partners is strictly less than $a$. Charging each surviving conflict of $K$ to its later edge yields $a|K| - X_K \ge \sum_e (a - i_e)_+$. Next, deterministically delete from $K$ every vertex $v$ with $a\deg_K(v) < b$. The number of removed edges is at most the sum of their degrees in $K$, and removing them deletes a nonnegative number of conflicts; applying the seed $X \ge am - bn$ to the remainder gives
+\[
+  a|K| - X_K + \sum_{v \in V} (b - a\deg_K(v))_+ \;\le\; bn.
+\]
+Since $\deg(v) \ge \deg_K(v)$ for every $v$, taking expectations over the uniform edge permutation (under which the rank of $e$ among itself and its $j_e$ partners is uniform on $\{0, \dots, j_e\}$) produces
+\begin{equation}
+\label{eq:ordering-base}
+  \sum_{e \in E} f_a(j_e) + \sum_{v \in V} (b - a\deg(v))_+ \;\le\; bn.
+\end{equation}
+At $a = 1$, the first sum is the Caro--Wei / harmonic crossing bound~\cite[Lemma~10]{AP22}.
+
+Now retain each vertex independently with probability $p \in (0,1]$. Conditional on an edge $e$ surviving, its conflict partners form a simple graph on foreign vertices, so their survival indicators are generally dependent. However, $f_a$ is decreasing and discretely convex: conditioning a uniform priority on $[0,1]$ at value $u$ expresses $f_a(j)$ as $\int_0^1 \E[(a - \mathrm{Bin}(j,u))_+]\,du$, and coupling two extra trials shows $\Delta^2 \E[g(\mathrm{Bin}(j,u))] = u^2 \E[\Delta^2 g(\mathrm{Bin}(j,u))] \ge 0$ for any convex sequence $g$. Splitting every shared foreign vertex into independent Bernoulli($p$) copies only decreases the expectation: conditioning on all other statuses, if $s$ incident partners have their other endpoint present, the original contribution takes values $0$ or $s$, whereas the split contribution lies in $[0, s]$ with the same mean, so the secant between $0$ and $s$ dominates the convex function $f_a$ at every intermediate integer. Iterating this split yields independent partner-survival trials of probability $p^2$.
+
+For the vertex-degree term, conditional on a vertex $v$ surviving, its sampled degree is genuinely $\mathrm{Bin}(\deg(v), p)$ because $G$ is simple. Defining
+\[
+  F(j) \;=\; \E\bigl[f_a(\mathrm{Bin}(j, p^2))\bigr], \qquad
+  H(\ell) \;=\; \E\bigl[(b - a\,\mathrm{Bin}(\ell, p))_+\bigr],
+\]
+applying~\eqref{eq:ordering-base} to the sampled subdrawing, and taking expectations yields
+\begin{equation}
+\label{eq:ordering-sampled}
+  p^2 \sum_{e \in E} F(j_e) + p \sum_{v \in V} H(\deg(v)) \;\le\; bpn.
+\end{equation}
+Both $F$ and $H$ are decreasing and discretely convex. For any integers $k, \ell \ge 0$ with $s = F(k) - F(k+1) > 0$ and $u = H(\ell) - H(\ell+1) \ge 0$, the secants $F(j) \ge F(k) - s(j-k)$ and $H(d) \ge H(\ell) - u(d-\ell)$ hold at all nonnegative integers. Substituting $\sum_e j_e = 2X$ and $\sum_v \deg(v) = 2m$ into~\eqref{eq:ordering-sampled} yields the global affine line $X \ge Am - Bn$ with
+\begin{equation}
+\label{eq:ordering-line}
+  A \;=\; \frac{k}{2} + \frac{F(k)}{2s} - \frac{u}{ps}, \qquad
+  B \;=\; \frac{b - H(\ell) - \ell u}{2ps}.
+\end{equation}
+Dropping the vertex-degree term $H$ gives a weaker single-secant bound; including $H$ yields $D = 44.182$ at $d = 100$ (and $48.03$ at $d = 10$) for $\ocr_-$ even without taking a bipartite cut.
+
+\begin{remark}[Closed-form Caro--Wei estimate and Euler offset]
+For $a = 1$, dropping $H$ gives $F(j) = [1 - (1-p^2)^{j+1}]/[(j+1)p^2]$, which is convex on real $j \ge 0$ since it equals $\int_0^1 (1 - p^2 t)^j\,dt$. Applying Jensen's inequality with $R = 1 + 2X/m$ and setting $p^2 = \lambda/R$ (when $R \ge \lambda$) yields $X \ge \frac{(1-e^{-\lambda})^2}{2b^2\lambda}\,\frac{m^3}{n^2} - \frac{m}{2}$ for every $\lambda > 0$. At $\lambda = 5/4$, this gives cubic coefficients exceeding $1/44.198$ for $b = 3$ and (after a fair cut with $\E[m_{\mathrm{cut}}^3] \ge (m/2)^3$) exceeding $1/39.288$ with subtractive term $m$. Independently, keeping Euler's $-6$ offset in the uncut $a=1, b=3$ bound adds at most $6/(2p^2 s)$ to the lower line, which is bounded for fixed parameters; all entries in Table~\ref{tab:master} use~\eqref{eq:ordering-line} and have no subtractive term.
+\end{remark}
+
+\subsection{Marked replay, lattice correction, and final vertex sampling}
+\label{sec:replay-lattice}
+
+\textbf{Marked replay.} Let $X \ge am - bn$ be an all-order seed, and suppose every admissible drawing of maximum conflict degree at most $r - 1$ has at most $cn$ edges, where $r \in \N$ satisfies $r \ge a$. Repeatedly delete an edge having at least $r$ current partners until none remains, marking $r$ distinct partners at each deletion. There are at least $m - cn$ deletions, and the marked pairs are distinct because a deleted edge never serves as a partner later. Sample vertices independently with probability $w \in (0, 1]$, and process deleted centers in original deletion order, deleting a center if both it and all $r$ of its marked partners survived sampling. Every marked partner is still present when its center is tested, so each triggered center removes one surviving edge and at least $r$ surviving conflicts. Applying the seed to the residual drawing gives $X_{\mathrm{sample}} \ge a m_{\mathrm{sample}} - b n_{\mathrm{sample}} + (r-a)S$, where $S$ is the number of triggered centers. Each trigger depends on at most $2 + 2r$ vertices, so $\E[S] \ge w^{2+2r}(m - cn)$. Taking expectations and dividing by $w^4$ yields the global line $R(a,b; r, c, w) = (A, B)$ with
+\begin{equation}
+\label{eq:replay}
+  A \;=\; \frac{a}{w^2} + (r-a)w^{2r-2}, \qquad
+  B \;=\; \frac{b}{w^3} + c(r-a)w^{2r-2}.
+\end{equation}
+
+\textbf{Lattice correction.} Suppose $X \ge am - bn$ has rational parameters with $qa \in \Z$ for a positive integer $q$, and set $\theta = \{qb\} \in [0, 1)$. For each vertex $v$, let $d_v = \deg(v)$ and let $x_v$ be the number of conflicts incident to $v$, so $\sum_v x_v = 4X$ and $g_v := x_v - ad_v + b \in q^{-1}(\Z + \theta)$. The supporting line through the two lattice points bracketing $0$ satisfies
+\[
+  (g_v)_+ \;\ge\; \theta g_v + q^{-1}\theta(1-\theta).
+\]
+Independently delete every vertex with $g_v > 0$ with probability $t \in [0, 1]$. If $j \in \{0,1,2,3,4\}$ endpoints of a conflict qualify, its hit probability satisfies $1 - (1-t)^j \ge jt - L$, where $L = 4t - 1 + (1-t)^4$. Applying the seed to the remainder, adding back removed conflicts, and taking expectations gives $X \ge am - bn + t\sum_v (g_v)_+ - LX$. Using $\sum_v g_v = 4X - 2am + bn$ produces the global line $L(a,b; t) = (A, B)$ whenever $J > 0$:
+\begin{equation}
+\label{eq:lattice}
+  J \;=\; 1 - 4\theta t + L, \qquad
+  A \;=\; \frac{a(1 - 2\theta t)}{J}, \qquad
+  B \;=\; \frac{b - \theta t\bigl[b + (1-\theta)/q\bigr]}{J}.
+\end{equation}
+With $q = 1$ on unrounded fractional intercepts ($17/2, 25/2, 65/14, 61/15$), this yields strict improvements even at the original density thresholds for bipartite, $C_4$-free, and girth-five graphs.
+
+\textbf{Final vertex sampling.} From any global affine line $X \ge Am - Bn$ with $A, B > 0$, independent vertex sampling at probability $zn/m \le 1$ yields, for every $m \ge dn$, the cubic coefficient
+\begin{equation}
+\label{eq:final-sampling}
+  K \;=\; \frac{Az - B}{z^3}, \qquad z \;=\; \min\!\left\{d,\, \frac{3B}{2A}\right\}.
+\end{equation}
+
+\section{Finite Rational Witnesses and Exact Kernel Evaluation}
+\label{sec:witnesses}
+
+Let $h = \lfloor a \rfloor$ and $T = (h+1)(a - h/2)$. Then $f_a(i) = a - i/2$ for $0 \le i \le h$ and $f_a(i) = T/(i+1)$ for $i \ge h$. For $Y \sim \mathrm{Bin}(k, q_0)$ with $q_0 \in (0, 1)$, integrating $\sum_{i=0}^k \binom{k}{i} q_0^i (1-q_0)^{k-i} t^i$ on $[0,1]$ yields the exact identity
+\[
+  \E\bigl[(Y+1)^{-1}\bigr] \;=\; \frac{1 - (1-q_0)^{k+1}}{(k+1)q_0}.
+\]
+Correcting only the first $h$ binomial terms evaluates $F(k)$ in exact rational arithmetic (even for the largest certificate $k = 1655$), while $H(\ell)$ only sums over $i < b/a$. Table~\ref{tab:bases} lists the base lines used across the 41 certificates, and Table~\ref{tab:witnesses} records the exact witnesses for the headline rows of Table~\ref{tab:master}; the remaining intermediate certificates appear in \code{verify_r1.py} and \code{CrossingVariants/Rows.lean}.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Base & Global affine line $(a, b)$ or construction \\
+\midrule
+O, B & $(1, 3)$ on general hosts, $(1, 2)$ on bipartite hosts (independent odd relation) \\
+S & $R(1, 3; 2, 4, 1) = (2, 7)$ ($\ocr_*, \ocr_+$) \\
+P & $(4, 18)$ ($\pcr_+$) \\
+A & $L(3, 17/2; 1/200)$ (bipartite, Angelini et al.\ only) \\
+I & $L(4, 25/2; 1/300)$, where $(4, 25/2) = R(3, 17/2; 4, 4, 1)$ (bipartite) \\
+T($w$) & $R(2, 5; 3, 4, w)$ (triangle-free) \\
+Q & $L(2, 65/14; 1/120)$ ($C_4$-free) \\
+G & $L(2, 61/15; 1/400)$ (girth $\ge 5$) \\
+Q3 & $R(\mathrm{Q}; 3, 3.929, 0.78)$, using $3.929^3 > 190125/3136$ ($C_4$-free) \\
+\bottomrule
+\end{tabular}
+\caption{Base affine lines constructed from published geometric seeds via marked replay~\eqref{eq:replay} and lattice adjustment~\eqref{eq:lattice}.}
+\label{tab:bases}
+\end{table}
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Base & Low-density witness in Table~\ref{tab:master} & Witness at $d = 10$ & Witness at $d = 100$ \\
+\midrule
+O or B & O $(0.9, 0, 9)$ at $5$; B direct at $6$ & B $(0.647, 2, 9)$ & B $(0.06881, 255, 99)$ \\
+S & $(0.767, 2, 13)$ at $7$ & $(0.5564, 5, 19)$ & $(0.05767, 552, 199)$ \\
+P & $(0.756, 4, 18)$ at $9$ & $(0.685, 5, 19)$ & $(0.07083, 611, 199)$ \\
+A & Direct at $17/4$ & $(0.4463, 11, 20)$ & $(0.04513, 1194, 199)$ \\
+I & Direct at $75/16$ & $(0.4842, 12, 20)$ & $(0.048974, 1272, 199)$ \\
+T($0.87$) & Direct at $9/2$ & $(0.4823, 10, 20)$ & $(0.040693, 1088, 199)$ on $(2, 5)$ \\
+Q & Direct at $195/56$ & $(0.376, 12, 20)$ & $(0.03780, 1266, 199)$ \\
+G & Direct at $61/20$ & $(0.32762, 16, 20)$ & $(0.032752, 1655, 199)$ \\
+\bottomrule
+\end{tabular}
+\caption{Exact ordering witnesses $(p, k, \ell)$ for~\eqref{eq:ordering-line} followed by~\eqref{eq:final-sampling}. ``Direct'' applies~\eqref{eq:final-sampling} to the base line; for B, the fair-cut transfer $(2A, 4B)$ is applied after~\eqref{eq:ordering-line} and before~\eqref{eq:final-sampling}. At $d = 11$, base I with $(0.44126, 15, 21)$ yields $D = 15.99$.}
+\label{tab:witnesses}
+\end{table}
+
+\section{Consequences for Local Crossing Number ($k$-Planar Graphs)}
+\label{sec:kplanar}
+
+Every $k$-planar graph has a witnessing drawing in which each edge has at most $k$ crossings; double counting the two incidences of every crossing gives $\crn(G) \le km/2$. Consequently, any cubic certificate $(d, D)$ yields
+\[
+  m \;\le\; n \max\bigl\{d,\, \sqrt{Dk/2}\bigr\}.
+\]
+Whenever $d^2 \le 2D$, the square-root term dominates for every integer $k \ge 4$, yielding an unconditional bound $m \le \sqrt{s k}\,n$ with no edge-density cutoff. Table~\ref{tab:kplanar} lists the resulting exact constants $s$ for all $k \ge 4$ and the stronger constants from the $d = 100$ certificates.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}lrrll@{}}
+\toprule
+Class & Published $s$ & $s$ for all $k \ge 4$ & Certificate $(d, D)$ & Stronger $s$ and first $k$ \\
+\midrule
+Bipartite & $16875/2048$ & \textbf{8.2391} & $(5.7,\, 16.4782)$ & $7.8615$ for $k \ge 1273$ \\
+Triangle-free & $81/8$ & \textbf{9.797} & $(6,\, 19.594)$ & $9.1845$ for $k \ge 1089$ \\
+$C_4$-free & $114075/12544$ & \textbf{8.5885} & $(5.5,\, 17.177)$ & $7.8985$ for $k \ge 1267$ \\
+Girth $\ge 5$ & $11163/1600$ & \textbf{6.569} & $(5,\, 13.138)$ & $6.0425$ for $k \ge 1655$ \\
+\bottomrule
+\end{tabular}
+\caption{Exact coefficients $s$ in $m \le \sqrt{s k}\,n$ for $k$-planar graphs without short cycles or odd cycles. Prior constants come from~\cite{BP24} ($k \ge 2$) and~\cite[Corollaries~19, 12, 16]{BBB+24}.}
+\label{tab:kplanar}
+\end{table}
+
+For small local crossing numbers $k \in \{2, 3\}$, Bekos et al.~\cite[Theorems~3--4]{BBB+24} proved $\crn(G) \le \frac{10}{3}(n-2)$ for $2$-planar graphs and $\crn(G) \le \frac{33}{5}(n-2)$ for $3$-planar graphs ($n \ge 2$), while Goetze et al.~\cite[Theorems~1--2]{Goe26} sharpened the $3$-planar crossing upper bound to $\frac{11}{2}(n-2)$ for the applicable drawing classes. Given $\crn(G) \le Un$:
+\begin{enumerate}
+  \item A cubic certificate $(d, D)$ gives $m/n \le \max\{d, (UD)^{1/3}\}$. This applies to $C_4$-free $2$-planar via $(3.926, 18.179)$, girth-five $2$-planar via $(3.596, 13.95182)$, and girth-five $3$-planar via $(4.48, 13.421)$ and $(4.2, 13.465)$.
+  \item Any global affine line $(A, B)$ sampled at $z \in (0, 1]$ gives $z^4 Un \ge z^2 Am - zBn$, hence $m/n \le (Uz^2 + B/z)/A$ with no density threshold. This applies to triangle-free $3$-planar graphs using T($0.849$) at $z = 0.9191$ and $z = 0.9767$, and to $C_4$-free $3$-planar graphs using Q3 at $z = 0.9512$ and $z = 1$.
+\end{enumerate}
+Table~\ref{tab:smallk} reports all eight strict improvements, verified by exact rational cubing.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}llr lr@{}}
+\toprule
+Class and $k$ & Bekos et al.\ cap $/n$ & New (Bekos $U$) & Goetze et al.\ cap $/n$ & New ($11n/2$) \\
+\midrule
+Triangle-free, $3$ & $(2673/20)^{1/3}$ & \textbf{5.0774} & $(891/8)^{1/3}$ & \textbf{4.778} \\
+$C_4$-free, $2$ & $(190125/3136)^{1/3}$ & \textbf{3.92781} & --- & --- \\
+$C_4$-free, $3$ & $(3764475/31360)^{1/3}$ & \textbf{4.8624} & $(1254825/12544)^{1/3}$ & \textbf{4.577} \\
+Girth $\ge 5$, $2$ & $(11163/240)^{1/3}$ & \textbf{3.59614} & --- & --- \\
+Girth $\ge 5$, $3$ & $(368379/4000)^{1/3}$ & \textbf{4.48} & $(122793/1600)^{1/3}$ & \textbf{4.2} \\
+\bottomrule
+\end{tabular}
+\caption{Universal upper bounds $m \le c n$ for $2$- and $3$-planar graphs without short cycles, improving the published radicals of Bekos et al.~\cite{BBB+24} and Goetze et al.~\cite{Goe26}.}
+\label{tab:smallk}
+\end{table}
+
+\section{A Geometric Quartic Bound for $C_4$-Free Graphs}
+\label{sec:quartic}
+
+Theorem~\ref{thm:quartic} uses the classical length-two path method of Pach, Spencer, and T\'oth~\cite{PST00} and Sz\'ekely~\cite{Sze}, refined by degree-controlled vertex splitting and the published ordinary crossing coefficient $648/17689$ for $m \ge 7.39n$~\cite[Theorem~17]{BFKP26}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:quartic}]
+Fix a good minimum-crossing drawing of the $C_4$-free simple graph $G$ with $d = m/n \ge 4$, and set $\Delta = \lceil 3d \rceil$. At each original vertex $v$ of degree $h$, partition its cyclic incidence list into $\lfloor h/\Delta \rfloor$ consecutive full blocks of size $\Delta$ and one residual block of size $h \bmod \Delta$ (retaining an isolated vertex if the residual block is empty). Replace the star of $v$ inside a small disk by separate stars for its blocks, placed near the boundary arcs of their respective intervals so that no new crossings are introduced. The resulting graph $G'$ is simple, has $m$ edges, maximum degree at most $\Delta$, and remains $C_4$-free: any $4$-cycle in $G'$ projects to a closed trail of four distinct edges in the loopless simple graph $G$, which must be a $4$-cycle.
+
+Let $cn$ be the number of full blocks, so $G'$ has $n' = (1+c)n$ vertices. Define the auxiliary graph $H$ on $V(G')$ with one edge for each unordered length-two path in $G'$, joining its endpoints. Because $G'$ is simple and $C_4$-free, $H$ is simple (no loops, and two paths sharing endpoints would form a $4$-cycle). Let $h_H = |E(H)|$. Since the $n$ residual degrees sum to $2m - cn\Delta$, Cauchy--Schwarz gives
+\[
+  \frac{2(h_H + m)}{n}
+  \;\ge\; c\Delta^2 + (2d - c\Delta)^2
+  \;\ge\; d^2(4 - 3c + 9c^2),
+\]
+where the second inequality sets $r = \Delta/d \ge 3$ and observes that $4 + c(r^2 - 4r) + c^2 r^2$ increases in $r \ge 3$. Now $4 - 3c + 9c^2 - \frac{13}{4}(1 + 2c/3) = 9c^2 - \frac{31}{6}c + \frac{3}{4} > 0$ (discriminant $-11/36$), so $h_H \ge n(13d^2/8 - d)(1 + 2c/3)$. Using $(1 + 2c/3)^3 \ge (1+c)^2$ yields
+\[
+  \frac{h_H^3}{(n')^2} \;\ge\; n\left(\frac{13}{8}d^2 - d\right)^3,
+  \qquad
+  \frac{h_H}{n'} \;\ge\; \frac{2}{3}\left(\frac{13}{8}d^2 - d\right) \;\ge\; 7.39 \quad (d \ge 4).
+\]
+By Theorem~17 of~\cite{BFKP26}, $\crn(H) \ge \frac{648}{17689}\,\frac{h_H^3}{(n')^2}$.
+
+To draw $H$, place disjoint disks around vertices and crossings of $G'$ joined by narrow strips along the edges of $G'$. Along each edge strip $uv$, route one parallel strand for each length-two path using $uv$, carrying at most $\deg_{G'}(u) + \deg_{G'}(v) - 2 \le 2(\Delta - 1)$ strands. Crossing disks therefore contribute at most $4(\Delta - 1)^2 \crn(G)$ crossings in total. Inside a vertex disk at $v$ of degree $s = \deg_{G'}(v)$, assign distinct boundary ports to strands, connect middle occurrences by straight chords ($M = \binom{s}{2} \le s(\Delta - 1)/2$ chords), and connect endpoint occurrences by straight segments to a single generic interior point ($P = \sum_{u \sim v}(\deg_{G'}(u) - 1) \le s(\Delta - 1)$ segments, pairwise disjoint in their interiors). Perturbing ports while preserving cyclic order ensures general position, so the disk contributes at most $\binom{M}{2} + MP \le \frac{5}{8} s^2 (\Delta - 1)^2$ crossings. Since $\sum_v s^2 \le 2m\Delta$, we obtain
+\[
+  \crn(H) \;\le\; 4(\Delta - 1)^2 \crn(G) + \frac{5}{4} m\Delta(\Delta - 1)^2.
+\]
+Combining the lower and upper bounds on $\crn(H)$, dividing by $4(\Delta - 1)^2$, and substituting $\Delta - 1 < 3d$ and $\Delta \le 3d + 1$ proves~\eqref{eq:quartic}.
+\end{proof}
+
+For $d \ge 4$, the positive term of $L(d)$ increases and the subtracted term decreases, so every row of Table~\ref{tab:quartic} holds on the entire stated half-line. Combining $\crn(G) \le km/2$ with the $d = 25$ and $d = 30$ rows gives $m \le (395k/2)^{1/3} n$ for every integer $k \ge 80$ and $m \le (164k)^{1/3} n$ for every integer $k \ge 165$ in both $C_4$-free and girth-at-least-five graphs.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}rrr@{}}
+\toprule
+Minimum density $m/n$ & Quartic coefficient $\ge$ & Pure cubic coefficient $\ge$ \\
+\midrule
+$25$ & $1/395$ & $5/79$ \\
+$30$ & $1/328$ & $15/164$ \\
+$40$ & $1/280$ & $1/7$ \\
+$50$ & $1/262$ & $25/131$ \\
+$100$ & $3286747/784000000$ & $3286747/7840000$ \\
+\bottomrule
+\end{tabular}
+\caption{Exact rational quartic and pure cubic lower coefficients for $C_4$-free graphs (and graphs of girth at least five) from Theorem~\ref{thm:quartic}.}
+\label{tab:quartic}
+\end{table}
+
+\section{Formal Verification and Reproducibility}
+\label{sec:verify}
+
+The formal proof compiles under Lean~4.34.0 (arm64 macOS, release commit \texttt{293d5d0c\allowbreak 0c3f3dde\allowbreak d4688b3c\allowbreak cd6a3393\allowbreak 9ac5102b}) using only the Lean core library with an empty Lake dependency manifest. The staged project in \code{lean/} contains $40$ \code{.lean} files totaling $4{,}315$ lines ($39$ library modules under \code{CrossingVariants} plus \code{Verify.lean}).
+
+\paragraph{What the Lean kernel checks.}
+The Lean proof verifies all $41$ finite cubic rows (\code{row_odd_5} through \code{row_gi_100}, packaged for the multi-variant statements in \code{five_weak_rows}, \code{five_weak_measured_rows}, \code{five_weak_at_six}, and \code{both_starred_rows}), all $k$-planar square-root density theorems (\code{local_bi_4} through \code{local_gi_1655}) and small-$k$ bounds (\code{local_tri_bekos_3} through \code{local_gi_goetze_3}, plus \code{small_planar_comparisons}), and the quartic framework (\code{quartic_equation_eight}, \code{quartic_25}--\code{quartic_100}, \code{local_quartic_80}, \code{local_quartic_165}). Every finite probabilistic mechanism---uniform summation over all $2^n$ two-colorings, uniform averaging over edge permutations after deterministic vertex pruning, inductive vertex splitting, binomial marginals, greedy marked-edge trace replay, lattice inequalities, final vertex sampling, exact closed forms for $F(k)$ and $H(\ell)$, and binary-exponentiation power enclosures on the $10^{-36}$ grid up to $k = 1655$---is proved inside the kernel without invoking Python. For the quartic theorem, the kernel proves uniqueness of middle vertices after vertex splitting, finite Cauchy--Schwarz, the quadratic and cubic algebraic bounds, bundle division, and half-line monotonicity.
+
+\paragraph{Explicit geometric hypotheses supplied to Lean.}
+As documented in \code{LEAN_AUDIT.md}, the formal theorems take explicit hypotheses for the topological and published inputs rather than formalizing plane topology from axioms:
+\begin{itemize}
+  \item \textbf{Finite drawings and seeds (\code{DrawingModel.lean}, \code{Hereditary.lean}, \code{Seeds.lean}):} \code{DrawingSemantics} records counts and membership for vertex masks and duplicate-free surviving edge subsets (derived by \code{hereditary_semantics} from literal hereditary families), together with the published affine seeds or local-degree caps ($m - 3n$, $m - 2n$, $4n$ for $1$-odd-plane, $4m - 18n$, $3m - 17n/2$ and bipartite $3$-plane cap $4n$, $2m - 5n$ and triangle-free $2$-plane cap $4n$, $2m - 65n/14$ and cubed $2$-plane cap $m^3 \le (190125/3136)n^3$, and $2m - 61n/15$).
+  \item \textbf{Local planarity (\code{LocalDrawings.lean}):} \code{LocalWitness} supplies the witnessing drawing's crossing incidence list and comparison with the minimum crossing number (from which the kernel proves $2X \le km$), while \code{SmallPlanarInput} supplies the published upper bounds $\frac{10}{3}(n-2)$, $\frac{33}{5}(n-2)$, and $\frac{11}{2}(n-2)$ for $n \ge 2$.
+  \item \textbf{Geometric quartic (\code{GeometricInputs.lean}):} \code{DiskStripConstruction} supplies the auxiliary path graph's crossing upper bound $Y \le 4(\Delta-1)^2 X + \frac{5}{4}m\Delta(\Delta-1)^2$, and \code{PublishedGD} supplies the published ordinary crossing lemma ($648/17689$ for $m \ge 7.39n$).
+\end{itemize}
+
+\paragraph{Audit and independent Python verification.}
+A clean local run in \code{lean/} completed \code{lake build} ($41$ jobs, exit~$0$, $286.74$\,s), \code{lake env lean Verify.lean} (exit~$0$, $12.86$\,s; auditing all $1{,}912$ project declarations and logical dependencies of $1{,}356$ theorems, all within \code{propext}, \code{Classical.choice}, \code{Quot.sound}), and standalone \code{lake env leanchecker CrossingVariants} (exit~$0$, $35.71$\,s, replaying all $39$ library modules). A ripgrep scan across all $40$ Lean files found zero occurrences of \code{sorry}, \code{admit}, \code{axiom}, \code{native_decide}, \code{unsafe}, \code{implemented_by}, or \code{extern}. Independently, executing \code{python3 -B verify_r1.py} (SHA-256 \texttt{72f008bd\allowbreak 70225453\allowbreak 0abdf857\allowbreak 98b7412a\allowbreak 4cff473f\allowbreak bd1d2f28\allowbreak f051e6d2\allowbreak 7e3085d3}) verifies all $41$ rational cubic certificates, all local-planarity and quartic bounds, all $1{,}024$ partner graphs on five foreign vertices, $1{,}536$ conflict-graph/ordering combinations at two slopes, $40$ structured/random hosts across all vertex and edge subsets, all $548$ labelled $C_4$-free graphs on five vertices, and dense drawings including the $C_4$-free incidence graph over $\mathbb{F}_{211}$, printing \code{PASS} in under $2$\,s.
+
+\section{Status, Limitations and Provenance}
+
+\textbf{Status.} All Lean and Python checks were run locally by the author; this work has not yet undergone independent peer review. Historical priority is claimed only relative to the cited primary sources checked in December 2026.
+
+\textbf{Limitations.} The Lean formalization verifies all finite combinatorial, probabilistic, and rational arithmetic arguments, while taking the topological drawing caps, published crossing theorems, and plane disk-and-strip realization as explicit hypotheses. The stronger starred-odd result depends on the October 2026 preprint~\cite{AT26}, whereas the weak-odd bounds rely only on Strong Hanani--Tutte and Euler's formula. Pushing denominators below $35$ (starred odd), $15.5$ (bipartite), or $18$ (triangle-free) requires stronger inputs. In particular, for bipartite $4$-planar graphs the present framework yields $m \le \sqrt{32.9564}\,n$; improving the bipartite $4$-planar cap below $5(n-2)$ remains open (Euler and incidence totals alone admit $11(n-2)+2$ vertices, $25(n-2)$ segments, $6(n-2)$ triangles, and $8(n-2)$ quadrangles at $m = 5(n-2)$ with no all-original triangle, so geometric realizability constraints beyond pure counting are needed).
+
+\textbf{Provenance.} The mathematical certificates, Python verifier, and Lean~4 proofs were developed with AI coding agents operated by the author in December 2026. Several finite-sum and finite-relation Lean helpers were adapted from earlier local formalization work by the author; the Lean project uses only the Lean core library with no external packages.
+
+\begin{thebibliography}{12}
+\bibitem{AP22} P.~\'Agoston and D.~P\'alv\"olgyi, harmonic crossing lemma (Lemma~10), arXiv:2006.06285v3.
+\bibitem{AT26} Alm\'asi and G.~T\'oth, \emph{Improvement of the Crossing Lemma for the odd-crossing number}, arXiv:2610.25465v1 (October 2026).
+\bibitem{ABKPU17} P.~Angelini, M.~A.~Bekos, M.~Kaufmann, M.~Pfister, and T.~Ueckerdt, \emph{Beyond-Planarity: Density Results for Bipartite Graphs}, arXiv:1712.09855v1 (2017).
+\bibitem{BBB+24} M.~A.~Bekos, P.~Bose, A.~B\"ungener, V.~Dujmovi\'c, M.~Hoffmann, M.~Kaufmann, P.~Morin, S.~Odak, and A.~Weinberger, \emph{On $k$-planar graphs without short cycles}, arXiv:2408.16085v1 (2024); journal version doi:10.7155/jgaa.v29i3.3003.
+\bibitem{BFKP26} A.~B\"ungener, J.~Franz, M.~Kaufmann, and M.~Pfister, \emph{A first view on the density of $5$-planar graphs}, GD~2026, doi:10.4230/LIPIcs.GD.2026.33.
+\bibitem{BP24} A.~B\"ungener and M.~Pfister, bipartite $3$-planar density and crossing lemma (Theorems~6, 15--17), GD~2024, doi:10.4230/LIPIcs.GD.2024.28.
+\bibitem{CRSW18} Czabarka, Reiswig, Sz\'ekely, and Wang, midrange crossing constant (Theorems~5--6), arXiv:1811.08071.
+\bibitem{Dow16} C.~Dowden, \emph{Extremal $C_4$-free/$C_5$-free planar graphs}, arXiv:1512.04385.
+\bibitem{Goe26} Goetze et al., $3$-planar crossing upper bound and short-cycle density bounds, J.\ Graph Algorithms Appl., doi:10.7155/jgaa.v30i2.3117.
+\bibitem{PST00} J.~Pach, J.~Spencer, and G.~T\'oth, \emph{New bounds on crossing numbers}, Theorem~3.1, \url{https://cims.nyu.edu/~pach/publications/simonovits.pdf}.
+\bibitem{PSS07} M.~Pelsmajer, M.~Schaefer, and D.~\v{S}tefankovi\v{c}, Strong Hanani--Tutte theorem, \code{doi:10.1137/090765729}.
+\bibitem{Sze} L.~Sz\'ekely, path construction for crossing numbers, \url{https://people.math.sc.edu/laszlo/geombimi.pdf}.
+\bibitem{Toth25} G.~T\'oth, \emph{Generalizations of the Crossing Lemma}, arXiv:2509.14074v1 (September 2025).
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,308 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage{xcolor}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\urlstyle{tt}
+\def\UrlBreaks{\do\.\do\_\do\/\do\-\do\,\do\ }
+\emergencystretch=1.5em
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+
+\lstnewenvironment{leancode}{%
+  \lstset{basicstyle=\small\ttfamily,mathescape=true,columns=fullflexible,keepspaces=true,frame=single,rulecolor=\color{black!15},backgroundcolor=\color{black!2},xleftmargin=0.8em,xrightmargin=0.8em,aboveskip=0.7em,belowskip=0.7em,breaklines=true}%
+}{}
+
+\title{\textbf{A Machine-Checked $5/4$ Upper Bound for the Ring Loading Constant}}
+\author{Ali Uyar\\
+\small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In the unsplittable ring loading problem of Schrijver, Seymour and Winkler, fractional demands routed along a cycle are rounded to unsplittable paths while bounding the additive load increase in terms of the maximum demand $D$. Through uncrossing, the additive constant reduces to a signed prefix discrepancy problem: given finitely many nonnegative real pairs $(u_i, v_i)$ with $u_i + v_i \le D$, choose $z_i \in \{-u_i, v_i\}$ minimizing $\max_{0 \le k \le m} |2S_k - S_m|$, where $S_k = \sum_{i=1}^k z_i$. Previous published upper bounds on the universal constant $C_{95}$ were $3/2$ (Schrijver, Seymour and Winkler), $19/14 \approx 1.357143$ (Skutella), and $13/10 = 1.30$ (D\"aubel), while the best known lower-bound examples achieve $9/8 = 1.125$.
+
+Using a purely analytic parity argument along an arbitrarily fine chain of alternating forward and backward greedy strip walks, I prove the instance-dependent bound $\max_{0 \le k \le m} |2S_k - S_m| \le D(1 + r_2/2)$, where $r_1 \ge r_2 \ge \cdots$ is the decreasing rearrangement of $\min(d_i/D, 1 - d_i/D)$ for $d_i = u_i + v_i$ (with $r_2 = 0$ for at most one demand). In particular, $C_{95} \le 5/4$, improving the published $13/10$ bound by $1/20$, and every split cycle routing can be rounded to an unsplittable routing increasing every edge load by at most $5D/4$, giving $L \le L^* + 5D/4$. A two-sheet lifting argument also proves the bound $9/8$ whenever all normalized demands satisfy $d_i \le 1/2$ or $d_i = 1$ with at least one demand of size $1/2$, and the bound $1$ when $d_i \in \{0, 1/2, 1\}$. All eight main theorems---including the universal $5/4$ signing bound, the instance-dependent $(1+h)D$ bound, the two-sheet bounds, and the full uncrossing reduction to cycle routing---are formalized and machine-checked in Lean~4.34.0 with Mathlib~v4.34.0 (12 source files, 1{,}257 lines), verified by standalone \code{leanchecker} with only standard axioms \code{propext}, \code{Classical.choice}, and \code{Quot.sound}. Exact rational obstructions checked in Python identify why local order-parity arguments stall at $5/4$; closing the remaining gap to $9/8$ remains open.
+\end{abstract}
+
+\section{Introduction}
+The ring loading problem asks for an unsplittable routing of multicommodity demands on an undirected cycle of $N \ge 2$ vertices that minimizes the maximum edge load $L$. Schrijver, Seymour and Winkler~\cite{SSW} showed that any split (fractional) routing of demands bounded by $D$ can be rounded to an unsplittable routing whose maximum edge load satisfies $L \le L^* + cD$ for $c = 3/2$, where $L^*$ is the optimal split load. Through an uncrossing reduction that eliminates noncrossing split demands, the problem reduces to bounding the worst-case signed prefix discrepancy of a finite sequence of nonnegative real pairs $(u_i, v_i)$ with $d_i = u_i + v_i \le 1$. Writing $C_{95}$ for the infimum of constants $c$ such that every such finite real sequence admits $z_i \in \{-u_i, v_i\}$ with
+\[
+  \max_{0 \le k \le m} |2S_k - S_m| \le c, \qquad S_k = \sum_{i=1}^k z_i,
+\]
+the published upper bounds have progressed from $3/2$ (Schrijver, Seymour and Winkler~\cite{SSW}) to $19/14 \approx 1.357143$ (Skutella~\cite{Sku}) and $13/10 = 1.30$ (D\"aubel~\cite{Dau}). On the lower side, concrete rational instances achieve $11/10$ (Skutella~\cite{Sku}), $47/42$ (Yadav~\cite{AE11}), and $9/8 = 1.125$ (Makarov and a repeated six-demand block of D\"aubel~\cite{Dau,AE12}).
+
+In an earlier development stage of this project (archived as \code{R1\_PROOF.md} and \code{r1\_cert.py}), a finite computer-assisted endpoint-box certificate covering $514$ parameter rectangles improved the upper bound to $32/25 = 1.28$. That search revealed a structural barrier at $5/4$ for single-splice endpoint tests and motivated replacing the finite box search with an analytic parity chain. The resulting proof requires no case-splitting computation, sharpens the universal constant to $5/4$, yields an instance-dependent bound controlled by the second-most balanced demand, and formalizes cleanly in Lean~4.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Source / milestone & Status & Exact Value & Decimal \\
+\midrule
+Schrijver, Seymour and Winkler~\cite{SSW} & Published & $3/2$ & $1.500000$ \\
+Skutella~\cite{Sku} & Published & $19/14$ & $1.357143$ \\
+D\"aubel~\cite{Dau} & Published & $13/10$ & $1.300000$ \\
+This project (Round 1, \code{r1\_cert.py}) & Python exact & $32/25$ & $1.280000$ \\
+\textbf{This work (Theorem~\ref{thm:main})} & \textbf{Lean~4} & $\mathbf{5/4}$ & $\mathbf{1.250000}$ \\
+Makarov / D\"aubel lower examples~\cite{Dau,AE12} & Lower bound & $9/8$ & $1.125000$ \\
+\bottomrule
+\end{tabular}
+\caption{Upper and lower bounds for the ring loading constant $C_{95}$.}
+\label{tab:progression}
+\end{table}
+
+\section{Main Results}
+
+Given finitely many nonnegative real pairs $(u_i, v_i)$ for $i = 1, \dots, m$, let $d_i = u_i + v_i$ and $D = \max_i d_i$ (with $D = 0$ if $m = 0$). A \emph{signing} chooses $z_i \in \{-u_i, v_i\}$ for each $i$; its partial sums are $S_0 = 0$ and $S_k = \sum_{i=1}^k z_i$, and its \emph{score} is $\max_{0 \le k \le m} |2S_k - S_m|$. When $D > 0$, let $r_1 \ge r_2 \ge \cdots$ be the decreasing rearrangement of the numbers $\min(d_i/D, 1 - d_i/D)$, with the convention $r_2 = 0$ when $m \le 1$.
+
+\begin{theorem}[Instance-dependent and universal signing bounds; Lean-checked]
+\label{thm:main}
+Let $m \ge 0$, $D \ge 0$, and let $(u_i, v_i)$ ($1 \le i \le m$) be nonnegative real pairs with $d_i = u_i + v_i \le D$.
+\begin{enumerate}
+  \item \emph{(Instance-dependent bound, \code{ring\_loading\_instance\_bound}):} If $0 \le h \le 1/4$ and at most one index $i$ fails to satisfy $d_i \le 2hD$ or $d_i \ge (1 - 2h)D$, then there exists a signing $z_i \in \{-u_i, v_i\}$ with
+  \[
+    \max_{0 \le k \le m} |2S_k - S_m| \le (1 + h)D.
+  \]
+  In particular, taking $h = r_2/2$ when $D > 0$ (and $z = 0$ when $D = 0$) gives
+  \[
+    \max_{0 \le k \le m} |2S_k - S_m| \le D(1 + r_2/2) \le \frac{5}{4}D.
+  \]
+  \item \emph{(Universal constant, \code{ring\_loading\_constant\_le\_five\_fourths}):} When $D \le 1$, there exists a signing with $\max_{0 \le k \le m} |2S_k - S_m| \le 5/4$. Thus $C_{95} \le 5/4$.
+\end{enumerate}
+\end{theorem}
+
+For example, the discrepancy is at most $1.24D$ if at most one normalized demand lies in $(0.48, 0.52)$, at most $1.23D$ if at most one lies in $(0.46, 0.54)$, and at most $1.20D$ if at most one lies in $(0.40, 0.60)$.
+
+\begin{theorem}[Simultaneous edge and peak load bounds on a cycle; Lean-checked]
+\label{thm:cycle}
+Let $N \ge 2$ and $K \ge 0$ be integers. For each $i \in \{0, \dots, K-1\}$, let $s_i \ne t_i$ be vertices of the $N$-cycle and let $a_i, b_i \ge 0$ be real clockwise and counterclockwise demand shares summing to $d_i = a_i + b_i \le D$ ($D \ge 0$).
+\begin{enumerate}
+  \item \emph{(Edgewise bound, \code{ring\_loading\_unsplittable\_bound}):} There exists an unsplittable routing $c \in \{\mathrm{false}, \mathrm{true}\}^K$ such that on every edge $e$ of the cycle,
+  \[
+    \mathrm{unsplittableLoad}(s, t, d, c, e) \le \mathrm{splitLoad}(s, t, a, b, e) + \frac{5}{4}D.
+  \]
+  \item \emph{(Peak load bound, \code{ring\_loading\_peak\_bound}):} Taking the maximum over all edges yields $L \le L^* + \frac{5}{4}D$ when applied to an optimal split routing.
+\end{enumerate}
+\end{theorem}
+
+Below the universal $5/4$ threshold, a two-sheet quotient lifting yields sharper bounds for restricted demand spectra.
+
+\begin{theorem}[Half-width and three-size demand families; Lean-checked]
+\label{thm:sheets}
+Let $(u_i, v_i)$ ($1 \le i \le m$) be nonnegative real pairs with $d_i = u_i + v_i$ and $D \ge 0$.
+\begin{enumerate}
+  \item \emph{(\code{ring\_loading\_half\_or\_one\_le\_nine\_eighths}, \code{ring\_loading\_half\_or\_full\_scaled}):} If every $i$ satisfies $d_i \le D/2$ or $d_i = D$, and there exists $i$ with $d_i = D/2$, then some signing has score at most $\frac{9}{8}D$.
+  \item \emph{(\code{ring\_loading\_three\_sizes\_le\_one}, \code{ring\_loading\_three\_sizes\_scaled}):} If every $i$ satisfies $d_i \in \{0, D/2, D\}$, then some signing has score at most $D$.
+\end{enumerate}
+\end{theorem}
+
+Two further corollaries follow analytically without additional machinery (checked by exact rational Python scripts, outside Lean):
+\begin{itemize}
+  \item \emph{All nonunit demands at most $1/2$:} Even without a demand of exact size $1/2$, any normalized instance with $d_i \in [0, 1/2] \cup \{1\}$ has score at most $19/16$. Indeed, if all sizes are $0$ or $1$, Theorem~\ref{thm:main} gives $1$; otherwise let $d < 1$ be the largest nonunit size. Theorem~\ref{thm:main} gives $1 + d/2$, while inflating that demand by adding $(1/2 - d)/2$ to each share and applying Theorem~\ref{thm:sheets} gives $9/8 + (1/2 - d)/2 = 11/8 - d/2$. Choosing the smaller bound at the threshold $d = 3/8$ yields $19/16$.
+  \item \emph{Adjacent medium demands:} Replacing any disjoint set of contiguous blocks by their coordinatewise sums cannot increase the minimum score, since routing each block uniformly keeps every intermediate partial sum between the block endpoints. In particular, if consecutive demands can be paired into disjoint adjacent pairs with individual sizes in $[99/200, 101/200]$ and all remaining demands except at most one lie in $[0, 9/20] \cup [11/20, 1]$, rescaling by strip width $W = 101/100$ with cutoff $2h = 23/50$ gives score at most $W + h = 31/25 = 1.24$.
+\end{itemize}
+
+\section{Strip Walks, Splicing, and Order-Change Parity}
+
+Assume without loss of generality that $D = 1$; the case $D = 0$ is immediate with score $0$, and positive $D$ reduces by rescaling. A \emph{signed rotation} past the first $j$ demands moves $(u_1, v_1), \dots, (u_j, v_j)$ to the end while exchanging their two coordinates $(u_i, v_i) \mapsto (v_i, u_i)$. Extending a signing by $z_{m+i} = -z_i$ gives $S_{m+i} = S_m - S_i$, so the centered differences of the rotated signing are $2S_{j+k} - S_m$ ($0 \le k \le m$), whose magnitudes have period $m$. Thus the minimum score is invariant under signed rotations.
+
+A \emph{strip walk} on a sequence of demands has heights $P_k = P_0 + S_k \in [0, 1]$ for all $k$. A \emph{forward greedy walk} starts at any specified anchor $x \in [0, 1]$ and at step $i$ chooses whichever of $P_{i-1} - u_i$ or $P_{i-1} + v_i$ is closer to $1/2$. At least one candidate lies in $[0, 1]$ because they bracket $P_{i-1}$ and differ by $d_i \le 1$; hence the nearer candidate lies in $[0, 1]$. A \emph{backward greedy walk} starts from a specified endpoint $y \in [0, 1]$ and steps backward using inverse increments $+u_i$ and $-v_i$, again choosing the candidate nearest $1/2$. Equal distances may be resolved consistently either way, and coincident choices at a zero demand receive the same label for all walks.
+
+Work on a prefix (which may be the entire sequence) and optionally append a single final step $z$ (setting $z = 0$ when no demand is reserved). Given two prefix strip walks $P$ and $Q$ with $x = P_0$ and $y = Q_{\mathrm{end}}$, \emph{splicing} $P$ into $Q$ at time $j$---following $P$'s increments through $j$, then $Q$'s increments after $j$, and finally appending $z$---yields mismatch $e = P_j - Q_j$. The centered differences on the two pieces are
+\[
+  2P_k - x - y - z - e \quad (0 \le k \le j), \qquad 2Q_k - x - y - z + e \quad (j \le k \le m'),
+\]
+and the final cut after appending $z$ has the same magnitude as the initial cut. Since $2P_k - 1, 2Q_k - 1 \in [-1, 1]$, the resulting signing has score at most
+\begin{equation}
+  \label{eq:splice}
+  1 + |x + y + z - 1| + |e|.
+\end{equation}
+Taking $P = Q$ gives the direct bound $1 + |x + y + z - 1|$ with $e = 0$.
+
+Now fix $0 \le h \le 1/4$. Call a demand \emph{small} if $d_i \le 2h$, and \emph{large} otherwise; assume every large demand satisfies $d_i \ge 1 - 2h$. Let $N(P)$ count the number of large demands at which walk $P$ chooses the upward increment $+v_i$. Denote by $[\Phi] \in \{0, 1\}$ the indicator of a predicate $\Phi$.
+
+\begin{lemma}[Order changes of separated walks]
+\label{lem:order}
+Suppose every demand satisfies $d_i \le 2h$ or $d_i \ge 1 - 2h$ ($0 \le h \le 1/4$), and suppose two greedy walks $P, Q$ stay separated by $|P_k - Q_k| > h$ at every integer time $k$. If one walk is forward greedy and the other is backward greedy (with arbitrary prescribed anchors in $[0, 1]$), then
+\begin{equation}
+  \label{eq:order}
+  [P_{\mathrm{end}} > Q_{\mathrm{end}}] - [P_0 > Q_0] = N(P) - N(Q).
+\end{equation}
+The same identity holds if both $P$ and $Q$ are forward greedy and satisfy $|P_0 - Q_0| \le 1 - h$.
+\end{lemma}
+
+\begin{proof}
+We verify that at every step $i$, the change in $[P_k > Q_k]$ equals the difference of the two large-up indicators; summation then yields~\eqref{eq:order}. Steps where $P$ and $Q$ take the same increment preserve their relative order. At a small step ($d_i \le 2h$), a strict order reversal between two states separated by more than $h$ would force $|P_{i-1} - Q_{i-1}| + |P_i - Q_i| = d_i \le 2h$, contradicting separation.
+
+At a large step ($d_i \ge 1 - 2h$) where the increments differ, rename the walks so that $P$ takes $+v_i$ and $Q$ takes $-u_i$. Write $g = P_{i-1} - Q_{i-1}$, so $P_i - Q_i = g + d_i$. We show that $g < 0 < g + d_i$, which makes the order indicator increase by $1$ and matches the difference of large-up indicators.
+
+First exclude $g \ge 0$. If $P$ is forward greedy, its upward choice $P_i$ is no farther from $1/2$ than its downward alternative $P_i - d_i$, so $P_i \le (1 + d_i)/2$; since $Q_i \ge 0$, we obtain $g + d_i \le (1 + d_i)/2$. If $Q$ is forward greedy, its downward choice satisfies $Q_i \ge (1 - d_i)/2$, and $P_i \le 1$ again yields $g + d_i \le (1 + d_i)/2$. In either case $g \le (1 - d_i)/2 \le h$, contradicting $|g| > h$ since $g \ge 0$.
+
+Next exclude $g + d_i \le 0$. For a mixed (forward/backward) pair, reversing time and interchanging $P$ and $Q$ converts the configuration into the case just ruled out, since one reversed walk is forward greedy. For two forward walks, separation gives $g + d_i < -h$, hence $g < -(d_i + h) \le -(1 - h)$. Because the initial signed gap satisfies $P_0 - Q_0 \ge -(1 - h)$, consider the earliest step $j < i$ whose post-step signed gap drops below $-(1 - h)$. At step $j$, $P$ must take $-u_j$ and $Q$ must take $+v_j$ with preceding signed gap $s = P_{j-1} - Q_{j-1}$. Since both walks are forward greedy, the upward increment $+v_j$ is preferred below a common threshold and the downward increment $-u_j$ above it, which forces $s \ge 0$. Then $s - d_j < -(1 - h)$ with $d_j \le 1$ gives $s < h$, contradicting $|s| > h$. Thus $g < 0 < g + d_i$.
+\end{proof}
+
+\begin{lemma}[Parity chain of prescribed anchors]
+\label{lem:chain}
+Fix a final step $z$, set $I_z = [0, 1] \cap [-z, 1 - z]$, and let $P_0^*$ be a forward greedy prefix walk from $a$ to $y$. Suppose $a$ and $b = 1 - z - y$ both lie in $I_z$ and satisfy $|a - b| \le 1 - h$. Under the demand-size hypotheses of Lemma~\ref{lem:order}, for every positive integer $n$ there is a direct or singly spliced signing whose score bound~\eqref{eq:splice} is at most
+\begin{equation}
+  \label{eq:chain}
+  1 + h + \frac{|a - b|}{2n}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+If $a = b$, then $P_0^*$ already satisfies $|a + y + z - 1| = |a - b| = 0$, giving score at most $1$. Otherwise subdivide the segment between $a$ and $b$ into $n$ equal subsegments with vertices $a_0 = a, a_1, \dots, a_n = b$. Let $F_i$ ($0 \le i \le n$) be a forward greedy walk starting at $a_i$, with $F_0 = P_0^*$. For each $i \in \{0, \dots, n-1\}$, let $B_i$ be a backward greedy walk ending at $1 - z - (a_i + a_{i+1})/2$ (equivalently, in the Lean formalization, ending at $1 - z - a_i$ with anchor error bounded by $|a - b|/n$, which yields the same limit as $n \to \infty$). All prescribed anchors belong to $[0, 1]$ by convexity of $I_z$.
+
+Put $\epsilon = |a - b|/(2n)$. For each walk $V$, write $x_V = V_0$, $q_V = 1 - z - V_{\mathrm{end}}$, and $s_V = [q_V > x_V]$. Suppose no single walk satisfies~\eqref{eq:chain} directly; then $|q_V - x_V| > h + \epsilon$ for every walk $V$. Consider an ordered pair $(P, Q)$ with $|x_Q - q_P| \le \epsilon$. If $P$ and $Q$ ever satisfy $|P_k - Q_k| \le h$, splicing $Q$ into $P$ (following $Q$ first and $P$ second) yields endpoint mismatch $|x_Q + P_{\mathrm{end}} + z - 1| = |x_Q - q_P| \le \epsilon$, so~\eqref{eq:splice} gives~\eqref{eq:chain}.
+
+Assume therefore that every such pair remains separated by more than $h$, and that Lemma~\ref{lem:order} applies to $(P, Q)$. Because $|x_Q - q_P| \le \epsilon < |q_P - x_P|$, the point $x_Q$ lies on the same side of $x_P$ as $q_P$ does, giving $[x_P > x_Q] = [x_P > q_P] = 1 - s_P$. Similarly, $P_{\mathrm{end}} > Q_{\mathrm{end}}$ is equivalent to $q_Q > q_P$, and $|x_Q - q_P| \le \epsilon < |q_Q - x_Q|$ places $q_P$ on the same side of $q_Q$ as $x_Q$ does, giving $[P_{\mathrm{end}} > Q_{\mathrm{end}}] = [q_Q > x_Q] = s_Q$. Substituting into~\eqref{eq:order} gives
+\[
+  s_Q - (1 - s_P) = N(P) - N(Q),
+\]
+so the integers $N(P) + s_P$ and $N(Q) + s_Q$ have \emph{opposite parity}.
+
+Applying this to the mixed pairs $(B_i, F_i)$ and $(B_i, F_{i+1})$---each having anchor error $\epsilon$---forces $N(F_i) + s_{F_i} \equiv N(F_{i+1}) + s_{F_{i+1}} \pmod{2}$ for every $i = 0, \dots, n-1$, so $F_0$ and $F_n$ have the \emph{same} parity. On the other hand, the forward pair $(F_0, F_n)$ has exact anchor alignment $x_{F_n} = b = q_{F_0}$ (zero anchor error) and start gap $|a - b| \le 1 - h$, so Lemma~\ref{lem:order} applies to $(F_0, F_n)$ and forces \emph{opposite} parity. This contradiction proves~\eqref{eq:chain}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+The case $D = 0$ is trivial. Normalize to $D = 1$. Since a fixed sequence of length $m$ has at most $2^m$ signings, its minimum score is attained; thus passing to $n \to \infty$ in Lemma~\ref{lem:chain} removes the $|a-b|/(2n)$ term and gives score at most $1 + h$, with no continuity assumption on greedy endpoints.
+
+If every demand satisfies $d_i \le 2h$ or $d_i \ge 1 - 2h$, apply Lemma~\ref{lem:chain} to the entire sequence with $z = 0$ and $a = 1/2$. Then $I_0 = [0, 1]$ contains both $a$ and $b = 1 - y$, and $|a - b| \le 1/2 \le 1 - h$.
+
+Otherwise, exactly one demand is exceptional, with $d \in (2h, 1 - 2h)$. Apply a signed rotation moving it to the last position, write it as $(u, v)$, and choose
+\[
+  a \in [u, 1 - v] \cap [h, 1 - h].
+\]
+This intersection is nonempty because $u + v \le 1$, $u, v \le 1 - 2h$, and $h \le 1/4$. Run a forward greedy prefix walk $P_0^*$ from $a$ to $y \in [0, 1]$.
+\begin{itemize}
+  \item If $y \le 1 - v$, choose $z = v$; then $I_z = [0, 1 - v]$ contains both $a$ and $b = 1 - v - y$.
+  \item If $y > 1 - v$, then $y > 1 - v \ge u$; choose $z = -u$, so $I_z = [u, 1]$ contains both $a$ and $b = 1 + u - y$.
+\end{itemize}
+In either case $b \in [0, 1]$ and $a \in [h, 1 - h]$ imply $|a - b| \le 1 - h$. Lemma~\ref{lem:chain} and letting $n \to \infty$ yield a signing of score at most $1 + h$, covering the empty prefix as well.
+\end{proof}
+
+\section{Reduction to Ring Loading and Two-Sheet Lifting}
+
+\subsection{Uncrossing and cycle routing (Proof of Theorem~\ref{thm:cycle})}
+Given any split routing on an $N$-cycle ($N \ge 2$) with maximum demand at most $D$, hold all already unsplit demands as fixed background. Whenever two remaining split demands admit edge-disjoint connecting paths $P_1, P_2$ on the cycle, transfer an equal positive amount of flow of each demand from its complementary path onto $P_1, P_2$ until one of the two demands becomes unsplit. On edges of $P_1 \cup P_2$, the two adjustments cancel; on every remaining edge, both adjustments decrease the load. Each step strictly reduces the number of split demands.
+
+When no such pair remains, all residual split demands cross pairwise; in particular no two share an endpoint (two demands sharing an endpoint admit edge-disjoint connecting paths). Suppressing vertices with no residual endpoints leaves $2m$ cyclically ordered endpoints in which every chord joins opposite endpoints $i \leftrightarrow i + m$. Writing the clockwise and counterclockwise shares of residual demand $i$ as $u_i, v_i$ with $u_i + v_i \le D$, rounding demand $i$ changes the load on its indexed semicircle by $z_i \in \{-u_i, v_i\}$ and on the complementary semicircle by $-z_i$. Starting just before the first endpoint gives load change $-S_m$; crossing endpoint $k \le m$ adds $2z_k$, giving change $2S_k - S_m$ on the first half and $-(2S_k - S_m)$ on the opposite half. Applying Theorem~\ref{thm:main} (with $h = 1/4$) and restoring the fixed background proves that every edge load increases by at most $\frac{5}{4}D$. Applying this to an optimal split routing yields $L \le L^* + \frac{5}{4}D$.
+
+\subsection{Two-sheet quotient lifting (Proof of Theorem~\ref{thm:sheets})}
+Normalize to $D = 1$, and consider a quotient strip of width $\ell = 1/2$. Each quotient height $a \in [0, \ell]$ lifts to two original heights $a + i\ell \in [0, 1]$ indexed by sheet $i \in \{0, 1\}$. Demands with $d_i \le \ell$ enter the quotient unchanged. For a full demand ($u + v = 1$), decompose $u = q_u + m\ell$ with $q_u \in [0, \ell]$ and $m \in \{0, 1\}$ ($m = 0$ if $u \le \ell$, $m = 1$ otherwise), and assign quotient pair $(q_u, \ell - q_u)$.
+
+For any legal quotient step $a \to b$ in $[0, \ell]$, record the sheet transition relation $R \subseteq \{0, 1\}^2$ consisting of pairs $(i, j)$ for which one of the original increments moves $a + i\ell$ to $b + j\ell$:
+\begin{itemize}
+  \item For $d \le \ell$, the same increment preserves the sheet, so $R$ contains the identity $\{(0,0), (1,1)\}$. If $d = \ell$, the opposite increment differs by $\pm \ell$ and adds a third pair, so $|R| \ge 3$.
+  \item For $d = 1$, the integer $k = (b - a + u)/\ell$ lies in $\{0, 1, 2\}$, and $(i, j) \in R$ iff $k + j - i \in \{0, 2\}$; thus $R$ contains the identity when $k$ is even and the swap $\{(0,1), (1,0)\}$ when $k$ is odd.
+\end{itemize}
+Any relational composition of steps containing a permutation still contains a permutation; if any factor has $|R| \ge 3$, retaining a permutation on either side yields at least three pairs in the composition, hence a pair $(i, j)$ with $i \ne j$ (so $i + j = 1$).
+
+Now apply the unreserved case of Lemma~\ref{lem:chain} scaled to strip width $\ell = 1/2$ on the quotient instance with $h' = \frac{1}{2}\max_i \min(d'_i, \ell - d'_i)$. For each $n \ge 1$, this yields two quotient strip pieces with start $x$, end $y$, and splice mismatch $e$ satisfying $|x + y - \ell| + |e| \le h' + \ell/(2n)$. Composing the sheet relations across both pieces (identifying sheets at the splice) includes every demand exactly once, hence at least one half-size demand; choosing a valid pair $(i, j)$ with $i + j = 1$ lifts both pieces into $[0, 1]$ with unchanged splice gap $e$ and endpoint sum
+\[
+  (x + i\ell) + (y + j\ell) - 1 = x + y + \ell - 1 = x + y - \ell.
+\]
+Formula~\eqref{eq:splice} yields score at most $1 + h' + \ell/(2n)$. Letting $n \to \infty$ gives $1 + h' \le 1 + \ell/4 = 9/8$ in general, and $1 + 0 = 1$ when all sizes lie in $\{0, 1/2, 1\}$ (with the case of no half-size demand handled directly by Theorem~\ref{thm:main} at $h = 0$).
+
+\section{Exact Bottlenecks for Crossing \texorpdfstring{$5/4$}{5/4}}
+\label{sec:bottlenecks}
+
+Three exact obstructions (all verified in exact rational arithmetic in \code{r2\_cert.py}) clarify why the local order-parity method stops at $5/4$:
+\begin{enumerate}
+  \item \emph{Two reserved demands.} Splitting the sequence into two arcs $P$ ($x_1 \to y_1$) and $Q$ ($x_2 \to y_2$) with intervening step $z_A$ and final step $z_B$ yields the strip bound $1 + |H| + |e|$, where $e = y_1 + z_A - x_2$ and $H = x_1 + y_2 + z_B - 1$. Taking $z_A, z_B \in \{-1/4, 1/4\}$ and the hypothetical endpoint relations $y_1 = 1 - x_1$ and $y_2 \equiv x_2 + 1/4 \pmod{1}$ gives $H + e \in \frac{1}{4} + \frac{1}{2}\Z$, hence $|H| + |e| \ge 1/4$ for every anchor and continuation choice.
+  \item \emph{First divergence.} Comparing two forward walks $P, Q$ at their first differing increment yields the signing of $Q$ itself; algebraically $|x_Q + y_Q + z - 1| \le |x_P + y_Q + z - 1| + |x_P - x_Q|$, so no bad endpoint pair surviving the direct test is excluded.
+  \item \emph{Single critical step.} For the balanced demand $(u, v) = (1/4, 1/4)$, the forward transitions $(0, 1/4)$ and $(1/2, t)$ ($t \in \{1/4, 3/4\}$) and backward transitions $(1/4, 0)$ and $(3/4, 1)$ are separated by at least $1/4$ at both ends, yet their $2 \times 2$ matrix of order-reversal indicators is $\bigl(\begin{smallmatrix} 1 & 0 \\ 0 & 0 \end{smallmatrix}\bigr)$, whose entry sum is odd. Since differences of any four per-transition labels sum to $0 \pmod{2}$ around this $2 \times 2$ square, no local per-transition parity potential can repair Lemma~\ref{lem:order} below separation threshold $1/4$.
+\end{enumerate}
+These are obstructions to the proof method, not lower bounds on $C_{95}$; the largest exact optimum observed across all concrete instances and $1{,}600$ local mutations remains $9/8$.
+
+\section{Formal Verification and Reproducibility}
+\label{sec:verify}
+
+The entire main argument---Theorems~\ref{thm:main}, \ref{thm:cycle}, and~\ref{thm:sheets}---is formalized in Lean~4.34.0 (commit \code{293d5d0c...ac5102b}) using Mathlib~v4.34.0 (commit \code{5ed29652...ca72435}); full commit hashes are recorded in \code{LEAN\_AUDIT.md}. The Lean project under \code{lean/} comprises 12 source files totaling 1{,}257 lines (Table~\ref{tab:lean}). All demands and shares are formalized over $\R$, including degenerate cases (empty lists, $D = 0$, coincident zero-demand choices, and shared demand endpoints).
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}lrp{9.2cm}@{}}
+\toprule
+Module (\code{lean/}) & Lines & Content \\
+\midrule
+\code{RingLoading/Walk.lean} & 96 & Strip walks and existence of forward/backward greedy walks \\
+\code{RingLoading/Order.lean} & 111 & Order changes of separated walks and large-up counts (Lemma~\ref{lem:order}) \\
+\code{RingLoading/Chain.lean} & 118 & Parity contradiction along arbitrarily fine anchor subdivisions \\
+\code{RingLoading/Path.lean} & 81 & Cut sums, path-to-signing conversion, finite minimum attainment \\
+\code{RingLoading/Splice.lean} & 92 & Splice estimate~\eqref{eq:splice} and choice of reserved final increment \\
+\code{RingLoading/Instance.lean} & 136 & Signed rotation, exceptional demand removal, scaling (Theorem~\ref{thm:main}) \\
+\code{RingLoading/Sheets.lean} & 133 & Two-sheet quotient lifting and opposite-sheet reachability (Theorem~\ref{thm:sheets}) \\
+\code{RingLoading/Intervals.lean} & 85 & Crossing family edge contributions as signed prefix/suffix sums \\
+\code{RingLoading/Uncross.lean} & 133 & Disjoint-arc adjustment reducing the count of split demands \\
+\code{RingLoading/Cycle.lean} & 134 & Sorting residual chords and translating to cycle arcs (Theorem~\ref{thm:cycle}) \\
+\code{RingLoading/Verify.lean} & 137 & All eight public theorem statements and \code{\#print axioms} checks \\
+\code{RingLoading.lean} & 1 & Library root module \\
+\midrule
+\textbf{Total (12 files)} & \textbf{1,257} & Zero warnings; verified by \code{leanchecker} \\
+\bottomrule
+\end{tabular}
+\caption{Structure of the Lean~4 formalization in \code{lean/}.}
+\label{tab:lean}
+\end{table}
+
+\paragraph{Audit results.}
+As recorded in \code{LEAN\_AUDIT.md} (4 December 2026, macOS arm64):
+\begin{itemize}
+  \item \code{lake build} compiles all 12 local modules with exit code 0 and zero warnings (257.03\,s cold; 4.79\,s cached).
+  \item Standalone \code{lake env leanchecker} on \code{RingLoading.Verify} (25.37\,s) and on \code{RingLoading} (26.86\,s) both exit 0 with empty output.
+  \item \code{\#print axioms} on all eight public theorems in \code{Verify.lean} reports strictly the standard axioms \code{propext}, \code{Classical.choice}, and \code{Quot.sound}.
+  \item A source scan across all 12 Lean files finds zero occurrences of \code{sorry}, \code{sorryAx}, \code{admit}, \code{axiom}, \code{unsafe}, \code{implemented\_by}, \code{partial}, \code{native\_decide}, \code{Lean.ofReduceBool}, or \code{Lean.trustCompiler}.
+\end{itemize}
+
+\paragraph{Supplementary exact rational scripts.}
+Outside Lean, two standard-library Python scripts in the track directory check the auxiliary corollaries ($19/16$ and $31/25$), the Section~\ref{sec:bottlenecks} proof-method obstructions, and concrete test instances:
+\begin{itemize}
+  \item \code{python3 -B r2\_cert.py --audit} (SHA-256 \code{10836e18...daedd1f9}) checks 23 affine polytope implications by vertex enumeration and independently replays each by exact Fourier--Motzkin elimination, along with the parity tables, two-arc splice identities, sheet transitions, and Section~\ref{sec:bottlenecks} obstructions.
+  \item \code{python3 -B r2\_stress.py} (SHA-256 \code{4708be5b...2bdec0fe}) exhaustively verifies all 1{,}554 nonempty lists of length $\le 4$ over denominator-two pairs, checks 3{,}600 adversarial inputs, 12{,}146 separated pairs, 900 parity-chain witnesses, 1{,}200 half-width inputs, 500 adjacent-pair inputs, 120 near-half long inputs (lengths 65--513), and reproduces the exact optima $11/10$ (Skutella), $47/42$ (Yadav), and $9/8$ (Makarov and D\"aubel) plus 1{,}600 local mutations (best score $9/8$).
+  \item The manuscript \code{R2\_PROOF.md} has SHA-256 \code{4ee2d39c...be9a58c}, matching the hash recorded in \code{LEAN\_AUDIT.md}. The earlier Round~1 certificate (\code{r1\_cert.py}, SHA-256 \code{3aaa5e4a...8aa1c00b}) is retained for historical completeness.
+\end{itemize}
+
+\section{Status, Limitations and Provenance}
+
+\textbf{Status.} All eight main theorems in \code{RingLoading/Verify.lean} were verified locally via \code{lake build} and standalone \code{lake env leanchecker}, and the supplementary rational scripts pass in the staged directory. The work has not yet undergone independent peer review.
+
+\textbf{Limitations.} The universal bound $5/4 = 1.25$ still leaves a gap of $1/8$ above the known lower examples at $9/8 = 1.125$. As shown in Section~\ref{sec:bottlenecks}, breaking below $5/4$ requires information beyond local per-transition order-parity potentials or single-splice endpoint constraints. The two auxiliary corollaries ($19/16$ without a half demand and $31/25$ for adjacent medium pairs) and the Section~\ref{sec:bottlenecks} obstructions are verified in exact rational Python (\code{r2\_cert.py}), not in Lean~4.
+
+\textbf{Provenance.} The proofs, exact rational checking scripts, and Lean~4 formalization were developed with AI coding agents operated by Ali Uyar (December 2026). The walk-based order identity builds on the greedy strip-walk framework of Skutella~\cite{Sku} and D\"aubel~\cite{Dau}, following the ring loading formulation of Schrijver, Seymour and Winkler~\cite{SSW}.
+
+\begin{thebibliography}{9}
+\bibitem{SSW} A.~Schrijver, P.~Seymour, and P.~Winkler, \emph{The ring loading problem}, SIAM Rev.\ \textbf{41} (1999), 777--791, doi:10.1137/S0036144599356470.
+\bibitem{Sku} M.~Skutella, \emph{A note on the ring loading problem}, arXiv:1405.0789.
+\bibitem{Dau} K.~D\"aubel, \emph{An improved upper bound for the ring loading problem}, arXiv:1904.02119, doi:10.1137/20M1319395.
+\bibitem{AE11} AlphaEvolve Repository of Problems, Issue~11 (Yadav's 15-demand exact lower-bound instance at $47/42$), \url{https://github.com/google-deepmind/alphaevolve_repository_of_problems/issues/11}.
+\bibitem{AE12} AlphaEvolve Repository of Problems, Issue~12 (Makarov's and D\"aubel's exact lower-bound instances at $9/8$), \url{https://github.com/google-deepmind/alphaevolve_repository_of_problems/issues/12}.
+\end{thebibliography}
+
+\end{document}

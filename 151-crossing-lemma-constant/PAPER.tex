@@ -1,0 +1,350 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{microtype}
+\usepackage{xcolor}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\urlstyle{tt}
+\def\UrlBreaks{\do\.\do\_\do\/\do\-\do\,\do\ }
+\emergencystretch=1.5em
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\crnum}{\operatorname{cr}}
+
+\title{\textbf{The Classical Crossing Lemma Below $1/27$: Refined $5$-Plane Density, Marked-Crossing Replay, and Random Edge Ordering}}
+\author{Ali Uyar\\
+\small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The Crossing Lemma asserts that every finite simple graph $G$ on $n \ge 1$ vertices with $m$ edges satisfies $\crnum(G) \ge c\,m^3/n^2$ once $m/n$ exceeds a linear density threshold. Following the GD~2026 proceedings bound $648/17689 > 1/27.3$ for $m \ge 7.39\,n$ of B\"ungener, Franz, Kaufmann and Pfister~\cite{BFKP26}, I prove a sequence of Crossing Lemma bounds breaking the $1/27$ barrier across both low and higher linear density regimes, including $\crnum(G) \ge (1/26.99)\,m^3/n^2$ for $m \ge 7.34\,n$, $\crnum(G) \ge (1/26.98)\,m^3/n^2$ for $m \ge 7.369\,n$, and $\crnum(G) \ge (1/26.41971)\,m^3/n^2$ for $m \ge 772\,n$. Independently of the new structural inequalities, combining a random edge-ordering bound with only the published slope-$5$ inequality of B\"ungener and Kaufmann~\cite{BK24} already yields $\crnum(G) \ge (1/26.908)\,m^3/n^2$ for $m \ge 18\,n$ and $(1/26.692)\,m^3/n^2$ for $m \ge 71\,n$, while adding the published $5$-plane cap of $7(n-2)$ gives $(1/26.575)\,m^3/n^2$ for $m \ge 194\,n$.
+
+The structural stack contributes four results of independent interest: (i)~a weighted $2$-plane face inequality $X \ge 3e - 11(n-2)$ for $F^2_5$-free drawings, which together with the B\"ungener--Kaufmann auxiliary drawing yields $\crnum(G) \ge \frac{25}{6}m - \frac{35}{2}(n-2)$ (Conjecture~5.7 of Pach, Radoi\v{c}i\'c, Tardos and T\'oth~\cite{PRTT06}) and hence $\crnum(G) \ge 5m - \frac{45}{2}(n-2)$; (ii)~improved simple $5$-plane edge caps of $\frac{440}{63}(n-2)$ (enumeration-free) and $\frac{160}{23}(n-2) \approx 6.95652(n-2)$ (via a finite disk-signature lemma); (iii)~a marked-crossing deletion replay that injects six-crossing savings directly into a sampled drawing; and (iv)~a discrete-convexity and vertex-splitting random edge-ordering amplifier coupled with a vertex-integrality lattice shift. Every algebraic, probabilistic, discharging, disk-signature, and interval-arithmetic step is verified both by exact rational Python checkers and in Lean~4.34.0 (core library only, $45$ files, $3{,}672$ lines, $2{,}132$ audited declarations, \code{leanchecker} exit $0$), with explicit geometric interface hypotheses isolating the topological realization of the drawing constructions from the kernel-checked deductions.
+\end{abstract}
+
+\section{Introduction and Main Results}
+\label{sec:intro}
+
+For a finite simple graph $G$ on $n \ge 1$ vertices with $m$ edges, write $\crnum(G)$ for its crossing number in the plane (equivalently on the sphere). In the standard sparse-to-dense paradigm, linear crossing lower bounds for graphs of small edge density and upper bounds on the number of edges in $k$-plane drawings are amplified by probabilistic sampling into cubic lower bounds of the form $\crnum(G) \ge (1/D)\,m^3/n^2$ valid for all $m \ge d_0\,n$.
+
+B\"ungener and Kaufmann~\cite{BK24} established the linear bound $\crnum(G) \ge 5m - \frac{203}{9}(n-2)$ using $2$-plane and $3$-plane packing arguments, while leaving Conjecture~5.7 of Pach, Radoi\v{c}i\'c, Tardos and T\'oth~\cite{PRTT06} ($\crnum(G) \ge \frac{25}{6}m - \frac{35}{2}(n-2)$) open (an October 2026 paper~\cite{Oct26} likewise notes it as conjectural). Combining the $5$-plane density bound $m \le 7(n-2)$ with the $5$-slope line, B\"ungener, Franz, Kaufmann and Pfister (BFKP)~\cite{BFKP26} proved $\crnum(G) \ge \frac{648}{17689}\,m^3/n^2 > \frac{1}{27.3}\,m^3/n^2$ for $m \ge 7.39\,n$. (Version history matters here: the May 2025 preprint v1~\cite{BFKP25v1} advertised $340/49$ and $1/27.19$, whereas the revised July 2026 preprint v3~\cite{BFKP26v3} and the November 2026 GD proceedings~\cite{BFKP26} establish $7$ and $648/17689 > 1/27.3$. The withdrawn v1 claim is not used anywhere below.)
+
+This manuscript proves a family of Crossing Lemma bounds with denominator strictly below $27$ across linear density thresholds, together with the underlying sparse and $5$-plane structural theorems.
+
+\begin{theorem}[Crossing Lemma below $1/27$]
+\label{thm:crossing}
+Let $G$ be a finite simple graph on $n \ge 1$ vertices with $m$ edges. For every row of Table~\ref{tab:main-rows}, if $m \ge d_0\,n$ then
+\[
+  \crnum(G) \;\ge\; \frac{1}{D}\,\frac{m^3}{n^2},
+\]
+where every decimal entry $d_0$ and $D$ denotes an exact rational rounded in the safe direction.
+\end{theorem}
+
+\begin{table}[h]
+\centering
+\footnotesize
+\begin{tabular}{@{}rrll@{}}
+\toprule
+$m/n \ge d_0$ & $D$ & Proof stack & Lean declaration (\code{CrossingLemma.*}) \\
+\midrule
+$7.34$ & $26.99$ & Full stack + six marked crossings & \code{cr_ge_inv_26_99_at_734} \\
+$7.369$ & $26.98$ & Full stack + marked crossings (R1 threshold) & \code{cr_ge_inv_26_98_at_7369} \\
+$7.57$ & $26.96$ & Full stack + six marked crossings & \code{cr_ge_inv_26_96_at_757} \\
+$20$ & $26.584$ & Full stack + marked crossings + ordering & \code{cr_ge_inv_26_584_at_20} \\
+$78$ & $26.432$ & Full stack + marked crossings + ordering & \code{cr_ge_inv_26_432_at_78} \\
+$309$ & $26.4212$ & Full stack + marked crossings + ordering & \code{cr_ge_inv_26_4212_at_309} \\
+$463$ & $26.4199$ & Full stack + vertex integrality + ordering & \code{cr_ge_inv_26_4199_at_463} \\
+$772$ & $26.41971$ & Full stack + vertex integrality + ordering & \code{cr_ge_inv_26_41971_at_772} \\
+\midrule
+$18$ & $26.908$ & Published BK line alone + ordering & \code{cr_ge_inv_26_908_at_18} \\
+$71$ & $26.692$ & Published BK line alone + ordering & \code{cr_ge_inv_26_692_at_71} \\
+$194$ & $26.575$ & Published BK line + cap $7$ + ordering & \code{cr_ge_inv_26_575_at_194} \\
+\bottomrule
+\end{tabular}
+\caption{Crossing Lemma constants proved in Theorem~\ref{thm:crossing}. The bottom three rows depend solely on published graph-theoretic inputs, independent of the new structural inequalities in Theorem~\ref{thm:structural}.}
+\label{tab:main-rows}
+\end{table}
+
+At the Round~1 threshold $m \ge 7.369\,n$ (which covers the entire GD~2026 range $m \ge 7.39\,n$), the second row $D = 26.98$ improves the GD~2026 coefficient $648/17689$ by the exact ratio $23275/23004$ and improves our intermediate Round~1 bound $10000/271081 = 1/27.1081$ by the exact ratio $271081/269800$. Even without the new $5$-plane cap, choosing $c = 7$ in the marked-crossing replay yields $D = 26.991$ at $m \ge 7.57\,n$; and even with ordinary two-stage sampling alone (before and after $5$-plane deletion) applied to the two published inputs, one obtains $5658248/154032921 \approx 1/27.222724$ for $m \ge \frac{12411}{1682}\,n$. Every row of Table~\ref{tab:main-rows} requires only a linear density condition $m \ge d_0\,n$ and therefore applies throughout the midrange $n \ll m \ll n^2$ where $m/n^2 \to 0$; by contrast, Montaron's larger coefficients (such as $1/25$ for $m/n^2 > 0.291$ and $n > 22$)~\cite{Mon05} apply only in a quadratic-density regime.
+
+The full-stack rows rest on the following structural theorems.
+
+\begin{theorem}[Structural crossing and $5$-plane density bounds]
+\label{thm:structural}
+Let $N = n - 2$ for $n \ge 3$.
+\begin{enumerate}
+  \item \emph{(Weighted $2$-plane face lemma, \code{weighted_two_plane}):} Let $D$ be a $2$-plane drawing on $n \ge 3$ vertices with $e$ edges and $X$ crossings obtained from a simple topological drawing by optionally adding uncrossed edges (possibly parallel) without loops or empty planar digons. If $D$ contains no full $2$-plane pentagram $F^2_5$, then $X \ge 3e - 11N$.
+  \item \emph{(PRTT Conjecture~5.7, \code{prtt_conjecture_5_7}, and $5$-slope line, \code{four_plane_deduction}):} Every simple graph on $n \ge 3$ vertices with $m$ edges satisfies
+  \[
+    \crnum(G) \;\ge\; \frac{25}{6}m - \frac{35}{2}N, \qquad\text{and}\qquad
+    \crnum(G) \;\ge\; 5m - \frac{45}{2}N.
+  \]
+  \item \emph{(Simple $5$-plane density caps, \code{simple_5_planar_440_63} and \code{simple_5_planar_160_23}):} Every simple topological $5$-plane drawing on $n \ge 3$ vertices has at most $\frac{440}{63}N \approx 6.98413\,N$ edges via an enumeration-free allocation, and at most $\frac{160}{23}N \approx 6.95652\,N$ edges via the finite disk-signature refinement.
+  \item \emph{(Direct weighted $5$-plane inequality, \code{weighted_5_plane_4613_16}):} Every simple topological $5$-plane drawing on $n \ge 3$ vertices with $e$ edges satisfies $X(D) \ge \frac{4613}{16}e - 2000N$.
+\end{enumerate}
+\end{theorem}
+
+\paragraph{Drawing conventions.}
+Work on the sphere with Jordan-arc edges in general position (transverse pairwise intersections away from endpoints, no edge passing through a foreign vertex). Every simple graph admits a crossing-minimal drawing that is \emph{simple}: adjacent edges do not cross and any two edges cross at most once. (Exchanging initial subarcs of adjacent crossing edges removes a crossing, exchanging intervening subarcs between two crossings of a pair removes both, and erasing closed detours removes any self-intersections without increasing intersections with third edges.) Crucially, any vertex-induced or edge-deleted subdrawing of a fixed simple drawing inherits simplicity, and any universal lower bound for $\crnum$ applies to every drawing of its underlying graph because a particular drawing has at least the minimum crossing count.
+
+\section{Sparse Crossing Bound: Proof of Conjecture~5.7}
+\label{sec:sparse}
+
+We first prove items~1 and~2 of Theorem~\ref{thm:structural}.
+
+\subsection{The weighted $2$-plane face inequality}
+Planarize the $2$-plane drawing $D$ (retaining isolated vertices), obtaining $n + X$ vertices and $e + 2X$ edges. For each face $f$, let $y$ be its boundary walk length (counting repeated edges and both sides of a bridge), $x$ its number of non-isolated original-vertex occurrences, and $h$ its number of extra boundary components beyond the first (an isolated point is a boundary component of length $0$). Assign $f$ initial charge $3y + x - 11 + 11h$. If the planarization has $s$ connected components, then $\sum y = 2e + 4X$, $\sum x = 2e$, Euler's formula gives $e + X - n + 1 + s$ faces, and joining components via bridges inside shared faces shows $\sum h = s - 1$. Hence the total initial charge equals $11N - 3e + X$.
+
+Call a boundary segment a \emph{zero-edge} if both its endpoints are crossings. Only faces with $h = 0$ can have negative initial charge, and at $n \ge 3$ every $h = 0$ face has $y \ge 3$ (a length-$1$ walk needs a loop or self-crossing; a length-$2$ empty face needs two crossings of one pair, an adjacent crossing, or an empty planar digon; a single isolated bridge or isolated vertex as the entire boundary violates $n \ge 3$). Discharging proceeds as follows:
+\begin{itemize}
+  \item \emph{Zero-vertex triangle ($y = 3, x = h = 0$, charge $-2$):} Its three supporting edges cross pairwise and are therefore saturated (two crossings each), with six distinct endpoints. Across each side, the two departing rails end directly at two distinct original vertices, so the neighbouring face has $x \ge 2$ and $y \ge 4$ (as the shared side is a zero-edge). Send $2/3$ across each of the three sides.
+  \item \emph{One-vertex triangle ($y = 3, x = 1, h = 0$, charge $-1$):} Trace its two rails away from its apex $u$ across its unique zero-edge. If the opposite face is an all-crossing quadrilateral ($y = 4, x = h = 0$), relay across its opposite side; at most one relay can occur because both rails already used one crossing at the triangle's base and use their second crossing at the far side of the relay. The terminal face cannot be a zero-vertex triangle (the rails would cross each other) nor a one-vertex triangle (two crossed edges would share both endpoints), and triangles with $x \ge 2$ have no zero-edge. Send $1$ unit from the terminal face.
+\end{itemize}
+Every donor pays at most $1$ unit per zero-edge occurrence, because looking outward across a zero-edge determines the next face and any relay uniquely, and a side serving a zero-vertex triangle cannot also serve a one-vertex triangle. A face with $h \ge 1$ starts with at least $3y + x$, covering all payments. For $h = 0$: triangles with $x \ge 2$ owe nothing and start with $x - 2 \ge 0$; all-crossing quadrilaterals merely relay; a quadrilateral with $x = 1$ starts with $2$ and has at most $2$ zero-edges; a quadrilateral with $x \ge 2$ starts with $1 + x$ and has at most $4 - x$ zero-edge occurrences (each original-vertex occurrence is followed by a non-zero-edge along the walk); a pentagon with $x \ge 1$ starts with $4 + x \ge 5$; and any face with $y \ge 6$ retains at least $2y + x - 11 \ge 1$.
+
+The sole remaining face is an all-crossing pentagon ($y = 5, x = h = 0$, initial charge $4$). Its five crossing corners and five supporting edges are pairwise distinct (a repeated corner on a $5$-walk in a loopless $4$-regular crossing map forces parallel segments between two crossings, impossible here), and each supporting edge is saturated. It cannot donate to a zero-vertex triangle, so to spend $5$ units all five side neighbours must be one-vertex triangles with no relays. Indexing sides $e_i$ cyclically with opposite apices $u_i$, the endpoints of $e_i$ are $u_{i-1}$ and $u_{i+1}$; coincidence at cyclic distance $2$ gives a loop, and at distance $1$ makes crossing edges adjacent. Thus the five apices are distinct, and the central pentagon plus five triangular faces form an empty disk containing the full $2$-plane pentagram $F^2_5$. Excluding $F^2_5$ leaves every face with nonnegative final charge, proving $X \ge 3e - 11N$.
+
+\subsection{B\"ungener--Kaufmann packing and exact slack identity}
+For $m \le 5N$, the published line $\crnum(G) \ge \frac{7}{3}m - \frac{25}{3}N$ of~\cite[Theorem~2]{PRTT06} exceeds $\frac{25}{6}m - \frac{35}{2}N$ by $\frac{11}{6}(5N - m) \ge 0$. Assume $m > 5N$ and fix a simple minimum drawing. Following B\"ungener--Kaufmann~\cite[\S5 and Appendix~B]{BK24} (Proposition~15 / arXiv v2 Propositions~21 and~23):
+\begin{enumerate}
+  \item Delete $A$, $B$, and $C$ edges at current crossing cost at least $5$, exactly $4$, and exactly $3$, respectively, until $5N$ edges remain, with the $C$ three-crossing deletions taken in distinct marked full $3$-plane hexagons $F^3_6$. Delete two further three-crossing edges inside each marked hexagon, and then $U$ more edges at cost at least $3$ until a $2$-plane drawing $D_2$ remains:
+  \begin{equation}
+    m = 5N + A + B + C, \qquad
+    e(D_2) = 5N - 2C - U, \qquad
+    X(G) \ge 5A + 4B + 9C + 3U + X(D_2).
+    \label{eq:bk-del}
+  \end{equation}
+  \item Let $P, H$ count full $2$-plane pentagons and hexagons in $D_2$, $L$ missing planar boundary edges, and $T$ exterior triangles in the BK triangulation. Their packing inequalities give
+  \begin{equation}
+    3P + 4H + 4C + T \le 2N, \qquad B \le C + H + 4L + 2T.
+    \label{eq:bk-pack}
+  \end{equation}
+  \item Form BK's final auxiliary drawing $J$ (Proposition~14 / arXiv v2 Proposition~21) by inserting $L$ planar boundary edges, placing one fresh vertex and $5$ edges inside each of the $C$ marked hexagons, and deleting one chord from each full $2$-plane pentagon or hexagon. Then $J$ is $2$-plane, $F^2_5$- and $F^2_6$-free, has no loops or empty planar digons, and satisfies $n(J) = n + C$ and $e(J) = 5N + 3C - U + L - P - H$.
+  \item \emph{Exact crossing count of $J$:} After the three prescribed deletions inside a marked hexagon, the surviving long diagonal $uv$ separates two quadrilaterals whose crossing diagonals survive (five surviving chords with crossing counts $0, 1, 1, 1, 1$). Placing the fresh vertex $w$ near the midpoint of $uv$ on one side and joining $w$ to $u, v$ (uncrossed), to the two other near-side corners ($1$ crossing each), and to one far-side corner other than $u, v$ ($2$ crossings: $uv$ and one far diagonal) adds a crossing-free star costing $0 + 0 + 1 + 1 + 2 = 4$ crossings. (Exact rational coordinates for this hexagon gadget are verified in \code{verify_r1.py} and in Lean's \code{Hexagon.auxiliary_hexagon_insertion}, transferring via the four-triangle subdivision of each quadrilateral.) Removing one saturated chord per full $2$-plane pentagon or hexagon removes $2$ crossings each inside disjoint regions. Hence
+  \[
+    X(J) \;\le\; X(D_2) + 4C - 2(P + H).
+  \]
+\end{enumerate}
+Applying the weighted $2$-plane face inequality $X(J) \ge 3e(J) - 11(N + C)$ gives $X(D_2) \ge 4N - 6C - 3U + 3L - P - H$. Substituting into~\eqref{eq:bk-del} and introducing the nonnegative slacks $W = 2N - 3P - 4H - 4C - T$ and $Z = C + H + 4L + 2T - B$ from~\eqref{eq:bk-pack} yields the exact identity
+\begin{equation}
+  X(G) - \Bigl(\frac{25}{6}m - \frac{35}{2}N\Bigr)
+  \;\ge\; \frac{5}{6}A + \frac{1}{6}H + \frac{7}{3}L + \frac{1}{6}Z + \frac{1}{3}W \;\ge\; 0.
+  \label{eq:prtt-slack}
+\end{equation}
+This proves Conjecture~5.7, which is asymptotically sharp across $5N \le m \le 6N$ on filled-pentagon and filled-hexagon constructions~\cite{PRTT06}.
+
+Finally, every simple topological $4$-plane drawing on $n \ge 3$ vertices has at most $6N$ edges~\cite{Bun25} (extending to disconnected graphs by applying the connected bound to components of order $\ge 3$ and taking at most one edge per $2$-vertex component). Deleting edges with at least $5$ crossings down to $6N$ edges when $m > 6N$ and applying~\eqref{eq:prtt-slack} (or applying~\eqref{eq:prtt-slack} directly when $m \le 6N$) yields
+\begin{equation}
+  \crnum(G) \;\ge\; 5m - \frac{45}{2}N,
+  \label{eq:slope5}
+\end{equation}
+lowering the B\"ungener--Kaufmann intercept $203/9$ by $1/18$. Notice also that the scalar slack constraints alone cannot yield an extra linear term above density $6$: setting $N = 1$, $B = 1$, $P = T = 1/2$, $U = 1/6$, $C = H = L = 0$, and $A = x \ge 0$ makes $Z = W = 0$, $m = 6 + x$, and reduces~\eqref{eq:prtt-slack} to $5m - 45/2$ identically.
+
+\section{Refined Simple $5$-Plane Density and the Finite Disk Lemma}
+\label{sec:fiveplane}
+
+We now prove items~3 and~4 of Theorem~\ref{thm:structural}, working within the $H$-block discharging framework of BFKP~\cite[\S4 and Appendix~A]{BFKP26v3}.
+
+\subsection{Modified planarization and the enumeration-free $440/63$ bound}
+In BFKP's modified planarization of a simple $5$-plane drawing on $n \ge 3$ vertices, marked $H$ faces are empty hexagonal disks formed from pairwise-crossing triples of core diagonals, while remaining faces belong to $Q$ blocks and contain no ordinary zero-vertex triangle. For an $H$ face, let $d$ be its number of removed edge incidences and $j$ its number of $H$--$H$ incidences. At most $9$ internal chords lie inside the hexagon, and each further edge crosses one of the three core diagonals; because each core diagonal already has $2$ crossings with the other two cores, it admits at most $3$ more crossings, giving $d \le 12$, with saturation at $d = 12$ requiring $9$ distinct secondary edges crossing one core diagonal each.
+
+Give every face with size $y$, $x$ original-corner occurrences, and $h$ extra boundary components charge $y + x - 4 + 4h$ (summing to $4N$ by Euler's formula). Place charge $\alpha$ on each original-edge incidence, wedge payment $w$, and side payment $s = \alpha - w$ with $2s \le w \le 1/5$. In BFKP's original template, the linear program maximizing $\alpha$ has exact optimum $2/7$ (attained at $\alpha = 2/7, w = 1/5, s = 3/35$, blocked by the $(d,j) = (11,0)$ and $(12,2)$ rows $8 - 28\alpha \ge 0$ and the artificial-side receipt $2\alpha$).
+
+Two accounting refinements break this $2/7$ barrier:
+\begin{enumerate}
+  \item \textbf{Separating artificial refunds from $Q$ surpluses:} Each added artificial boundary edge receives $2\alpha$ from ordinary incidence accounting. Refund the entire $2\alpha$ to its $H$ block when it borders $Q$ (and split it evenly across $H$--$H$ sides, spending zero of $H$--$H$ refunds). Because an artificial $H$--$Q$ side receives its refund from the boundary edge itself while the adjacent $Q$ face still retains its own surplus (at least $g = 1 - 2\alpha - 4s$), an artificial $H$--$Q$ charging side contributes $2\alpha + g$ rather than merely $2\alpha$.
+  \item \textbf{Opening $(11,0)$ and $(12,2)$:} An $H$ block starts with $H(d, j) = 8 - (6 + 2d - j)\alpha$. Since at most $9$ chords are internal, both $(11, 0)$ and $(12, 2)$ have at least one $H$--$Q$ edge and therefore receive at least one generic $Q$ share $g$.
+\end{enumerate}
+Distributing $Q$ surplus by side occurrences (including repeated neighbours): a $Q$ $2$-triangle supplies $u = 1 - 2\alpha - 3s$, $v = u + s$, or $z = u + 2s$ according to whether $1$, $\ge 2$, or a $\ge 3$-crossing $H$--$Q$ edge crosses that real side~\cite[Lemma~15]{BFKP26v3}; a $3$-triangle supplies $J = (2 - 3\alpha)/3 \ge z$ per side; and every larger $Q$ face ($y \ge 4$ or $h \ge 1$) with $l$ charging sides distributes at least $[x(1 - \alpha) + y - 4 - (y - l)w]/l$ per side, which exceeds even the worst $H$ deficit $30\alpha - 8$ at our parameters.
+
+For the enumeration-free bound, retaining BFKP Lemma~16's remaining cases for $(d, j) \in \{(12, 0), (12, 1)\}$ with ordinary triangular real-side $Q$ neighbours (namely $2z$ or $z$ for two charging sides, $2u$ for $j=1$ with $\ge 3$ charging sides, $4u$ for $j=0$ with $\ge 4$ sides, and $\min(2u+v, 2u+J, 3z)$ for $j=0$ with $3$ sides) yields a $46$-row LP solved exactly at $w = 1/5$ and $\alpha = 63/220$. The dual certificate $[H(12,0) + 2u + v + \frac{8}{5}(1 - 5w)]/44 = 63/220 - \alpha$ proves optimality, and $2\alpha m \le 4N$ gives $m \le \frac{440}{63}N$.
+
+\subsection{The finite disk lemma and the $160/23$ bound}
+To surpass $440/63$, examine the saturated configuration $d = 12$, $j \in \{0, 1\}$ directly inside the hexagonal disk. Place the six corners of the $H$ block at even slots $0, 2, 4, 6, 8, 10$ cyclically, with the six open sides at odd slots $1, 3, 5, 7, 9, 11$ and the three core diagonals at $(0, 6), (2, 8), (4, 10)$. For each of the $9$ secondary edges, take the connected component of its intersection with the disk containing its unique core crossing. Its two endpoints lie at boundary vertices or in open sides; because it crosses exactly one core diagonal once and shares no endpoint with a crossed edge, its unordered slot pair alternates cyclically with \emph{exactly one} core diagonal. Even--even slot pairs (full internal chords) cannot repeat, whereas odd slots (open sides) may repeat arbitrarily without imposing internal ordering constraints---a conservative relaxation containing every topological realization.
+
+For each of the $9$ secondary arcs $e$, let $I_e$ be $1$ plus the number of other secondary arcs whose slot pairs strictly alternate with $e$ (certified internal crossings inside $H$). Discard a configuration only if $\max_e I_e > 5$. For $j = 1$, omit one external arc (having at least one odd-slot end) to account conservatively for the single shared $H$--$H$ edge. Define the \emph{port score} of each used odd slot (side) as $2$ if some counted arc there has $I_e \ge 3$, $1$ if at least two counted arcs use that side (and none has $I_e \ge 3$), and $0$ otherwise. By~\cite[Lemma~15]{BFKP26v3}, a real triangular $Q$ neighbour across a side of score $b \in \{0, 1, 2\}$ contributes at least $u + s\,b$.
+
+\begin{lemma}[Finite disk signature lemma; \code{Disk.finite_disk_signature}]
+\label{lem:disk}
+In every admissible $9$-arc slot list with $\max_e I_e \le 5$:
+\begin{enumerate}
+  \item For $j = 0$ there are at least $2$ port sides, and for $j = 1$ at least $1$ port side.
+  \item For every $(j, \text{number of port sides}) \in \{(0,2), (0,3), (1,1), (1,2)\}$, the sum of port-side scores is at least $2$.
+\end{enumerate}
+\end{lemma}
+
+Each core admits $8$ slot pairs alternating exclusively with it, forming $104$ valid triples with non-repeating even--even pairs. Taking the Cartesian product of the three $104$-element triple lists (with symmetry reduction on the first core in \code{verify_r2.py}, yielding $4{,}170$ distinct truncated port signatures, and full packed bit-table verification across all combinations via \code{decide +kernel} in Lean) establishes Lemma~\ref{lem:disk}.
+
+Substituting Lemma~\ref{lem:disk} into the discharging LP (with BFKP Lemma~16, Case~2 supplying $2z$ when $j = 0$ and the $2$ modeled ports are the only physical charging sides, while an extra physical side raises $2$-port receipt to $3u + 2s$) reduces the system to $45$ rows solved exactly at $w = 1/5$ and $\alpha = 23/80$. The one-row dual combination $[H(12,1) + z + \frac{1}{5}(1 - 5w)]/32 = 23/80 - \alpha$ certifies optimality, proving $m \le \frac{2}{\alpha}N = \frac{160}{23}N$. All known simple $5$-plane constructions have limiting density $31/5 = 6.2 < 160/23$~\cite[Theorem~6]{BFKP26v3}.
+
+\subsection{Positive crossing weight and a $4$-plane replacement obstruction}
+Adding $\eta(y - x)$ with $\eta = 1/2000$ to the modified-planarization face charge gives total face sum $4N + 4\eta X_{\mathrm{surviving}}$. Crediting each $H$ block $4\eta$ per core crossing ($12\eta$ total) and, when $d = 12$, $4\eta$ for each of its $9$ pivot--secondary crossings ($48\eta$ total; pairwise disjoint across blocks because later cores survived deletion of all edges crossing earlier cores) uses total charge at most $4N + 4\eta X(D)$. Setting $w = 1/5 + \eta$, $\alpha = 23/80 + 13\eta/8$, and $s = \alpha - w - 2\eta$ satisfies all $45$ modified charge rows (certified in \code{verify_r2.py} and Lean's \code{weighted_5_plane_4613_16}), yielding $X(D) \ge \frac{4613}{16}e - 2000N$.
+
+As noted in \code{R2_REPORT.md}, this direct weighted inequality does not improve Crossing Lemma sampling: at $e/N = 160/23$, it yields $130/23$ crossings per unit of $N$, strictly below the slope-$5$ line $5(160/23) - 45/2$, and its larger slope makes it weaker throughout the allowed range. Likewise, one cannot extract a weighted crossing inequality directly from B\"ungener's simplified $4$-plane proof~\cite[Propositions~4--7]{Bun25}: taking three pairwise-crossing core arcs with an empty central triangle and placing two tiny disjoint transverse edges on each spoke (a simple $4$-plane drawing with $9$ edges and $9$ crossings) shows that replacing those $9$ edges inside a thin hexagonal disk by the $9$ hexagon diagonals preserves edge count while raising crossings from $9$ to $15$.
+
+\section{Probabilistic Amplification: Marked Replay, Edge Ordering, and Lattice Shift}
+\label{sec:amplification}
+
+Starting from a universal linear bound $X \ge am - bn$ (valid for all orders $n \ge 0$, obtained by replacing $N = n - 2$ with $n$) and a simple $5$-plane cap $c \in \{160/23, 7\}$, three exact probabilistic mechanisms amplify the linear bound before the final vertex-sampling step.
+
+\paragraph{Standard vertex sampling.}
+Retaining each vertex independently with probability $p \in (0, 1]$ preserves each edge with probability $p^2$ and each crossing of a fixed simple drawing with probability $p^4$ (four distinct endpoints), transporting any universal line $X \ge am - bn$ to $X \ge (a/p^2)m - (b/p^3)n$. Choosing $p = z n / m \le 1$ yields $\crnum(G) \ge \frac{az - b}{z^3}\frac{m^3}{n^2}$ for all $m \ge zn$, maximized at $z = 3b/(2a)$ with coefficient $K(a, b) = 4a^3/(27b^2)$.
+
+\subsection{Six marked crossings per deleted edge}
+\begin{lemma}[Marked-crossing replay, \code{DrawingSemantics.marked}]
+\label{lem:marked}
+Suppose every simple graph satisfies $X \ge am - bn$ with $0 < a \le 6$ and every simple $5$-plane drawing has at most $cn$ edges. Then for every $p \in (0, 1]$, every simple graph satisfies $X \ge Am - Bn$ with
+\begin{equation}
+  A \;=\; \frac{a}{p^2} + (6 - a)\,p^{10}, \qquad
+  B \;=\; \frac{b}{p^3} + c(6 - a)\,p^{10}.
+  \label{eq:marked}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Fix a simple drawing and iteratively delete edges with at least $6$ current crossings until the residual drawing is $5$-plane, recording at least $m - cn$ deletions. At each deletion, mark $6$ distinct crossings between the deleted edge and edges strictly later in the order or in the remainder; the resulting sets of marked crossings are pairwise disjoint. Now sample vertices independently with probability $p$ and replay the same deletion order on the sampled drawing, deleting an edge only when its endpoints and all $6$ of its marked partner edges survive. Because an earlier edge is never used as a later edge's marked partner, all $6$ partner edges are still present at the instant of deletion. Each marked event involves at most $2 + 12 = 14$ vertices, so it occurs with probability at least $p^{14}$ (shared endpoints only raise the probability). If $S$ marked events occur, the post-replay sampled drawing loses $S$ edges and at least $6S$ crossings; applying $X \ge am - bn$ to it gives $X_{\mathrm{sample}} \ge a m_{\mathrm{sample}} - b n_{\mathrm{sample}} + (6 - a)S$. Taking expectations using $\mathbb{E}[S] \ge (m - cn)p^{14}$ and dividing by $p^4$ yields~\eqref{eq:marked} (holding trivially also when $m < cn$, where $m - cn < 0$).
+\end{proof}
+
+Applying~\eqref{eq:marked} to $(a, b) = (5, 45/2)$ and $c = 160/23$ with $p = 47/50$ and outer sample $z = 7.34$ or $z = 7.369$ proves the first two rows of Table~\ref{tab:main-rows} ($D = 26.99$ and $D = 26.98$); taking $p = 11/12$ and optimal $z < 7.57$ proves the third row ($D = 26.96$).
+
+\subsection{Random edge ordering and vertex splitting}
+Given any universal line $X \ge am - bn$ ($a, b > 0$), define for integers $j \ge 0$
+\[
+  f_a(j) \;=\; \frac{1}{j+1}\sum_{i=0}^{j} (a - i)_+.
+\]
+Ordering the edges of a simple drawing uniformly at random and keeping edge $e$ if the number $i_e$ of its earlier crossing partners is less than $a$, every crossing between two kept edges is charged to its later edge, so $a|E_{\mathrm{kept}}| - X_{\mathrm{kept}} \ge \sum_e (a - i_e)_+$. Bounding the left-hand side by $bn$ and taking expectations over the uniform rank of $e$ among its $j_e$ crossing partners gives
+\begin{equation}
+  \sum_{e \in E(G)} f_a(j_e) \;\le\; b\,n,
+  \label{eq:rank-bound}
+\end{equation}
+generalizing the $a = 1$ reciprocal-weight harmonic crossing bound of \'Agoston and P\'alv\"olgyi~\cite[Lemma~10]{AP20}.
+
+\begin{lemma}[Convexity, vertex splitting, and ordering amplifier; \code{ordering_amplifier}]
+\label{lem:ordering}
+For every $a > 0$ and $p \in (0, 1)$, let $F(j) = \mathbb{E}[f_a(\mathrm{Bin}(j, p^2))]$. Then $f_a$ and $F$ are decreasing and discretely convex on $\N$, and for every integer $k \ge 0$ with $s := F(k) - F(k+1) > 0$, every simple graph satisfies
+\begin{equation}
+  X \;\ge\; A m - B n, \qquad
+  A \;=\; \frac{k}{2} + \frac{F(k)}{2s}, \qquad
+  B \;=\; \frac{b}{2ps}.
+  \label{eq:ordering-line}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Representing the uniform edge order by independent $\mathrm{Unif}[0,1]$ labels and conditioning on the label $u$ of edge $e$, its earlier-partner count is $B_j \sim \mathrm{Bin}(j, u)$. Coupling two additional independent Bernoulli$(u)$ trials shows $\Delta^2 \mathbb{E}[g(B_j)] = u^2 \mathbb{E}[\Delta^2 g(B_j)] \ge 0$ for any discretely convex $g$; taking $g(i) = (a - i)_+$ and integrating over $u \in [0, 1]$ proves $f_a$ is decreasing and discretely convex, and the same coupling gives discrete convexity of $F$.
+
+Now sample vertices independently with probability $p$ and condition on both endpoints of edge $e$ surviving. Its $j_e$ crossing partners form a simple graph on foreign vertices, and the number $Y$ of surviving partners equals the number of edges in this foreign graph with both endpoints retained. Splitting any shared foreign vertex into independent Bernoulli$(p)$ copies---one per incidence---cannot increase $\mathbb{E}[f_a(Y)]$: conditioning on all other vertices, a shared vertex incident to $s > 0$ edges whose opposite ends survived contributes $Bs$ (taking values $0$ and $s$ with mean $ps$) before splitting, whereas after splitting its contribution lies in $[0, s]$ with the same mean $ps$; the secant over $[0, s]$ upper-bounds the convex function $f_a(\text{other} + \cdot)$, so splitting reduces the expectation. Repeating until all $j_e$ partner edges are vertex-disjoint proves $\mathbb{E}[f_a(Y)] \ge F(j_e)$.
+
+Applying~\eqref{eq:rank-bound} to the sampled drawing and taking expectations yields $bpn \ge p^2 \sum_e F(j_e)$. By discrete convexity, the secant through $k$ and $k+1$ gives $F(j) \ge F(k) + (k - j)s$ for every integer $j \ge 0$. Summing over $e$ and using $\sum_e j_e = 2X$ establishes~\eqref{eq:ordering-line}.
+\end{proof}
+
+To evaluate $F(k)$ in exact arithmetic even at large $k$ (up to $k = 45{,}060$), write $t = \lfloor a \rfloor$ and $T = (t+1)(a - t/2)$. Then $f_a(i) = T/(i+1)$ for $i \ge t$ and $f_a(i) = a - i/2$ for $i \le t$. Using the exact binomial identity $\mathbb{E}[1/(Y+1)] = (1 - (1-q)^{k+1})/((k+1)q)$ for $Y \sim \mathrm{Bin}(k, q)$ ($q = p^2$) and correcting the first $t$ terms expresses $F(k)$ as an affine function of $(1-q)^k$. For the largest two certificates, repeated squaring with outward rational rounding on the $10^{-36}$ grid brackets $(1-q)^k$, yielding rigorous intervals $s \in [s_-, s_+]$ and $F(k) \ge v$ that weaken~\eqref{eq:ordering-line} safely to $A_- = k/2 + v/(2s_+)$ and $B_+ = b/(2p s_-)$.
+
+\subsection{Vertex-integrality lattice shift}
+\begin{lemma}[Vertex integrality, \code{vertex_integrality}]
+\label{lem:lattice}
+Let $X \ge am - bn$ hold for all simple graphs ($n \ge 0$), let $q \in \N_{>0}$ satisfy $qa \in \Z$, and set $h = 1/q$ and $\theta = \{qb\} \in [0, 1)$. For any $t \in (0, 1)$ with $D_t := 1 - 4\theta t + L_t > 0$, where $L_t = 4t - 1 + (1 - t)^4$, every simple graph satisfies $X \ge a' m - b' n$ with
+\[
+  a' \;=\; \frac{a(1 - 2\theta t)}{D_t}, \qquad
+  b' \;=\; \frac{b - \theta t\bigl(b + h(1 - \theta)\bigr)}{D_t}.
+\]
+\end{lemma}
+
+\begin{proof}
+At each vertex $v$ of degree $d_v$ with $x_v$ crossings on incident edges, set $g_v = x_v - a d_v + b \in h(\theta + \Z)$. The secant of $u \mapsto u_+$ between the bracketing lattice points $h(\theta - 1)$ and $h\theta$ gives $(g_v)_+ \ge \theta g_v + h\theta(1 - \theta)$ pointwise. Independently delete each vertex with $g_v > 0$ with probability $t$, retaining all other vertices. A crossing with $k \le 4$ eligible endpoints is removed with probability $1 - (1 - t)^k \ge kt - L_t$, and the expected number of removed edges is at most $t \sum_{g_v > 0} d_v$. Applying $X \ge am - bn$ to the remaining graph, restoring removed crossings, and using $\sum_v x_v = 4X$ and $\sum_v g_v = 4X - 2am + bn$ yields $D_t X \ge a(1 - 2\theta t)m - \bigl(b - \theta t(b + h(1 - \theta))\bigr)n$.
+\end{proof}
+
+\paragraph{Parameter instantiations.}
+Table~\ref{tab:params} lists the exact rational parameter choices producing all remaining rows of Table~\ref{tab:main-rows}.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}llllr@{}}
+\toprule
+Result ($d_0$, $D$) & Initial line $(a, b)$ & Marked replay ($c, p$) & Ordering ($p, k$) & Lattice ($q, t$) \\
+\midrule
+$(20, 26.584)$ & $(5, 45/2)$ & $(160/23, 93/100)$ & $(2/5, 27)$ & --- \\
+$(78, 26.432)$ & $(5, 45/2)$ & $(160/23, 93/100)$ & $(1/10, 450)$ & --- \\
+$(309, 26.4212)$ & $(5, 45/2)$ & $(160/23, 93/100)$ & $(1/40, 7200)$ & --- \\
+$(463, 26.4199)$ & $(5, 45/2)$ & $(160/23, 467/500)$ & $(1/60, 16222)$ & $(1, 1/650)$ \\
+$(772, 26.41971)$ & $(5, 45/2)$ & $(160/23, 467/500)$ & $(1/100, 45060)$ & $(1, 1/650)$ \\
+\midrule
+$(18, 26.908)$ & $(5, 203/9)$ & --- & $(2/5, 22)$ & --- \\
+$(71, 26.692)$ & $(5, 203/9)$ & --- & $(1/10, 366)$ & --- \\
+$(194, 26.575)$ & $(5, 203/9)$ & $(7, 93/100)$ & $(1/25, 2830)$ & --- \\
+\bottomrule
+\end{tabular}
+\caption{Exact rational schedule parameters for the edge-ordering and vertex-integrality rows in Table~\ref{tab:main-rows}.}
+\label{tab:params}
+\end{table}
+
+\section{Formal Verification and Exact Boundary}
+\label{sec:verify}
+
+The proofs of Theorems~\ref{thm:crossing} and~\ref{thm:structural} are checked both by standalone standard-library Python exact-arithmetic verifiers and by a Lean~4.34.0 formalization (\code{lean/}, pinned toolchain commit \code{293d5d0c0c3f}, empty \code{lake-manifest.json}, core library only, $45$ files, $3{,}672$ lines, $44$ library modules reachable from root \code{CrossingLemma}).
+
+\paragraph{What the Lean kernel proves.}
+Inside \code{lean/}, the commands \code{lake build}, \code{lake env lean Verify.lean}, and \code{lake env leanchecker CrossingLemma} exit with status $0$ and zero warnings (local clean build $183.96$\,s, \code{Verify.lean} $20.29$\,s, \code{leanchecker} $93.28$\,s). \code{Verify.lean} prints axiom dependencies for $31$ named theorems---including all $11$ cubic rows of Table~\ref{tab:main-rows}, all $6$ structural theorems, \code{Disk.finite_disk_signature}, \code{six_marked_replay}, \code{ordering_amplifier}, \code{vertex_integrality}, \code{bounded_power_sound}, and the hexagon check \code{Hexagon.auxiliary_hexagon_insertion}---each a subset of \code{propext}, \code{Classical.choice}, \code{Quot.sound}, and audits all $2{,}132$ project declarations confirming zero project-defined logical axioms. A ripgrep scan over the entire project finds zero occurrences of \code{sorry}, \code{admit}, \code{axiom}, \code{native_decide}, \code{unsafe}, or \code{implemented_by}. Specifically, the kernel proves from scratch:
+\begin{itemize}
+  \item exact vertex-sampling probabilities, marked-crossing peel replay, deterministic crossing-edge trimming, and small-order edge counts ($n \le 2$);
+  \item random edge-ordering expectations, discrete convexity/monotonicity, vertex-splitting by induction over foreign vertices, and the secant ordering amplifier;
+  \item vertex-integrality lattice membership, pointwise secant and four-endpoint loss bounds, and expectation transfer;
+  \item Euler charge identities, two-plane rail budgets, the exact slack identity~\eqref{eq:prtt-slack}, all $46$, $45$, and $45$ scalar budget rows and dual identities for the $440/63$, $160/23$, and weighted $5$-plane bounds, and rational-coordinate crossing verification of the hexagon insertion;
+  \item the complete finite disk-signature lemma (\code{Disk.finite_disk_signature}) across all three-core combinations and omitted external edges via packed bit tables and \code{decide +kernel};
+  \item exact binomial expectation identities, $10^{-36}$ outward-rounded repeated-squaring containment (\code{bounded_power_sound}), and all $11$ final cubic constant inequalities (including $k = 45{,}060$).
+\end{itemize}
+
+\paragraph{Explicit geometric hypotheses outside the Lean kernel.}
+Per \code{LEAN_AUDIT.md}, the Lean theorems quantify over every drawing in a class $S$ endowed with explicit geometric interfaces rather than formalizing plane topology (Jordan curve theorem and sphere planarization) from scratch:
+\begin{enumerate}
+  \item \code{DrawingSemantics S} furnishes a finite presentation of vertices, edges, and a symmetric, irreflexive, disjoint-endpoint crossing relation closed under vertex-mask and edge-subset restriction. Interpreting $X$ as the abstract crossing number $\crnum(G)$ requires the external topological fact that every simple graph has a simple crossing-minimal drawing.
+  \item For the three published-only rows (\code{cr_ge_inv_26_908_at_18}, \code{cr_ge_inv_26_692_at_71}, \code{cr_ge_inv_26_575_at_194}), the only additional inputs are the published BK slope-$5$ line \code{Valid S publishedSeed} (and \code{drawings.FiveCap 7} for the $194$ row).
+  \item For the full-stack rows, \code{StructuralInputs S} additionally expects \code{SparseGeometry} (the published $4$-plane cap $6N$, the published slope-$7/3$ line below $5N$, and \code{BKPackingHypothesis} and \code{TwoPlaneFaces} supplying the BK packing inequalities, deletion counts, and planar face incidence and classification ledgers---with pentagram exclusion and topological transfer of the rational-coordinate hexagon gadget as geometric obligations) together with \code{FivePlane.BFKPHBlockHypothesis} (the BFKP modified-planarization face incidence totals, transfer ledger, local wedge/side receipts, saturated $3$-core incidence data, and two-real-side geometric guarantee; these per-face receipts are stronger than bare Euler's formula and their geometric realization for every plane drawing remains outside the Lean kernel).
+\end{enumerate}
+
+\paragraph{Reproducibility and Python verification.}
+Running \code{python3 -B verify_r1.py} ($0.27$\,s) and \code{python3 -B verify_r2.py} ($25.16$\,s) reproduces every exact rational identity, the $4{,}170$ deduplicated disk signatures and short-side score minima, all $46$, $45$, and $45$ face-LP rows and duals, the $1{,}024$ five-foreign-vertex endpoint-splitting tests, the $1{,}536$ ordered four-vertex conflict-graph tests, the $29{,}188$ labeled convex $2$-plane chord subsets (orders $3$--$8$), and every advertised threshold and denominator. Source SHA-256 digests: \code{R1_REPORT.md} (\code{5ff738e1...98db95636}), \code{R2_REPORT.md} (\code{1a8b8157...841cf61470}), \code{verify_r1.py} (\code{f0d31738...cf9263c5}), and \code{verify_r2.py} (\code{224d74ee...74072074}).
+
+\section{Status, Limitations and Provenance}
+\label{sec:status}
+
+\textbf{Status.} All algebraic, combinatorial, probabilistic, discharging, and disk-signature deductions were verified locally via Lean~4.34.0 (\code{lake build}, \code{Verify.lean}, \code{leanchecker}) and standalone exact Python scripts. The manuscript has not yet undergone independent peer review.
+
+\textbf{Limitations.} As detailed in Section~\ref{sec:verify}, the plane-topological realizations of the interfaces \code{SparseGeometry} and \code{BFKPHBlockHypothesis} (as well as the existence of simple crossing-minimal drawings) are proved mathematically in the text and cited literature rather than formalized from Jordan-curve topology in Lean. Furthermore, the strongest constants ($1/26.41971$ at $m \ge 772n$) require higher linear density thresholds than the classical threshold near $7.34n$, and the simple $5$-plane cap $160/23$ still lies above the known lower-construction density $31/5$.
+
+\textbf{Provenance.} The mathematical arguments, exact certificates, Python verification scripts, and Lean~4 formalization were developed with AI coding agents operated by the author in December 2026. No external Lean packages were used. The work builds on Pach--Radoi\v{c}i\'c--Tardos--T\'oth~\cite{PRTT06}, \'Agoston--P\'alv\"olgyi~\cite{AP20}, B\"ungener--Kaufmann~\cite{BK24}, B\"ungener~\cite{Bun25}, and B\"ungener--Franz--Kaufmann--Pfister~\cite{BFKP26v3,BFKP26}.
+
+\begin{thebibliography}{9}
+\bibitem{AP20} \'Agoston and P\'alv\"olgyi, harmonic crossing lemma (\S2.2, Lemma~10), arXiv:2006.06285v3.
+\bibitem{Bun25} B\"ungener, simplified $4$-plane theorem ($6(n-2)$, Propositions~4--7), arXiv:2509.20999v3.
+\bibitem{BFKP25v1} B\"ungener, Franz, Kaufmann, and Pfister, $5$-plane drawings (first preprint), arXiv:2505.24364v1 (May 2025).
+\bibitem{BFKP26v3} B\"ungener, Franz, Kaufmann, and Pfister, $5$-plane drawings (revised preprint, \S4, Theorems~6 and~23, Appendix~A), arXiv:2505.24364v3 (July 2026).
+\bibitem{BFKP26} B\"ungener, Franz, Kaufmann, and Pfister, $5$-plane density and Crossing Lemma (Theorems~7 and~17), LIPIcs GD~2026 (November 2026), doi:10.4230/LIPIcs.GD.2026.33.
+\bibitem{BK24} B\"ungener and Kaufmann, $3$-plane packing and slope-$5$ crossing bound (Theorem~4, \S5 pp.~158--162, Propositions~14--15 / arXiv v2 Propositions~21 and~23, Appendix~B), JGAA, \url{https://jgaa.info/index.php/jgaa/article/view/3000}, arXiv:2409.01733v2.
+\bibitem{Mon05} Montaron, crossing bounds in the quadratic-density regime, doi:10.1002/jgt.20090.
+\bibitem{PRTT06} Pach, Radoi\v{c}i\'c, Tardos, and T\'oth, sparse crossing bounds (Theorem~2 and Conjecture~5.7), doi:10.1007/s00454-006-1264-9.
+\bibitem{Oct26} October 2026 paper retaining Conjecture~5.7 as open, arXiv:2610.21017v1.
+\end{thebibliography}
+
+\end{document}

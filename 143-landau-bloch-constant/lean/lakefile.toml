@@ -1,0 +1,16 @@
+name = "Bloch"
+version = "0.1.0"
+packagesDir = "../.lean-cache/packages"
+buildDir = "../.lean-cache/build"
+defaultTargets = ["Bloch", "Verify"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.34.0"
+
+[[lean_lib]]
+name = "Bloch"
+
+[[lean_lib]]
+name = "Verify"

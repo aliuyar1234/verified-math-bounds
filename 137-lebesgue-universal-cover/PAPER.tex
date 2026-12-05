@@ -1,0 +1,265 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage{xcolor}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\urlstyle{tt}
+\def\UrlBreaks{\do\.\do\_\do\/\do\-\do\,\do\ }
+\emergencystretch=1.5em
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+
+\title{\textbf{A Certified Two-Stage Cut for Lebesgue's Universal Covering Problem with Area Below $0.844087886357655$}}
+\author{Ali Uyar\\
+\small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Lebesgue's universal covering problem (1914) asks for the convex planar set of least area that contains a congruent copy (allowing translation, rotation, and reflection) of every planar set of diameter at most one. Following the slanted-hexagon reductions of P\'al, Sprague, and Baez--Bagdasaryan--Gibbs, Gibbs constructed in 2018 a convex universal cover of area $0.84409359438649\ldots$ (reported as $0.8440935944$) at slant angle $1.5494^\circ$.
+
+Working at the rational slant $\sigma = 157/100 = 1.57^\circ$ and intersecting Gibbs's cover with two half-planes meeting at an interior bend vertex $W_e = (1 - e)X(-2/25)$ between the upper-boundary endpoints $R = X(21/50)$ and $L = \gamma(21/50)$, I prove via a two-stage universality bootstrap (passing first to an intermediate cover at $d_0 = 59/200000$ and then to the final cover at $d = 27/50000$) that the resulting convex set $\Omega_d$ is a universal cover of area strictly below
+\[
+  0.84408788635765170997 \le |\Omega_d| \le 0.84408788635765484900 < \frac{844087886357655}{10^{15}}.
+\]
+This achieves a certified net area saving of at least $5.7080288338 \times 10^{-6}$ over Gibbs's exact cover at $1.5494^\circ$. Separately, I certify an explicit Reuleaux-pentagon obstruction proving that the single symmetric straight chord at endpoint parameter $t = 0.427$ (and hence $0.43$ and $0.44$) at the same slant is \emph{not} universal, while the symmetric straight chord at $t = 0.3643$ contains $\Omega_d$. All geometric inequalities, witness enclosures, support-value bisections, continuous rotation brackets, fifth-order Taylor-jet Green integrals, and the straight-chord obstruction are checked by a standalone standard-library Python verifier (\code{r3\_cert.py}) using exact integer and rational interval arithmetic on a $10^{-38}$ mesh. The proof invokes the planar constant-width completion theorem and Gibbs's starting-cover theorem; it is not formalized in Lean~4.
+\end{abstract}
+
+\section{Introduction}
+
+In 1914, Lebesgue asked for the smallest area of a convex planar region capable of covering every set of diameter at most one via rigid motions (translation, rotation, and reflection). Classical milestones include P\'al's regular-hexagon construction with two corner cuts~\cite{Pal20}, Sprague's circular-arc reductions~\cite{Spr36}, and the slanted-hexagon refinement of Baez, Bagdasaryan and Gibbs~\cite{BBG15} achieving area $0.8441153$. In 2018, Gibbs~\cite{Gib18} optimized the slant angle to $\sigma = 1.5494^\circ$ and introduced a reflection-coupled upper boundary curve $\gamma(t)$ to obtain a convex universal cover $G_{1.5494^\circ}$ of reported area $0.8440935944$ (whose rigorous area was also certified by Gonzalez~\cite{Gon26}).
+
+\begin{theorem}[Certified by exact integer/rational interval arithmetic; see Section~\ref{sec:verify}]
+\label{thm:main}
+At slant $\sigma = 157/100$ degrees, with $t_L = t_R = 21/50$, $\kappa = -2/25$, and $d = 27/50000$, the convex intersection $\Omega_d$ of Gibbs's cover $G_\sigma$ with the two closed left half-planes of $RW_d$ and $W_dL$ is a universal cover for all planar sets of diameter at most one (allowing reflection), and its area satisfies
+\[
+  0.84408788635765170997 \le |\Omega_d| \le 0.84408788635765484900 < \frac{844087886357655}{10^{15}}.
+\]
+\end{theorem}
+
+The proof proceeds in two stages. A body of constant width one failing a new cut in its starting placement is reflected across the perpendicular bisector of side $ED$; if the reflected placement also fails, we obtain two boundary witnesses $y, q$ together with the six hexagon side contacts. Branching on both witness segment intervals and exact linear support-value bisections $H(u) \le M$ versus $H(-u) \le S|u| - M$ sharpens the polar hull until either the configuration is infeasible or a sign change of the three-normal hexagon centering mismatch guarantees a third placement by rotation and translation into an auxiliary inscribed polygon. Bootstrapping through an intermediate universal cover $\Omega_{d_0}$ ($d_0 = 59/200000$) restricts the starting body before applying the deeper cut $d = 27/50000$, dramatically shrinking the simultaneous-failure region.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Source / milestone & Status & Upper bound & Net saving vs.\ Gibbs \\
+\midrule
+Baez--Bagdasaryan--Gibbs~\cite{BBG15} & Published & $0.8441153$ & --- \\
+Gibbs ($1.5494^\circ$)~\cite{Gib18} & Published & $0.8440935944$ & $0$ \\
+This project (Round 1, \code{r1\_cert.py}) & Exact interval & $0.844093594279021$ & $1.0747 \times 10^{-10}$ \\
+This project (Round 2, \code{r2\_cert.py}) & Exact interval & $0.844090146848736$ & $3.4475 \times 10^{-6}$ \\
+\textbf{This work (Round 3, \code{r3\_cert.py})} & \textbf{Exact interval} & $\mathbf{0.844087886357655}$ & $\mathbf{5.7080 \times 10^{-6}}$ \\
+\bottomrule
+\end{tabular}
+\caption{Progression of convex universal cover area bounds. Net savings are measured against Gibbs's exact cover at $1.5494^\circ$ ($|\!G_{1.5494^\circ}\!| \in [0.84409359438648873749,\, 0.84409359438649083149]$).}
+\label{tab:progression}
+\end{table}
+
+\section{The Starting Cover \texorpdfstring{$G_\sigma$}{G\_sigma}}
+
+Any compact planar set of diameter at most $1$ embeds (after closing, convexifying, and scaling about one of its points to diameter $1$) inside a convex body of constant width $1$~\cite{Vre81}; singletons and the empty set are immediate. It therefore suffices to cover all bodies $K$ of constant width $1$, whose support function $h_K(u) = \max_{x \in K} x \cdot u$ satisfies $h_K(u) + h_K(-u) = 1$ for every unit vector $u$.
+
+Following Gibbs~\cite{Gib18}, orient the unit-width regular hexagon $H$ counterclockwise starting at $F = (-1/2, 1/(2\sqrt{3}))$, rotating successively by $60^\circ$ to obtain vertices $E, D, C, B, A$. On side $FE$, place two points at heights $\frac{1}{2}\tan(15^\circ - \sigma/2)$ and $-\frac{1}{2}\tan(15^\circ + \sigma/2)$, and rotate this ordered pair by multiples of $60^\circ$ to form $z_0, \dots, z_{11}$. Let $m_0, \dots, m_{11}$ and $b_0, \dots, b_{11}$ denote the corresponding lists at slants $-\sigma$ and $0$. The slanted octagon removes the open corner triangles at $E$ and $C$ beyond the directed lines $z_1 z_2$ and $z_5 z_6$.
+
+For an oriented line $ab$ with unit direction $e$, let $\pi_{ab}$ be orthogonal projection onto $ab$, and define its forward intersection with the unit circle about $c$ by
+\[
+  D(ab, c) = a + e\Bigl((c - a) \cdot e + \sqrt{1 - \det(e, c - a)^2}\Bigr).
+\]
+Writing $J(x, y) = (-y, x)$, define the left intersection of the unit circles about $a$ and $b$ by
+\[
+  T(a, b) = \frac{a + b}{2} + J(b - a)\sqrt{|b - a|^{-2} - \tfrac{1}{4}}.
+\]
+Let $\rho$ denote reflection across the perpendicular bisector of $ED$. Define
+\begin{align*}
+  M &= \frac{E + D}{2}, & Q &= m_5, & O &= T(M, b_5), \\
+  G &= D(DC, z_0), & R_0 &= z_0 z_{11} \cap m_0 m_{11}, & S_0 &= D(z_7 z_6, R_0),
+\end{align*}
+together with $U = D(b_2 b_1, z_6)$, $T_0 = T(S_0, z_8)$, and $A_* = O + ((k - 1)w + \sqrt{k - 1}\,Jw)/k$ where $w = Q - O$ and $k = |w|^2$. For $t \in [0, 1]$, define the upper boundary curve $\gamma(t)$ by
+\begin{align*}
+  X(t) &= O + t(A_* - O), & N(t) &= D(z_2 z_3, X(t)), \\
+  L(t) &= D(z_5 z_4, X(t)), & D_0(t) &= D(z_1 z_0, L(t)), & \gamma(t) &= \rho\,T(D_0(t), N(t)).
+\end{align*}
+At $t = 0$, $\gamma(0) = O$. The counterclockwise boundary of $G_\sigma$ is specified completely by the 17 vertices in Table~\ref{tab:boundary}, where all six circular arcs are counterclockwise minor arcs of radius $1$.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}rll@{\hspace{2.2em}}rll@{}}
+\toprule
+Idx & Vertex & Boundary to next & Idx & Vertex & Boundary to next \\
+\midrule
+0 & $F$ & segment & 9 & $z_6$ & segment \\
+1 & $m_1$ & unit arc about $z_6$ & 10 & $B$ & segment \\
+2 & $U$ & segment & 11 & $m_9$ & unit arc about $z_2$ \\
+3 & $T_0$ & unit arc about $z_8$ & 12 & $T(z_2, Q)$ & unit arc about $Q$ \\
+4 & $\pi_{z_1 z_2}(z_8)$ & segment & 13 & $A_*$ & segment \\
+5 & $z_2$ & segment & 14 & $O$ & curve $\gamma(t)$, $t \in [0, 1]$ \\
+6 & $D$ & segment & 15 & $\gamma(1)$ & unit arc about $G$ \\
+7 & $G$ & unit arc about $z_0$ & 16 & $P = \pi_{AF}(G)$ & segment back to $F$ \\
+8 & $\pi_{z_5 z_6}(z_0)$ & segment & & & \\
+\bottomrule
+\end{tabular}
+\caption{Counterclockwise boundary specification of Gibbs's starting cover $G_\sigma$.}
+\label{tab:boundary}
+\end{table}
+
+We invoke Gibbs's Theorem~1~\cite{Gib18} for the starting placement of any constant-width body $K$ in $G_\sigma$, together with two intermediate conclusions of~\cite{Gib18}: every width-one body in the slanted octagon satisfies the unconditional and Sprague circular reductions (Lemma~1), and entry into the additional removed region $E_H$ beyond $UT_0$ forces avoidance of the opposite-slant corner $B'$ (Lemmas~4--5). Consequently, any body in the slanted octagon that enters $B'$ can violate $G_\sigma$ only along the upper boundary chain between vertices $11$ and $16$. The exact verifier checks all selected coordinate branches, supporting signs, and strict convexity ($\gamma_x', \gamma_y' < 0$, $\det(\gamma', \gamma'') > 0$) of $\gamma$ at $\sigma = 1.57^\circ$.
+
+\section{The Two-Stage Cut and Exhaustive Failure Cases}
+
+Set $R = X(21/50)$, $L = \gamma(21/50)$, and $W_e = (1 - e) X(-2/25)$ for $e \in \{d_0, d\}$, where $d_0 = 59/200000$ and $d = 27/50000$. Define $\Omega_e$ as the intersection of $G_\sigma$ with the two closed left half-planes of the directed segments $RW_e$ and $W_e L$. For both $e = d_0$ and $e = d$, the checker exhibits a triangle formed by the origin and two old boundary points strictly containing $W_e$, verifies strict positive turning at $W_e$, checks that the origin lies on the retained side of both lines, and verifies that the discarded old upper arc lies strictly outside. Convexity therefore identifies the boundary of $\Omega_e$ between $R$ and $L$ with the two segments $RW_e$ and $W_e L$, with the origin strictly in the interior.
+
+Every width-one body $K \subset H$ contains the origin in its interior because $h_K(u) \ge 1 - 1/\sqrt{3} > 0$ for every unit vector $u$. If $K$ fails $\Omega_e$, the segment from the origin to a violating point crosses one of the two new edges $RW_e$ or $W_e L$ at a point $p \in K$. Reflect to $K' = \rho K$ and set $y = \rho p$. The verifier checks that both endpoints of each reflected segment satisfy the strict $B$ and $B'$ corner inequalities and verifies across $256$ subintervals that the backward unit-circle intersection on $EF$ about $y$ lies strictly above $z_0$. Hence $K'$ enters $B, B', F$, which by width one excludes $E, C$ (so $K'$ lies in the slanted octagon) and by Gibbs's Lemma~5 excludes $E_H$. Thus any failure of $K'$ occurs along the upper boundary chain from vertex $11$ to $P$.
+
+Inscribing a 26-segment convex chain along the upper boundary of $\Omega_e$ from vertex $11$ to $P$ (two chords to vertex $12$, single segments to $A_*, R, W_e, L$, four chords to $\gamma(1)$, and sixteen equal-angle chords to $P$), all $26$ segments have the origin strictly to their left; hence a ray from the origin to any violating point of $K'$ meets one of these $26$ segments at an actual witness point $q \in K'$. This decomposes universality into three exhaustive case families ($107$ initial pairs total):
+\begin{enumerate}
+  \item \emph{First stage ($52$ pairs):} Start with $K \subset G_\sigma$ by Gibbs's Theorem~1. If both $K$ and $K'$ fail $\Omega_{d_0}$, then $y$ lies on one of the $2$ reflected edges of $\Omega_{d_0}$ and $q$ lies on one of the $26$ upper-chain segments of $\Omega_{d_0}$. Ruling out all $52$ pairs establishes that $\Omega_{d_0}$ is a universal cover.
+  \item \emph{Second stage, $K'$ leaving $\Omega_{d_0}$ ($52$ pairs):} Now start with $K \subset \Omega_{d_0}$. If $K$ fails $\Omega_d$ and $K'$ leaves $\Omega_{d_0}$, then $y$ lies on one of the $2$ reflected new edges of $\Omega_d$ while $q$ lies on one of the $26$ upper-chain segments of $\Omega_{d_0}$, and $K'$ additionally inherits both reflected cut half-planes of $\Omega_{d_0}$.
+  \item \emph{Second stage, both $K, K' \subset \Omega_{d_0}$ ($3$ pairs):} If both placements lie in $\Omega_{d_0}$ and both fail $\Omega_d$, then $q$ lies on one of the $2$ new edges of $\Omega_d$, and both placements satisfy all supporting half-planes of $\Omega_{d_0}$. Exchanging $K$ and $K'$ swaps the edge indices of $y$ and $q$, leaving $3$ unordered edge pairs (including both equal-index cases). When both $y$ and $q$ lie on the second new edge, symmetry allows imposing $s_3 - s_0 \le 0$ on their segment parameters.
+\end{enumerate}
+
+To certify an alternative third placement inside $\Omega_e$, it suffices to satisfy the six hexagon sides, the two slanted corner lines (so Gibbs's Lemma~1 automatically enforces the five unconditional circular arcs $1, 3, 7, 11, 15$ of Table~\ref{tab:boundary}), and the straight edges or inscribed chords of a verified convex auxiliary polygon covering the remaining boundary pieces.
+
+\section{Witness Enclosures, Support-Value Splits, and Third Placements}
+
+\paragraph{Finite witness enclosure.}
+Let $l, d_0, n$ be the contacts of $K'$ on $DC, EF, ED$. The five points $q, l, d_0, y, n$ range over five specified segments, and width one forces the three opposite contacts
+\[
+  d_0 + (1, 0), \qquad n + \bigl(\tfrac{1}{2}, \tfrac{\sqrt{3}}{2}\bigr), \qquad l + \bigl(-\tfrac{1}{2}, \tfrac{\sqrt{3}}{2}\bigr)
+\]
+to belong to $K'$ as well (unique tangential matching). Parameterize each segment by $s_i / S$ for real $0 \le s_i \le S = 10^{10}$, rounding endpoints with error at most $2$ grid units to $a_i$ and displacement $d_i$. For any integer vector $u$, the diameter constraint $(p_i - p_j) \cdot u \le |u|$ implies
+\[
+  (u \cdot d_i) s_i - (u \cdot d_j) s_j \le S\Bigl(S\bigl(\lfloor\sqrt{u \cdot u}\rfloor + 1\bigr) - u \cdot (a_i - a_j) + 4(|u_x| + |u_y|)\Bigr).
+\]
+Constraint propagation tightens each variable interval using the most permissive endpoint of the other, incorporating also the applicable old cut half-planes, reflected starting-cover supporting lines, and guaranteed octagon/unconditional/$E_H$ supporting lines (with outward rounding allowances covering normal and endpoint errors).
+
+From any witness $c \in K'$ and integer normal $u$, the body satisfies $h_{K'}(u) \le c \cdot u + |u|$. Maximizing over the witness segment bounds (plus $3$ grid units per coordinate for outward rounding) yields valid rational supporting lines, which the checker assembles into a rational polar hull. For any query direction $v$ lying in the positive cone of two adjacent hull normals $u, w$ (certified by checking $\det(u, w) > 0$, $\det(u, v) \ge 0$, $\det(v, w) \ge 0$), subadditivity bounds $h_{K'}(v)$ from above, and constant width gives the lower bound $1 - H(-v) \le h_{K'}(v) \le H(v)$, with $6$ added grid units covering normal and intersection rounding on the unit ball.
+
+\paragraph{Support-value bisection.}
+For any nonzero integer vector $u$, let $H(u) = \max_{x \in K'} u \cdot (S x)$ and $N = \lfloor\sqrt{u_x^2 + u_y^2}\rfloor + 1$. Constant width implies $H(u) + H(-u) = S|u| \le SN$. Thus for any integer threshold $0 < M < SN$, every body $K'$ satisfies either $H(u) \le M$ or $H(-u) \le SN - M$. Branching into these two closed children imposes the new supporting half-plane simultaneously on all eight witnesses (via $(u \cdot d_i)s_i \le S[M - u \cdot a + 2(|u_x| + |u_y|)]$) and on the polar hull, without approximating the space of constant-width bodies.
+
+\paragraph{Continuous rotation bracket.}
+Let $u_0, u_1, u_2$ be the unit normals at $0^\circ, 120^\circ, 240^\circ$. For an orthogonal map $A$, set $f_i = h_{K'}(A u_i) - 1/2$ and mismatch $F = \sum_{i=0}^2 f_i$. Whenever $F = 0$, the translation $t = -\frac{2}{3}\sum_{i=0}^2 f_i u_i$ centers $A^{-1} K'$ inside the regular hexagon $H$ (since $t \cdot u_i = -f_i$, and constant width handles the opposite sides). For each extra side with outward unit normal $n$ and offset $b$, its excess is $h_{K'}(An) + t \cdot n - b$ (to which any multiple of $F$ may be added at a root, optionally extrapolating from a nearby hexagon normal $u$ where centered support is $1/2$).
+
+Base rotations use rational half-angle tangents $i/256$. Between two unit directions separated by angle $\delta$, every intermediate unit vector is $\lambda u + \mu v$ with $\lambda, \mu \ge 0$ and $1 \le \lambda + \mu \le \sec(\delta/2)$, giving for $f = h - 1/2$:
+\[
+  |f(\theta) - \lambda f(\theta_0) - \mu f(\theta_1)| \le \frac{\lambda + \mu - 1}{2}.
+\]
+On an angular cell of index width $w \le 4$ ($\delta \le 2w/256$), $\cos x \ge 1 - x^2/2$ yields mismatch interpolation error strictly less than $w^2 / 256^2$, and extra-side excess interpolation error (including the translation and mismatch-multiplier terms of magnitude $\le 2/3 + 2/S$) strictly less than $2w^2 / 256^2$. When a fixed hexagon symmetry does not fit directly, a strict sign change of $F$ across an angular interval guarantees a root by continuity; verifying that every subcell either excludes $F = 0$ or has strictly negative extra-side excesses beyond the interpolation allowance certifies a valid placement inside $\Omega_e$.
+
+\section{Exact Area Integration and Straight-Chord Obstruction}
+
+Writing $[a, b] = \det(a, b)/2$, the exact area shaved from $G_{1.57^\circ}$ is
+\[
+  D = [R, O] + \frac{1}{2}\int_0^{21/50} \det(\gamma(t), \gamma'(t))\,dt - [R, W_d] - [W_d, L],
+\]
+and the exact net saving against Gibbs's cover at $1.5494^\circ$ is $D + |G_{1.5494^\circ}| - |G_{1.57^\circ}|$. Each starting cover area sums its oriented chord triangles, its six circular-segment excesses $\arctan(v/\sqrt{1 - v^2}) - v\sqrt{1 - v^2}$ (chord half-length $v$), and the Green integral $\int f(t)\,dt$ for $f = \det(\gamma, \gamma')/2$. Using fifth-order interval Taylor jets on a $10^{-38}$ integer mesh (with Machin's identity for angles and integer square roots), the verifier encloses each cell $[c - h, c + h]$ via
+\[
+  \int_{c - h}^{c + h} f(t)\,dt \in 2h\left(f(c) + \frac{f''(c) h^2}{6} + \frac{f^{(4)}([c - h, c + h]) h^4}{120}\right),
+\]
+using $512$ cells for the full curve $\gamma$ and $192$ cells for the removed arc $[0, 21/50]$. Table~\ref{tab:area} gives the certified outward interval endpoints.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Quantity & Certified lower endpoint & Certified upper endpoint \\
+\midrule
+Gibbs area at $1.5494^\circ$ & $0.84409359438648873749$ & $0.84409359438649083149$ \\
+Gibbs area at $1.57^\circ$ & $0.84409360208358511890$ & $0.84409360208358734561$ \\
+Area removed at $1.57^\circ$ & $0.00000571572593249661$ & $0.00000571572593340894$ \\
+Net area saved vs.\ Gibbs ($1.5494^\circ$) & $0.00000570802883388849$ & $0.00000570802883912152$ \\
+\textbf{Final cover area $|\Omega_d|$} & $\mathbf{0.84408788635765170997}$ & $\mathbf{0.84408788635765484900}$ \\
+\bottomrule
+\end{tabular}
+\caption{Exact interval enclosures certified by \code{r3\_cert.py} on a $10^{-38}$ mesh.}
+\label{tab:area}
+\end{table}
+
+\begin{theorem}[Straight-chord obstruction at $\sigma = 1.57^\circ$; certified in \code{r3\_cert.py}]
+\label{thm:obstruction}
+At slant $\sigma = 1.57^\circ$, cutting $G_\sigma$ by the single symmetric straight chord between $X(t)$ and $\gamma(t)$ at $t = 427/1000 = 0.427$ (yielding area in $[0.84408608843546255074,\, 0.84408608843546578163]$) fails to be a universal cover; consequently the deeper straight chords at $0.43$ and $0.44$ also fail. Conversely, the symmetric straight chord at $t = 0.3643$ strictly contains $\Omega_d$ and is universal.
+\end{theorem}
+
+The explicit obstructing body is the Reuleaux pentagon built at $t_* = 21349/50000 = 0.42698$ with vertices $p_0, \dots, p_4 = X(t_*), L(t_*), D_0(t_*), T(D_0(t_*), N(t_*)), N(t_*)$ (consecutive unit distances by construction), bounded by counterclockwise minor unit arcs about each $p_j$ between $p_{j-1}$ and $p_{j+1}$. Exact determinant and dot-product checks confirm that all ten arc and corner turns are positive and sum to $2\pi$, proving constant width $1$. Any valid placement must satisfy the hexagon sides, the two slanted corner lines, $UT_0$, and the proposed straight chord. Searching the full $60^\circ$ period ($0 \le i \le 148$ at half-angle tangents $i/256$) across all $12$ hexagon symmetries, the verifier excludes a mismatch root on $187$ cells and proves a strictly positive excess on at least one of these four necessary lines for all $12$ symmetries on the remaining $2$ cells.
+
+\section{Certificate Architecture, Verification, and Reproduction}
+\label{sec:verify}
+
+The standalone standard-library checker \code{r3\_cert.py} (SHA-256 \code{e1715c50...5b89ad3}) embeds a compressed JSON preorder transcript of branching decisions (tags \code{w} for witness-interval bisection, \code{s} for support-value split, \code{e} for infeasibility leaf, and \code{f} for rotation-bracket placement leaf). Every geometry constant, constraint propagation, polar hull, angular inequality, area integral, and obstruction check is recomputed from scratch using only Python integers and rational intervals; optimized Python (\code{python3 -O}) is rejected.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Proof tree statistic (\code{r3\_cert.py}) & First stage & Second stage & Total \\
+\midrule
+Initial cases & 52 & 55 & 107 \\
+Visited nodes & 522 & 49,369 & 49,891 \\
+Witness-interval splits (\code{w}) & 220 & 6,939 & 7,159 \\
+Support-value splits (\code{s}) & 15 & 17,718 & 17,733 \\
+Excluded leaves (\code{e}) & 49 & 49 & 98 \\
+Rotation-bracket leaves (\code{f}) & 238 & 24,663 & 24,901 \\
+Maximum depth & 13 & 29 & 29 \\
+\bottomrule
+\end{tabular}
+\caption{Exact two-stage proof tree coverage verified by \code{python3 -IBS r3\_cert.py}.}
+\label{tab:tree}
+\end{table}
+
+\paragraph{Reproducibility.}
+From the track directory, execute:
+\begin{verbatim}
+python3 -IBS r3_cert.py
+python3 -B r3_stress.py
+python3 -B r3_stress.py --corrupt-area
+python3 -B r3_stress.py --corrupt-cut
+python3 -B r3_stress.py --corrupt-placement
+\end{verbatim}
+In the staged directory, \code{r3\_cert.py} exits 0 (in $56.265$\,s; $49.754$\,s in \code{R3\_PROOF.md}), confirming the strict upper bound $168817577271531 / 200000000000000 = 0.844087886357655$, every count in Tables~\ref{tab:area} and~\ref{tab:tree}, and the $t = 0.427$ obstruction. The independently coded floating-point stress suite \code{r3\_stress.py} (SHA-256 \code{df17e80c...8781c2033}, using NumPy and SciPy, $17.775$\,s) reconstructs the boundary separately, integrates area by vertical strips ($0.844087886357634$ at $131{,}072$ subdivisions per curved piece), checks $825$ constant-width bodies (maximum placement excess $2.22 \times 10^{-16}$), independently detects the $0.427$ obstruction, and exits 1 on all three corruption flags.
+
+\section{Status, Limitations and Provenance}
+
+\textbf{Status.} Theorems~\ref{thm:main} and~\ref{thm:obstruction} were verified locally via the standalone exact integer/rational interval checker \code{r3\_cert.py} and cross-checked with \code{r3\_stress.py}. The proof is not formalized in Lean~4 and has not yet undergone independent peer review.
+
+\textbf{Limitations.} The construction relies on two external published inputs: the constant-width completion theorem~\cite{Vre81} and Gibbs's starting-cover placement theorem (Theorem~1 and Lemmas~1, 4--5 of~\cite{Gib18}). For symmetric straight chords at $\sigma = 1.57^\circ$, the universality threshold lies in $[0.3643, 0.427]$; universality of the symmetric $0.42$ chord, an asymmetric straight chord ($t_R = 0.38, t_L = 0.42$, area $\approx 0.84408697$), and any universal cover of area below $0.844087$ remain open in this work.
+
+\textbf{Provenance.} The two-stage cut construction, exact rational interval checker, obstruction proof, and stress suites (across Rounds~1--3) were produced with AI coding agents operated by Ali Uyar (December 2026), building directly on Gibbs's universal cover~\cite{Gib18} and the slanted-hexagon framework of P\'al~\cite{Pal20}, Sprague~\cite{Spr36}, and Baez, Bagdasaryan and Gibbs~\cite{BBG15}.
+
+\begin{thebibliography}{9}
+\bibitem{BBG15} J.~C.~Baez, K.~Bagdasaryan, and P.~E.~Gibbs, \emph{The Lebesgue universal covering problem}, J.\ Comput.\ Geom.\ \textbf{6} (2015), no.~1, 288--299.
+\bibitem{Gib18} P.~E.~Gibbs, \emph{An upper bound for Lebesgue's covering problem}, arXiv:1810.10089 (2018).
+\bibitem{Gon26} Gonzalez (2026), \S7, \url{https://f-keys.com/papers/pdf/rigorous-areas-classical-lebesgue-universal-covering.pdf}.
+\bibitem{Pal20} J.~P\'al, \emph{\"Uber ein elementares Variationsproblem}, Danske Mat.-Fys.\ Meddelelser \textbf{III.2} (1920).
+\bibitem{Spr36} R.~P.~Sprague, \emph{\"Uber ein elementares Variationsproblem}, Matematiska Tidsskrift Ser.\ B (1936), 96--99.
+\bibitem{Vre81} S.~Vre\'cica, \emph{A note on curves/sets of constant width}, Publ.\ Inst.\ Math.\ \textbf{29} (1981), 289--291.
+\end{thebibliography}
+
+\end{document}

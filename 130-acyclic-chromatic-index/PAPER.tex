@@ -1,0 +1,344 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage{xcolor}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\urlstyle{tt}
+\def\UrlBreaks{\do\.\do\_\do\/\do\-\do\,\do\ }
+\emergencystretch=1.5em
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\CA}{\operatorname{CA}}
+
+\title{\textbf{Formal Counterexamples to Proof Steps in Acyclic Edge Coloring and a Codegree-Dependent List-Coloring Bound}}
+\author{Ali Uyar\\
+\small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The acyclic chromatic index $\chi'_a(G)$ of a finite simple graph $G$ of maximum degree $\Delta$ is the minimum number of colors in a proper edge coloring with no bichromatic cycle. Following the $4(\Delta-1)$ entropy-compression bound of Esperet and Parreau~\cite{EP13}, three resampling proofs have reported smaller leading coefficients: $\lceil 3.74(\Delta-1)\rceil + 1$ by Giotis, Kirousis, Psaromiligkos and Thilikos (GKPT v9)~\cite{GKPT18}, $3.569(\Delta-1)$ by Fialho, de~Lima and Procacci (FLM)~\cite{FLM19}, and $3.142(\Delta-1)+1$ by Kirousis, Livieratos and Singh (KLS v1)~\cite{KLS26}. This note does not establish a new universal upper bound on $\chi'_a(G)$. Instead, it presents four explicit counterexamples, all kernel-checked in Lean~4, that refute specific intermediate proof steps in those three manuscripts: (i)~a fixed $42$-edge graph with $\Delta=3$ admitting $5^r$ distinct validation inputs of $2r+1$ calls that share a single leaf-padded unordered witness shape, refuting the $O_G(d^{2r+1}) = O_G(4^r)$ counting premise in KLS~v1 Lemma~7; (ii)~a $12$-vertex, $15$-edge graph with $\Delta=4$ in which two sibling calls share an edge while every write remains proper and $C_4$-free and the final coloring is acyclic, refuting KLS~v1 Corollary~1(2); (iii)~an exact probability computation on the hexagon $C_6$ with four colors ($15/4096$ versus $1/1296$) contradicting FLM's printed coupling inequality~(4.7); and (iv)~a $17$-edge graph with $\Delta=3$ showing that conditioning on an anterior phase-$1$ prefix yields a phase-$2$ color-assignment probability at least $8{,}429{,}569/50{,}577{,}408 > 1/6$ under GKPT and at least $131{,}713/790{,}272 > 1/6$ under FLM, refuting GKPT~v9 Lemma~4 and its use in GKPT Lemma~5 and FLM Lemma~4.5. These counterexamples refute proof steps only; they leave the three numerical graph-coloring statements themselves unresolved.
+
+On the positive side, I prove and machine-check in Lean~4 a universal codegree-dependent acyclic list-edge-coloring theorem: for every finite simple graph $G$ with $\Delta \ge 2$, $d = \Delta - 1$, $m = \min(d, \max_{x \neq y}|N(x)\cap N(y)|)$, and every real $b > 1$, edge lists of size at least $2d + bd + m/[b(b^2-1)]$ admit a proper acyclic edge coloring, with single-edge deletion ratio at least $bd$. Taking $b=(1+\sqrt{5})/2$ recovers $4(\Delta-1)$ universally; taking $b=4/3$ gives $\lceil \frac{1481}{420}(\Delta-1)\rceil < 3.527(\Delta-1)+1$ whenever $5m \le \Delta-1$ (Lean-checked); and taking $b=27/25$ gives $\lceil \frac{880489}{280800}(\Delta-1)\rceil < 3.142(\Delta-1)$ whenever $100m \le \Delta-1$ (checked by exact rational arithmetic in Python). The Lean~4.34.0 formalization (29 files, 2,613 lines, Mathlib \code{v4.34.0}) passes \code{lake build} and standalone \code{leanchecker} replay, with all 102 public theorems depending only on \code{propext}, \code{Classical.choice}, and \code{Quot.sound}. Separately, exact rational Python scripts certify the generating-function radius of KLS Lemma~8 and tight numerical thresholds for several candidate switching and unordered-tree models.
+\end{abstract}
+
+\section{Introduction and Summary of Results}
+
+An edge coloring of a finite simple graph $G=(V,E)$ is \emph{proper} if incident edges receive distinct colors, and \emph{acyclic} if every cycle contains at least three colors (equivalently, the subgraph induced by any pair of colors is a forest). The \emph{acyclic chromatic index} $\chi'_a(G)$ is the minimum number of colors in a proper acyclic edge coloring of $G$. Conjectured to satisfy $\chi'_a(G) \le \Delta + 2$, its general upper bounds have progressed from $4(\Delta-1)$ by Esperet and Parreau~\cite{EP13} (via entropy compression) to three successive Moser-type resampling arguments: $\lceil 3.74(\Delta-1)\rceil+1$ in Giotis, Kirousis, Psaromiligkos and Thilikos (GKPT v9)~\cite{GKPT18}, $3.569(\Delta-1)$ in Fialho, de~Lima and Procacci (FLM)~\cite{FLM19}, and $3.142(\Delta-1)+1$ in Kirousis, Livieratos and Singh (KLS v1)~\cite{KLS26}.
+
+Auditing the frozen versions of these three manuscripts uncovered explicit finite obstructions to key steps in all three proofs. Because proof-step refutations are sensitive to exact algorithmic conventions (edge schedules, seed retention, fallback cycles, and anterior conditioning), every core counterexample—together with a positive codegree-dependent counting theorem—was formalized and verified by the Lean~4 kernel. Table~\ref{tab:overview} summarizes the results and draws a sharp line between what is checked in Lean~4, what is certified by exact rational Python arithmetic outside Lean, and what remains open.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{7.4cm}l@{}}
+\toprule
+Claim / Result & Precise Content & Verification \\
+\midrule
+KLS v1 Lemma 7 (witness count) & $42$-edge, $\Delta=3$ graph: $5^r$ distinct inputs of $2r+1$ calls share one padded unordered shape vs.\ claimed $O_G(4^r)$ & Lean~4 + Python \\
+KLS v1 Cor.\ 1(2) (sibling cycles) & $12$-vertex, $15$-edge, $\Delta=4$ graph: two sibling calls share edge $\{0,1\}$ in a safe terminating run & Lean~4 + Python \\
+FLM ineq.\ (4.7) (coupling) & $C_6$ with $4$ colors ($A=2$): $\Pr_{\text{main}}=15/4096 > 1/1296=\Pr_{\text{ColorVal}}$ & Lean~4 + Python \\
+GKPT v9 Lem.\ 4 / FLM Lem.\ 4.5 & $17$-edge, $\Delta=3$ graph: conditioned phase-2 mass $\ge 8{,}429{,}569/50{,}577{,}408$ (GKPT) and $\ge 131{,}713/790{,}272$ (FLM), both $> 1/6$ & Lean~4 + Python \\
+Codegree list coloring & Lists $\ge 2d + bd + m/[b(b^2-1)]$ suffice for all $b>1$; yields $4d$ universally and $\lceil \frac{1481}{420}d\rceil$ if $5m\le d$ & Lean~4 \\
+Sparse codegree corollary & $100m \le d$ gives $\lceil \frac{880489}{280800}d\rceil < 3.142d$ ($b=27/25$) & Python exact \\
+KLS Lem.\ 8 radius & Unordered tree series radius $\rho \in [0.6677, 0.6678]$ (independent of faulty Lem.\ 13) & Python exact \\
+Candidate model thresholds & Unordered weighted tree $[3.04776,3.04777]$; ideal switching $(3.32456792, 3.32456793)$; weak iterated switching $(3.64824317, 3.64824318)$ & Python exact \\
+\bottomrule
+\end{tabular}
+\caption{Summary of results in Track 130. ``Lean~4'' denotes kernel-checked declarations in \code{AcyclicIndex} (\code{leanchecker} replayed); ``Python exact'' denotes integer or \code{Fraction} arithmetic outside Lean.}
+\label{tab:overview}
+\end{table}
+
+\begin{theorem}[Four Lean-checked counterexamples to proof steps]
+\label{thm:counterexamples}
+The following four statements hold under the exact algorithmic semantics formalized in \code{AcyclicIndex} (Section~\ref{sec:verify}):
+\begin{enumerate}
+  \item \emph{(KLS v1 Lemma~7, \code{KLS.Petals.positive_family}, \code{petals_graph_size}, \code{multiplicity_limit}):} There exists a finite simple graph $G_1$ with $42$ edges and maximum degree $\Delta(G_1)=3$ such that, for every natural number $r \in \N$, there is an injection $f : (\mathrm{Fin}\,r \to \mathrm{Fin}\,5) \to \mathrm{Forest}$ whose images all have $2r+1$ calls, positive execution weight, a terminating run replayed by the validator, pairwise distinct chronological validation-input sequences, and the exact same leaf-padded unordered witness shape. Moreover, $5^r / 4^r \to \infty$ as $r \to \infty$.
+  \item \emph{(KLS v1 Corollary~1(2), \code{KLS.Sibling.terminating_execution}, \code{sibling_share}, \code{every_write_safe}):} There exists a $12$-vertex, $15$-edge simple graph $G_2$ with $\Delta(G_2)=4$ and a positive-probability terminating execution using $16$ colors in which a parent call spawns two sibling calls whose cycles intersect in the single edge $\{0,1\}$, while every individual write preserves properness and $C_4$-avoidance and the terminal coloring is acyclic.
+  \item \emph{(FLM inequality~(4.7), \code{FLM.trajectory_masses}, \code{FLM.trajectory_event_probabilities}, \code{Hexagon.printed_inequality_fails}):} On the hexagon $C_6$ with $\gamma=1$ ($4$ colors, $A=2$) and edges ordered cyclically, both finite trajectory distributions have total mass $1$, the main algorithm terminates in exactly two calls with probability $15/4096$, and \code{ColorVal} succeeds on both checks of the corresponding repeated input with probability $1/1296 < 15/4096$, contradicting FLM~(4.7).
+  \item \emph{(GKPT v9 Lemma~4 and FLM Lemma~4.5, \code{LastWrite.gkpt_conditioned_last_write}, \code{LastWrite.flm_conditioned_last_write}):} On an explicit $17$-edge simple graph $G_4$ with $\Delta(G_4)=3$, $10$ colors, and $\gamma=5/2$ ($A = \gamma d + 1 = 6$), there is a positive-probability anterior phase-$1$ assignment prefix $J$ of $16$ edges such that the conditional probability of the phase-$2$ color-$5$ event on the probe edge $e=\{9,10\}$ satisfies
+  \[
+    \Pr_{\mathrm{GKPT}}(\CA(2,5,e)\mid J) \;\ge\; \frac{8{,}429{,}569}{50{,}577{,}408} \;>\; \frac{1}{6},
+    \qquad
+    \Pr_{\mathrm{FLM}}(\CA(2,5,e)\mid J) \;\ge\; \frac{131{,}713}{790{,}272} \;>\; \frac{1}{6}.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Universal codegree-dependent acyclic list coloring; Lean-checked]
+\label{thm:codegree}
+Let $G=(V,E)$ be a finite simple graph of maximum degree $\Delta \ge 2$, put $d = \Delta - 1$, and define the capped maximum codegree
+\[
+  m \;=\; \min\!\left(d,\; \max_{x \neq y} |N(x) \cap N(y)|\right).
+\]
+For every real number $b > 1$ and every edge-list assignment $L : E(G) \to \mathrm{Finset}(C)$ satisfying
+\begin{equation}
+  |L(e)| \;\ge\; 2d + bd + \frac{m}{b(b^2-1)}
+  \qquad\text{for all } e \in E(G),
+  \label{eq:codegree-threshold}
+\end{equation}
+there exists a proper acyclic $L$-edge coloring of $G$ (\code{AcyclicIndex.Codegree.finite_graph_coloring}). Moreover, if $Z_L(H)$ counts proper acyclic $L$-edge colorings of an edge subgraph $H \subseteq E(G)$, then $Z_L(H) \ge bd\, Z_L(H-e)$ for every $e \in H$ (\code{AcyclicIndex.Codegree.deletion_ratio}). In particular:
+\begin{enumerate}
+  \item \emph{(Unrestricted, \code{four_delta}):} Lists of size at least $4(\Delta-1)$ always suffice (taking $b = (1+\sqrt{5})/2$).
+  \item \emph{(Bounded codegree $5m \le d$, \code{one_fifth}, \code{one_fifth_rounding}):} Whenever $5m \le \Delta-1$, lists of size at least $\lceil \frac{1481}{420}(\Delta-1)\rceil$ suffice (taking $b=4/3$), and $\lceil \frac{1481}{420}d\rceil < 3.527d + 1$ for all $d \ge 1$.
+\end{enumerate}
+\end{theorem}
+
+As a further direct substitution in~\eqref{eq:codegree-threshold} (verified in exact rational arithmetic in \code{r2_cert.py}, outside Lean), when $100m \le d$, setting $b = 27/25$ yields lists of size $\lceil \frac{880489}{280800}d\rceil < 3.142d$; more generally, setting $b = 1 + \sqrt{m/(2d)}$ gives $\lceil 3d + \sqrt{2dm}\rceil$, achieving asymptotic coefficient $3$ on any graph family with $m = o(d)$.
+
+\section{Counterexamples to KLS v1 Witness-Forest Claims}
+
+The primary text audited in Round~1 is Kirousis, Livieratos and Singh~\cite{KLS26} (frozen header \code{arXiv:2602.14859v1}). Before examining witness forests, we note two minor observations from Round~1: the color-availability bound $2d = 2(\Delta-1)$ holds (including during recoloring after temporarily uncoloring the edge), whereas the last line of KLS Lemma~1's proof writes $2(\Delta-2)$, which is tight only when endpoints share colors and fails for two disjoint $d$-stars joined by an edge; and for $Q \ge (2+\gamma)d+1$, the finite-degree factor $(1 - 1/(\gamma d+1))^d = (1 + 1/(\gamma d))^{-d} > e^{-1/\gamma}$ converges to $e^{-1/\gamma}$ as $d \to \infty$, yielding no uniform improvement over the limiting base.
+
+\subsection{Exponential witness-shape multiplicity (KLS Lemma 7)}
+
+Construct the $42$-edge \emph{petal ring} $G_1$ as follows. Start with a central $12$-cycle $C = (0,1,\dots,11)$. On each of the six alternating attachment edges $f_i = \{2i, 2i+1\}$ ($0 \le i < 6$), attach a new internally disjoint path of length $5$ between $2i$ and $2i+1$, forming a petal hexagon $D_{f_i}$. Every internal detour vertex has degree $2$, while every vertex of $C$ has degree $3$, so $|E(G_1)| = 12 + 6 \times 5 = 42$ and $\Delta(G_1) = 3$ ($d=2$). Contracting each detour yields a $12$-cycle with six doubled edges; hence $G_1$ has no $4$-cycles, and its simple cycles are precisely the six petal hexagons $D_{f_i}$ together with the $2^6$ circuits obtained from $C$ by substituting any subset of attachment edges with their detours.
+
+Initialize $G_1$ with colors from an $8$-color palette (which meets the KLS palette requirement at its stated coefficient for $\Delta=3$): give $C$ alternating colors $0$ and $1$ with color $0$ on all six attachment edges $f_i$, and color each length-$5$ detour $(2,3,2,3,2)$. Every partial restriction is proper and $C_4$-free, so this initial state has positive probability, and $C$ is the unique bichromatic cycle. Fix one attachment edge as globally first edge and fix orientations of $C$ and each $D_{f_i}$.
+
+Whenever a recursive call on $C$ begins with pivot $e$ equal to an attachment edge, its $10$-edge recoloring scope omits two consecutive central edges—one attachment edge and one non-attachment edge—and therefore contains exactly \emph{five} eligible attachment edges. For any choice of one such attachment edge $f$:
+\begin{enumerate}
+  \item In the call on $C$, recolor $f$ to $3$ and retain every other color in the scope. Now $D_f$ is the unique bichromatic cycle (every detoured central circuit contains a color-$1$ edge and both detour colors $2,3$), and its unique edge in the parent's scope is $f$, forcing child call $(f, D_f)$.
+  \item In the call on $D_f$, recolor $f$ back to $0$ and retain every other color in its scope. Now $C$ is again the unique bichromatic cycle, intersecting the petal scope solely in $f$, forcing the next call $(f, C)$ in the exact original coloring.
+\end{enumerate}
+Repeating this excursion for any word $w \in \{0,1,2,3,4\}^r$ and terminating on the final call on $C$ by changing its pivot to color $4$ yields a positive-probability terminating execution of length $2r+1$. Its call tree is a single chain alternating between $C$ (arity $10$ after leaf padding) and a hexagon $D_f$ (arity $4$ after leaf padding), ending on $C$. Thus every word $w \in \mathrm{Fin}\,5^r$ produces the \emph{identical} leaf-padded unordered unmarked witness shape. Yet at the first index where two words $w \neq w'$ differ, the attachment edge in the corresponding petal validation triple differs, so all $5^r$ chronological validation-input sequences are distinct.
+
+KLS Lemma~7 bounds the number of validation inputs sharing a given unordered shape of $2r+1$ calls by $O_G(d^{2r+1}) = O_G(2^{2r+1}) = O_G(4^r)$. Since $5^r / 4^r \to \infty$ on the single fixed graph $G_1$, the hidden graph-dependent constant cannot absorb the exponential loss of internal child slot positions. This refutes the counting premise of KLS Lemma~7. (We also note two secondary issues from Round~1: on $K_{3,3}$, choosing cycle orientations independently can send a fixed edge to all four possible successors even though $d=2$; and bounding the probability of \emph{exactly} $n$ calls over finite completed runs does not by itself exclude an atom at infinity without truncating prefixes at $n$ calls.)
+
+\subsection{Edge-sharing sibling calls (KLS Corollary 1(2))}
+
+Let $G_2$ be the $12$-vertex, $15$-edge simple graph formed by the union of three hexagons:
+\[
+  U = (0,1,2,3,4,5),\qquad
+  V = (1,0,6,7,8,9),\qquad
+  P = (1,2,10,6,0,11).
+\]
+Its maximum degree is $\Delta(G_2)=4$ (at vertices $0$ and $1$). Using $16$ colors, assign $(0,1,0,1,0,1)$ to the edges of $U$, $(0,2,0,2,0,2)$ to the edges of $V$, and overwrite the edges of $P$ with $(3,4,3,4,3,4)$. Give $a = \{1,2\}$ first priority and $b = \{6,0\}$ second. Initially, $P$ is the unique bichromatic cycle, and both $a$ and $b$ lie in the recoloring scope of $P$.
+
+In the parent call on $P$, recolor $a$ to $1$ and $b$ to $2$, retaining all other colors in the scope. Both $U$ and $V$ become bichromatic, and no other cycle is bichromatic. The first child call $(a,U)$ recolors $a$ to $5$ and retains its remaining scope colors; because the shared edge $\{0,1\}$ lies outside the scope of $(a,U)$, the cycle $V$ remains bichromatic and $(a,U)$ returns. The parent then spawns the sibling call $(b,V)$, which recolors $b$ to $6$ and returns with an acyclic coloring. Every individual write preserves properness and $C_4$-avoidance, every step has positive probability, and the two sibling cycles $U$ and $V$ intersect in the edge $\{0,1\}$. This directly refutes KLS~v1 Corollary~1(2) as stated (the weaker statement that sibling \emph{pivots} are distinct survives).
+
+\section{Counterexamples to FLM (4.7) and GKPT/FLM Last-Write Conditioning}
+
+\subsection{Failure of FLM's printed coupling inequality (4.7) on the hexagon}
+
+In Fialho, de~Lima and Procacci~\cite{FLM19} (\code{arXiv:1912.04436v1}), the main coloring algorithm recolors each edge uniformly from the \emph{first $A$ legal colors}, whereas line~3 of the validation algorithm \code{ColorVal} recolors uniformly from \emph{all legal colors}. Take the hexagon $G_3 = C_6$ with edges ordered cyclically and $\gamma = 1$, giving $4$ colors and $A = \gamma d + 1 = 2$.
+
+There is a single cycle $C_6$. Whenever it is initially bichromatic, its first two edges are its seeds, and they remain its seeds after any successful repeat. Take the validation input consisting of two copies of the triple for the last edge in the order together with its prescribed successor in $C_6$. In every two-call execution of the main algorithm, this largest edge is the pivot of both calls, so the unique witness forest for two-call executions has this repeated input.
+
+During initialization, the first two choices fix the two alternating seed colors from $\{0,1,2,3\}$; on the bichromatic trajectory, each of the four remaining edges excludes only the opposite seed color, so the target alternating color always lies among the first $A=2$ legal colors. Hence the initial bichromatic probability is $2^{-4} = 1/16$. From any bichromatic state, the main algorithm's recoloring uses the first $2$ legal colors on each of the four non-seed edges and therefore preserves bichromaticity with probability $2^{-4} = 1/16$ again. The exact probability that the main algorithm terminates after \emph{exactly} two calls is therefore
+\[
+  \Pr_{\text{main}}(\text{2 calls}) \;=\; \left(\frac{1}{16}\right)^2\left(1 - \frac{1}{16}\right) \;=\; \frac{15}{4096}.
+\]
+In \code{ColorVal}, the initial distribution is identical ($1/16$), but during recoloring all $3$ colors other than the opposite seed color are legal at each of the four non-seed edges. Hence \code{ColorVal} succeeds on both checks with probability
+\[
+  \Pr_{\text{ColorVal}}(\text{both checks succeed}) \;=\; \frac{1}{16}\cdot 3^{-4} \;=\; \frac{1}{1296}.
+\]
+FLM inequality~(4.7) asserts $\Pr_{\text{main}}(\text{2 calls}) \le \Pr_{\text{ColorVal}}(\text{both checks succeed})$, i.e., $15/4096 \le 1/1296$, which is false ($15 \times 1296 = 19{,}440 > 4{,}096$). Aligning the two recoloring policies repairs this specific mismatch, but leaves the multi-phase success estimate~(4.5) to be proved independently.
+
+\subsection{Failure of GKPT v9 Lemma 4 and its use in GKPT Lemma 5 and FLM Lemma 4.5}
+
+Giotis, Kirousis, Psaromiligkos and Thilikos~\cite{GKPT18} (\code{arXiv:1407.5374v9}) explicitly identifies itself as a correction of Lemma~5. In its notation, $\CA(s,c,e)$ is the event that edge $e$ carries color $c$ at the start of phase $s$, with its assignment time defined as the \emph{last} write to $e$ before phase $s$. Definition~3 permits conditioning on a conjunction $J$ of color-assignment events at strictly earlier times, and Lemma~4 claims that $\Pr(\CA(s,c,e) \mid J) \le 1/(\gamma d+1)$. FLM Lemma~4.5 invokes this proof. While a fresh draw at a fixed chronological step obeys the $1/A$ bound, the \emph{last} write before phase $s$ can be selected adaptively by earlier random outcomes.
+
+Construct the $17$-edge, $\Delta=3$ simple graph $G_4$ as the union of two octagons sharing the two-edge path $(0,1,2)$:
+\[
+  D = (0,1,2,3,4,5,6,7),\qquad T = (0,1,2,8,9,10,11,12),
+\]
+together with the chord $\{8,11\}$ and two pendant edges $\{9,13\}$ and $\{10,14\}$. Set the probe edge $e = \{9,10\}$, palette size $10$ (colors $0,\dots,9$; shifted by $+1$ under FLM where $0$ denotes uncolored), and $\gamma = 5/2$, so $d = 2$ and $A = \gamma d + 1 = 6$. The first validator query asks for an octagon beginning with $\{0,1\}, \{1,2\}$ (with $D$ as predetermined fallback); the second query uses two private edges $\{3,4\}, \{4,5\}$ of $D$ with length $8$, whose unique eligible octagon is $D$ (which does not contain $e$).
+
+Order $e$ last in the initial coloring order, after the edges of $T-e$, the six private edges of $D$, the chord $\{8,11\}$, and the two pendants. Define the anterior prefix $J$ prescribing the first $16$ initial assignments:
+\begin{itemize}
+  \item edges of $T-e$ receive alternating colors $0$ and $1$, starting with $0$ on $\{0,1\}$;
+  \item the six private edges of $D$ receive alternating colors $2$ and $3$, starting with $2$ on $\{2,3\}$;
+  \item the chord $\{8,11\}$ receives color $4$, and the pendants $\{9,13\},\{10,14\}$ receive $2$ and $3$.
+\end{itemize}
+Every prescribed color is $\le 4$ and therefore lies among the first $6$ legal choices when assigned; the partial coloring is proper and $C_4$-free. Thus $J$ has positive probability under both GKPT ($1/1{,}405{,}871{,}470{,}483{,}200$) and FLM ($1/2{,}821{,}109{,}907{,}456$), and every literal of $J$ is a phase-$1$ $\CA$ event strictly earlier than either possible last-write time of $e$ before phase~$2$.
+
+Conditioned on $J$, the legal colors for the initial draw on $e$ are exactly $\{0,5,6,7,8,9\}$ (colors $1,2,3$ conflict at endpoints; color $4$ closes the square $(8,9,10,11)$). The only octagons anchored at $\{0,1\},\{1,2\}$ are $D$ and $T$ (kernel-checked in \code{LastWrite.unique_anchored_octagons}). The fallback $D$ is multicolored, whereas $T$ is bichromatic if and only if $e$ initially draws $0$:
+\begin{itemize}
+  \item If $e$ draws $5$ (probability $1/6$), phase~$1$ recolors the fallback $D$, leaving $e$ untouched with color $5$. This branch alone contributes $1/6$ to $\Pr(\CA(2,5,e)\mid J)$.
+  \item If $e$ draws $0$ (probability $1/6$), phase~$1$ recolors $T$. Along the positive-probability trajectory where every earlier edge of $T$'s recoloring scope retains its old color and the final recoloring write sets $e$ to $5$, we again reach $\CA(2,5,e)$.
+\end{itemize}
+Because these two events are disjoint, summing the first branch and the single specified recoloring trajectory gives exact lower bounds (both kernel-checked in Lean~4):
+\[
+  \Pr_{\mathrm{GKPT}}(\CA(2,5,e)\mid J) \;\ge\; \frac{8{,}429{,}569}{50{,}577{,}408} \;>\; \frac{1}{6},
+  \qquad
+  \Pr_{\mathrm{FLM}}(\CA(2,5,e)\mid J) \;\ge\; \frac{131{,}713}{790{,}272} \;>\; \frac{1}{6}.
+\]
+(Note that GKPT Figure~3 explicitly specifies that the validator continues through its prescribed phases after setting its success flag to false, which is why the fallback branch occurs; this example alone does not refute a separate bound restricted strictly to jointly successful validation histories.)
+
+\subsection{Two additional structural obstacles inside GKPT Lemma 5}
+
+Beyond Lemma~4, Round~2 identified two further obstacles in the step from chronological draws to GKPT equations~(3)--(5) (verified in \code{r2_stress.py}, not formalized in Lean):
+\begin{enumerate}
+  \item \emph{Non-existence of the proposed alternating cycle:} On a hexagon $(0,1,2,3,4,5)$ colored $(0,1,2,3,2,3)$ with a pendant edge $\{2,6\}$ of color $0$, the unique continuation at vertex~$2$ in the first pivot color goes to the leaf, so no cycle contains it, contradicting the rule defining the continuation random variable before GKPT~(3).
+  \item \emph{Late-pivot candidate dependence:} On the $\Delta=4$ union of hexagons $(0,1,2,4,5,3)$ and $(0,1,2,6,7,3)$ with chord $\{2,3\}$ of color $7$, two pendants at $0$ (colors $3,4$) and two at $1$ (colors $5,6$), $\{1,2\}$ and $\{0,3\}$ colored $0$, private paths $(1,0,1)$ and $(2,0,2)$, and $14$ colors, coloring the pivot $\{0,1\}$ last leaves $8$ legal colors $\{1,2,8,\dots,13\}$. Conditioned on this chronological prefix, the first candidate matches with probability $1/8$, and conditional on missing it, the second matches with probability $1/7 > 1/8$, both closing successful validation branches. Thus the first miss is information \emph{about} the late pivot draw rather than information anterior to it.
+\end{enumerate}
+
+\section{Proof of the Codegree-Dependent Acyclic List-Coloring Theorem}
+
+We now present the self-contained proof of Theorem~\ref{thm:codegree}, which is a cycle-count refinement of the counting framework of Wanless and Wood~\cite{WW21} and Esperet and Parreau~\cite{EP13}, completely formalized in \code{AcyclicIndex/Universal.lean} and \code{AcyclicIndex/Corollaries.lean}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:codegree}]
+Set $\beta = bd > 0$, where $d = \Delta - 1 \ge 1$ and $b > 1$, and write $Q(e) = |L(e)|$. We prove by induction on $|H|$ that for every edge subset $H \subseteq E(G)$ and every $e \in H$,
+\begin{equation}
+  Z_L(H) \;\ge\; \beta\, Z_L(H-e),
+  \label{eq:deletion-ratio}
+\end{equation}
+where $Z_L(H)$ is the number of proper acyclic $L$-edge colorings of $H$. The base case $H=\emptyset$ has $Z_L(\emptyset)=1 > 0$, so by induction $Z_L(H') > 0$ for all strict subsets $H' \subsetneq H$, and the existence of a coloring of $E(G)$ follows immediately from~\eqref{eq:deletion-ratio}.
+
+Fix $H \subseteq E(G)$ and an edge $e = \{u,v\} \in H$. Given any proper acyclic $L$-coloring $\phi$ of $H-e$, let $A_u$ and $A_v$ be the sets of colors appearing on edges of $H-e$ incident to $u$ and $v$, respectively. Each color in $A_u \cup A_v$ violates properness, eliminating at most $|A_u|+|A_v|-|A_u \cap A_v|$ choices from $L(e)$. Any color $c \in L(e) \setminus (A_u \cup A_v)$ that creates a bichromatic $4$-cycle $(u,v,y,x)$ must satisfy $\phi(\{u,x\}) = \phi(\{v,y\}) \in A_u \cap A_v$ and $c = \phi(\{x,y\})$. Because $\phi$ is proper, each color in $A_u \cap A_v$ uniquely determines the pair $(x,y)$, and because $G$ is simple, at most one edge joins $x$ and $y$, eliminating at most one further color per element of $A_u \cap A_v$. Hence at least
+\[
+  Q(e) - (|A_u|+|A_v|-|A_u\cap A_v|) - |A_u\cap A_v| \;=\; Q(e) - |A_u| - |A_v| \;\ge\; Q(e) - 2d
+\]
+pairs $(\phi, c)$ with $c \in L(e)$ extend $\phi$ properly without creating a bichromatic $4$-cycle.
+
+It remains to upper-bound the number of bad pairs $(\phi, c)$ that are proper and $C_4$-free yet create a bichromatic even cycle $C$ of length $2k \ge 6$ containing $e$. Fix such a simple cycle $C$ of length $2k$ in $H$ through $e$. Deleting the $2k-3$ edges of $C-e$ other than a fixed pair of adjacent edges of $C-e$ yields a subset $H_C \subsetneq H-e$ of size $|H-e|-(2k-3)$. Given the restriction $\phi|_{H_C}$, the two retained adjacent edges of $C-e$ carry the two alternating colors of $C$ in known positions, which uniquely reconstructs the colors of all $2k-3$ erased edges of $C-e$ as well as the trial color $c$ on $e$. Hence the restriction map $(\phi, c) \mapsto \phi|_{H_C}$ is injective into the proper acyclic $L$-colorings of $H_C$. Iterating the induction hypothesis~\eqref{eq:deletion-ratio} over the $2k-3$ deleted edges gives
+\[
+  \#\{\text{bad pairs }(\phi,c)\text{ closing }C\} \;\le\; Z_L(H_C) \;\le\; \beta^{-(2k-3)} Z_L(H-e).
+\]
+
+Now count simple cycles $C$ of length $2k \ge 6$ through $e = \{u,v\}$ in $H$. Traverse $C-e$ from $u$ toward $v$. The first edge incident to $u$ avoids $e$ (at most $d$ choices); each of the next $2k-4$ edges avoids immediate reversal (at most $d$ choices each), giving at most $d^{2k-3}$ partial paths ending at some vertex $w \neq v$. The final two edges must pass through a common neighbor of $w$ and $v$ other than the previous vertex on the path, yielding at most $m = \min(d, \max_{x \neq y}|N(x)\cap N(y)|)$ completions. Every cycle $C$ determines a unique such traversal, so there are at most $m d^{2k-3}$ cycles of length $2k$ through $e$.
+
+Summing over all $k \ge 3$ (allowing overcounting of pairs closing multiple cycles) yields
+\begin{align*}
+  \frac{Z_L(H)}{Z_L(H-e)}
+  &\;\ge\; Q(e) - 2d - \sum_{k=3}^{\infty} m d^{2k-3} (bd)^{-(2k-3)} \\
+  &\;=\; Q(e) - 2d - m \sum_{k=3}^{\infty} b^{-(2k-3)}
+  \;=\; Q(e) - 2d - \frac{m}{b(b^2-1)} \;\ge\; bd,
+\end{align*}
+completing the induction.
+
+For Corollary~1 ($m \le d$), the algebraic identity
+\[
+  2 + b + \frac{1}{b(b^2-1)} - 4 \;=\; \frac{(b^2 - b - 1)^2}{b(b^2-1)} \;\ge\; 0 \qquad (b > 1)
+\]
+shows that $4d$ is the exact minimum of the unrestricted threshold, attained at $b = (1+\sqrt{5})/2$. For Corollary~2 ($5m \le d$), evaluating at $b = 4/3$ gives $2 + \frac{4}{3} + \frac{1/5}{(4/3)(7/9)} = \frac{1481}{420} = 3.5261904\ldots < 3.527$, so $\lceil \frac{1481}{420}d\rceil < 3.527d + 1$ for all $d \ge 1$.
+\end{proof}
+
+\begin{remark}[Sharpness of the cycle count and sparse corollaries]
+In the complete bipartite graph $K_{d+1,d+1}$, we have $m=d$, and for every fixed $k \ge 3$ the number of $2k$-cycles through one edge is $(d)_{k-1}^2$, whose ratio to $d^{2k-2}$ tends to $1$ as $d \to \infty$. Thus uniformly tightening the fixed-length cycle count by a constant factor cannot improve the unrestricted coefficient $4$. Under stronger codegree sparsity, substituting $b=27/25$ for $100m \le d$ yields $\lceil \frac{880489}{280800}d\rceil < 3.142d$ (\code{r2_cert.py}), and substituting $b = 1 + \sqrt{m/(2d)}$ with $b(b^2-1) \ge 2(b-1)$ yields $\lceil 3d + \sqrt{2dm}\rceil$.
+\end{remark}
+
+\section{Exact Rational Model Thresholds and Switching Obstructions}
+\label{sec:models}
+
+The results in this section are certified by standard-library exact integer and \code{Fraction} arithmetic in \code{r1_cert.py}, \code{r2_cert.py}, \code{r1_stress.py}, and \code{r2_stress.py}; they are \emph{not} formalized in Lean~4. They quantify precisely what the analytic generating-function and star-switching models can and cannot achieve even if their unproved probabilistic hypotheses were granted.
+
+\subsection{Independent certificate for KLS Lemma 8}
+
+Let $T(z) = \sum_{n \ge 1} t_n z^n$ count unordered rooted trees by total vertices with allowed child counts $0,4,6,8,\dots$, and write $p_j = T(x^j)$ ($j \ge 2$), $E = \sum_{j \ge 2\text{ even}} p_j/j$, and $O = \sum_{j \ge 3\text{ odd}} p_j/j$. The root functional equation is $w = F(x,w) = x(e^E \cosh(w+O) - (w^2+p_2)/2)$. In KLS~v1, auxiliary Lemma~13 is false as stated: the entire map $G(z,w) = z(1+w)$ satisfies its hypotheses yet gives $y = z/(1-z)$, which diverges at its finite radius; moreover, the coefficientwise domination step after KLS~(18) cannot hold because $[w^2]H$ contains $zT(z^2)/4$, which has finite radius.
+
+Using an exact integer Euler-product dynamic program through degree $N=191$, directed outward rounding on a $2^{-100}$ integer grid, $J=64$ power-sum terms, and the majorant $t_n \le 2^{n-1}$ (from plane trees $T \preceq C \preceq B$ where $B = z(1+B^2)$), \code{r1_cert.py} constructs a strict supersolution $F(x,w) < w$ ($x < w < 3$) at $x = 6677/10000$ and uses the curvature bound $F_{ww} \ge x^3/2$ with a quadratic tangent test to prove $F(x,w) > w$ for all $w \ge 0$ at $x = 6678/10000$. Thus the radius of convergence of $T$ lies in $[0.6677, 0.6678]$, certifying the exponential growth rate of KLS Lemma~8 independently of Lemma~13.
+
+\subsection{Thresholds of candidate analytic models and switching obstructions}
+
+Table~\ref{tab:models} records exact rational brackets certified in \code{r1_cert.py} and \code{r2_cert.py} for four candidate models evaluated under their own putative charges (without claiming that the underlying probabilistic assumptions hold).
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{7.8cm}ll@{}}
+\toprule
+Candidate Model (Conditional / Model-Only) & Certified Threshold $(2+\gamma_*)$ & Verifier \\
+\midrule
+Unordered weighted tree model ($q=1-e^{-1/\gamma}$, weight $q^{h-1}/\gamma$) & $[3.04776,\; 3.04777]$ & \code{r1_cert.py} \\
+Ordered (plane) tree with static switching factors $t^{h-1}/\gamma$ & $[3.24675,\; 3.24677]$ & \code{r1_cert.py} \\
+Ideal full-switching traversal ($F(b) = 2 + b + 1/[b^2(b+2)]$) & $(3.32456792,\; 3.32456793)$ & \code{r2_cert.py} \\
+Weak iterated switching ($M = Q-(d-1)$, $a = 1-1/c$) & $(3.64824317,\; 3.64824318)$ & \code{r2_cert.py} \\
+\bottomrule
+\end{tabular}
+\caption{Exact rational model thresholds certified outside Lean. Every row bounds the corresponding scalar/generating-function model only and does not yield a universal graph-coloring bound.}
+\label{tab:models}
+\end{table}
+
+Round~2 also documents concrete obstructions to iterating star-switching inequalities across pinned prefixes (checked in \code{r2_stress.py}):
+\begin{itemize}
+  \item \emph{Single-edge pin on $C_6$ ($Q=4$):} Pinning one edge to $0$ and forbidding $0$ on its two neighbors leaves $183$ properly colored $5$-edge paths, of which $3$ (alternating $j,0,j,0,j$) close a bichromatic cycle on restoration, giving true fiber size $180 < 183$.
+  \item \emph{Worst-case feasible pinned boundary ($d=3, Q=12$):} Pairing three spokes $ux_i, vy_i$ of color $i \in \{0,1,2\}$ with $3, 3, 2$ internally disjoint length-$3$ paths colored $(j,i,j)$ ($j \in \{3,\dots,10\}$) gives a feasible acyclic partial coloring where the sole legal extension on $uv$ uses color $11$, forcing extension ratio $1$ and hit probability $1$.
+  \item \emph{State-dependent heat-bath non-stationarity on $C_6$ ($Q=4$):} Starting from the uniform proper coloring ($732$ states, $12$ bichromatic, mass $1/61$), recoloring one edge uniformly from its legal colors only when $C_6$ is bichromatic drops the bichromatic mass to $1/183$, showing why static heat-bath invariance does not automatically transfer to state-dependent repairs.
+\end{itemize}
+
+\section{Formal Verification Audit and Reproducibility}
+\label{sec:verify}
+
+The Lean~4 formalization lives in \code{lean/} (29 \code{.lean} files, 2,613 lines in total) and compiles under Lean~4.34.0 against Mathlib \code{v4.34.0} (commit \code{5ed2965256430c3649e86755f9576b54eca72435}). All modules are rooted at \code{AcyclicIndex.lean} and audited by \code{AcyclicIndex/Verify.lean}:
+\begin{itemize}
+  \item \textbf{Graph infrastructure:} \code{FiniteGraph}, \code{Enumeration}, \code{CycleTables}, \code{Graphs}, \code{Octagons} formalize explicit simple graphs, canonical cycle enumeration with completeness, $C_4$ tables, Mathlib edge counts and degrees, and uniqueness of the two anchored octagons in $G_4$.
+  \item \textbf{Probability and counterexamples:} \code{Probability}, \code{Trajectory}, \code{Writes}, \code{Availability}, \code{KLS}, \code{Petals}, \code{Sibling}, \code{KLSProbability}, \code{Hexagon}, \code{LastWrite}, \code{Conditioning}, \code{Witness} formalize finite uniform branching trees, exact rational trajectory masses, legal-draw capacities, and all four counterexamples of Theorem~\ref{thm:counterexamples}.
+  \item \textbf{Universal counting theorem:} \code{Colorings}, \code{Available}, \code{Paths}, \code{Erasure}, \code{Route}, \code{Extensions}, \code{Counting}, \code{Bounds}, \code{Universal}, and \code{Corollaries} formalize Mathlib's \code{SimpleGraph.IsAcyclic} on two-color subgraphs, injective alternating-path erasure, iterated edge deletion, and Theorem~\ref{thm:codegree}.
+\end{itemize}
+
+In the recorded local audit (2026-12-04, see \code{LEAN_AUDIT.md}), every verification command exited with status~$0$ (Table~\ref{tab:lean-audit}). A source scan across \code{AcyclicIndex.lean} and \code{AcyclicIndex/} found zero occurrences of \code{sorry}, \code{sorryAx}, \code{admit}, \code{axiom}, \code{unsafe}, \code{implemented_by}, \code{partial}, \code{native_decide}, \code{Lean.ofReduceBool}, or \code{Lean.trustCompiler}. The \code{Verify.lean} axiom audit covers all $102$ public theorem declarations; each depends solely on a subset of \code{propext}, \code{Classical.choice}, and \code{Quot.sound} (five purely structural declarations depend on no axioms). The recorded Lean source snapshot SHA-256 is \code{f10675663164e3e28781dd0df594fdffcaf2b3e62f869a89cb4a011083d780ec}.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Command (run in \code{lean/}) & Exit & Wall Time \\
+\midrule
+\code{lake build} & 0 & 599.41 s \\
+\code{lake env leanchecker AcyclicIndex.Verify} & 0 & 137.10 s \\
+\code{lake env leanchecker AcyclicIndex} & 0 & 213.13 s \\
+\code{lake env lean AcyclicIndex/Verify.lean} & 0 & 85.19 s \\
+\bottomrule
+\end{tabular}
+\caption{Recorded local Lean~4.34.0 verification audit from \code{LEAN_AUDIT.md}.}
+\label{tab:lean-audit}
+\end{table}
+
+To reproduce the exact rational Python certificates and finite stress suites in the track root (standard library only, assertions enabled), run:
+\begin{verbatim}
+python3 -B r1_cert.py && python3 -B r1_stress.py
+python3 -B r2_cert.py && python3 -B r2_stress.py
+\end{verbatim}
+The staged Python scripts have SHA-256 hashes:
+{\small
+\begin{itemize}
+  \item \code{r1_cert.py}: \code{6fc541e67903f57e91a964e06967897672ebf89e6f07c2c5f34e3ab3e1219ca1}
+  \item \code{r1_stress.py}: \code{40a7568842578daa167d9c5a5d1f5127f05b581a6b1a23dc724565b998450319}
+  \item \code{r2_cert.py}: \code{9e26c08a3eb65651ca461005dc2368f4d2947dfac22084b77ebce9e29ad06968}
+  \item \code{r2_stress.py}: \code{5cfb295c3cb240acbbaa3fb118bc79102640351571d5d1eb8b06d206340865ce}
+\end{itemize}
+}
+
+\section{Status, Limitations and Provenance}
+
+\textbf{Status.} All Lean~4 theorems and Python certificates were verified locally by the author; this work has not yet undergone independent peer review.
+
+\textbf{Limitations.} The four counterexamples apply strictly to the stated proof steps in the frozen versions of GKPT~v9~\cite{GKPT18}, FLM~v1~\cite{FLM19}, and KLS~v1~\cite{KLS26}; they do \emph{not} disprove the upper bounds $\lceil 3.74(\Delta-1)\rceil+1$, $3.569(\Delta-1)$, or $3.142(\Delta-1)+1$, nor do they settle whether those arguments can be repaired (for instance, by restricting GKPT's estimate to jointly successful histories or by replacing unordered witness counting with a direct probability bound over unions of marks). On the positive side, Theorem~\ref{thm:codegree} improves upon $4(\Delta-1)$ only under a codegree bound $m < d$; proving an unrestricted universal bound below $4(\Delta-1)$ remains open here.
+
+\textbf{Provenance.} The counterexamples, exact Python certificates, stress tests, and Lean~4 formalization were produced using AI coding agents operated by the author (December 2026). The positive counting theorem builds on the counting framework of Wanless and Wood~\cite{WW21} and Esperet and Parreau~\cite{EP13}, and the formal audit targets the published and preprint manuscripts~\cite{GKPT18,FLM19,KLS26}.
+
+\begin{thebibliography}{9}
+\bibitem{EP13} L.~Esperet and A.~Parreau, \emph{Acyclic edge-coloring using entropy compression}, European J.\ Combin.\ \textbf{34} (2013), no.~6, 1019--1027, arXiv:1206.1535.
+\bibitem{FLM19} P.~M.~S.~Fialho, B.~N.~B.~de~Lima, and A.~Procacci, \emph{A new bound on the acyclic edge chromatic index}, arXiv:1912.04436v1 (2019).
+\bibitem{GKPT18} I.~Giotis, L.~Kirousis, K.~I.~Psaromiligkos, and D.~M.~Thilikos, \emph{Acyclic edge coloring through the Lov\'asz Local Lemma}, arXiv:1407.5374v9 (2018).
+\bibitem{KLS26} L.~Kirousis, J.~Livieratos, and A.~Singh, \emph{An improvement on the bound for the acyclic chromatic index}, arXiv:2602.14859v1 (2026).
+\bibitem{WW21} I.~M.~Wanless and D.~R.~Wood, \emph{A general framework for hypergraph colouring}, arXiv:2008.00775v3 (2021).
+\end{thebibliography}
+
+\end{document}

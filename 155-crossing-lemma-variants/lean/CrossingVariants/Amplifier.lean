@@ -1,0 +1,58 @@
+import CrossingVariants.Sampling
+import CrossingVariants.RandomOrdering
+import CrossingVariants.Splitting
+namespace CrossingVariants
+
+theorem foreign_condition (p : Q) (n) (c : Mask n) (xs : List (Feature n))
+    (foreign : ∀ e ∈ xs, disjoint n c e.2) (g : Nat → Q) :
+    expect p n (fun s => oneIf (survives n c s)*g (featureCount xs s)) =
+      p^(size n c)*expect p n (fun s => g (featureCount xs s)) := by
+  induction n with
+  | zero => simp [survives,expect,oneIf,size]
+  | succ n ih =>
+    obtain ⟨cb,c⟩ := c
+    have H (b : Bool) := ih c (xs.map (dropBit b)) (by
+      intro e he; obtain ⟨v,hv,rfl⟩ := List.mem_map.mp he; exact (foreign v hv).2)
+    cases ecb : cb
+    · simp only [expect,survives,Bool.not_false,Bool.true_or,Bool.true_and,size,
+        Bool.false_eq_true,ite_false,Nat.add_zero,drop_count,H,mix]
+      grind
+    · have eq : xs.map (dropBit false) = xs.map (dropBit true) := by
+        apply List.map_congr_left
+        intro e he
+        have F := (foreign e he).1
+        rw [ecb] at F
+        obtain ⟨a,b,t⟩ := e
+        cases b <;> simp [dropBit] at *
+      simp only [expect,survives,Bool.not_true,Bool.false_or,Bool.false_and,Bool.true_and,
+        size,ite_true,drop_count,eq,show oneIf false = 0 by rfl,Rat.zero_mul,expect_const,H,mix,Rat.pow_succ]
+      grind
+
+/-- All indices are edges of the original drawing. The crossing partners in
+each row have two foreign endpoints; the degree handshake counts crossings twice. -/
+structure OrderingChart (n : Nat) where
+  edges : List Nat
+  distinct : edges.Nodup
+  endpoints : Nat → Mask n
+  edgeSize : ∀ e ∈ edges, size n (endpoints e) = 2
+  conflict : Nat → Nat → Bool
+  loopless : ∀ e, conflict e e = false
+  foreign : ∀ e ∈ edges, ∀ f ∈ edges, conflict e f = true → disjoint n (endpoints e) (endpoints f)
+  vertices : List (Mask n)
+  vertexSize : ∀ v ∈ vertices, size n v = 1
+
+def OrderingChart.partners (C : OrderingChart n) (e : Nat) := C.edges.filter (C.conflict e)
+def OrderingChart.sample (C : OrderingChart n) (s : Mask n) := C.edges.filter fun e => survives n (C.endpoints e) s
+
+theorem degree_sample (C : OrderingChart n) (e : Nat) (s : Mask n) :
+    (C.sample s).countP (C.conflict e) =
+      ((C.partners e).map C.endpoints).countP (fun w => survives n w s) := by
+  simp [OrderingChart.sample,OrderingChart.partners,List.countP_map,List.countP_filter,Bool.and_comm,Function.comp_def]
+
+theorem total_filter (xs : List α) (p : α → Bool) (f : α → Q) :
+    total (xs.filter p) f = total xs (fun x => oneIf (p x)*f x) := by
+  induction xs with
+  | nil => rfl
+  | cons x xs ih => cases h : p x <;> simp [h,oneIf,ih,Rat.zero_add]
+
+end CrossingVariants

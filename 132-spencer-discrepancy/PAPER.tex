@@ -1,0 +1,355 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage{xcolor}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\urlstyle{tt}
+\def\UrlBreaks{\do\.\do\_\do\/\do\-\do\,\do\ }
+\emergencystretch=1.5em
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\E}{\mathbb{E}}
+
+\title{\textbf{A Lean-Checked Uniform Discrepancy Bound of $2.833771\sqrt{n}$ for Square Real Matrices}}
+\author{Ali Uyar\\
+\small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Spencer's celebrated ``Six Standard Deviations Suffice'' theorem~\cite{Spe85} proves that every $n \times n$ matrix $A \in [-1,1]^{n\times n}$ admits a signing $e \in \{-1,1\}^n$ with $\|Ae\|_\infty \le C\sqrt{n}$ for a universal constant $C$, originally $C \approx 5.32$. Subsequent refinements lowered the constant to $5.199$ (Belshaw~\cite{Bel13}), to an unpublished $3.65$ by Schmidt reported in~\cite{Bel13}, and to an algorithmic $4.1\sqrt{n}+O(1)$ by Pesenti and Vladu~\cite{PV26}. I prove, by an end-to-end formalization completely checked by the Lean~4 kernel across every positive dimension $n \ge 1$ and every real matrix $A \in [-1,1]^{n\times n}$, that there exists $e \in \{-1,1\}^n$ satisfying
+\[
+  \|Ae\|_\infty \;\le\; \frac{2{,}833{,}771}{1{,}000{,}000}\sqrt{n}
+  \qquad\text{and}\qquad
+  \|Ae\|_\infty \;\le\; \frac{2{,}833{,}183}{1{,}000{,}000}\sqrt{n} + \frac{213}{1{,}000}.
+\]
+The internal Lean phase theorem retains the tighter uniform rational coefficient $2.833770984$, and an independent exact-arithmetic Python verifier brackets the certificate's exact universal peak (attained at $n = 116{,}177$) in $(2.833770982076, 2.833770982077)$ and its exact rational asymptotic leading coefficient in $(2.833182148663, 2.833182148664)$.
+
+The existence proof combines three stages: (i)~an initial even degree-$20$ heat polynomial that tracks both signs of every row simultaneously on a walled hypercube; (ii)~face-descent minimization of a continuum piecewise-quadratic regularized maximum controlled by a paired spectral cap inequality and an exact modified clock near the end of the descent; and (iii)~independent biased randomized sign rounding priced separately at each row's maximizing probability across $17$ exponential-moment temperatures, combined with a $2.8\sqrt{n}$ bound for $1 \le n \le 23$. The complete proof—including all continuum scalar certificates, heat-wall majorizations, polynomial moment checks, terminal probability intervals, and dimension envelopes—compiles under Lean~4.34.0 with Mathlib \code{v4.34.0} ($336$ files, $40{,}092$ lines), passes standalone \code{leanchecker} full-prefix replay, and depends solely on \code{propext}, \code{Classical.choice}, and \code{Quot.sound}.
+\end{abstract}
+
+\section{Introduction and Main Theorem}
+
+For a real $n \times n$ matrix $A \in [-1,1]^{n\times n}$, its combinatorial discrepancy is
+\[
+  \operatorname{disc}(A) \;=\; \min_{e \in \{-1,1\}^n} \|Ae\|_\infty
+  \;=\; \min_{e \in \{-1,1\}^n} \max_{1 \le i \le n} \left|\sum_{j=1}^n A_{ij} e_j\right|.
+\]
+In 1985, Spencer~\cite{Spe85} proved that $\operatorname{disc}(A) \le 5.32\sqrt{n}$ for all $n \ge 1$ and all $A \in [-1,1]^{n\times n}$ (commonly stated as $6\sqrt{n}$), demonstrating that correlations among rows allow beating the naive $\Theta(\sqrt{n\log n})$ union bound. Belshaw~\cite{Bel13} reoptimized Spencer's entropy method to $5.199\sqrt{n}$ and reported an unpublished $3.65\sqrt{n}$ computation by Schmidt (partly based on personal communication). Using Newton steps on a regularized maximum, Pesenti and Vladu~\cite{PV26} (corrected Theorem~4.5) gave a polynomial-time algorithm achieving $4.1\sqrt{n} + O(1)$. On the lower-bound side, the $8 \times 8$ Hamming example shows that the universal constant is at least $5/\sqrt{8} \approx 1.76777$.
+
+Working in the continuous regularization framework of~\cite{PV26}—but replacing the algorithmic step analysis by compact variational minimization, introducing an initial even heat-polynomial stage, pairing opposite row signs in a continuum spectral cap, adding a modified late-stage clock, and pricing biased randomized rounding by each row's maximizing probability—I prove the following universal existence theorem completely inside Lean~4.
+
+\begin{theorem}[Lean-checked across all $n \ge 1$; see Section~\ref{sec:verify}]
+\label{thm:main}
+For every integer $n \ge 1$ and every real matrix $A \in [-1,1]^{n \times n}$,
+\begin{enumerate}
+  \item \emph{(Uniform all-$n$ bound, \code{spencer_discrepancy_all_n}):} there exists $e \in \{-1,1\}^n$ such that
+  \[
+    \|Ae\|_\infty \;\le\; \frac{2{,}833{,}771}{1{,}000{,}000}\sqrt{n};
+  \]
+  \item \emph{(Asymptotic bound, \code{spencer_discrepancy_asymptotic}):} there exists $e \in \{-1,1\}^n$ such that
+  \[
+    \|Ae\|_\infty \;\le\; \frac{2{,}833{,}183}{1{,}000{,}000}\sqrt{n} + \frac{213}{1{,}000}.
+  \]
+\end{enumerate}
+In fact, the internal Lean theorem \code{SpencerDiscrepancy.signed_bounds} proves item~1 with the sharper rational coefficient $2{,}833{,}770{,}984 / 1{,}000{,}000{,}000 = 2.833770984$. For any fixed $n$ and $A$, choosing the tighter witness yields a single signing $e \in \{-1,1\}^n$ satisfying both inequalities simultaneously.
+\end{theorem}
+
+Table~\ref{tab:comparison} summarizes how Theorem~\ref{thm:main} compares against prior literature and our Round~1 certificate.
+
+\begin{table}[h]
+\centering
+\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lrl@{}}
+\toprule
+Source & Coefficient & Scope \\
+\midrule
+Spencer~\cite{Spe85} & $5.32$ & Existence, commonly rounded to $6$ \\
+Belshaw~\cite{Bel13} & $5.199$ & Existence, reoptimization of Spencer \\
+Pesenti--Vladu~\cite{PV26} (Thm.\ 4.5) & $4.1$ & Algorithmic, with additive $O(1)$ \\
+Schmidt (reported in~\cite{Bel13}) & $3.65^*$ & Unpublished (personal communication) \\
+Round 1 (\code{r1_cert.py}, Python) & $2.844974 / 2.934247$ & Leading ($+1.681$) / all $n \ge 1$ \\
+\textbf{Round 2 (Theorem~\ref{thm:main}, Lean~4)} & $\mathbf{2.833183 / 2.833771}$ & \textbf{Leading ($\mathbf{+0.213}$) / all $\mathbf{n \ge 1}$} \\
+\bottomrule
+\end{tabular}
+\caption{Upper-bound coefficients for square matrix discrepancy $\|Ae\|_\infty \le C\sqrt{n}$ ($A \in [-1,1]^{n\times n}$). The $8 \times 8$ Hamming example gives the lower bound $5/\sqrt{8} \approx 1.76777$.}
+\label{tab:comparison}
+\end{table}
+
+\section{Parameter Branches and Continuum Scalar Certificate}
+
+Write $s = n - \|x\|_2^2$ for the residual squared distance of $x \in [-1,1]^n$ from the cube vertices. Both parameter branches share the Stage~1 constants
+\[
+  q = 0.81,\qquad r = \sqrt{q} = 0.9,\qquad h = 0.0009,\qquad b_* = 2.368,\qquad c = 2.385,
+\]
+using the initial wall $|(Ax)_i| \le b_*\sqrt{n}$ and the even degree-$20$ polynomial
+\[
+  Q(y) \;=\; \sum_{j \in \{0,1,2,6,10\}} a_j (y/b_*)^{2j}.
+\]
+Table~\ref{tab:params} lists the exact rational parameters for Branch~A (optimized for large $n$) and Branch~B (optimized for moderate $n$, with negative terminal offset $D_B = -0.007$).
+
+\begin{table}[h]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llllr@{}}
+\toprule
+Branch & $(B, V, Z)$ & $(a_0, a_1, a_2, a_6, a_{10})$ & $(s_0, s_1, \eta)$ & $D$ \\
+\midrule
+A & $(1.479, 3.10, 1.2906)$ & $(0.278325, 4.65895, 3.22584, 26.957, 194.52)$ & $(5.855, 18.161, 1.491)$ & $0.213$ \\
+B & $(1.4544, 2.74, 1.2706)$ & $(0.281465, 4.58925, 3.18975, 26.597, 191.88)$ & $(5.628, 15.216, 1.337)$ & $-0.007$ \\
+\bottomrule
+\end{tabular}
+\caption{Exact rational parameters of the two certified branches (all decimals denote exact fractions).}
+\label{tab:params}
+\end{table}
+
+Define the heat evolution of $Q$ by $Q_v(y) = \sum_{j \ge 0} v^j Q^{(2j)}(y)/(2^j j!)$, which satisfies $2\partial_v Q_v = Q_v''$ and has nonnegative even monomial coefficients for $v \ge 0$. Putting
+\[
+  v_n \;=\; \frac{(1-q-1/n)(q+1/n)}{q-h},
+  \qquad
+  v_\infty \;=\; \frac{(1-q)q}{q-h},
+\]
+each branch $i \in \{A, B\}$ yields for every $n \ge 24$ the explicit envelope
+\begin{equation}
+  \frac{\operatorname{disc}(A)}{\sqrt{n}} \;\le\; F_i(n)
+  \;=\; c + Q^{(i)}_{v_n}(0) + \frac{D_i}{\sqrt{n}} - \frac{V_i}{r n}.
+  \label{eq:branch-envelope}
+\end{equation}
+In particular, the exact rational limit $K_\infty = c + Q^{(A)}_{v_\infty}(0)$ lies in $(2.833182148663, 2.833182148664)$, while the universal peak of $\min(F_A(n), F_B(n))$ over $n \ge 24$ occurs at $n = 116{,}177$, satisfying $F_B(116{,}177) \in (2.833770982076, 2.833770982077)$.
+
+\paragraph{The continuum scalar profile $f$.}
+For each branch, we require a continuous, strictly increasing, strictly concave, $C^1$ function $f : [0,\infty) \to \R$ with $f(0) = 0$, $f'(0+) = +\infty$, piecewise quadratic on $[a, U]$ with finite negative one-sided curvatures, such that the budget $b(z) = 2z f'(z) - f(z) > 0$ and inverse curvature $w(z) = \max_{\text{one-sided}} (-f''(z))^{-1}$ satisfy, for \emph{all} $z > 0$ and \emph{all} $\rho > 0$,
+\begin{equation}
+  \min\{w(z), \rho\} \;\le\; (1-\theta(\rho)) b(z) + \theta(\rho)\rho z,
+  \qquad
+  \theta(\rho) \;=\;
+  \begin{cases}
+    0 & \rho \le B,\\
+    \dfrac{\rho - B}{Z\rho - B} & B < \rho < V,\\
+    1 & \rho \ge V.
+  \end{cases}
+  \label{eq:cap}
+\end{equation}
+We construct $f$ explicitly from rational quadratic cells ($8{,}875$ cells for Branch~A, $6{,}236$ cells for Branch~B) marching from $v=1$, $G=T+2/V$, $p=T+1/V$ (where $T = V + (V+B-2L)/(Z-1)$ with $L$ a $10^{-15}$-grid lower enclosure of $\sqrt{BV}$) with dyadic step $\Delta = 2^{\lfloor \log_2 v\rfloor}/1000$ and curvature $g = 2^{-40}\lceil 2^{40}/C\rceil$ until $2vp - G$ stops increasing, then rescaling by $a = B/(2vp-G)$, $U = av$, $p_U = p$, and gluing $C^1$-smoothly to
+\begin{equation}
+  f(z) = z\bigl[T + 2/V + \log(a/z)/V\bigr]\quad (0 < z \le a),
+  \qquad
+  f(z) = 2p_U\sqrt{Uz} - B\quad (z \ge U).
+  \label{eq:f-ends}
+\end{equation}
+To verify~\eqref{eq:cap} across the continuum $\rho \in (0,\infty)$ without discretizing $\rho$:
+\begin{itemize}
+  \item On each quadratic cell, $w$ is constant and the right-hand side of~\eqref{eq:cap} is concave in $z$ for each fixed $\rho$, so verifying $w \le \min(B, b, Vz)$ and
+  \[
+    z\rho^2 + [(Z-1)b - Bz - Zw]\rho + Bw \;\ge\; 0 \qquad (B \le \rho \le V)
+  \]
+  at both cell endpoints—by checking the clipped vertex of this convex quadratic in $\rho$—proves~\eqref{eq:cap} on the entire cell for every $\rho > 0$.
+  \item On the logarithmic prefix ($0 < z \le a$), $w = Vz$ and $b = z[T + \log(a/z)/V] \ge zT$, reducing by scaling to the single test at $(z,b,w)=(1,T,V)$.
+  \item On the square-root tail ($z \ge U \ge Z > 1$), $b = B$ identically, and $(1-\theta)B + \theta\rho Z = \rho$ on $B < \rho < V$.
+\end{itemize}
+In Lean~4 (\code{Cells.Checker}, \code{Cells.Soundness}, \code{Caps}, \code{Profile}), all endpoint cell checks are evaluated in exact integer arithmetic across $70$ modules (Branch~A) and $49$ modules (Branch~B) and lifted to the continuum by real interpolation.
+
+\section{Three-Stage Variational Descent and Rounding Proof}
+
+\subsection{Stage 1: Initial even heat polynomial on a walled cube}
+
+Let $g(v) = \sup_{z \ge 0} [f(z) - vz]$ ($v > 0$) be the convex conjugate of $f$. For $M = (A; -A) \in \R^{2n \times n}$ and $y = Mx$, the regularized maximum
+\begin{equation}
+  P(y, d) \;=\; \max_{p \in \Delta_{2n}} \left\{ \langle p, y \rangle + d^{-1/2} \sum_{j=1}^{2n} f(dp_j) \right\}
+  \qquad (d > 0)
+  \label{eq:potential}
+\end{equation}
+satisfies the scalar dual upper bound $P(y,d) \le \lambda + d^{-1/2} \sum_{j=1}^{2n} g((\lambda - y_j)/\sqrt{d})$ for every $\lambda > \max_j y_j$. For both branches, exact interval certification (on $141$ intervals / $142$ endpoints for A and $137$ intervals / $138$ endpoints for B, formalized in \code{WallData.A}, \code{WallData.B}) proves
+\begin{equation}
+  Q(u) \;\ge\; \frac{g((c-u)/r) + g((c+u)/r)}{r} \quad (|u| \le b_*),
+  \qquad
+  Q_{v_\infty}(0) - Q(0) \;<\; h\bigl[Q(b_*) - Q(0)\bigr].
+  \label{eq:wall-cond}
+\end{equation}
+
+For $n \ge 24$, put $E_1 = n - 1 - qn$, $L = (q + 1/n)/(q - h)$, and $v(E) = L(E_1 - E)/n$. Minimize $\sum_{i=1}^n Q_{v(E)}((Ax)_i/\sqrt{n}) - \epsilon E$ over the compact set $\{x \in [-1,1]^n : E \le E_1,\; |(Ax)_i| \le b_*\sqrt{n}\}$. Comparing to $x=0$ (where $v(0) = v_n \le v_\infty$) shows that for sufficiently small $\epsilon > 0$, at most $hn$ rows can lie on the walls $|(Ax)_i| = b_*\sqrt{n}$, by the strict second inequality of~\eqref{eq:wall-cond}. If a minimizer had $E < E_1$, then with $k \ge n - E \ge qn + 1$ free coordinates, the subspace of free-coordinate perturbations orthogonal to $x$ and to all active wall rows has dimension at least $k - 1 - hn > 0$. On this subspace, the trace of the quadratic form $\sum_i Q_v''((Ax)_i/\sqrt{n}) \langle a_i, u\rangle^2$ is at most $k \sum_i Q_v''$, so some unit vector $u$ has curvature at most $L \sum_i Q_v''$ since $k/(k-1-hn) \le L$. Averaging $x \pm tu$ increases $E$ by $t^2$, decreases $v$ by $Lt^2/n$, and cancels the quadratic term via $2\partial_v Q_v = Q_v''$, leaving a strict decrease $-\epsilon t^2$, contradiction. Letting $\epsilon \downarrow 0$ gives $x_1 \in [-1,1]^n$ with $E(x_1) = E_1$ (hence $s(x_1) = 1 + qn$) and, via~\eqref{eq:wall-cond} at $\lambda = c\sqrt{n}$,
+\begin{equation}
+  P(Mx_1, qn) \;\le\; \sqrt{n}\,\bigl[c + Q_{v_n}(0)\bigr].
+  \label{eq:stage1}
+\end{equation}
+
+\subsection{Stage 2: Paired spectral bound, face descent, and modified clock}
+
+Because $f$ is strictly concave with $f'(0+) = +\infty$, the maximizer $p \in \Delta_{2n}$ in~\eqref{eq:potential} is unique, strictly positive, and continuous in $(y,d)$. Writing $z_j = dp_j$, envelope differentiation gives $\nabla_y P = p$ and $2d^{3/2} P_d = S_b := \sum_{j=1}^{2n} b(z_j)$. At fixed $d$, integrating one-sided curvature supports across joins shows that a perturbation $tu$ in $y$ increases $P$ by at most
+\begin{equation}
+  t\langle p, u\rangle + \frac{t^2}{2d^{3/2}} \sum_{j=1}^{2n} w(z_j) u_j^2 + o(t^2)
+  \label{eq:quad-upper}
+\end{equation}
+(after dropping the nonpositive common-multiplier term $-(\sum w_j u_j)^2 / \sum w_j$).
+
+\begin{lemma}[Paired spectral bound; \code{Spectral.lean}, \code{PairedDirection.lean}]
+\label{lem:spectral}
+Suppose $k$ coordinates of $x \in [-1,1]^n$ are free ($|x_j| < 1$), put $\ell = k - 1 \ge 1$, and assume $d \le \ell$. Let $W_i = w(z_{i,+}) + w(z_{i,-})$ pair the weights of row $i$ and its negative. Then on a $(k-1)$-dimensional subspace of the free coordinates orthogonal to $x$, the least eigenvalue $\Lambda$ of $\sum_{i=1}^n W_i r_i r_i^\top$ (where $r_i$ is the projected $i$-th row of $A$, with $\|r_i\|_2^2 \le k$) satisfies
+\begin{equation}
+  \Lambda \;\le\; \frac{k}{k-1} S_b,
+  \qquad
+  \Lambda \;\le\; k V,
+  \qquad
+  \Lambda \;\le\; S_b + V.
+  \label{eq:lambda}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Summing~\eqref{eq:cap} over all $2n$ signed indices and using subadditivity $\min(W_i,\rho) \le \min(w_{i,+},\rho) + \min(w_{i,-},\rho)$ yields $\sum_{i=1}^n \min(W_i, \rho) \le \ell\rho$ for both $\rho = S_b/\ell$ and $\rho = V$. At either threshold, strictly fewer than $\ell$ rows have $W_i > \rho$ (equality $j=\ell$ would leave at least one positive remaining capped weight since $n > \ell$). Restricting to the orthogonal complement of the $j < \ell$ heavy rows leaves dimension at least $\ell - j$ and trace at most $k(\ell - j)\rho$, giving $\Lambda \le k\rho$. Substituting $\rho = S_b/\ell$ and $\rho = V$ yields the first two inequalities, and taking their convex combination $\frac{k-1}{k}(k S_b/(k-1)) + \frac{1}{k}(kV)$ yields the third.
+\end{proof}
+
+Stage~2 runs in two phases (\code{FaceDescent.lean}):
+\begin{enumerate}
+  \item \emph{Ordinary clock ($s \ge s_1$, $d = s - 1 \le k - 1$):} Minimizing $P(Mx, s-1) - V/\sqrt{s-1} - \epsilon E$ on $\{x : s \ge s_1\}$ forces $s = s_1$: at any interior minimizer, averaging $x \pm tu$ along the unit least-eigenvalue direction of Lemma~\ref{lem:spectral} cancels the linear term, while the third inequality $\Lambda \le S_b + V$ is paid exactly by the change $-S_b t^2/(2d^{3/2})$ of $P$ and the derivative of $-V/\sqrt{d}$, leaving $-\epsilon t^2 < 0$.
+  \item \emph{Modified clock ($s_0 \le s \le s_1$):} Switch to the continuous piecewise-linear clock
+  \[
+    d(s) \;=\; s_1 - 1 - \int_s^{s_1} \frac{\lceil u\rceil}{\lceil u\rceil - 1}\,du,
+    \qquad d_* \;=\; d(s_0) \;>\; 0,
+  \]
+  which satisfies $d(s) \le s - 1$ and has left derivative $m/(m-1) \ge k/(k-1)$ (where $m = \lceil s\rceil \le k$) at every $s \in (s_0, s_1]$. Minimizing $P(Mx, d(s)) - \epsilon E$ on $s_0 \le s \le s_1$ now pays the entire upper quadratic term directly via the first inequality $\Lambda \le \frac{k}{k-1} S_b$ of Lemma~\ref{lem:spectral} without incurring any $V$-penalty.
+\end{enumerate}
+Together with~\eqref{eq:stage1}, this produces $x_* \in [-1,1]^n$ with $s(x_*) = s_0$ and
+\begin{equation}
+  P(Mx_*, d_*) \;\le\; \sqrt{n}\,\bigl[c + Q_{v_n}(0)\bigr] - \frac{V}{\sqrt{qn}} + \frac{V}{\sqrt{s_1 - 1}},
+  \label{eq:stage2}
+\end{equation}
+with exact rational terminal clocks $d_*^{(A)} = 70{,}083{,}509 / 19{,}144{,}125$ and $d_*^{(B)} = 160{,}854{,}389 / 45{,}045{,}000$.
+
+\subsection{Stage 3: Biased randomized rounding and row-probability pricing}
+
+Given $x_*$ with $\sum_{j=1}^n (1 - x_{*,j}^2) = s_0$, draw independent signs $e_j \in \{-1,1\}$ with odd mean
+\[
+  u(x_j) \;=\; \frac{x_j(15 + \eta^2 x_j^2)(15 + 6\eta^2)}{(15 + 6\eta^2 x_j^2)(15 + \eta^2)} \;\in\; [-1,1].
+\]
+For $17$ positive temperatures $\lambda_1 < \dots < \lambda_{17}$ (from $0.02$ to $1.9$, recorded in \code{R2_PROOF.md} \S5 and \code{MomentData.\{A,B\}}), exact univariate polynomial certification proves the one-coordinate exponential moment bound
+\begin{equation}
+  \E e^{\lambda_m v(e_j - x_j)} \;\le\; \exp\bigl[c_m (1 - x_j^2)\bigr]
+  \qquad (-1 \le x_j, v \le 1,\; 1 \le m \le 17),
+  \label{eq:moment}
+\end{equation}
+and exact interval certification proves the row-probability price inequality
+\begin{equation}
+  \frac{V}{\sqrt{s_1 - 1}} + \min_{1 \le m \le 17} \frac{s_0 c_m + \log(1/p)}{\lambda_m} - \frac{f(d_* p)}{\sqrt{d_*}\, p} \;<\; D
+  \qquad (0 < p \le 1).
+  \label{eq:terminal}
+\end{equation}
+To deduce~\eqref{eq:branch-envelope}, let $I \in \{1,\dots,2n\}$ be the maximizing signed row of $Me$ (breaking ties deterministically), and set $p_i = \Pr(I=i)$. For each row $i$ with $p_i > 0$, write $\Delta_i = (M(e - x_*))_i$. Independence and~\eqref{eq:moment} give $\E e^{\lambda_m \Delta_i} \le e^{s_0 c_m}$; conditional Jensen on $\{I=i\}$ yields
+\[
+  p_i \exp\bigl(\lambda_m \E[\Delta_i \mid I=i]\bigr) \;\le\; \E e^{\lambda_m \Delta_i} \;\le\; e^{s_0 c_m},
+\]
+so $\E[\Delta_i \mid I=i] \le \min_m [s_0 c_m + \log(1/p_i)] / \lambda_m$. Multiplying~\eqref{eq:terminal} by $p_i$, summing over $i$, and testing the distribution $p = (p_1,\dots,p_{2n}) \in \Delta_{2n}$ in the definition~\eqref{eq:potential} of $P(Mx_*, d_*)$ gives
+\[
+  \operatorname{disc}(A) \;\le\; \E\|Ae\|_\infty
+  \;=\; \sum_i p_i (Mx_*)_i + \sum_i p_i \E[\Delta_i \mid I=i]
+  \;<\; P(Mx_*, d_*) + D - \frac{V}{\sqrt{s_1 - 1}}.
+\]
+Combining this with~\eqref{eq:stage2} establishes~\eqref{eq:branch-envelope} for all $n \ge 24$.
+
+\subsection{Small dimensions and branch crossing}
+
+For $1 \le n \le 23$, Lean~4 proves the stronger uniform bound $2.8\sqrt{n}$ directly via a finite exponential-moment calculation (\code{FiniteSigns.lean}, \code{SmallDimensions.lean}); independently, \code{r2_cert.py} verifies $2.8\sqrt{n}$ across $1 \le n \le 23$ using Kleitman's diameter theorem~\cite{Kle66} ($2n J(n, n-\lfloor 2.8\sqrt{n}\rfloor - 1) < 2^n$). For $n \ge 24$, Branch~B ($D_B = -0.007 < 0$) increases monotonically with $n$, while Branch~A ($D_A = 0.213 > 0$) decreases monotonically for $n \ge 10{,}000$; their crossing lies between $n = 116{,}177$ and $116{,}178$ (in Lean~4, \code{Envelope.lean} and \code{Reduction.lean} split at $1/\sqrt{n} = 293{,}386 / 100{,}000{,}000$), closing all $n \ge 1$.
+
+\section{Relaxation Floor and Two-Dimensional Obstructions (Outside Lean)}
+
+Section~6 of \code{R2_PROOF.md} and \code{r2_cert.py} establish two structural boundaries on the current potential-function approach (certified in exact rational Python arithmetic, \emph{not} formalized in Lean~4):
+\begin{itemize}
+  \item \emph{Sharp light-mass relaxation floor:} Any feasible profile in~\eqref{eq:cap} must satisfy $w(z) \le b(z)$ on $(0,1)$ (take $\rho = w(z)$). Under this single light-mass constraint alone, the doubled stationary origin price satisfies $2f(1/2) \ge r_* + 1/r_* \in (2.4420, 2.4421)$, where $r_* > 1$ solves $2r_*\exp[(1-r_*^2)/2]=1$, and this floor is attained by $g(s) = \exp[(1-s^2)/2]$ ($s \ge 1$), $g(s) = 1/s$ ($0 < s \le 1$). The full stationary cap infimum remains open (bounded above by $2.837335$ via Branch~A).
+  \item \emph{Obstructions for fixed-profile 2D perspectives:} Fixing either certified radial profile $f$, binary-entropy sign smoothing $F(\zeta,u) = f(\zeta) + a\zeta H((1+u/\zeta)/2)$ forces $a > 0.55$ and origin price $> 2.868$ (checked at $\zeta = 0.99$, $v = 0$), quadratic smoothing forces $a > 2800$, and hyperbolic perspective $F(\zeta,u) = f(\sqrt{\zeta^2-u^2})$ fails the pointwise cap as $z = \sqrt{\zeta^2-u^2} \downarrow 0$ at $\zeta = 1/2$.
+\end{itemize}
+
+\section{Formal Verification Audit and Reproducibility}
+\label{sec:verify}
+
+The Lean~4 formalization in \code{lean/} contains $336$ \code{.lean} files ($40{,}092$ lines total), all reachable from the root module \code{SpencerDiscrepancy.lean}, compiled with Lean~4.34.0 and Mathlib \code{v4.34.0} (commit \code{5ed2965256430c3649e86755f9576b54eca72435}). Table~\ref{tab:certs} summarizes the certified certificate counts checked inside the Lean kernel for both branches.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Lean-Checked Certificate Component & Branch A & Branch B \\
+\midrule
+Quadratic cells (grouped into $70$ / $49$ modules) & $8{,}875$ & $6{,}236$ \\
+Heat-wall intervals (endpoints) & $141$ ($142$) & $137$ ($138$) \\
+Rounding temperatures (signed moment certificates) & $17$ ($34$) & $17$ ($34$) \\
+Finite terminal probability intervals (tangent vs.\ chord) & $49$ & $15$ \\
+Logarithmic tail interval to zero & $(0, 2^{-37}]$ & $(0, 2^{-8}]$ \\
+Exact terminal clock $d_*$ & $70083509/19144125$ & $160854389/45045000$ \\
+\bottomrule
+\end{tabular}
+\caption{Exact certificate structure verified inside the Lean~4 kernel (\code{LEAN_AUDIT.md}). Tangent-vs-chord comparison on the concave regularizer reduces the terminal probability partition to $49$ and $15$ finite intervals in Lean (compared to $675$ and $5{,}869$ dyadic intervals in \code{r2_cert.py}).}
+\label{tab:certs}
+\end{table}
+
+The four Python exporters (\code{generate_lean_cells.py}, \code{generate_lean_moments.py}, \code{generate_lean_wall.py}, and \code{generate_lean_terminal.py}) emit ordinary Lean source files ($297$ generated files, reproduced byte-for-byte in an independent export test); Lake and the Lean kernel verify the entire proof without executing Python. In the recorded audit (2026-12-04, see \code{LEAN_AUDIT.md}):
+\begin{itemize}
+  \item \code{lake build} exited $0$ ($78.88\,\mathrm{s}$ incremental, $0$ Mathlib rebuilds, all $336$ project modules built);
+  \item \code{lake env leanchecker SpencerDiscrepancy.Verify} exited $0$ ($82.27\,\mathrm{s}$);
+  \item \code{lake env leanchecker SpencerDiscrepancy} exited $0$ ($1{,}546.35\,\mathrm{s}$, full prefix replay);
+  \item independent signature and axiom verification (\code{Verify.lean}) exited $0$ ($35.14\,\mathrm{s}$), printing strictly \code{[propext, Classical.choice, Quot.sound]} for \code{spencer_discrepancy_all_n}, \code{spencer_discrepancy_asymptotic}, and \code{SpencerDiscrepancy.signed_bounds};
+  \item a source scan across all $336$ \code{.lean} files found zero matches for \code{sorry}, \code{admit}, \code{axiom}, \code{native_decide}, \code{unsafe}, \code{implemented_by}, \code{partial}, \code{Lean.ofReduceBool}, or \code{Lean.trustCompiler}.
+\end{itemize}
+
+Independently of Lean, the standalone Python standard-library verifier and stress suite reproduce the exact arithmetic checks and exercise signings on dense, sparse, Hadamard, and Hamming test matrices:
+\begin{verbatim}
+python3 -B r2_cert.py && python3 -B r2_stress.py
+\end{verbatim}
+Key staged script SHA-256 hashes:
+\begin{center}
+\footnotesize
+\begin{tabular}{@{}ll@{}}
+\toprule
+File & SHA-256 \\
+\midrule
+\code{r2_cert.py} & \code{c29ddd3355bafcdcd6f4592030df5efc43e9b009fdbf3af237d4c7303990c1e8} \\
+\code{r2_stress.py} & \code{77be768340de5416481cef0f062ef732bfdf7b9fb6bb2325a8031dc464966871} \\
+\code{generate_lean_cells.py} & \code{5f0df4d370d72b70b7595492f5b0c0ebc0e4f2969e4c458268e951110673958b} \\
+\code{generate_lean_moments.py} & \code{93f5707feb4f91e4ddd3dfc0c9bb1c3d189cbd68db54a361bce51ad95d2624a6} \\
+\code{generate_lean_wall.py} & \code{261c13705e4dfd15fc091218393182ef8d7168067e41685d71635ff04b72e181} \\
+\code{generate_lean_terminal.py} & \code{764e2a236676088ef5aa7e18c536ae6bae83bd7737228b940b30b8452d6f4509} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Status, Limitations and Provenance}
+
+\textbf{Status.} Both universal theorems in Theorem~\ref{thm:main} were machine-checked locally by Lean~4.34.0 and replayed in full by standalone \code{leanchecker}, alongside the independent Python exact verifier \code{r2_cert.py}. The manuscript has not yet undergone independent peer review.
+
+\textbf{Limitations.} Theorem~\ref{thm:main} is a nonconstructive \emph{existence} proof (via compact minimization on hypercube faces and probabilistic rounding); it does not supply a polynomial-time algorithm matching $2.833771\sqrt{n}$. A substantial gap remains between $2.833771$ and the $8 \times 8$ Hamming lower bound $5/\sqrt{8} \approx 1.76777$, and thresholds such as $2.70$ remain open.
+
+\textbf{Provenance.} The mathematical refinements, continuum certificate generators, exact Python verifiers, and Lean~4 formalization were produced using AI coding agents operated by the author (December 2026). The regularization paradigm builds on Pesenti and Vladu~\cite{PV26} and the foundational discrepancy theorem of Spencer~\cite{Spe85}.
+
+\begin{thebibliography}{9}
+\bibitem{Bel13} A.~W.~Belshaw, \emph{Strong Normality, Modular Normality, and Flat Polynomials: Applications of Probability in Number Theory and Analysis}, Ph.D.\ Thesis, Simon Fraser University (2013).
+\bibitem{Kle66} D.~J.~Kleitman, \emph{On a combinatorial conjecture of Erd\H{o}s}, J.\ Combin.\ Theory (1966), doi:10.1016/S0021-9800(66)80027-3.
+\bibitem{PV26} L.~Pesenti and A.~Vladu, \emph{Discrepancy minimization via regularization}, arXiv:2211.05509v2 (2026).
+\bibitem{Spe85} J.~Spencer, \emph{Six standard deviations suffice}, Trans.\ Amer.\ Math.\ Soc.\ \textbf{289} (1985), no.~2, 679--706.
+\end{thebibliography}
+
+\end{document}

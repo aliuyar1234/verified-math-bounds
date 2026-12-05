@@ -1,0 +1,6 @@
+name = "fractional-chromatic"
+version = "0.1.0"
+defaultTargets = ["FractionalChromatic"]
+
+[[lean_lib]]
+name = "FractionalChromatic"

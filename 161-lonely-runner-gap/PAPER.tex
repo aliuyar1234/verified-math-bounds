@@ -1,0 +1,416 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{microtype}
+\usepackage{xcolor}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\urlstyle{tt}
+\def\UrlBreaks{\do\.\do\_\do\/\do\-\do\,\do\ }
+\emergencystretch=1.5em
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\T}{\mathbb{T}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\ML}{\mathrm{ML}}
+\newcommand{\norm}[1]{\|#1\|}
+
+\title{\textbf{An Explicit Universal Lonely Runner Gap of $2^{-117}$ and a Machine-Checked Proof in Lean~4}}
+\author{Ali Uyar\\
+\small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For a finite set $V$ of $n \ge 2$ distinct positive integer speeds, let $\norm{x} = \mathrm{dist}(x,\Z)$ be the distance to the nearest integer, let $\ML(V) = \max_{t \in \R/\Z} \min_{v \in V} \norm{vt}$ be the maximum loneliness of $V$, and let $g_x(V)$ be the Lebesgue measure of the set of times $t \in [0,1]$ at which $\norm{vt} > x/(2n)$ for every $v \in V$, writing $g(V) = g_1(V)$. Hu and Jing~\cite{HJ26} recently established the first constant relative improvement over the union bound $1/(2n)$, showing that $g(V) > \kappa_0$ and $\ML(V) > (1+c)/(2n)$ for absolute constants $\kappa_0, c > 0$; their displayed parameter recipe yields a constant smaller than $2^{4 - 2^{43}}$ and depends on two unspecified constants from the large-GCD theorem of Green and Walker~\cite{GW21}, while their sparse-pair branch gives $g(V) \ge 5/96$ and relative gap $5/192$.
+
+I prove the unconditional universal bounds $g(V) > 2^{-117}$ and $\ML(V) > \bigl(1 + 1/(2^{117}-1)\bigr)/(2n)$ for every finite set $V$ of $n \ge 2$ distinct positive integers. Under the sparse-pair hypothesis that at most $n^2/64$ unordered pairs $\{u,v\} \subset V$ have reduced height $\max(u,v)/\gcd(u,v) \le 64n$, I prove $g(V) > 0.0630289$ and $\ML(V) > 1.19018/(2n)$ (with the finite rational mixtures formalized in Lean~4 yielding the stronger bounds $g(V) > 0.066830$ and $g_{1.19018}(V) > 0.000633$). The universal argument replaces the global small-prime removal with a per-star small-prime partition coupled to separated-fraction packing, uses a 30-knot rational dilation mixture with 64-slab adaptive pair budgets, controls primes above $1270$ across five bands by an explicit atom-peeling recursion, and proves all prime and Selberg rough-number estimates elementarily. All four main theorems are formalized end-to-end and machine-checked in Lean~4.34.0 with Mathlib~v4.34.0 (119 files, 14{,}193 lines), verified by standalone \code{leanchecker} replay over all 117 project modules with only the standard axioms \code{propext}, \code{Classical.choice}, and \code{Quot.sound}, alongside an independent standard-library exact rational Python certificate.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+The Lonely Runner Conjecture, originating in Diophantine approximation with Wills~\cite{Wil67} and Cusick~\cite{Cus73} and given its modern formulation by Bienia, Goddyn, Gvozdjak, Seb\H{o}, and Tarsi~\cite{BGGST98}, asserts that for every finite set $V$ of $n$ distinct positive integers,
+\[
+  \ML(V) \;=\; \max_{t \in \T} \min_{v \in V} \norm{vt} \;\ge\; \frac{1}{n+1},
+\]
+where $\T = \R/\Z$ carries normalized Haar measure $\mu$ and $\norm{x} = \inf_{k \in \Z} |x - k| = |x - \operatorname{round}(x)|$. For background and recent developments see the survey of Perarnau and Serra~\cite{PS25}. The trivial union bound over the Bohr sets $B(v; d) = \{t \in \T : \norm{vt} \le d\}$, each of measure $2d$ for $0 < d < 1/2$, gives $\ML(V) \ge 1/(2n)$.
+
+For decades, uniform lower bounds for arbitrary $n$ improved on $1/(2n)$ only by terms of order $n^{-2}$, culminating in $\ML(V) \ge 1/(2n - 2 + o(1))$ due to Perarnau and Serra~\cite{PS16}. Tao~\cite{Tao18} obtained the first super-inverse-quadratic gain, $\ML(V) \ge \frac{1}{2n} + c\frac{\log n}{n^2(\log\log n)^2}$ for large $n$, and Bedert~\cite{Bed25} proved a power-saving gain $\ML(V) \ge \frac{1}{2n} + n^{-5/3 - o(1)}$. In October 2026, Hu and Jing~\cite{HJ26} established the first constant relative improvement over $1/(2n)$: there exist absolute constants $\kappa_0, c > 0$ such that for every $n \ge 2$ and every set $V$ of $n$ distinct positive integers, $g(V) > \kappa_0$ and $\ML(V) > (1 + c)/(2n)$, where $g_x(V) = \mu\{t \in [0,1] : \norm{vt} > x/(2n)\text{ for every } v \in V\}$ and $g(V) = g_1(V)$. By the observation of Kravitz and Leng~\cite{KL25} connecting the lonely runner problem to the rotation-and-dilation variant of Manners's pyjama problem, any universal relative gap $c > 0$ immediately yields the covering lower bound $P(\varepsilon) \ge (1+c)/(2\varepsilon)$.
+
+Hu and Jing's proof combines a dilation spillover inequality for interval multiplicities with a cardinality-penalized refinement of the large-GCD valuation-graph argument of Green and Walker~\cite{GW21}. Their Section~8 displays a parameter recipe in terms of the two unspecified constants $C_Q, K_0$ from~\cite{GW21}; as verified in Section~\ref{sec:comparison}, even independently of $C_Q$ and $K_0$, their printed recipe produces a constant strictly below $2^{4 - 2^{43}}$. On the sparse-pair branch---when at most $n^2/64$ unordered pairs $\{u,v\} \subset V$ have reduced ratio height $H(u,v) = \max(u,v)/\gcd(u,v) \le 64n$---their argument yields $g(V) \ge 5/96 \approx 0.052083$ and relative gap $c = 5/192 \approx 0.026042$.
+
+This paper establishes fully explicit, vastly larger constants in both the unconditional universal regime and the sparse-pair regime, together with a complete end-to-end formalization in Lean~4.
+
+\begin{theorem}[Main theorem; machine-checked in Lean~4, see Section~\ref{sec:lean}]
+\label{thm:main}
+Let $V \subset \N$ be a finite set of $n = |V| \ge 2$ distinct positive integers, and let $\mathcal{C}(V) = \{(u,v) \in V^2 : u < v\text{ and } v/\gcd(u,v) \le 64n\}$.
+\begin{enumerate}
+  \item \emph{(Universal uncovered measure, \code{lonely_runner_uncovered_measure}):} $g(V) > 2^{-117}$.
+  \item \emph{(Universal relative gap, \code{lonely_runner_universal_gap}):} There exists $t \in \R$ with $\norm{vt} > \bigl(1 + 1/(2^{117}-1)\bigr)/(2n)$ for all $v \in V$; in particular, $\ML(V) > \bigl(1 + 1/(2^{117}-1)\bigr)/(2n)$.
+  \item \emph{(Sparse-pair uncovered measure, \code{lonely_runner_sparse_measure}):} If $64\,|\mathcal{C}(V)| \le n^2$, then $g(V) > 630289/10^7 = 0.0630289$ (with \code{sparse_baseline_mass} proving $g(V) > 66830/10^6 = 0.066830$).
+  \item \emph{(Sparse-pair relative gap, \code{lonely_runner_sparse_gap}):} If $64\,|\mathcal{C}(V)| \le n^2$, there exists $t \in \R$ with $\norm{vt} > 1.19018/(2n)$ for all $v \in V$; in particular, $\ML(V) > 1.19018/(2n)$ (with \code{sparse_enlarged_mass} certifying $g_{1.19018}(V) > 633/10^6 = 0.000633$).
+\end{enumerate}
+\end{theorem}
+
+The universal exponent $117$ culminates three refinement rounds (Table~\ref{tab:progression}). Round~1 eliminated all unspecified external constants via explicit one-coordinate operator norms, a real-size coordinate, and two-sided rectangle packing (universal exponent $43{,}600{,}000{,}011$). Round~2 removed the multiplicative small-prime norm penalty ($5900^q$) via a shared small-prime valuation cut and replaced the real-size coordinate by simultaneous oriented-height and product budgets coupled with two-coordinate rough-fraction packing, dropping the separation exponent to $900$ (universal exponent $912$). Round~3---proved and formalized in Lean~4 here---cuts the separation exponent to $109$ (universal exponent $117$, a $2^{795}$-fold measure gain over Round~2) by combining a 30-knot rational dilation mixture with 64-slab adaptive pair budgets (Section~\ref{sec:circle}), five-band large-prime concentration and elementary Chebyshev/Selberg sieves (Section~\ref{sec:graph}), and per-star small-prime partitioning coupled to separated-fraction packing (Section~\ref{sec:packing}). Section~\ref{sec:sparse} treats the sparse regime via both two-radius smoothing and certified finite mixtures, Section~\ref{sec:comparison} compares prior recipes and matched ablations, Section~\ref{sec:lean} documents the Lean~4 formalization and independent checks, and Section~\ref{sec:status} states status, limitations, and provenance.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\begin{tabular}{@{}llll@{}}
+\toprule
+Result & Uncovered measure $g(V)$ & Universal $2n\,\ML - 1$ & Sparse $2n\,\ML - 1$ \\
+\midrule
+Hu--Jing recipe~\cite{HJ26} & Existence ($\kappa_0 > 0$) & Recipe $< 2^{4 - 2^{43}}$ & $5/192 \approx 0.02604$ \\
+Round~1 (\code{verify_r1.py}) & $> 2^{-43{,}600{,}000{,}011}$ & $> 1/(2^{43{,}600{,}000{,}011}-1)$ & $> 0.14010$ \\
+Round~2 (\code{verify_r2.py}) & $> 2^{-912}$ & $> 1/(2^{912}-1)$ & $> 0.15029$ \\
+\textbf{Round~3 (Lean~4 + R3)} & $\mathbf{> 2^{-117}}$ & $\mathbf{> 1/(2^{117}-1)}$ & $\mathbf{> 0.19018}$ \\
+\bottomrule
+\end{tabular}
+\caption{Progression of explicit universal and sparse-branch bounds. The Hu--Jing entry upper-bounds the output of the explicit parameter recipe displayed in~\cite[\S8]{HJ26}; see Section~\ref{sec:comparison}.}
+\label{tab:progression}
+\end{table}
+
+\section{Circle Geometry, Dilation Spillover, and Pair Caps}
+\label{sec:circle}
+
+\subsection{Common-center deletion and the Fourier size bound}
+Fix $V \subset \N$ with $n = |V| \ge 2$ and $0 < d = x/(2n) < 1/2$. For each $v \in V$ and $0 \le j < v$, place the closed arc $I_{v,j}(d) = \{t \in \T : \norm{t - j/v} \le d/v\}$ of length $2d/v$ centered at $j/v$. Letting $N_d(t) = \sum_{v \in V} \mathbf{1}_{B(v;d)}(t)$, we have $\int_{\T} N_d = 2nd = x$ and $w_x = \int_{\T} (N_d - 1)_+\,d\mu = x - 1 + g_x$. At each rational center, retaining only the longest arc preserves $\bigcup_{v \in V} B(v;d)$. At baseline $x = 1$, a center $j/v$ of speed $v$ is shared with some smaller speed $u < v$ iff $H(u,v) = v/\gcd(u,v)$ divides $j$. Since every such modulus divides $v$, the density $p_v = \operatorname{dens} \bigcup_{u \in V,\, u < v} H(u,v)\Z$ satisfies $n^{-1}\sum_{v \in V} p_v \le g(V)$. In particular, any speed $v$ with $p_v < 1/M$ has reduced height $H(u,v) > M$ to every smaller speed $u \in V$.
+
+We also need a quantitative lower bound on $g(V)$ for small $n$ (\code{Fourier.lean}, \code{Bounds.lean}). Let $v_{\min} = \min V$. On $\T$, the $v_{\min}$-th Fourier coefficient of $\mathbf{1}_{B(v_{\min}; d)}$ is $\sin(2\pi d)/\pi$, whereas for every $v > v_{\min}$ the $v_{\min}$-th Fourier coefficient of $\mathbf{1}_{B(v; d)}$ vanishes by summing $v$-th roots of unity. Therefore, for $0 \le d < 1/2$,
+\[
+  \frac{\sin(2\pi d)}{\pi} \;=\; \Bigl|\int_{\T} (N_d(t) - 1)\,e^{-2\pi i v_{\min} t}\,dt\Bigr| \;\le\; \int_{\T} |N_d - 1|\,d\mu \;=\; 2nd - 1 + 2g_{2nd}.
+\]
+Setting $d = 1/(2n)$ gives $2g(V) \ge \sin(\pi/n)/\pi$. By concavity of sine on $[0, \pi/2]$ we obtain $g(V) \ge 1/(\pi n)$ for every $n \ge 2$ (and in Lean, \code{Bounds.lean} directly certifies $g(V) > 2^{-117}$ for all $n < 2^{116}$ and $\ML(V) > (1 + 1/(2^{117}-1))/(2n)$ for all $n < 2^{117}$). Moreover, for $n \ge 16$, using $\sin z \ge z - z^3/6$ at $z = \pi/n$ gives $g(V) > 49/(100n)$, so a putative failure $g(V) \le 2^{-117}$ forces $n > (49/100)2^{117}$.
+
+\subsection{Exact unequal-center overlap and dilation spillover}
+For distinct speeds $u, v \in V$, reduce by $\gcd(u,v)$ to obtain coprime integers $a < b$. Multiplication $t \mapsto \gcd(u,v)t$ on $\T$ preserves Haar measure and both equal-center and unequal-center intersections. Writing $B(t) = \sum_{j \ge 1} (t - j)_+$ and $D(t) = \{t\}(1 - \{t\})$, where $\{t\} = t - \lfloor t \rfloor$, the lifted nonzero center displacements are $j/(ab)$ ($j \in \Z \setminus \{0\}$), once per simultaneous integer translate. Summing the overlap trapezoid over $j \ge 1$ yields the exact unequal-center pair intersection length (\code{Overlap.lean}, \code{Sawtooth.lean}):
+\begin{equation}
+  q_d(u,v) \;=\; \frac{2\bigl[B((b+a)d) - B((b-a)d)\bigr]}{ab} \;=\; 4d^2 - \frac{2d}{b} + \frac{D((b+a)d) - D((b-a)d)}{ab}.
+  \label{eq:pair-exact}
+\end{equation}
+The equal-center contribution for the ordered pair $(u,v)$ is $2d/b$, which cancels the linear term $-2d/b$ in the full pair intersection $\mu(B(u;d) \cap B(v;d))$.
+
+Let $Q_x = \sum_{u \ne v \in V} q_{x/(2n)}(u,v)$ sum unequal-center intersections over ordered distinct pairs. For $0 < x < sx < n$, the dilation spillover inequality (\code{Dilation.lean}, \code{Multiplicity.lean}, \code{TwoRadius.lean}; cf.~\cite[Prop.~4.4]{HJ26}) states:
+\begin{equation}
+  g_x \;\ge\; 1 - \frac{1}{s} - \frac{1}{2}\Bigl(\frac{Q_{sx}}{s} - Q_x\Bigr), \qquad 1 - g_{sx} \;\le\; s(1 - g_x).
+  \label{eq:spillover}
+\end{equation}
+To prove \eqref{eq:spillover}, one first shows that for every integer $k \ge 1$, $x^{-1}\int_{\T} (N_{x/(2n)} - k)_+\,d\mu$ is nondecreasing in $x$ on $(0, n)$: on $\R$, a greedy $k$-coloring ordered by left endpoints (copying the color of the $k$-th largest active right endpoint) achieves $\sum_{c=1}^k \mu(\bigcup_{\text{color }c} I_j) = \int \min(N, k)$ off endpoints; expanding all centers by a common factor $\lambda$ cannot shrink any single color's union (each component has right-center $\ge$ left-center, hence nonnegative length derivative); maximizing over colorings and rescaling gives monotonicity on $\R$, and lifting over $2L+1$ periods and letting $L \to \infty$ transfers the bound to $\T$. (In Lean, \code{Multiplicity.lean} proves the equivalent circle statement directly by splitting $\T$ into cells centered at the fastest speed's arc centers and stretching around each cell center.) Taking $k = 1$ gives the second inequality in \eqref{eq:spillover}, while summing $k = 2, \dots, n-1$ via $N(N-1) - 2(N-1)_+ = 2\sum_{k=2}^{n-1}(N-k)_+$ and cancelling the linear equal-center term yields the first inequality.
+
+\subsection{Finite rational dilation mixtures and single-dilation sharpness}
+Let $s > 1$ be drawn from a finite rational probability mixture with $sx < n$ on its support, and set $m = \E(s - 1)$, $A = 2\E(1 - 1/s) - m$, and $G(t) = \E[D(st)/s] - D(t)$. By \eqref{eq:pair-exact}, the linear terms cancel in $q_{sd}/s - q_d$, and the normalized pair correction after subtracting $4md^2$ is $(G((b+a)d) - G((b-a)d))/(ab)$. For a finite rational mixture, $G$ is continuous, even, and periodic with period the least common multiple of the denominators of $s$, with derivative $G'(t) = 2(\E\lfloor st \rfloor - \lfloor t \rfloor - mt)$ between integer and rescaled-integer knots. Define the one-sided finite-period extrema $c_0 = \sup_{t > 0} G'(t)/(2t)$, $c_b = \sup_t G'(t)$, and $c_{ab} = \max G - \min G$. Writing $t_\pm = (b \pm a)d$ (so $t_+^2 - t_-^2 = x^2 ab/n^2$ and $t_+ - t_- = xa/n$), integrating $G'$ against $2t\,dt$ or $dt$ and taking oscillation yields:
+\begin{equation}
+  n^2\Bigl(\E\bigl[q_{sd}/s\bigr] - q_d - 4md^2\Bigr) \;\le\; \min\Bigl(c_0 x^2,\; c_b \frac{xn}{b},\; c_{ab}\frac{n^2}{ab}\Bigr).
+  \label{eq:three-caps}
+\end{equation}
+Because $G'(t)/(2t)$ decreases between knots on the first period and repeats with larger denominators thereafter, $c_0$ is attained at a right limit in the first period, while each concave quadratic piece of $G$ attains its maximum at an endpoint or vertex and its minimum at an endpoint. Thus $A, c_0, c_b, c_{ab}$ are computed exactly in finite rational arithmetic (\code{verify_r3.py}; \code{DenseTable.lean}).
+
+\begin{remark}[Sharpness of the single-dilation cap]
+Every single dilation $s \in (1, 2)$ has exact uniform supremum $c_0 = 1$: at $t = (1/s)^+$, $G'(t)/(2t) \to s - (s-1) = 1$, while $\lfloor st \rfloor - \lfloor t \rfloor \le st$ gives $G'(t)/(2t) \le 1$ for all $t > 0$. Moreover, these derivative suprema are realized asymptotically by integer speed pairs ($a = 1$, $n \to \infty$, $b/(2n)$ approaching the maximizing knot). Table~\ref{tab:single} lists exact values for six single rational dilations checked in \code{verify_r3.py}.
+\end{remark}
+
+To break below $c_0 = 1$, we use the 30-knot rational mixture $(k, l, v) = (60, 61, 90)$ with knots $s_j = j/60$ ($61 \le j \le 90$) and survival probabilities $\Pr(s \ge s_j) = 61/j$; its exact certified parameters $A, c_0, c_b, c_{ab}$ are recorded in Table~\ref{tab:r3-certs}. At baseline $x = 1$, \eqref{eq:spillover} gives $2g(V) \ge A - n^{-2}\sum_{u \ne v} w(u,v)$, where $w(u,v)$ is the positive part of the normalized correction (capped by \eqref{eq:three-caps}).
+
+\section{Valuation Graph, Large Primes, and Elementary Sieves}
+\label{sec:graph}
+
+\subsection{Layer reduction and adaptive slab budgets}
+Set separation exponent $E = 109$, additional deletion bits $j = 8$, $M = 2^{109}$, and $J = 2^{117}$. Suppose for contradiction that $g(V) \le 2^{-117}$. Delete all speeds with $p_v \ge 2^{-109}$; since $n^{-1}\sum_v p_v \le g(V)$, at most $n/2^8 = n/256$ speeds are deleted (\code{Centers.lean}). Every pair of distinct surviving speeds in $W \subseteq V$ has pairwise reduced height $H(u,v) > 2^{109}$.
+
+Let $L(t)$ denote $n^{-2}$ times the number of ordered distinct surviving pairs in $W$ with weight $w(u,v) \ge t$. Integrating edge indicators over $t \in [0, c_0]$ gives (\code{DenseLayer.lean}):
+\begin{equation}
+  \int_0^{c_0} L(t)\,dt \;\ge\; A - 2^{1 - 117} - \frac{2c_0}{2^8} \;>\; 0.146684.
+  \label{eq:avail-mass}
+\end{equation}
+Writing the reduced ratio of an ordered pair as $X/Y$, the global caps \eqref{eq:three-caps} yield the three oriented budgets $X \le U = c_b n/t$, $Y \le V_0 = c_b n/t$, and $XY \le S = c_{ab} n^2/t$, with dimensionless ratio $R = U V_0 / S$.
+
+To sharpen the coupling between these three caps, we partition $[0, c_0]$ into $64$ equal slabs. On the first six slabs we retain $(b_m, d_m) = (c_b, c_{ab})$. For slab $m \ge 6$, any eligible pair has $x + y = b/n \le c_b / (m c_0 / 64)$ where $x = (b+a)/(2n)$ and $y = (b-a)/(2n)$. Covering the triangle $0 \le y \le x$ by square cells of side $1/96$, the Lipschitz bound $|G'| \le c_b$ encloses $G$ on each coordinate cell around its midpoint value, rounded outward on a $2^{-28}$ mesh. Across all feasible cell pairs $(i \ge k)$, recording the largest attainable upper height $(i+k+2)/96$ and area $((i+1)^2 - k^2)/96^2$ for each slab and multiplying by the slab's upper endpoint produces strictly smaller certified slab constants $(b_m, d_m)$ such that every edge at threshold $t$ in slab $m$ satisfies
+\[
+  X \;\le\; U = \frac{b_m n}{t}, \qquad Y \;\le\; V_0 = \frac{b_m n}{t}, \qquad XY \;\le\; S = \frac{d_m n^2}{t}, \qquad R \;=\; \frac{U V_0}{S} \;=\; \frac{b_m^2}{d_m t}.
+\]
+In Section~\ref{sec:packing} we construct a certified upper envelope $\Phi(t) = \min\bigl(1, [\sqrt{d_m/t}\, C(b_m^2/(d_m t))/H]^{2/q}\bigr)$ (nonincreasing on each slab) whose integral over $[0, c_0]$, bounded via $2{,}048$ cells aligned with the $64$ slabs, satisfies $\int_0^{c_0} \Phi(t)\,dt < 0.146588$ in \code{verify_r3.py} (and $< 0.146589$ in Lean's \code{EnvelopeIntegral.lean}). Since $0.146589 < 0.146684$, there exists a threshold $t \in (0, c_0]$ at which $L(t) > \Phi(t)$, hence
+\begin{equation}
+  \frac{L(t)^q\, n^2}{S} \;>\; \Bigl(\frac{C(R)}{H}\Bigr)^2.
+  \label{eq:initial-quality}
+\end{equation}
+
+\subsection{Maximal valuation rectangle and five-band prime concentration}
+Fix $P = 1270$, $r = 7/10$, $\sigma = 1/11$, $q = (1+\sigma)/(1-r) = 40/11$, and $\epsilon = 1/65$. Starting from the bipartite graph on $V \times V$ with the threshold-$t$ surviving edges of density $L(t)$, consider all states obtained by restricting the two vertex sets to nonempty subsets of sizes $a, b$ (density $\rho$, proportion $z = ab/n^2$) and fixing finitely many primes $p > P$ to constant valuations $i, j'$ on the two sides. Fixing $p$ divides $U, V_0, S$ by $p^{(i-j')_+}, p^{(j'-i)_+}, p^{|i-j'|}$ respectively, leaving $R = U V_0 / S$ invariant. Maximize $F = \rho^q a b z^\sigma / S$ over this finite search space (\code{ValuationGraph.lean}, \code{DenseGraph.lean}; raising $F$ to the $11$-th power in Lean yields integer exponents $40, 28, 11$). By \eqref{eq:initial-quality}, the maximizer satisfies $F > (C(R)/H)^2$. Writing $\mu$ for the uniform edge measure and $\alpha, \beta$ for the uniform vertex measures on the maximizing rectangle, maximality gives the free subset inequality and, for every unfixed prime $p > P$, the prime-level inequality:
+\begin{equation}
+  \mu(A,B) \;\le\; \bigl(\alpha(A)\beta(B)\bigr)^r, \qquad \mu_{ij'} \;\le\; p^{-|i-j'|/q} (\alpha_i \beta_{j'})^r.
+  \label{eq:max-ineq}
+\end{equation}
+Independently, simple edge counting gives $\rho\,\mu(A,B) \le \alpha(A)\beta(B)$.
+
+For each unfixed prime $p > P$, choose a reference valuation maximizing $\alpha_i \beta_i$, and let $\tau_p$ denote the mean missing vertex mass outside this reference level. Put $w_0 = 1/(1-r) = 10/3$, $d_0 = 2r - 1 = 2/5$, $\lambda = p^{-1/q}$, and $x = \lambda^{w_0} = p^{-1/(1+\sigma)} = p^{-11/12}$. Three-factor H\"older with exponents $(w_0, w_0, 1/d_0)$ bounds the off-diagonal mass by $k = (2\sqrt{x}/(1-\sqrt{x}))^{2/w_0}$, while the diagonal is at most $(1-\tau_p)^{d_0}$, yielding the seed $\tau_p \le 1 - (1-k)^{1/d_0}$. Splitting the vertex distributions into central cell, two arms (by H\"older and concavity, with $h = (2x/(1-x))^{1/w_0} \le 1$), and outside rectangle (by the free subset bound in \eqref{eq:max-ineq}), one shows that the upper bound decreases as the imbalance between left and right missing masses grows, giving $1 \le (1 - \tau_p)^{2r} + 2h[\tau_p(1 - \tau_p)]^r + \tau_p^{2r}$ and hence the self-improving atom-peeling recursion (\code{PrimeReference.lean}):
+\begin{equation}
+  \tau_p \;\le\; \frac{2x}{1-x} \left[\frac{2}{2r - (2r-1)\tau_p - \tau_p^{2r-1}}\right]^{w_0}.
+  \label{eq:atom-peel}
+\end{equation}
+Call an edge \emph{good} if at every unfixed prime $p > P$ at least one endpoint lies at the reference level. On the bad rectangle for $p$, the discarded edge fraction is bounded simultaneously by $\tau_p^{2r}$ (from \eqref{eq:max-ineq}) and by $\tau_p^2/\rho$ (from absolute edge counting). Partitioning primes $p > P = 1270$ into five consecutive bands with cutoffs $4P, 16P, 64P, 256P$, and $> 256P$ (summing \eqref{eq:atom-peel} over 546 blocks up to $N = 2^{20}$ and bounding $p > 2^{20}$ by $\sum_{p > N} p^{-v} \le 1.2\, v N^{1-v}/((v-1)\log N)$ via partial summation against $\theta(y) \le 1.2y$), the total discarded edge fraction is at most $T(\rho) = \sum_{i=1}^5 \min(T_{1i}, T_{2i}/\rho)$, with certified band upper bounds (in millionths) $(462101, 26522)$, $(206839, 4877)$, $(107982, 1119)$, $(60239, 282)$, and $(143282, 153)$, summing to $T_1 < 0.980442$ and $T_2 < 0.032951$ (\code{PrimeBudgets.lean}, \code{GoodEdges.lean}).
+
+Factoring out the fixed primes and the large-prime reference product on each side writes every remaining vertex as its $P$-smooth part times a reduced $P$-rough fraction $c/d$. On any good edge with left rough fraction $c/d$, right rough fraction $f/g'$, and oriented small-prime ratio $N_1/N_2$, the reference condition prevents cancellation between large-prime parts, yielding
+\begin{equation}
+  c g' \;\le\; \frac{U}{N_1}, \qquad d f \;\le\; \frac{V_0}{N_2}, \qquad c d f g' \;\le\; \frac{S}{N_1 N_2}.
+  \label{eq:good-budgets}
+\end{equation}
+
+\subsection{Elementary Chebyshev bounds and the Selberg upper sieve}
+All prime-counting and rough-number estimates are proved from first principles without external prime tables. Write $\psi(x) = \sum_{p^k \le x}\log p$, $\theta(x) = \sum_{p \le x}\log p$, and $T(x) = \log(\lfloor x \rfloor!)$. For balanced integer weights $\sum c_d/d = 0$, integral comparison gives $B_c(x) = \sum c_d T(x/d) = x L_c + O(\|c\|_1(1 + 2\log(x+1)))$ with $L_c = -\sum (c_d/d)\log d$. Using the mod-30 weights $(c_1, c_2, c_3, c_5, c_{30}) = (1, -1, -1, -1, 1)$ plus finite checking up to $32{,}768$, \code{verify_r3.py} certifies $\psi(x) \le 1.2x$ for all $x \ge 0$; with the 10-term mod-210 witness, \code{Sieve.lean} and \code{ChebyshevBound.lean} prove $\psi(n) \le 1.074n + 100\sqrt{n}$ and $\theta(x) \le 1.2x$ for $x \ge 2^{20}$. For the packing prime interval $[M_0, M_0^2]$ ($M_0 = 2^e$), \code{verify_r3.py} uses a smoothed M\"obius factorial combination ($D_0 = 4096$, dyadic deficit scan up to $2^{20}$) to certify $\psi(x) \le 1.024x$ for all $x \ge 2^{27}$, while Lean's \code{PrimePacking.lean} proves the same $1.024$ interval prime-count coefficient at $e \in \{53, 87\}$ directly from the mod-210 bound by retaining the negative lower endpoint in partial summation over nine dyadic ranges.
+
+For $X > M_0^2$, let $z = M_0/4$, $H_z = \sum_{i \le z} 1/i$, and $G_z = \sum_{r \le z} \mu(r)^2/\phi(r) \ge H_z$. The Selberg weights $y_r = \mu(r)/(G_z\phi(r))$ and $w_d = d\sum_{d \mid r \le z} \mu(r/d)y_r$ satisfy $w_1 = 1$, $\sum_{r \mid d} w_d/d = y_r$, and $\sum_{d \le z} |w_d| \le C_1^2 z/G_z < 4z/G_z$ where $C_1 = \prod_p (1 + 1/(p(p-1))) < 2$ (\code{SelbergNorm.lean}--\code{SieveQuadratic.lean}). Squaring $\sum_{d \mid n,\, d \le z} w_d$ bounds the count of $M_0$-rough integers in $[1, X]$ by $X/G_z + (\sum |w_d|)^2$. Using the trapezoidal lower bound $H_z \ge h_e = (e - 2)\log 2 + 1/2$, we conclude (\code{RoughDensity.lean}): for $e \ge 27$ (and in Lean for $e \in \{53, 87\}$), every $X \ge 2^e$ contains at most $\tau_e X$ integers free of primes $\le 2^e$, where
+\[
+  \tau_e \;=\; \max\Bigl(\frac{1.024}{e\log 2} + 2^{-e},\; \frac{1}{h_e} + \frac{1}{h_e^2}\Bigr).
+\]
+
+\section{Separated-Fraction Packing, Star Partitioning, and Contradiction}
+\label{sec:packing}
+
+\subsection{Axis and interior packing and two-type Schur bounds}
+Consider any family of reduced fractions $c/d$ with $P$-rough coordinates and pairwise height $> 2^e$. Setting $L_0 = 2^{\lfloor e/2 \rfloor}$, define
+\[
+  a_e \;=\; \max\Bigl(\frac{1}{P},\; \tau_e + \frac{1}{L_0}\Bigr), \qquad b_e \;=\; \frac{2}{L_0} + \Bigl(\tau_e + \frac{1}{P}\Bigr)^2.
+\]
+By divisor stripping (\code{PackingDensity.lean}, \code{DivisorStripping.lean}), any $c$ whose $2^e$-smooth part exceeds $L_0$ has a divisor $h \in (L_0, 2^e]$ whose removal is injective by height separation; stripping the remaining $2^e$-smooth parts injectively leaves $2^e$-rough images bounded by $\tau_e$. This proves that on either nonunit axis ($c > 1, d = 1$ or $c = 1, d > 1$), at most $a_e X$ elements have coordinate $\le X$, and every anchored interior rectangle $[1, X] \times [1, Y]$ ($c, d > 1$) contains at most $b_e X Y$ elements. At $e = 87$, $\lfloor 1/a_{87} \rfloor = 58$ and $b_{87} < 320436 \times 10^{-9}$.
+
+Give each rough fraction $u = (c,d)$ vertex weight $1/\sqrt{u^*}$ where $u^* = cd$. Within any individual neighbor set satisfying \eqref{eq:good-budgets} with oriented budgets $U', V', S'$ and ratio $R' = U'V'/S'$, majorizing $(fg')^{-1/2}\mathbf{1}_{fg' \le L}$ by a convex decreasing function of $\log(fg'/L)$---written as a positive mixture of anchored rectangles via integrating its second derivative measure---shows that interior neighbors contribute weighted row sum at most $b\, K(R')\sqrt{S'/u^*}$ (\code{WeightedPacking.lean}, \code{BoxWeight.lean}, \code{NeighborKernel.lean}), where
+\[
+  K(R) \;=\; \min\Bigl(4\sqrt{R},\; 2 + \frac{21}{5}\log\max\bigl(R, \tfrac{37}{5}\bigr)\Bigr)
+\]
+(using $e^2 < 37/5$ to majorize $2 + \frac{1+e^2}{2}\log R$). Distinguishing axis vertices from interior vertices gives the two-type weighted row/column matrix $\bigl(\begin{smallmatrix} i' & j' \\ 4a & j' \end{smallmatrix}\bigr)$ with $j' = b_e K(R)$ and $i' = 2a_e(1 + \min(1, \sqrt{R/P}))$. Scaling weights by its positive right eigenvector and applying the bipartite Schur test (\code{Schur.lean}) bounds the Euclidean operator norm of the nonunit adjacency matrix by $D_e(R)\sqrt{S'}$, where
+\[
+  D_e(R) \;=\; \min\left(4a_e + j',\; \frac{i' + j' + \sqrt{(i' - j')^2 + 16 a_e j'}}{2}\right).
+\]
+If the rough unit $1/1$ is retained in a separated star, it contributes at most $\sqrt{S'/u^*}$, giving the preliminary unit-inclusive multiplier $1 + 4a_e + j' \le D_e(R)(1/(2a_e) + 3)$. If all rough fractions in a star are merely distinct (including $1/1$), the trivial rectangle count $XY$ gives operator norm $\le K(R)\sqrt{S'}$.
+
+\subsection{Per-star small-prime partitioning}
+Fix cutoffs $h = 11$, $m = 28$, $k_* = \lfloor E/2 \rfloor = 54$, and $B = E - 1 = 108$, and write $L = N_1 N_2$ for the small-prime product on a good edge. Because original vertices on the same side have pairwise height $> 2^E$ and height is submultiplicative, whenever the small-prime ratios within a star have mutual height $\le 2^s$, the rough coordinates of distinct neighbors have mutual height $> 2^{E-s}$ (\code{StarCoordinates.lean}, \code{PrimePartition.lean}). Partitioning all good edges into four regimes by $L$ and summing Euclidean operator norms gives (\code{ClassGraph.lean}--\code{CombinedGraph.lean}):
+\begin{enumerate}
+  \item \emph{Small $L$ ($L \le 2^m$, nonunit rough endpoints):} for $L \le 2^h$, within-star small height is $\le 2^{2h}$, contributing $D_{E - 2h}(R) = D_{87}(R)$; for $2^h < L \le 2^m$, replacing $S$ by $S' = S/2^h$ gives $2^{-h/2} D_{E - 2m}(2^h R) = 2^{-11/2} D_{53}(2^{11} R)$.
+  \item \emph{Intermediate dyadic $L$ ($2^m < L \le 2^{k_*}$, nonunit):} grouping by $(i, j') = (\lfloor \log_2 N_1 \rfloor, \lfloor \log_2 N_2 \rfloor)$ divides the three budgets by $2^i, 2^{j'}, 2^{i+j'}$ (keeping $R$ invariant) with within-star small height $\le 2^{k_* + 2}$, contributing $A(m-1) D_{E - k_* - 2}(R) = A(27) D_{53}(R)$, where $A(v) = \sum_{s \ge v} (s+1) 2^{-s/2}$. Across regimes 1--2, any fixed center has at most one rough-unit neighbor ($L \le 2^{k_*}$ forces small height $\le 2^{2k_*} \le 2^E$), so all omitted unit-incident edges number at most $a + b$ (\code{RemovedUnits.lean}).
+  \item \emph{Upper dyadic $L$ ($2^{k_*} < L \le 2^B$, units included):} the same dyadic groups have within-star small height $< 2^{B+1} = 2^E$, ensuring distinct rough fractions within each star and contributing $A(k_* - 1) K(R) = A(53) K(R)$.
+  \item \emph{Overflow $L > 2^B$ (units included):} greedily accumulate prime factors of $N_1$ in increasing order and then of $N_2$ in increasing order, stopping just before the product exceeds $2^B$, leaving unused oriented ratio $A_1/A_2$ with next prime $p$. If $A_1 > 1$, the prefix is purely numerator with height $\le 2^B$ and product $> 2^B/p$; if $A_1 = 1$, classifying also by $i = \lfloor \log_2 N_1 \rfloor \in \{0, \dots, B\}$ gives within-star height $< 2^{B+1}$. Summing over all $P$-smooth remainders yields exact finite Euler products (\code{SmoothRemainders.lean}, \code{EulerConstants.lean}):
+  \[
+    Y = \Bigl(\prod_{p \le P}\frac{1 + p^{-1/2}}{1 - p^{-1/2}}\Bigr)\sum_{p \le P}\prod_{v \le p}(1 + v^{-1/2})^{-1}, \qquad
+    Y_- = \Bigl(\prod_{p \le P}\frac{1}{1 - p^{-1/2}}\Bigr)\sum_{p \le P}\prod_{v < p}(1 - v^{-1/2}),
+  \]
+  contributing $K(R)\bigl[2^{-B/2} Y + (B+1)2^{-(B-1)/2} Y_-\bigr]$.
+\end{enumerate}
+
+Combining all four regimes yields the total nonunit good-edge operator coefficient
+\begin{equation}
+  C(R) \;=\; D_{87}(R) + 2^{-11/2} D_{53}(2^{11} R) + A(27) D_{53}(R) + K(R)\bigl[A(53) + 2^{-54} Y + 109\cdot 2^{-107/2} Y_-\bigr],
+  \label{eq:CR}
+\end{equation}
+where the multiplier of $K(R)$ is certified below $239970 \times 10^{-9}$. Including all units multiplies $C(R)$ by at most $1/b_0$, where $b_0 = 2a_{87}/(1 + 6a_{87}) < 1$ (since $a_{87} \le a_{53}$).
+
+\subsection{Density switch, unit budget, and final contradiction}
+For $s > 0$, define $H_{\epsilon, s} = \min_{y \in \{1\} \cup \{T_{2i}/T_{1i}\}} (1 - \epsilon - T(y))/y^s$. Between switch points, $(1 - \epsilon - T(\rho))/\rho^s$ has the form $\alpha \rho^{-s} - \beta \rho^{-s-1}$ ($\alpha > 0, \beta \ge 0$), whose only interior critical point can be a maximum, so $H_{\epsilon, s}$ is a global lower bound on $(0, 1]$ (\code{DenseContradiction.lean}). Set $H = H_{\epsilon, q/2 - 1} > 0.951664$ and $H' = H_{0, q/2 - 1 - \sigma/2} > 0.967049$. Applying the preliminary unit-inclusive operator bound to the all-ones vectors gives $(1 - T(\rho))\rho ab \le (C(R)/b_0)\sqrt{Sab}$; combined with $F = \rho^q ab z^\sigma / S > (C(R)/H)^2$, this forces $(\rho z)^\sigma > (b_0 H'/H)^2$ and $\rho^{q-2} > (b_0(1-T_1)/H)^2$, certifying $\rho > 2^{-24}$. Since $n > n_0 = (49/100)2^{117}$ and $(a+b)/(\rho ab) \le 1/(n\rho z) + 1/(n\rho)$, the certificate checks $n_0 (b_0 H'/H)^{2/\sigma} > 1/(\epsilon - 2^{24}/n_0)$, proving that the at most $a+b$ excluded unit edges cost strictly less than $\epsilon \rho ab$ edges. The final operator bound then yields $(1 - T(\rho) - \epsilon)\rho ab \le C(R)\sqrt{Sab}$, whence
+\[
+  \sqrt{F} \;\le\; \frac{C(R)\, \rho^{q/2 - 1} z^{\sigma/2}}{1 - T(\rho) - \epsilon} \;\le\; \frac{C(R)}{H},
+\]
+contradicting $F > (C(R)/H)^2$ (\code{OperatorContradiction.lean}, \code{GraphExclusion.lean}). This proves $g(V) > 2^{-117}$ (\code{Universal.lean}). Applying the second inequality of \eqref{eq:spillover} with $x = 1$ and $s = J/(J-1)$ ($J = 2^{117}$) yields $g_s(V) \ge 1 - s(1 - g(V)) > 0$, giving $\norm{vt} > (1 + 1/(2^{117}-1))/(2n)$ for all $v \in V$ at some $t \in [0,1]$.
+
+\section{The Sparse-Pair Regime}
+\label{sec:sparse}
+
+Assume now that at most $n^2/64$ unordered pairs $\{u,v\} \subset V$ satisfy $H(u,v) \le 64n$ (so at most $n^2/32$ ordered pairs are close). We present two complementary proofs of items~3 and~4 of Theorem~\ref{thm:main}: the continuous two-radius smoothing of \code{verify_r3.py} and the finite rational mixtures machine-checked in Lean~4.
+
+\subsection{Continuous two-radius smoothing}
+Fix $x \ge 1$, choose $A$ uniform on $[1, 1+w]$, and independently choose a dilation $s > 1$ satisfying $x(1+w)\sup s < 2$ and $\Pr(s \ge y) \le v/y$ for $y \ge 1$. Since $g_x \ge g_{Ax}$, averaging \eqref{eq:spillover} at radii $(Ax, sAx)$ gives quadratic main term $m A_2 x^2$ (with $m = \E(s-1)$ and $A_2 = 1 + w + w^2/3$) and close-pair cap $(v - m) A_2 x^2$, because for fixed $t > 0$, $(\E\lfloor st \rfloor - \lfloor t \rfloor)/t \le v\sum_{t < j \le 2t} 1/j \le v$.
+
+For far pairs ($b > 64n$), splitting on whether the smaller reduced speed $a$ satisfies $a \ge Ln$ gives oscillation cap $1/(128L)$ when $a \ge Ln$. When $a < Ln$, splitting the weight $A = 1 + (A - 1)$ in $G'(t) = 2\E[A(\{At\} - \{sAt\})]$ and using the exact period-free sawtooth bound $\bigl|\int_I (\{y\} - 1/2)\,dy\bigr| \le D(|I|)/2$ yields, with $y = wt$ and $y_0 = w(64-L)x/2$, the far-pair cap
+\[
+  f \;=\; \max\left(\frac{1}{128 L},\; \sup_{y \in [y_0,\, y_0 + 1]} \frac{x\,[D(y) + w(1+V)/4]}{y \max(64,\, 2y/(wx) - L)}\right),
+\]
+where $V = 1/(b-a)$ for uniform $s \in [a,b]$ ($v = a$, $b < 2a$) and $V = 1 + b/((b-a)a^2)$ for the conditional Pareto law $s = \min(S, Y)$ with $S \sim \mathrm{Unif}[a,b]$ and $\Pr(Y \ge y) = 1/y$ ($v = 1$). Because close pairs number at most $n^2/32$ and the total number of ordered pairs is $n(n-1) < n^2$,
+\[
+  g_x \;>\; \frac{1}{2}\Bigl(2\E(1 - 1/s) - \bigl(m + \tfrac{v - m}{32}\bigr)A_2 x^2 - \frac{31}{32} f\Bigr).
+\]
+Splitting $[y_0, y_0 + 1]$ into $8{,}192$ cells in exact rational arithmetic (\code{verify_r3.py}) certifies $g_1 > 0.063028961 > 0.0630289$ for the uniform law $(a, b, w, L) = (263/200, 37/25, 13/500, 2)$ at $x = 1$, and $g_{1.19018} > 9.86 \times 10^{-7} > 0$ for the conditional Pareto law $(a, b, w, L) = (23/20, 247/200, 1/40, 5/2)$ at $x = 1.19018$. Both choices satisfy $x(1+w)b < 2$, so $sAx/(2n) < 1/2$ holds for all $n \ge 2$. (In Lean, \code{SparseCertificate.lean} also checks both continuous far-cap scalar inequalities directly, replacing the $8{,}192$-cell scan by a quadratic inequality on the second unit interval, giving $63030107/10^9$ and $2187/10^9$.)
+
+\subsection{Certified finite mixtures in Lean~4}
+Rather than formalizing continuous integration over $(A, s)$, the Lean proofs of \code{lonely_runner_sparse_measure} and \code{lonely_runner_sparse_gap} use independently certified finite rational mixtures of radius pairs $(A_i, B_i)$ with weights $W_i > 0$ ($\sum W_i = 1$, $1 \le A_i \le B_i$, $B_i x < 2$). At baseline ($x = 1, L = 2$), a 34-pair table (\code{baselineTable}) with close-pair slope cap $c = 80447/100000$ and far-pair cap $F = 179/25000$ proves \code{sparse_baseline_mass}: $g(V) > 66830/10^6 = 0.066830$. At enlarged radius ($x = 119018/100000, L = 5/2$), a 39-pair table (\code{enlargedTable}) with $c = 83743/100000$ and $F = 81/12500$ proves \code{sparse_enlarged_mass}: $g_{1.19018}(V) > 633/10^6 = 0.000633$. A numerical optimizer proposed the integer weights and rational radii, after which \code{SparseTables.lean} checks every knot condition by Lean kernel reduction (\code{decide +kernel}), and \code{SlopeKnots.lean} and \code{TableProof.lean} prove that these finite checks bound the mixture slope on every real $t$ in $[0,\infty)$ and $[(64-L)x/2, \infty)$; the optimizer contributes no premise to either theorem.
+
+\section{Computational Certificates, Matched Ablations, and Comparison}
+\label{sec:comparison}
+
+\subsection{Upper bound on the printed Hu--Jing recipe}
+In~\cite[\S8]{HJ26}, Hu and Jing choose $C = 64$ and $\varepsilon = 1/64$, with $\eta \le 1$, giving $f' \le \varepsilon^{5/2}/(4C^2) = 2^{-29}$ and $C' \ge 512/f' \ge 2^{38}$. Their Section~5 sets $X = \lceil e^{8C'} \rceil$, $N_0 \ge (8C'\, 2^{\pi(X)})^2$, and $\kappa(C') \le 1/(C' N_0^2) \le 2^{-4\pi(X)}$. Because the finite Euler product $\prod_{p \le X}(1 - 1/p)^{-1}$ dominates $H_X$ while its $j$-th prime factor is at most $(j+1)/j$, telescoping yields $\pi(X) + 1 \ge H_X \ge \log(X+1) > 8C' \ge 2^{41}$, so $\kappa(C') < 2^{4 - 2^{43}}$ independently of the unspecified Green--Walker constants $C_Q, K_0$. Subsequent steps in~\cite[\S8]{HJ26} only decrease this quantity.
+
+\subsection{Certified constants and matched ablations}
+Tables~\ref{tab:single}, \ref{tab:r3-certs}, and~\ref{tab:ablations} record the exact rational certificate outputs produced by \code{python3 -B verify_r3.py} (using only Python's standard library, with $2^{-112}$ outward rational rounding for powers and 18-term arctanh series with explicit geometric remainders for logarithms; no floating-point decisions).
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+Single dilation $s$ & $A = 2(1 - 1/s) - (s-1)$ & True uniform cap $c_0$ & Slope cap $c_b$ & Oscillation $c_{ab}$ \\
+\midrule
+$4/3$ & $1/6$  & $1$ & $3/2$  & $5/12$    \\
+$5/4$ & $3/20$ & $1$ & $8/5$  & $11/25$   \\
+$7/5$ & $6/35$ & $1$ & $12/7$ & $102/245$ \\
+$8/5$ & $3/20$ & $1$ & $7/4$  & $2/5$     \\
+$3/2$ & $1/6$  & $1$ & $4/3$  & $7/18$    \\
+$5/3$ & $2/15$ & $1$ & $8/5$  & $28/75$   \\
+\bottomrule
+\end{tabular}
+\caption{Exact pair caps for six single rational dilations verified in \code{verify_r3.py}. Every single dilation $1 < s < 2$ has true uniform supremum $c_0 = 1$.}
+\label{tab:single}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\begin{tabular}{@{}lr@{}}
+\toprule
+Certified quantity ($E = 109$, $j = 8$, $P = 1270$, $q = 40/11$) & Certified bound (in $10^{-6}$ unless noted) \\
+\midrule
+$A$ (twice baseline gap before deletion) & $[151428,\; 151429]$ \\
+Uniform cap $c_0$, slope cap $c_b$, oscillation $c_{ab}$ for $(60, 61, 90)$ & $[607254, 607255]$, $[1194599, 1194600]$, $[340578, 340579]$ \\
+Total large-prime discards $T_1$, $T_2$ (sum of 5 bands) & $< 980442$,\quad $< 32951$ \\
+Density-switch lower witnesses $H$, $H'$ & $> 951664$,\quad $> 967049$ \\
+Primary ray reciprocal $\lfloor 1/a_{87} \rfloor$ & $58$ \\
+Primary interior $b_{87}$; residual $K(R)$ multiplier & $< 320436 \times 10^{-9}$;\quad $< 239970 \times 10^{-9}$ \\
+Layer upper vs.\ available lower (\code{verify_r3.py}) & $\mathbf{< 146588}$\quad vs.\quad $\mathbf{> 146684}$ \\
+Layer upper vs.\ available lower (Lean~4) & $\mathbf{< 146589}$\quad vs.\quad $\mathbf{> 146684}$ \\
+\bottomrule
+\end{tabular}
+\caption{Summary of exact outward-rounded certificates for the universal proof at $2^{-117}$ ($r = 7/10$, $\sigma = 1/11$, $\epsilon = 1/65$).}
+\label{tab:r3-certs}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Matched ablation at $E = 109$, $j = 8$ & Layer upper ($10^{-6}$) & Available lower ($10^{-6}$) \\
+\midrule
+\textbf{Full Round~3 proof} & \textbf{146588} & \textbf{146684} \\
+Single dilation $3/2$ & 211773 & 158854 \\
+Two dilations: weights $3/16, 13/16$ at $5/4, 3/2$ & 180320 & 157316 \\
+Global pair caps without 64-slab refinement & 149631 & 146684 \\
+Older prime and Selberg rough-number estimates & 152846 & 146684 \\
+Unordered smooth prefix with worst-case next prime & 607255 & 146684 \\
+Pool the five prime bands before taking the minimum & 527318 & 146684 \\
+Increase prime cutoff to $P = 2048$ & 482929 & 146684 \\
+Fix $p = 2 / 3 / 5$ (one-prime H\"older test) & 400623 / 318008 / 261769 & 146684 \\
+Fix $p = 37 / 67 / 127$ (one-prime H\"older test) & 181911 / 172644 / 165560 & 146684 \\
+\bottomrule
+\end{tabular}
+\caption{Matched sufficient-condition ablations at $E = 109, j = 8$ computed by \code{verify_r3.py}. A passing certificate requires layer upper $<$ available lower (plus the cardinality check).}
+\label{tab:ablations}
+\end{table}
+
+Removing any single component---the 30-knot mixture, the 64-slab adaptive budgets, the sharper prime/Selberg bounds, the ordered greedy prefix, or the five-band split---causes the sufficient condition at $E = 109, j = 8$ to fail (though an ablation failing a sufficient condition does not refute the theorem at that exponent). Likewise, raising $\sigma$ from $1/11$ to $1/10$ ($q = 11/3$) at $P = 1270$ pushes the relative prime tail above $1.100178$, violating $T_1 < 1 - \epsilon$.
+
+\section{Formal Verification in Lean~4}
+\label{sec:lean}
+
+The complete proof of all four statements in Theorem~\ref{thm:main} is formalized in Lean~4.34.0 with Mathlib~v4.34.0 (revision \code{5ed29652}) under \code{lean/}. The staged Lean project contains 119 \code{.lean} source files totaling 14{,}193 lines (116 library modules under \code{lean/LonelyRunner/}, the root \code{LonelyRunner.lean}, the unchanged acceptance file \code{Verify.lean}, and the auxiliary audit \code{VerifyProved.lean}), organized into four layers summarized in Table~\ref{tab:lean-arch}.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}p{8.0cm} @{}}
+\toprule
+Layer & Representative modules & Proved statements and certificates \\
+\midrule
+Circle \& dilation & \code{Circle}, \code{Fourier}, \code{Bounds}, \code{Multiplicity}, \code{Overlap}, \code{Centers} & \code{distZ_eq_iInf}, Fourier small-$n$ bounds ($n < 2^{116}$ / $2^{117}$), circle dilation for all $k$, exact pair overlap~\eqref{eq:pair-exact}, $n/256$ deletion budget. \\
+Sparse branch & \code{SparsePairs}, \code{SparseTables}, \code{SlopeKnots}, \code{Sparse} & Kernel-checked 34- and 39-pair tables proving $g_1 > 0.066830$ and $g_{1.19018} > 0.000633$, yielding both sparse main theorems. \\
+Graph, sieves \& prime bands & \code{DenseLayer}, \code{ValuationGraph}, \code{ChebyshevBound}, \code{RoughDensity}, \code{PrimeBudgets}, \code{PrimeData1}--\code{5} & Available mass $> 0.146684$, maximal rectangle with exponents $(40,28,11)$, 205 primes $\le 1270$, 546 blocks through $2^{20}$, mod-210 Chebyshev and Selberg bounds at $e \in \{53, 87\}$, 5-band totals. \\
+Packing, envelope \& assembly & \code{PackingDensity}, \code{NeighborKernel}, \code{Schur}, \code{EnvelopeReceipts}, \code{CombinedGraph}, \code{Universal} & 2{,}048 rational receipts (sum $4{,}943{,}761{,}247 \times 10^{-7}$, integral $< 0.146589 < 0.146684$), six edge classes, unit budget, and universal theorems. \\
+\bottomrule
+\end{tabular}
+\caption{Architecture of the 119-file Lean~4 formalization under \code{lean/LonelyRunner/}.}
+\label{tab:lean-arch}
+\end{table}
+
+\paragraph{Audit and independent replay.}
+All checks are logged in \code{LEAN_AUDIT.md}. Scanning all 119 \code{.lean} files outside \code{.lake} finds $0$ occurrences of \code{sorry}, \code{admit}, \code{axiom}, \code{native_decide}, \code{implemented_by}, \code{unsafe}, \code{opaque}, \code{partial}, \code{extern}, or \code{LC.Proof}. Running \code{lake build} completes all 3{,}215 jobs with exit code $0$ and zero warnings. Running \code{lake env lean Verify.lean} exits $0$ and prints only \code{propext}, \code{Classical.choice}, and \code{Quot.sound} for all four main theorems; \code{lake env lean VerifyProved.lean} likewise exits $0$ across 95 internal and public declarations. Finally, standalone \code{lake env leanchecker -v LonelyRunner} exits $0$, independently replaying all 117 built modules (116 submodules plus library root \code{LonelyRunner}).
+
+\paragraph{Independent Python verification and cryptographic pins.}
+Independently of Lean, running \code{python3 -B verify_r3.py} ($27.2\,\mathrm{s}$ in the staged repository) checks all elementary prime bounds, the continuous sparse bounds, the full Round~3 universal certificate, and all 13 matched ablations in exact rational arithmetic. Running \code{python3 -B stress_test_r3.py} exercises 624 exact circle sweeps, 3{,}500 rational pair and slab checks, 70 exhaustive maximal-graph searches, 1{,}100 signed star partitions, 1{,}200 divisor-packing trials, 63 Selberg quadratic forms, 1{,}200 median identities, 500 density-switch models, 300 Schur graphs, and 174 nonzero large-prime square models. Artifact pins:
+\begin{center}
+\footnotesize
+\begin{tabular}{@{}ll@{}}
+\toprule
+Artifact & SHA-256 / Git commit \\
+\midrule
+\code{lean/Verify.lean} & \texttt{04a9349da8ac5e8875680a7b76342d5d18d4352b24c63cef269e2306fa8e1229} \\
+\code{verify_r3.py} & \texttt{85aab1273b793c21af28469e50d3d177b50c64a866f220d392ce0d9f0a903ae5} \\
+Mathlib \code{v4.34.0} & \texttt{5ed2965256430c3649e86755f9576b54eca72435} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Status, Limitations, and Provenance}
+\label{sec:status}
+
+\paragraph{Status.}
+All four theorems in Theorem~\ref{thm:main} have been machine-checked locally in Lean~4.34.0 (including standalone \code{leanchecker} replay over all 117 modules) and cross-checked by the standalone exact rational Python verifier \code{verify_r3.py}. The work has not yet undergone independent peer review.
+
+\paragraph{Limitations.}
+Although $2^{-117}$ improves the universal exponent from $> 2^{43}$ (the Hu--Jing printed recipe) and $912$ (Round~2) to $117$, it remains exponentially small compared with the conjectured lonely runner bound $\ML(V) \ge 1/(n+1)$ (corresponding to $2n\,\ML(V) - 1 \to 1$ as $n \to \infty$) or even the tightest possible universal constant $c < 1/3$ permitted by $V = \{1,2\}$ (which achieves $\ML(\{1,2\}) = 1/3 = (1 + 1/3)/4$). There is a structural obstruction to eliminating exponential dependence within any one-ray rough-fraction packing argument: for large even $X$, the primes in $(\sqrt{X}, X]$ have pairwise reduced height $> \sqrt{X}$ and cardinality $\gg X/\log X$, so any generic packing lemma using only rectangle density and roughness requires separation exponential in the density factor $D$. Reaching a polynomial-scale universal constant will therefore require exploiting structure of the original speed graph beyond separated rough-fraction packing.
+
+\paragraph{Provenance.}
+The mathematical framework builds directly on the dilation spillover and valuation-graph method of Hu and Jing~\cite{HJ26} (which in turn builds on Green and Walker~\cite{GW21}). The refined per-star small-prime partitioning, 30-knot dilation mixture, 64-slab adaptive budgets, five-band atom-peeling certificates, exact rational Python verifiers, and the 119-file Lean~4 formalization were produced with AI coding agents operated by Ali Uyar (December 2026). All Lean source files, reports (\code{R1_REPORT.md}--\code{R3_REPORT.md}, \code{LEAN_AUDIT.md}), and verification scripts are archived at \url{https://github.com/aliuyar1234/verified-math-bounds/tree/main/161-lonely-runner-gap}.
+
+\begin{thebibliography}{99}
+
+\bibitem{Bed25}
+B.~Bedert, \emph{Riesz products and the Lonely Runner Conjecture: A wider gap of loneliness}, arXiv:2511.16636 (2025).
+
+\bibitem{BGGST98}
+W.~Bienia, L.~Goddyn, P.~Gvozdjak, A.~Seb\H{o}, and M.~Tarsi, \emph{Flows, view obstructions, and the lonely runner}, J.~Combin.\ Theory Ser.~B \textbf{72} (1998), no.~1, 1--9.
+
+\bibitem{Cus73}
+T.~W.~Cusick, \emph{View-obstruction problems}, Aequationes Math.\ \textbf{9} (1973), 165--170.
+
+\bibitem{GW21}
+B.~Green and A.~Walker, \emph{Extremal problems for GCDs}, Combin.\ Probab.\ Comput.\ \textbf{30} (2021), no.~6, 922--929.
+
+\bibitem{HJ26}
+X.~Hu and Y.~Jing, \emph{Near optimal gap in the Lonely Runner Conjecture}, arXiv:2610.23790v1 (October 2026).
+
+\bibitem{KL25}
+N.~Kravitz and J.~Leng, \emph{Quantitative pyjama}, arXiv:2510.17744 (2025).
+
+\bibitem{PS16}
+G.~Perarnau and O.~Serra, \emph{Correlation among runners and some results on the lonely runner conjecture}, Electron.\ J.~Combin.\ \textbf{23} (2016), no.~1, Paper~1.50, 22~pp.
+
+\bibitem{PS25}
+G.~Perarnau and O.~Serra, \emph{The lonely runner conjecture turns 60}, Comput.\ Sci.\ Rev.\ \textbf{58} (2025), Paper~100798, 13~pp.
+
+\bibitem{Tao18}
+T.~Tao, \emph{Some remarks on the lonely runner conjecture}, Contrib.\ Discrete Math.\ \textbf{13} (2018), no.~2, 1--31.
+
+\bibitem{Wil67}
+J.~M.~Wills, \emph{Zwei S\"atze \"uber inhomogene diophantische Approximation von Irrationalzahlen}, Monatsh.\ Math.\ \textbf{71} (1967), 263--269.
+
+\end{thebibliography}
+
+\end{document}

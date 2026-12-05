@@ -1,0 +1,270 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage{xcolor}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\urlstyle{tt}
+\def\UrlBreaks{\do\.\do\_\do\/\do\-\do\,\do\ }
+\emergencystretch=1.5em
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\relint}{\operatorname{relint}}
+
+\lstnewenvironment{leancode}{%
+  \lstset{basicstyle=\small\ttfamily,mathescape=false,columns=fullflexible,keepspaces=true,frame=single,rulecolor=\color{black!15},backgroundcolor=\color{black!2},xleftmargin=0.8em,xrightmargin=0.8em,aboveskip=0.7em,belowskip=0.7em,breaklines=true}%
+}{}
+
+\title{\textbf{Improved Hadwiger Covering and Illumination Bounds in Dimensions Four through Eight, with a Lean~4 Proof of $H_4 \le 92$}}
+\author{Ali Uyar\\
+\small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Hadwiger's covering conjecture asserts that every $n$-dimensional convex body can be covered by at most $2^n$ smaller positive homothetic copies of itself, or equivalently illuminated by at most $2^n$ exterior directions. Write $H_n$ for the smallest universal upper bound over all convex bodies in $\R^n$, and $H_n^s$ for centrally symmetric convex bodies. In dimension four, Prymak and Shepelska~\cite{PS20} established $H_4 \le 96$, while Arman, Bondarenko, and Prymak~\cite{ABP24}, Gorodzha~\cite{Gor26}, and Prymak~\cite{Pry26} established explicit bounds in dimensions four through eight.
+
+In this note I prove $H_4 \le 92$ for every compact convex body $K \subset \R^4$ with nonempty interior, with the entire proof formalized and kernel-checked from Mathlib definitions in Lean~4.34.0 (\code{hadwiger_four_illumination_le_92} and \code{hadwiger_four_homothet_le_92}, zero \code{sorry}, zero warnings). Choosing an extreme maximum-determinant width frame ensures that opposite cube facets cannot both have sharp interior-normal contacts, leaving at most four exceptional contacts. When at most three occur, an $89$-box strict skeleton cover yields $89 + 3 = 92$; when all four occur, four inward cap lights uncover a slightly retreated cube $[0,1-\delta]^4$ whose square skeleton is covered by $88$ scaled quarter-grid boxes using the original full chords of $K$, yielding $88 + 4 = 92$. In dimensions five through eight, combining a Voronoi-shell refinement of $A_n^*$ nearest-point quadratic approximation with Gorodzha's overlap-energy fractional rounding, two-scale symmetric Wills--Brascamp--Lieb certificates, and an antipodally paired cylinder-exclusion inequality built on Petty's projection inequality yields $H_5 \le 403$, $H_6 \le 1{,}091$, $H_7 \le 2{,}760$, $H_8 \le 6{,}780$, and centrally symmetric bounds $H_5^s \le 233$, $H_6^s \le 724$, $H_7^s \le 2{,}182$, $H_8^s \le 6{,}130$, all certified in exact integer and rational arithmetic by a standalone Python verifier.
+\end{abstract}
+
+\section{Introduction and Summary of Bounds}
+
+A convex body $K \subset \R^n$ is a compact convex set with nonempty interior. A nonzero direction $d \in \R^n$ illuminates a boundary point $x \in \partial K$ if $x + t d \in \operatorname{int} K$ for some $t > 0$. By Boltyanski's equivalence, the illumination number $I(K)$ equals the smallest number of smaller positive homothetic copies $\lambda K + v$ ($0 < \lambda < 1$) needed to cover $K$. Denote by $H_n$ the maximum of $I(K)$ over all convex bodies in $\R^n$, and by $H_n^s$ the maximum over centrally symmetric bodies ($K = -K$). Hadwiger's conjecture predicts $H_n = H_n^s = 2^n$. In dimension three, $H_3^s = 8$ is classical and Aiger, Har-Peled, and \v{Z}u\v{z}i\'c~\cite{AHZ26} recently announced $H_3 = 8$. In dimension four, Prymak and Shepelska~\cite{PS20} proved $H_4 \le 96$, and Prymak~\cite{Pry26} proved $H_4^s \le 32$. For dimensions five through eight, explicit upper bounds were given by Prymak--Shepelska~\cite{PS20}, Arman--Bondarenko--Prymak~\cite{ABP24}, and Gorodzha~\cite{Gor26} (whose Proposition~3 establishes the optimal exponential rate $2^n(n\log n + n\log\log n + O(n))$).
+
+\begin{theorem}[Main bounds]
+\label{thm:main}
+The universal illumination and smaller-homothet covering numbers satisfy:
+\begin{enumerate}
+  \item \emph{(Dimension four, kernel-checked in Lean~4):} $H_4 \le 92$.
+  \item \emph{(Dimensions five through eight, analytical proof + exact rational Python certificates):}
+  \[
+    H_5 \le 403, \quad H_6 \le 1{,}091, \quad H_7 \le 2{,}760, \quad H_8 \le 6{,}780,
+  \]
+  and for centrally symmetric convex bodies,
+  \[
+    H_5^s \le 233, \quad H_6^s \le 724, \quad H_7^s \le 2{,}182, \quad H_8^s \le 6{,}130.
+  \]
+\end{enumerate}
+\end{theorem}
+
+Table~\ref{tab:summary} compares Theorem~\ref{thm:main} against published and preprint bounds, including an important historical baseline for centrally symmetric bodies: Zong's blocking-number comparison and Hadwiger's translative kissing bound already imply $H_n^s \le 3^n - 1$ ($242$, $728$, $2{,}186$, $6{,}560$ for $n = 5,6,7,8$), which Groemer's equality characterization and antipodally paired selection sharpen to $3^n - 3$ ($240$, $726$, $2{,}184$, $6{,}558$; see~\cite{Wu14,Tal05}). In particular, our preliminary Round~1 bound of $965$ for $H_6^s$ was above that classical consequence; the antipodal cylinder exclusion of Section~\ref{sec:cylinder} improves even $3^n - 3$ by two lights in dimensions six and seven ($724$ and $2{,}182$), while the two-scale Wills certificate gives $233$ in dimension five and the symmetric Voronoi-shell method gives $6{,}130$ in dimension eight.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Class & PS~\cite{PS20} & ABP~\cite{ABP24} & Gorodzha~\cite{Gor26} & Classical $3^n{-}3$ & Round~1 & This work \\
+\midrule
+4D general & $96$ & $96$ & $351$ & --- & $93$ & $\mathbf{92}$ (Lean~4) \\
+4D symmetric & $\le 96$ & $72$ & $351$ & $78$ & $32$~\cite{Pry26} & $32$~\cite{Pry26} \\
+5D general & $1{,}091$ & $933$ & $917$ & --- & $405$ & $\mathbf{403}$ \\
+5D symmetric & $\le 1{,}091$ & $305$ & $917$ & $240$ & $234$ & $\mathbf{233}$ \\
+6D general & $15{,}373$ & $6{,}137$ & $2{,}277$ & --- & $1{,}094$ & $\mathbf{1{,}091}$ \\
+6D symmetric & $\le 15{,}373$ & $1{,}292$ & $2{,}277$ & $726$ & $965$ & $\mathbf{724}$ \\
+7D general & --- & $41{,}377$ & $5{,}469$ & --- & --- & $\mathbf{2{,}760}$ \\
+7D symmetric & --- & $3{,}954$ & $5{,}469$ & $2{,}184$ & --- & $\mathbf{2{,}182}$ \\
+8D general & --- & $284{,}096$ & $12{,}811$ & --- & --- & $\mathbf{6{,}780}$ \\
+8D symmetric & --- & $9{,}370$ & $12{,}811$ & $6{,}558$ & --- & $\mathbf{6{,}130}$ \\
+\bottomrule
+\end{tabular}
+\caption{Comparison of universal illumination upper bounds in dimensions $4$ through $8$. Gorodzha~\cite[Proposition~3]{Gor26} values are evaluated rigorously in \code{verify_r2.py} at $\delta = 0.04722,\, 0.03726,\, 0.03056,\, 0.02577,\, 0.02219$. The symmetric $4$D bound $32$ is Prymak's existing theorem~\cite{Pry26}.}
+\label{tab:summary}
+\end{table}
+
+\section{Dimension Four: Extreme Width Frame and Retreating Four Illuminated Caps}
+\label{sec:4d}
+
+Write $Q = [0,1]^4$. For a nonzero outward label $a \in \R^4$, the open convex shadow $U(a) = \operatorname{int} K + (0,\infty)a$ corresponds to the illuminating direction $-a$. Its closure contains $K$, and for any $p \in U(a)$ and $c \in K$, the half-open segment $[p,c)$ lies in $U(a)$. Write $N_K(c) = \{w \in \R^4 : w \cdot (z - c) \le 0\text{ for all } z \in K\}$ for the normal cone of $K$ at $c \in K$.
+
+\begin{lemma}[Extreme maximum-determinant width frame]
+\label{lem:frame}
+Every convex body $K \subset \R^n$ admits an affine image (still denoted $K$) inside $Q = [0,1]^n$ such that:
+\begin{enumerate}
+  \item For each coordinate $i \in \{1,\dots,n\}$, there exists a full axis-parallel chord $[a_i, b_i] \subset K$ with $b_i - a_i = e_i$.
+  \item For each opposite pair of facets $\{x_i = 0\}$ and $\{x_i = 1\}$, at most one outward facet normal ($\pm e_i$) lies in the ambient interior $\operatorname{int} N_K(c)$ of a contact point $c$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Let $D = K - K$ and let $L = D^\circ$ be its polar body. A vector $u \in L$ defines a slab of width at most $1$ in direction $u$. Maximize $|\det(u_1,\dots,u_n)|$ over $n$-tuples in the compact body $L$, obtaining a positive maximum. Replacing each row $u_i$ in turn by an extreme point of the maximizing face of the linear functional $v \mapsto \det(u_1,\dots,v,\dots,u_n)$ on $L$ preserves the maximum determinant and ensures every row is an extreme point of $L$ of width exactly $1$. Taking these rows as coordinates and translating by lower support values places $K \subset [0,1]^n$ with each $e_i$ extreme in $D^\circ$. Replacing row $i$ by any $v \in D^\circ$ gives $|v_i| \le 1$, so $e_i \in (D^\circ)^\circ = D$ by polarity, giving $b_i - a_i = e_i$ with $a_i, b_i \in K$.
+
+Suppose for contradiction that $e_i \in \operatorname{int} N_K(c)$ and $-e_i \in \operatorname{int} N_K(d)$. An interior normal exposes a unique support point (a second support point forces the normal onto $\partial N_K$), so in a neighborhood of $e_i$ both support points stay fixed and $h_D(w) = w \cdot (c - d)$ is linear there. Hence a small $(n-1)$-dimensional open disk around $e_i$ in the hyperplane $w \cdot (c - d) = 1$ lies in $D^\circ$, contradicting the extremality of $e_i$.
+\end{proof}
+
+\begin{lemma}[Facet filling from the $(n-2)$-skeleton]
+\label{lem:facet}
+Suppose finitely many open shadows $U(a_j)$ of $K$ cover the $(n-2)$-skeleton of a cube $Q'$. On any facet $F$ of $Q'$ meeting $K$, at most one point of $F$ can remain uncovered. Any such point $c$ must be the unique point of $K \cap F$, must lie in $\relint F$, and must satisfy $u \in \operatorname{int} N_K(c)$, where $u$ is the outward normal to $F$.
+\end{lemma}
+\begin{proof}
+From any $c \in K \cap F$, extending the segment through any $y \in \relint F \setminus \{c\}$ hits $\partial F$ at a point $p$ covered by some shadow $U(a)$; since $[p,c) \subset U(a)$, $y$ is covered. Two distinct points in $K \cap F$ therefore cover all of $F$. If $K \cap F = \{c\}$ with $c \in \relint F$ and $u \in \partial N_K(c)$, supporting the closed convex cone $N_K(c)$ at $u$ yields $l \ne 0$ with $u \cdot l = 0$ and $w \cdot l \ge 0$ for all $w \in N_K(c)$. Choose $p = c + tl \in \partial F$ ($t > 0$) and a shadow $U(a)$ covering $p$. If $c \notin U(a)$, hyperplane separation of $c \in \overline{U(a)}$ from the open convex set $U(a)$ produces $0 \ne w \in N_K(c)$ with $w \cdot a \le 0$ and $w \cdot p < w \cdot c$, contradicting $w \cdot l \ge 0$.
+\end{proof}
+
+Note that any axis-parallel box with side lengths $s_i \ge 0$ and total side sum $s = \sum_{i=1}^n s_i < 1$ admits a translate inside $\operatorname{int} K$, namely $(1-s)o + \sum_{i=1}^n s_i [a_i, b_i] \subset \operatorname{int} K$ for any $o \in \operatorname{int} K$. Translating that interior box back to the target box supplies one covering shadow (or if the translation is zero, the target box already lies in $\operatorname{int} K$ and belongs to every nonzero shadow).
+
+\begin{proof}[Proof of $H_4 \le 92$]
+Place $K \subset Q = [0,1]^4$ by Lemma~\ref{lem:frame}, and call a facet of $Q$ \emph{exceptional} if $K \cap F = \{c\}$ with $c \in \relint F$ and outward normal in $\operatorname{int} N_K(c)$. By Lemma~\ref{lem:frame}, there are at most four exceptional facets, at most one per coordinate pair.
+
+\emph{Case 1: at most three exceptional facets.} By an explicit rational realization of the Prymak--Shepelska~\cite[\S4]{PS20} skeleton decomposition ($16$ corner boxes, $32$ edge boxes, $40$ face boxes, and $1$ auxiliary seed box), $89$ strict axis-parallel boxes of total side sum strictly less than $1$ cover all $24$ closed square faces of $Q$. Each box supplies one shadow; adding one inward light $o - c$ per exceptional contact covers $\partial Q$ by Lemma~\ref{lem:facet}, and rays from $o \in \operatorname{int} K$ to $\partial Q$ show the same shadows cover all of $Q$ and hence $\partial K$, using at most $89 + 3 = 92$ directions.
+
+\emph{Case 2: exactly four exceptional facets.} Reflecting coordinates so that the four exceptional facets lie on $x_i = 1$ ($i = 1,2,3,4$) with unique relative-interior contacts $c_i \in K \cap \{x_i = 1\}$, fix $o \in \operatorname{int} K$ and add the four lights $o - c_i$, with open shadows $U_i = \operatorname{int} K + (0,\infty)(c_i - o) \ni c_i$. By compactness of $K$ and uniqueness of $c_i$, there exists $\delta \in (0, 1/2)$ small enough that:
+\begin{enumerate}
+  \item $o \in \operatorname{int} Q_\delta$, where $Q_\delta = [0, 1-\delta]^4$;
+  \item each cap $K \cap \{x_i \ge 1 - \delta\}$ lies inside $U_i$;
+  \item the point on the open segment $(c_i, o)$ with $i$-th coordinate $1 - \delta$ lies in $\operatorname{int} K \cap \relint(\{x_i = 1-\delta\} \cap Q_\delta)$.
+\end{enumerate}
+Removing the seed box from the $89$-box cover and rounding the remaining $88$ box endpoints to quarters produces $88$ closed quarter-grid boxes of total side sum \emph{exactly} $1$ covering all $24$ closed square faces of $[0,1]^4$. Scaling these $88$ boxes by $1 - \delta$ yields $88$ axis-parallel boxes of side sum $1 - \delta < 1$ covering the $2$-skeleton of $Q_\delta$. Because the \emph{original} full chords $[a_i, b_i] \subset K$ still have length $1$, every scaled box admits an interior translate inside $\operatorname{int} K$ and hence one covering shadow of $K$.
+
+Now apply Lemma~\ref{lem:facet} to the eight facets of $Q_\delta$ (the proof of Lemma~\ref{lem:facet} uses only contacts in each facet and convexity of the shadows of $K$, not $K \subset Q_\delta$). By item~(3), every retreated upper facet $Q_\delta \cap \{x_i = 1-\delta\}$ contains a relatively open $3$-dimensional ball of $K$, hence infinitely many contacts. Every original lower contact set $K \cap \{x_j = 0\}$ is compact and disjoint from every upper facet $\{x_i = 1\}$ (since each $c_i$ lies in the relative interior of $\{x_i = 1\}$, so its other coordinates are strictly positive); shrinking $\delta$ keeps $K \cap \{x_j = 0\} \subset Q_\delta$ intact with unchanged normal cones, and none is exceptional by Lemma~\ref{lem:frame}. Therefore all eight facets of $Q_\delta$ are completely covered by the $88$ shadows. Extending rays from $o \in \operatorname{int} K \cap \operatorname{int} Q_\delta$ to $\partial Q_\delta$ covers $K \cap Q_\delta$, while the four cap shadows $U_i$ cover $K \setminus Q_\delta$. In total $88 + 4 = 92$ directions illuminate $K$.
+\end{proof}
+
+\begin{remark}[Why cap retreat is necessary: pairwise-incompatible sharp tips]
+One might hope to reduce $89 + 4 = 93$ to $92$ by illuminating two of the four exceptional contacts $c_i$ with a single shared direction (equivalent to $c_i - c_j \in \operatorname{int}(K-K)$). An explicit rational polytope in \code{verify_r2.py} rules this out: scaling coordinates by $12$, take tips $c_i$ with entry $12$ in coordinate $i$ and $4$ elsewhere, together with the eight corners of each box $x_i = 0$, $3 \le x_j \le 5$ ($j \ne i$). This body satisfies the extreme-width normalization with four sharp relative-interior upper contacts and $3$-dimensional opposite facets, yet for every $i \ne j$ the functional $x_i - x_j$ attains its maximum $8$ at $c_i$ and minimum $-8$ at $c_j$, so \emph{no pair} of the four tips shares an illuminating direction. Moreover, an alternative conditional saving verified in \code{verify_r2.py} shows that whenever $\operatorname{int} K$ contains a translate of a closed coordinate square of side $1/2$, deleting the seed and replacing the first face box by an oversized $(1/2)$-square also gives $I(K) \le 92$.
+\end{remark}
+
+\section{Dimensions Five through Eight}
+\label{sec:higher}
+
+\subsection{Voronoi-shell quadratic approximation on $A_n^*$ and fractional rounding}
+Let $K \subset \R^n$ be in John's position, $B \subset K \subset nB$ (or $B \subset K \subset \sqrt{n} B$ if $K = -K$), where $B$ is the unit Euclidean ball of volume $\kappa_n = |B|$. Set $N = n + 1$ and $E = \{x \in \R^N : \sum x_i = 0\}$, with orthogonal projection $P : \R^N \to E$. The lattice $A_n^* = P\Z^N$ has covolume $1/\sqrt{N}$, and its Voronoi cell is the zonotope $Z = \sum_{i<j} [-(e_i-e_j)/(2N),\, (e_i-e_j)/(2N)]$ with squared circumradius $R^2 = n(n+2)/(12N)$. Scaling by $1/R$ yields the normalized cell $C = Z/R \subset B$ with reciprocal covolume $D = \sqrt{N} R^n$.
+
+Iterating the segment-extrusion identity over forests of the $N$-vertex complete graph and averaging over uniform rotations $U \in O(n)$ via Kubota's projection formula gives $D\,\E|L + hUC| = \sum_{k=0}^n c_k h^k W_k(L)$, where $W_k$ are quermassintegrals ($|L + rB| = \sum_{j=0}^n \binom{n}{j} W_j(L) r^j$) and
+\begin{equation}
+\label{eq:ck}
+  c_k \;=\; D \frac{\kappa_{n-k}}{\kappa_n} \sum_{\substack{p \vdash N \\ \#p = N - k}} \frac{N! \prod_{s \in p,\, s > 2} s^{s-2}}{\prod_{s \in p} s! \prod_a m_a!} \frac{\sqrt{\prod_{s \in p} s}}{(NR)^k},
+\end{equation}
+with $m_a$ counting parts of size $a$ in partition $p$. The mean support of $C$ is $m_C = \binom{N}{2} \frac{\sqrt{2}\kappa_{n-1}}{NR\, n\kappa_n}$.
+
+\begin{lemma}[Improved Voronoi shell count]
+\label{lem:shell}
+For any $t > 2h > 0$, set $d = h(1 - h/t)(1 - m_C)$. There exist a rotation and a shift of $h A_n^*$ for which at most
+\[
+  A_0 \;=\; \left\lfloor h^{-n} \sum_{j=1}^n b_j W_j(K) \right\rfloor, \qquad
+  b_j = \sum_{k=0}^j c_k \binom{n-k}{j-k} h^k t^{j-k} - D\binom{n}{j}\bigl[(t-h)^j + j d(t-h)^{j-1}\bigr],
+\]
+Voronoi cells intersect $\partial(K + tB)$.
+\end{lemma}
+\begin{proof}
+For a fixed rotation $U$, centers of cells meeting $\partial(K + tB)$ lie in $(K + tB + hUC) \setminus \operatorname{int}((K + tB) \ominus hUC)$. Averaging over shifts divides the volume difference by $h^n/D$. Averaging the outer volume over $U$ gives the first sum via~\eqref{eq:ck} and Steiner's expansion of $W_k(K+tB)$. For the inner erosion, at a boundary point $q = x + (t-h)u$ of $L_0 = K + (t-h)B$ with outward normal $u$ and $s = h_{UC}(u) \in [0,1]$, every point $x + ru$ up to $r = t - h + h(1 - h/t)(1 - s)$ satisfies $|ru + hv|^2 \le r^2 + 2rhs + h^2 \le t^2$ for all $v \in UC$, hence lies in $(K + tB) \ominus hUC$. Disjointness of outward normal tubes on $L_0$ and the exterior distance coarea formula give expected eroded volume at least $|L_0| + d\,S(L_0)$; differentiating Steiner's polynomial and subtracting gives $b_j$ (with $j=0$ cancelling identically).
+\end{proof}
+
+Projecting the selected $A_0$ centers to their nearest points in $K$ forms a finite set $A \subset K$ whose convex hull $P_A = \conv A$ satisfies $(1 - \epsilon)K \subset P_A \subset K$ with $\epsilon = h^2/(4t)$: for any unit normal $u$ and support point $x \in K$, a cell containing $y = x + tu$ has center $z$ with $|z - y| \le h$, so the nearest-point inequality $(z-p)\cdot(x-p) \le 0$ gives $t\,u\cdot(x-p) \le -|x-p|^2 - (z-y)\cdot(x-p) \le h^2/4$. For any $x \in \partial K$, expressing its radial endpoint $sx \in \partial P_A$ ($s \ge 1 - \epsilon$) as a convex combination of at most $n$ points of $A$ yields a point $p \in A$ of weight $\alpha \ge 1/n$; any translate $z' + \lambda K$ covering $p$ with $\lambda < 1 - n\epsilon$ illuminates $x$ in direction $-z'$. By Gorodzha's overlap-energy fractional covering bound~\cite[Proposition~1]{Gor26}, $A$ admits a covering measure by translates of $\lambda K$ of total mass at most $M = (1 + 1/\lambda)^n$, so greedy covering reduces $r$ uncovered points by at least $\lceil r/M \rceil$ per step; iterating $r \leftarrow r - \lceil r/M \rceil$ from $A_0$ to $0$ bounds $I(K)$.
+
+Combining Lemma~\ref{lem:shell} with Ball's volume ratio bound, generalized Urysohn inequalities, Barthe's regular-simplex mean-width bound (with normal integrals certified rigorously in \code{verify_r2.py} via exact Taylor enclosures on step $1/2000$ up to $8$ plus Fubini tails), and lexicographic Bokowski--Heil mixed-volume updates~\cite{ABP24} (verifying $b_j > 0$ for all $j \ge 1$) produces the certified bounds in Table~\ref{tab:shell} with $\lambda = 1 - n h^2/(4t) - 10^{-9}$.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Class & $n$ & $t$ & $h$ & Certified max net $A_0$ & Certified lights \\
+\midrule
+General & 5 & $2.18$ & $0.355$ & $832{,}894$ & $\mathbf{403}$ \\
+General & 6 & $2.53$ & $0.302$ & $84{,}011{,}627$ & $\mathbf{1{,}091}$ \\
+General & 7 & $2.64$ & $0.262$ & $7{,}911{,}836{,}409$ & $\mathbf{2{,}760}$ \\
+General & 8 & $2.93$ & $0.233$ & $1{,}307{,}574{,}449{,}445$ & $\mathbf{6{,}780}$ \\
+Symmetric & 8 & $1.99$ & $0.209$ & $84{,}068{,}542{,}126$ & $\mathbf{6{,}130}$ \\
+\bottomrule
+\end{tabular}
+\caption{Winning Voronoi-shell quadratic approximation certificates checked in exact rational arithmetic by \code{verify_r2.py}. The symmetric quadratic counts in $n = 5,6,7$ ($367$, $984$, $2{,}503$) are superseded by Sections~\ref{sec:wills} and~\ref{sec:cylinder}.}
+\label{tab:shell}
+\end{table}
+
+\subsection{Symmetric five dimensions via two-scale Wills inequalities}
+\label{sec:wills}
+For centrally symmetric $K$ in John position ($B \subset K \subset \sqrt{n} B$), a uniform rotation and shift of $r A_n^*$ ($r < 1$) covers $K$ by translates of $r B \subset r K$ with expected cell count $D r^{-n} \E|K + rUC|$; at $r = 1$ this equals $\sum_{j=0}^n c_j W_j(K)$. By the symmetric John-position Wills inequality of Alonso-Guti\'errez, Hern\'andez Cifre, and Yepes Nicol\'as~\cite{AGHY19} (via geometric Brascamp--Lieb applied to $\exp(-\pi\dist(x, tK)^2)$), for every $t > 0$,
+\[
+  \sum_{j=0}^n \frac{\binom{n}{j} t^{n-j}}{\kappa_j} W_j(K) \;\le\; (1 + 2t)^n.
+\]
+In dimension $n = 5$, taking a nonnegative linear combination of the Wills inequalities at $t = 0.726$ (multiplier $0.24694$) and $t = 0.728$ ($2.38367$), monotonicity $W_1 - W_0 \le 0$ ($0.13366$), and Bokowski--Heil inequalities $W_2 - B_{123}(W_1,W_3) \le 0$ ($0.330495$) and $W_3 - B_{134}(W_1,W_4) \le 0$ ($0.335484$), and bounding residuals via $\kappa_5 \le W_j \le 32$, \code{verify_r2.py} certifies the upper endpoint of $\sum_{j=0}^5 c_j W_j(K)$ in $(233.2614,\, 233.262)$. By continuity for $r \uparrow 1$, this yields $H_5^s \le 233$. Because a single $5$-cube in John position has exact cell average $\sum c_j 2^{5-j}\kappa_j \in (230, 231)$, no linear certificate on this same full-cell expectation can go below $230$.
+
+\subsection{Antipodal cylinder exclusion and Petty's projection inequality}
+\label{sec:cylinder}
+
+\begin{proposition}[Antipodal cylinder bound]
+\label{prop:cylinder}
+For every $n \ge 2$, every origin-symmetric convex body $K \subset \R^n$ admits an antipodally paired illumination of cardinality at most
+\[
+  H_n^s \;\le\; 2 \left\lfloor \frac{3^n + 1 - 4 \kappa_{n-1}/\kappa_n}{2} \right\rfloor.
+\]
+\end{proposition}
+\begin{proof}
+Write $\|\cdot\|_K$ for the norm of $K$. Choose $x \in \partial K$ maximizing $b(x) := |x|\,|K|_{x^\perp}/|K|$, where $|K|_{x^\perp}$ is the $(n-1)$-volume of the orthogonal projection of $K$ onto $x^\perp$, and place the initial pair of lights $\pm x$. Any boundary point $y$ missed by both $\pm x$ satisfies $\|y - tx\|_K \ge 1$ for all $t \in \R$, so the open half-copy $y + \operatorname{int}(K/2)$ is disjoint from the open cylinder $[-x,x] + \operatorname{int}(K/2)$. Greedily add antipodal pairs $\pm y$ of still-uncovered boundary points; all added half-copies and the initial cylinder have pairwise disjoint interiors and lie inside $\frac{3}{2}K$. The cylinder has volume $2^{-n}|K| + 2^{2-n}|x|\,|K|_{x^\perp}$ by extrusion, so volume counting bounds the total even number of lights by $3^n + 1 - 4b$, where $b = \max_{x \in K} b(x)$. Since the projection body $\Pi K$ satisfies $h_{\Pi K}(x) = |x|\,|K|_{x^\perp}$, we have $K \subset b |K| (\Pi K)^\circ$; taking volumes and applying Petty's projection inequality $|K|^{n-1}|(\Pi K)^\circ| \le (\kappa_n/\kappa_{n-1})^n$~\cite{Bor} yields $b \ge \kappa_{n-1}/\kappa_n$.
+\end{proof}
+
+Evaluating Proposition~\ref{prop:cylinder} yields $240, 724, 2{,}182, 6{,}556$ in dimensions $5,6,7,8$. In particular, $H_6^s \le 724$ and $H_7^s \le 2{,}182$ beat every prior table entry and improve the classical $3^n - 3$ bound by two lights in both dimensions.
+
+\section{Formal Verification in Lean 4 and Reproducibility}
+\label{sec:verify}
+
+The entire four-dimensional theorem $H_4 \le 92$ is formally proved in Lean~4.34.0 against Mathlib v4.34.0 (commit \code{5ed2965256430c3649e86755f9576b54eca72435}) in \code{lean/} (22 \code{.lean} files, 1,970 lines). The two headline declarations in \code{lean/Hadwiger.lean} operate directly on Mathlib's \code{IsCompact}, \code{Convex}~$\R$, \code{interior}, and \code{frontier} in \code{Fin 4} $\to \R$:
+\begin{leancode}
+theorem hadwiger_four_illumination_le_92 (K : Set (Fin 4 -> R))
+    (compact : IsCompact K) (convex : Convex R K)
+    (inside : (interior K).Nonempty) :
+    exists u : Fin 92 -> (Fin 4 -> R), (forall i, u i /= 0) /\
+      forall x in frontier K, exists i, exists t : R, 0 < t /\ x + t . u i in interior K
+
+theorem hadwiger_four_homothet_le_92 (K : Set (Fin 4 -> R))
+    (compact : IsCompact K) (convex : Convex R K)
+    (inside : (interior K).Nonempty) :
+    exists lam : R, 0 < lam /\ lam < 1 /\ exists v : Fin 92 -> (Fin 4 -> R),
+      K subset Union i, (fun x => lam . x + v i) '' K
+\end{leancode}
+(written above in ASCII notation; exact Unicode signatures reside in \code{lean/Hadwiger.lean}). Both box certificates (\code{Hadwiger/StrictBoxes.lean}, \code{Hadwiger/QuarterBoxes.lean}) cover all real points of all $24$ closed square faces including seams and are reproduced byte-for-byte from the Round~2 box data by \code{lean/generate_boxes.py}.
+
+\textbf{Lean audit boundary.} From \code{lean/}, \code{lake build} completed $3{,}551$ jobs with exit $0$ and zero warnings; \code{lake env lean Verify.lean} audited all $25$ listed theorems, each depending exclusively on \code{[propext, Classical.choice, Quot.sound]}; standalone \code{lake env leanchecker --verbose} replayed all $22$ project modules (\code{Hadwiger}, \code{Hadwiger.HigherDimCerts}, \code{Verify}) with exit $0$; and a recursive byte scan of all files under \code{lean/} found zero occurrences of \code{sorry}, \code{admit}, \code{axiom}, \code{native_decide}, or \code{unsafe}. In addition, \code{Hadwiger.cylinder_count_six} and \code{Hadwiger.cylinder_count_seven} evaluate the paired-cylinder formula to $724$ and $2{,}182$ from Mathlib's Euclidean unit-ball volumes; the geometric packing, John-position, Brascamp--Lieb, Petty projection, and Voronoi-shell inequalities for dimensions $5$ through $8$ remain outside Lean and are verified analytically above and numerically in exact Python rational arithmetic.
+
+\textbf{Standalone Python verifiers.} Both scripts use only Python's standard library and exact integer/rational arithmetic:
+\begin{itemize}
+  \item \code{python3 -B verify_r1.py} (SHA-256 \code{1ac7f8da...21612a83fc19d8b}): checks the $89$-box cover, Round~1 bounds, and exact polytope and curved-body stress tests.
+  \item \code{python3 -B verify_r2.py} (SHA-256 \code{4bbb2e36...457e964d41511}): checks the $88$-box quarter-grid cover, the $88$-box half-square certificate, the incompatible four-tip witness (and instantiates the $92$-light cover at retreat $\delta = 1/100$), all $n=5,\dots,8$ Voronoi-shell and simplex-width certificates, the $n=5$ Wills certificate, the antipodal cylinder counts, exact Gorodzha Proposition~3 evaluations, density comparisons against $D_n^*$, $E_7^*$, and $E_8$~\cite{Wor88,SV06}, and exact active-facet illumination checks on eight polytopes (including the doubly truncated cube $\conv E$ illuminated by $8$ lights) and the disk product. On the local machine the full run exited $0$ in $3.12$ seconds wall time.
+\end{itemize}
+
+\section{Status, Limitations, and Provenance}
+
+\textbf{Status.} The Lean~4 proof of $H_4 \le 92$ and the exact Python certificates for dimensions $4$ through $8$ were verified locally in December 2026. The work has not yet undergone independent peer review.
+
+\textbf{Limitations.} Hadwiger's conjecture asks for $H_4 = 16$, far below $92$. Lowering $92$ to $91$ would require avoiding one of the four cap lights in the $88$-box case or replacing the Prymak--Shepelska $88$-box skeleton cover; the pairwise-incompatible four-tip example rules out universal pair merging. No improvement below $H_4^s \le 32$ is obtained (an unperturbed deletion from Prymak's $32$ edge directions fails on $\conv E$ even though $8$ other lights suffice). In dimensions $5$ through $8$, the factor $n$ in the Carath\'eodory transfer and the worst-case overlap bound $M = (1 + 1/\lambda)^n$ remain natural bottlenecks.
+
+\textbf{Provenance.} The proofs, exact rational checkers, and Lean~4 formalization were developed with AI coding agents operated by Ali Uyar in December 2026. The $4$D skeleton decomposition builds on Prymak and Shepelska~\cite{PS20}; the higher-dimensional bounds build on Arman, Bondarenko, and Prymak~\cite{ABP24}, Gorodzha~\cite{Gor26}, Alonso-Guti\'errez, Hern\'andez Cifre, and Yepes Nicol\'as~\cite{AGHY19}, and Petty's projection inequality~\cite{Bor}.
+
+\begin{thebibliography}{11}
+\bibitem{AHZ26} D.~Aiger, S.~Har-Peled, and G.~\v{Z}u\v{z}i\'c, \emph{Hadwiger's covering conjecture in three dimensions}, \href{https://arxiv.org/abs/2611.32334}{arXiv:2611.32334} (November 2026).
+\bibitem{AGHY19} Alonso-Guti\'errez, Hern\'andez Cifre, and Yepes Nicol\'as, Theorem~1.3 (symmetric Wills inequality), \href{https://arxiv.org/abs/1912.07993}{arXiv:1912.07993}.
+\bibitem{ABP24} A.~Arman, A.~Bondarenko, and A.~Prymak, \emph{On Hadwiger's covering problem in small dimensions}, \href{https://arxiv.org/abs/2404.00547}{arXiv:2404.00547}, doi:\href{https://doi.org/10.4153/S0008439525000384}{10.4153/S0008439525000384}.
+\bibitem{Bor} B\"or\"oczky, Theorem~1 (Petty projection inequality normalization), \url{https://www.renyi.hu/~carlos/projbody.pdf}.
+\bibitem{Gor26} Y.~Gorodzha, \emph{Fractional illumination and the optimal exponential rate in Hadwiger's covering conjecture}, \href{https://arxiv.org/abs/2609.23913}{arXiv:2609.23913} (September 2026).
+\bibitem{Pry26} A.~Prymak, \emph{Thirty-two illuminating directions for centrally symmetric convex bodies in $\R^4$}, \href{https://hexagonmath.org/pdf/2612.00234v1}{hexagon:2612.00234v1} (December 2026).
+\bibitem{PS20} A.~Prymak and V.~Shepelska, \emph{On the Hadwiger covering problem in low dimensions}, \href{https://arxiv.org/abs/1811.08962}{arXiv:1811.08962v3} (2020).
+\bibitem{SV06} Sch\"urmann and Vallentin (lattice covering densities), \url{https://ir.cwi.nl/pub/14099/}.
+\bibitem{Tal05} Talata (translative kissing bound and Groemer's equality characterization), \url{https://library.slmath.org/books/Book52/files/28talata.pdf}.
+\bibitem{Wor88} Worley (Voronoi region of $E_7^*$), doi:\href{https://doi.org/10.1137/0401015}{10.1137/0401015}.
+\bibitem{Wu14} Wu (blocking-number comparison, Corollary~16), doi:\href{https://doi.org/10.7153/mia-17-93}{10.7153/mia-17-93}.
+\end{thebibliography}
+
+\end{document}

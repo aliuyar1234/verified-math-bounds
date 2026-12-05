@@ -1,0 +1,5 @@
+# Third-party certificate inputs
+
+J. P. Samar produced the v2.13.0 random-offset certificate and distributed the two Python checkers. Sonny developed the Bessel random-offset framework and supplied the inherited outer leaves. Flash631 derived the local-lag disagreement inequality and the recovery of the diagonal slack. The code is included verbatim with the original MIT license. The archived witnesses retain their original attribution, including the inherited CC BY 4.0 leaves. The only change to the original JSON file is lossless gzip compression. The new variance argument and the Fourier proof are in the parent directory. [Pinned release](https://github.com/jsamar/erdos-min-overlap-record/tree/82613bdc4a0e85db099864fa772aac2811fbbe6d/c1b_lower_v4_joint) · [Sonny’s original record](https://doi.org/10.5281/zenodo.24592093) · [Flash631’s argument](https://github.com/Okidoki9903/unsolved-science/pull/3750) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
+The SHA-256 values of the original JSON and both Python source files are pinned in `r1_record.py` and checked before replay.

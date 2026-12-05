@@ -1,0 +1,6 @@
+name = "crossing-variants"
+version = "1.0.0"
+defaultTargets = ["CrossingVariants"]
+
+[[lean_lib]]
+name = "CrossingVariants"

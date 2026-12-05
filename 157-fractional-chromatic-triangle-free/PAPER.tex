@@ -1,0 +1,327 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage{xcolor}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\urlstyle{tt}
+\def\UrlBreaks{\do\.\do\_\do\/\do\-\do\,\do\ }
+\emergencystretch=1.5em
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\cI}{\mathcal{I}}
+
+\lstnewenvironment{leancode}{%
+  \lstset{basicstyle=\small\ttfamily,mathescape=true,columns=fullflexible,keepspaces=true,frame=single,rulecolor=\color{black!15},backgroundcolor=\color{black!2},xleftmargin=0.8em,xrightmargin=0.8em,aboveskip=0.7em,belowskip=0.7em,breaklines=true}%
+}{}
+
+\title{\textbf{A Fractional Coloring Bound Below $7/2$ for Triangle-Free Graphs of Maximum Degree Four}}
+\author{Ali Uyar\\
+\small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+I prove that every finite simple triangle-free graph $G$ of maximum degree at most $4$ and every nonnegative vertex weighting $w$ admits an independent set carrying at least $2323/8018$ of the total weight, yielding $\chi_f(G) \le \frac{8018}{2323} \approx 3.451571 < \frac{7}{2}$. This narrows the gap between the circulant lower bound $\chi_f(C_{13}(1,5)) = 13/4 = 3.25$ and the Molloy--Reed bound $7/2$ by more than $0.0484$. For maximum degree at most $5$, the same method proves $\chi_f(G) \le \frac{31899}{8240} \approx 3.871238 < 4$, and for every maximum degree cap $d \in \{4, \dots, 16\}$ it gives explicit rational bounds strictly below both $(d+3)/2$ and the first-order Shearer bound $1/f(d)$ of Martinsson and Steiner. The proof retains the positive second-order remainder whenever a vertex at distance two loses a neighbor, and compensates that remainder inside a weighted deletion induction by a finite depth-$28$ polynomial built over two-edge paths. Separately, a depth-three random-priority greedy analysis on graphs of maximum degree at most $4$ and girth at least $7$ yields $\chi_f(G) \le \frac{162701549018239795200000}{50140097512491670794133} < \frac{649}{200} = 3.245 < \frac{17}{5}$.
+
+The weighted independent-set theorems for all $d \in \{4, \dots, 16\}$ (including $8018/2323 < 7/2$ and $31899/8240$) and the exact sharpness of $C_{13}(1,5)$ are formalized from first principles on bare finite simple graphs (\code{SimpleGraph n}) with \emph{zero external hypotheses} in Lean~4.34.0 using only the Lean core library ($32$ files, $3{,}272$ lines, \code{leanchecker} exit status~$0$, axioms within \code{propext}, \code{Classical.choice}, \code{Quot.sound}), replacing compactness and logarithms by finite rational deletion ascent and a $24$-block polynomial quadrature certificate over a grid of $3{,}298{,}534{,}883{,}328$ steps. For girth at least $7$, Lean verifies the exact symbolic polynomial integral certificate ($< 649/200$), while the random-priority greedy coupling, real-weight approximation, and linear-programming duality to $\chi_f(G)$ remain paper proofs.
+\end{abstract}
+
+\section{Introduction, Context, and Main Results}
+
+For a finite simple graph $G = (V, E)$, write $\cI(G)$ for its family of independent sets, $\alpha_w(G) = \max_{I \in \cI(G)} \sum_{v \in I} w_v$ for the maximum weight of an independent set under $w : V \to \R_{\ge 0}$, and $\chi_f(G)$ for the fractional chromatic number. By strong linear-programming duality on the finite fractional coloring LP ($\min \sum_{I \in \cI(G)} x_I$ subject to $x_I \ge 0$ and $\sum_{I \ni v} x_I \ge 1$) and its dual ($\max \sum_{v \in V} w_v$ subject to $w_v \ge 0$ and $w(I) \le 1$ for all $I \in \cI(G)$), the inequality $\chi_f(G) \le C$ holds if and only if $\alpha_w(G) \ge w(V)/C$ for every nonnegative real vertex weighting $w$.
+
+For triangle-free graphs of maximum degree at most $d$, Theorem~21.7 of Molloy and Reed~\cite{MR02} gives $\chi_f(G) \le (d + 3)/2$ (see also Pirot and Sereni~\cite[Theorems~7, 9 and Table~3]{PS21}, whose Lemma~7 exhibits obstructions to improving that bound via distributions supported only on maximum independent sets). In the subcubic case $d = 3$, Dvo\v{r}\'ak, Sereni, and Volec~\cite{DSV14} proved $\chi_f(G) \le 14/5$ (and Liu~\cite{Liu14} proved $43/15$; neither subcubic result is assumed here). Martinsson and Steiner~\cite{MS25} proved the pointwise local Shearer lower bound $\alpha_w(G) \ge f(d)\,w(V)$, where $f(x) = (1 - x + x\log x)/(x-1)^2$; this already beats $(d+3)/2$ for every $d \ge 5$, but at $d = 4$ satisfies $f(4) = (4\log 4 - 3)/9 < 2/7$, leaving the Molloy--Reed bound $7/2$ intact. First-order directional cancellation via vertex clocks appears in Davies~\cite[Appendix~B]{Dav26}, and maximizing over auxiliary weights inside a deletion induction appears in Davies et al.~\cite{DavEtAl26}.
+
+The contribution of this note is a quantitative lower bound on the positive second-order remainder along two-edge paths, paired with a finite recursive polynomial compensation up to degree cutoff $K = 28$, yielding the following theorem.
+
+\begin{theorem}[Main weighted independent-set and fractional coloring bounds]
+\label{thm:main}
+Let $G = (V, E)$ be any finite simple triangle-free graph of maximum degree at most $d$, and let $w : V \to \R_{\ge 0}$ be any nonnegative vertex weight function.
+\begin{enumerate}
+  \item For $d = 4$, $\alpha_w(G) \ge \frac{2323}{8018}\,w(V)$, hence $\chi_f(G) \le \frac{8018}{2323} \approx 3.451571244 < \frac{7}{2}$.
+  \item For $d = 5$, $\alpha_w(G) \ge \frac{8240}{31899}\,w(V)$, hence $\chi_f(G) \le \frac{31899}{8240} \approx 3.871237864 < 4$.
+  \item For every $d \in \{4, \dots, 16\}$, $\alpha_w(G) \ge w(V)/C_d$ and $\chi_f(G) \le C_d$ for the exact rational bounds $C_d$ in Table~\ref{tab:degrees}, strictly improving both $(d+3)/2$ and $1/f(d)$ at every listed degree.
+\end{enumerate}
+Moreover, the $4$-regular triangle-free circulant $C_{13}(1,5)$ satisfies $\alpha(C_{13}(1,5)) = 4$ and $\chi_f(C_{13}(1,5)) = 13/4 = 3.25$.
+\end{theorem}
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}rrr@{\qquad\qquad}rrr@{}}
+\toprule
+Degree cap $d$ & Bound $C_d$ & $(d+3)/2$ & Degree cap $d$ & Bound $C_d$ & $(d+3)/2$ \\
+\midrule
+$4$ & $3.4516$ & $3.5$ & $11$ & $6.0332$ & $7.0$ \\
+$5$ & $3.8713$ & $4.0$ & $12$ & $6.3577$ & $7.5$ \\
+$6$ & $4.2674$ & $4.5$ & $13$ & $6.6754$ & $8.0$ \\
+$7$ & $4.6454$ & $5.0$ & $14$ & $6.9870$ & $8.5$ \\
+$8$ & $5.0087$ & $5.5$ & $15$ & $7.2931$ & $9.0$ \\
+$9$ & $5.3600$ & $6.0$ & $16$ & $7.5942$ & $9.5$ \\
+$10$ & $5.7010$ & $6.5$ & & & \\
+\bottomrule
+\end{tabular}
+\caption{Certified fractional chromatic upper bounds $C_d$ (exact fractions with denominator dividing $10{,}000$) for triangle-free graphs of maximum degree at most $d$, compared against $(d+3)/2$. At $d = 4$ and $d = 5$, the sharper fractions $8018/2323$ and $31899/8240$ hold.}
+\label{tab:degrees}
+\end{table}
+
+\paragraph{Reduction to $d$-regular graphs.}
+Given a finite triangle-free graph of maximum degree at most $d$, take two disjoint copies and join corresponding copies of every vertex of degree strictly less than $d$. Because the added edges form a matching between the copies, no triangle is introduced and every deficient vertex increases its degree by $1$. Repeating at most $d$ times embeds $G$ as an induced subgraph of a finite $d$-regular triangle-free graph on $2^d |V|$ vertices. Extending $w$ by zero and restricting the resulting independent set recovers the bound for $G$ (the empty graph satisfies the claim trivially). Throughout Sections~\ref{sec:deletion}--\ref{sec:poly}, fix a finite $d$-regular triangle-free ambient graph $G = (V, E)$ with $d \ge 4$; all neighborhoods refer to this fixed ambient graph.
+
+\section{A Finite Weighted Deletion Induction}
+\label{sec:deletion}
+
+Assign to each vertex $v \in V$ an auxiliary coordinate $a_v \in [0, 1]$, with live support $H = \{v \in V : a_v > 0\}$. Write $b_v = \sum_{y \sim v} a_y$, and write $a^{[z]}$ for the vector obtained from $a$ by setting every coordinate in the closed neighborhood $N[z]$ to $0$. On a fixed support $H$, define the linear operator
+\[
+  L h(a) \;=\; D_F h(a) + \sum_{z \in H} a_z \bigl(h(a^{[z]}) - h(a)\bigr), \qquad
+  F_v(a) \;=\; a_v (b_v - d),
+\]
+where $D_F$ is the one-sided directional derivative along $a + \epsilon F(a)$ at $\epsilon = 0^+$. Because $0 \le b_v \le d$, the vector $a + \epsilon F(a)$ stays in $[0, 1]^V$ with the same support for sufficiently small $\epsilon > 0$; no differential equation needs to be solved.
+
+Define the Shearer function
+\[
+  f(x) \;=\; \int_0^1 \frac{1 - t}{1 - t + tx}\,dt
+       \;=\; \frac{1 - x + x\log x}{(x - 1)^2},
+  \qquad f(0) = 1, \quad f(1) = \frac{1}{2}.
+\]
+The integral representation shows that $f$ is decreasing, convex, and maps $[0, \infty)$ into $(0, 1]$ with $\lim_{x \to \infty} f(x) = 0$. Differentiating for $x > 0$ verifies the differential identity
+\begin{equation}
+\label{eq:ode}
+  x(x - 1) f'(x) + (1 + x) f(x) \;=\; 1.
+\end{equation}
+Set $h_v(a) = f(b_v / a_v)$ for $v \in H$ and $h_v(a) = 0$ for $v \notin H$.
+
+\begin{lemma}[Deletion lemma]
+\label{lem:deletion}
+Suppose that for each $v \in V$, $P_v(a)$ is a polynomial with nonnegative coefficients every monomial of which contains $a_v$. If on every support $H \subseteq V$ and every $a \in [0, 1]^V$ with support $H$,
+\begin{equation}
+\label{eq:local-cond}
+  a_v + L(h_v + P_v)(a) \;\ge\; 0 \qquad (v \in V),
+\end{equation}
+then $\alpha_w(G[H]) \ge \Phi(a) := \sum_{v \in V} w_v \bigl(h_v(a) + P_v(a)\bigr)$ for every $w \in \R_{\ge 0}^V$.
+\end{lemma}
+
+\begin{proof}
+Induct on $|H|$, starting from $H = \emptyset$ where both sides are $0$. Fix a nonempty support $H$ and choose a sequence $(a^{(r)})$ with support $H$ approaching $\sup_{\mathrm{supp}(a) = H} \Phi(a)$. Scaling all live coordinates by $1/\max_{v \in H} a_v^{(r)} \ge 1$ preserves every ratio $b_v/a_v$ and weakly increases every $P_v(a)$, so we may assume $\max_{v \in H} a_v^{(r)} = 1$. By compactness of $[0, 1]^V$, pass to a convergent subsequence with limit $a^*$ and nonempty support $S \subseteq H$.
+
+If $S \ne H$, partition $H \setminus S$ into $B = \{v \in H \setminus S : N(v) \cap S \ne \emptyset\}$ and $T = H \setminus (S \cup B)$. As $r \to \infty$, $h_v(a^{(r)}) \to h_v(a^*)$ on $S$, while on $B$ the ratio $b_v/a_v \to \infty$ so $h_v(a^{(r)}) \to 0$. Every polynomial $P_v(a^{(r)}) \to P_v(a^*)$, which vanishes for $v \notin S$. For $v \in T$, restricting $a^{(r)}$ to $T$ drops nonnegative neighbor mass from $B$, so $h_v$ only increases and $P_v \ge 0$; applying the induction hypothesis to $T$ bounds $\sum_{v \in T} w_v h_v(a^{(r)})$ by $\alpha_w(G[T])$. Since $P_v(a^{(r)}) \to 0$ on $T$ as well, taking the limit gives
+\[
+  \sup_{\mathrm{supp}(a) = H} \Phi(a) \;\le\; \Phi(a^*) + \alpha_w(G[T])
+  \;\le\; \alpha_w(G[S]) + \alpha_w(G[T]) \;\le\; \alpha_w(G[H]),
+\]
+using the induction hypothesis on $S$ and the absence of edges between $S$ and $T$.
+
+If $S = H$, continuity on the fixed support gives a maximizer $a^*$ with support $H$, at which $D_F \Phi(a^*) \le 0$ (any isolated live vertex has constant demand $h_v = 1$, requiring no derivative at $0$). Summing~\eqref{eq:local-cond} against $w_v \ge 0$ and subtracting $D_F \Phi(a^*) \le 0$ yields
+\[
+  \sum_{z \in H} a_z^* \Bigl[w_z + \Phi\bigl((a^*)^{[z]}\bigr) - \Phi(a^*)\Bigr] \;\ge\; 0.
+\]
+Hence some $z \in H$ satisfies $\Phi(a^*) \le w_z + \Phi((a^*)^{[z]})$. By induction, $G[H \setminus N[z]]$ has an independent set of weight at least $\Phi((a^*)^{[z]})$, and adjoining $z$ proves $\alpha_w(G[H]) \ge \Phi(a^*)$.
+\end{proof}
+
+\section{Quantitative Second-Order Gain Along Two-Edge Paths}
+\label{sec:remainder}
+
+For $x > 0$ and $0 \le r \le x$, define the Taylor remainder
+\[
+  D(x, r) \;=\; f(x - r) - f(x) + r f'(x), \qquad D_d \;=\; D(d, 1) \;>\; 0.
+\]
+Because $f$ is convex, $r \mapsto D(x, r)$ is convex with $D(x, 0) = 0$, hence superadditive: $D(x, r_1 + r_2) \ge D(x, r_1) + D(x, r_2)$ whenever $r_1, r_2 \ge 0$ and $r_1 + r_2 \le x$.
+
+Fix a live vertex $v \in H$ with $b_v > 0$, and put $x = b_v / a_v$. Deleting $N[z]$ for $z \notin N[v]$ reduces the ratio $x$ by $r_z = \sum_{y \in N(v) \cap N(z)} a_y / a_v$, while deleting $N[z]$ for $z \in N[v]$ kills $v$ and sets $h_v$ to $0$. The directional derivative of $x$ along $F$ is $D_F x = \frac{1}{a_v} \sum_{y \sim v} a_y b_y - x b_v$. Because $G$ is triangle-free, every neighbor $z \ne v$ of any $y \sim v$ lies outside $N[v]$. Thus
+\[
+  \sum_{z \notin N[v]} a_z r_z \;=\; \frac{1}{a_v} \sum_{y \sim v} a_y (b_y - a_v), \qquad
+  D_F x - \sum_{z \notin N[v]} a_z r_z \;=\; x(a_v - b_v).
+\]
+Collecting the constant and linear terms in $a_v + L h_v(a)$ yields
+\[
+  a_v \bigl[1 - (1 + x)f(x) + x(1 - x)f'(x)\bigr] + \sum_{z \notin N[v]} a_z D(x, r_z)
+  \;=\; \sum_{z \notin N[v]} a_z D(x, r_z)
+\]
+by~\eqref{eq:ode}. For the integrand $\phi_t(x) = (1-t)/(1-t+tx)$, the exact remainder is
+\[
+  \phi_t(x - r) - \phi_t(x) + r \phi_t'(x)
+  \;=\; \frac{(1 - t) t^2 r^2}{(1 - t + tx)^2 \bigl(1 - t + t(x - r)\bigr)} \qquad (0 < t < 1).
+\]
+Setting $r = a_y / a_v$ for a live neighbor $y \sim v$ and clearing $a_v^3$ gives numerator $(1-t)t^2 a_v a_y^2$ and denominator $[a_v(1-t) + t b_v]^2 [a_v(1-t) + t(b_v - a_y)]$. Since $a_v \le 1$, $b_v \le d$, and $b_v - a_y \le d - 1$ (as $a_y \le 1$ and $b_v - a_y$ is the sum of at most $d - 1$ coordinates in $[0, 1]$), this denominator is at most $(1 - t + td)^2 (1 - t + t(d - 1))$. Integrating over $t \in (0, 1)$ gives $D(x, a_y / a_v) \ge a_v a_y^2 D_d$. Applying superadditivity of $D(x, \cdot)$ over all common neighbors $y \in N(v) \cap N(z)$ yields the pointwise lower bound
+\begin{equation}
+\label{eq:path-gain}
+  a_v + L h_v(a) \;\ge\; D_d \sum_{v \sim y \sim z,\; z \ne v} a_v a_y^2 a_z.
+\end{equation}
+When $v \notin H$, or when $v \in H$ with $b_v = 0$, both sides vanish. Counting two-edge paths separately in~\eqref{eq:path-gain} remains valid even when $G$ contains $4$-cycles.
+
+\section{Polynomial Compensation at Cutoff $K = 28$}
+\label{sec:poly}
+
+For each ordered two-edge path $(v, y, z)$ in~\eqref{eq:path-gain}, start with the exponent vector $m = e_v + 2 e_y + e_z$. For any nonnegative integer exponent vector $m$ obtained by repeatedly incrementing coordinates in the closed neighborhood of its support, write $M_m(a) = \prod_{i : m_i > 0} a_i^{m_i}$, $k = \sum_i m_i$, $S = \operatorname{supp}(m)$, and $s = |S|$. Then $G[S]$ is connected, has $s \ge 3$, and contains the initial path with exponent at least $2$ at the middle vertex $y$.
+
+For every $j \in N[S]$, define $c_m(j) = \sum_{i \sim j} m_i - 1$. Since $G[S]$ is connected with $s \ge 3$, every $j \in N[S]$ (including every $j \in S$) has a neighbor in $S$, so $c_m(j) \ge 0$. Applying $L$ to $M_m$ gives $D_F M_m = M_m(\sum_i m_i b_i - dk)$, while deleting $N[j]$ for $j \in N[S]$ annihilates $M_m$ (subtracting $a_j M_m$). Grouping by $j \in N[S]$ yields the exact monomial identity
+\begin{equation}
+\label{eq:monomial-L}
+  L M_m \;=\; -dk M_m + \sum_{j \in N[S]} c_m(j) M_{m + e_j}.
+\end{equation}
+
+Fix the degree cutoff $K = 28$. Set $Q_m = 0$ for $k = K$, and recursively for $4 \le k < K$ define
+\begin{equation}
+\label{eq:Q-rec}
+  Q_m \;=\; \frac{M_m + \sum_{j \in N[S]} c_m(j) Q_{m + e_j}}{dk}.
+\end{equation}
+Every polynomial $Q_m$ has nonnegative coefficients and every monomial contains the full initial path $(v, y, z)$. Descending induction on $k$ using~\eqref{eq:monomial-L} proves $L Q_m \ge -M_m$: the base $k = K$ is $0 \ge -M_m$, and at step $k < K$ the child terms $c_m(j) M_{m + e_j}$ cancel identically. Setting
+\[
+  P_v(a) \;=\; D_d \sum_{v \sim y \sim z,\; z \ne v} Q_{e_v + 2e_y + e_z}(a)
+\]
+therefore satisfies~\eqref{eq:local-cond} by~\eqref{eq:path-gain}, so Lemma~\ref{lem:deletion} applies at the all-ones vector $\mathbf{1}$.
+
+To lower-bound $Q_m(\mathbf{1})$ uniformly over all $d$-regular graphs $G$, write $C = \sum_{j \in N[S]} c_m(j)$ and $A = \sum_{j \in S} c_m(j)$. Since $G$ is $d$-regular and $G[S]$ has at least $s - 1$ edges, at most $ds - 2(s - 1)$ edges leave $S$, bounding $|N[S] \setminus S| \le ds - 2s + 2$ and hence
+\[
+  C \;=\; dk - |N[S]| \;\ge\; dk - (d - 1)s - 2 \;=:\; B.
+\]
+Inside $S$, the unweighted internal degrees sum to at least $2(s - 1)$, the extra $k - s$ exponent units each contribute at least $1$, and one extra unit at the initial middle vertex $y$ (which has at least two neighbors in $S$) contributes at least $2$; hence
+\[
+  A \;=\; \sum_{i \in S} m_i \deg_{G[S]}(i) - s \;\ge\; 2(s - 1) + (k - s) + 1 - s \;=\; k - 1.
+\]
+For $3 \le s \le k - 1$, define scalar numbers $T_{k, s}$ by $T_{K, s} = 0$ and
+\begin{equation}
+\label{eq:T-rec}
+  T_{k, s} \;=\; \frac{1 + (k - 1) T_{k+1, s} + \bigl[dk - (d - 1)s - 2 - (k - 1)\bigr] T_{k+1, s+1}}{dk}.
+\end{equation}
+The last coefficient is $(d - 1)(k - s) - 1 \ge 0$, and descending induction shows $T_{k, s} \ge T_{k, s+1} \ge 0$. Since extending by $j \in S$ preserves $|S| = s$ while extending by $j \in N[S] \setminus S$ increases $|S|$ to $s + 1$, induction gives
+\[
+  \sum_{j \in N[S]} c_m(j) Q_{m + e_j}(\mathbf{1})
+  \;\ge\; C T_{k+1, s+1} + A(T_{k+1, s} - T_{k+1, s+1})
+  \;\ge\; B T_{k+1, s+1} + (k - 1)(T_{k+1, s} - T_{k+1, s+1}),
+\]
+proving $Q_m(\mathbf{1}) \ge T_{k, s}$. Because each root $v$ starts $d(d - 1)$ ordered two-edge paths in a $d$-regular triangle-free graph, Lemma~\ref{lem:deletion} at $a = \mathbf{1}$ yields
+\begin{equation}
+\label{eq:master-bound}
+  \alpha_w(G) \;\ge\; \bigl[f(d) + d(d - 1) D_d T_{4, 3}\bigr]\,w(V).
+\end{equation}
+
+\section{Rational Certificates, Pure-Rational Quadrature, and $C_{13}(1,5)$}
+\label{sec:certs}
+
+By~\eqref{eq:ode}, $d(d - 1) D_d = 1 + d(d - 1)f(d - 1) - (d^2 + 1)f(d)$. Setting $z = (j - 1)/(j + 1)$ for $j > 1$, the $\operatorname{atanh}$ series gives the outward rational enclosure
+\[
+  0 \;\le\; \log j - 2 \sum_{i=0}^{127} \frac{z^{2i+1}}{2i + 1}
+    \;\le\; \frac{2 z^{257}}{257(1 - z^2)},
+\]
+producing exact rational intervals $[l_j, u_j] \ni f(j)$. Evaluating $l_d + T_{4,3}\,[1 + d(d - 1) l_{d-1} - (d^2 + 1) u_d]$ in exact rational arithmetic proves Theorem~\ref{thm:main} for all $d \in \{4, \dots, 16\}$, including $2323/8018$ at $d = 4$ and $8240/31899$ at $d = 5$. Even discarding all child terms in~\eqref{eq:Q-rec} ($T_{4,3} \ge 1/(4d) = 1/16$ at $d = 4$) already proves $\alpha_w(G) > (25/87)\,w(V)$, i.e.\ $\chi_f(G) \le 87/25 = 3.48 < 7/2$.
+
+\paragraph{A short rational-function proof of $\chi_f(G) \le 349/100$ at $d = 4$.}
+Replacing $f$ by the finite right-endpoint Riemann sum
+\[
+  g_N(x) \;=\; \frac{1}{N} \sum_{j=1}^{N-1} \frac{1 - t_j}{1 - t_j + t_j x}, \qquad t_j = \frac{j}{N},
+\]
+eliminates logarithms altogether. For any $N \ge 2$, $g_N$ is decreasing, convex, vanishes at $\infty$, and satisfies $g_N(0) = (N - 1)/N \le 1$. Moreover, $(1 + x) g_N(x) + x(x - 1) g_N'(x)$ is the right-endpoint average of $K_x(t) = (1 - t)((1 + x)(1 - t) + 2xt)/(1 - t + tx)^2$, which is decreasing in $t \in [0, 1)$ (in $u = xt/(1-t)$, it equals $(1 + x + 2u)/(1 + u)^2$ with derivative $-2(x + u)/(1 + u)^3 < 0$) and has antiderivative $A_x(t) = t(1 + x - t)/(1 - t + tx)$ satisfying $A_x(0) = 0, A_x(1) = 1$. Hence $K_x(t_j)/N \le A_x(t_j) - A_x(t_{j-1})$ on each subinterval, so summing yields $(1 + x) g_N(x) + x(x - 1) g_N'(x) \le 1$, making the first-order terms in~\eqref{eq:path-gain} nonnegative. Taking $N = 512$ and just the single quartic monomial $Q_m = M_m / 16$ per path at $d = 4$ gives the direct rational sum
+\[
+  \frac{1}{512} \sum_{j=1}^{511}
+  \left(\frac{1 - t_j}{1 + 3t_j} + \frac{3}{4}\,\frac{(1 - t_j) t_j^2}{(1 + 3t_j)^2 (1 + 2t_j)}\right)
+  \;>\; \frac{100}{349} \;>\; \frac{2}{7},
+\]
+yielding $\chi_f(G) \le 349/100 = 3.49$ with no recursion and no logarithms.
+
+\paragraph{Pure-rational ascent and $24$-block quadrature for the Lean proof.}
+The Lean~4 formalization eliminates real analysis and compactness completely by working with $g_N$ over $\Q$. Instead of passing to a limit maximizer in $[0, 1]^V$, for a sufficiently small rational step $e > 0$ it updates live coordinates by $a_i \mapsto a_i (1 + e b_i)/(1 + e d)$ followed by normalization restoring $\max_i a_i = 1$ (which only increases the potential). If no vertex deletion pays a given integer threshold, this finite rational move increases the bounded rational potential by a fixed positive margin on the same support (using a uniform quadratic error bound valid for arbitrarily small live coordinates), which cannot repeat indefinitely; induction on $|H|$ then produces the required independent set. To reach the full sharpness of $8018/2323$, $31899/8240$, and Table~\ref{tab:degrees} with $g_N$ and cutoff $K = 28$, Lean uses a single shared mesh $N = 3{,}298{,}534{,}883{,}328$, partitioned into $24$ equal blocks; on each block, a polynomial of degree at most $16$ certifies a lower bound on every discrete increment after clearing positive denominators, so the sum over trillions of grid points telescopes cleanly in exact integer arithmetic.
+
+\paragraph{Sharpness of $C_{13}(1, 5)$.}
+In the $4$-regular circulant $C_{13}(1, 5)$ with generator set $\{\pm 1, \pm 5\} \subset \Z_{13}$, no two generators sum to a generator, so $C_{13}(1, 5)$ is triangle-free. The vertices $\{0, 2, 4, 6\}$ are independent. If five vertices were independent, their five cyclic gaps (each at least $2$ and summing to $13$) would form one of the multisets $\{5, 2, 2, 2, 2\}$, $\{4, 3, 2, 2, 2\}$, or $\{3, 3, 3, 2, 2\}$; the first directly gives distance $5$, while the other two force adjacent gaps $2$ and $3$, also producing distance $5$. Hence $\alpha(C_{13}(1,5)) = 4$, and uniform cyclic translation of $\{0, 2, 4, 6\}$ gives $\chi_f(C_{13}(1,5)) = 13/4 = 3.25$.
+
+\section{An Additional Bound at Girth Seven}
+\label{sec:girth7}
+
+\begin{proposition}
+\label{prop:girth7}
+Every finite simple graph $G$ of maximum degree at most $4$ and girth at least $7$ satisfies
+\[
+  \chi_f(G) \;\le\; \frac{162701549018239795200000}{50140097512491670794133}
+            \;<\; \frac{649}{200} \;=\; 3.245 \;<\; \frac{17}{5}.
+\]
+\end{proposition}
+
+\begin{proof}
+Attach disjoint finite trees at each vertex of degree less than $4$ so that every original vertex has degree $4$, branching every new vertex to degree $4$ out to depth $3$ from its attachment root. Because $G$ has girth at least $7$, around any original vertex $v$ the nonbacktracking walks of length at most $3$ terminate at distinct vertices forming a rooted tree of depth $3$ (otherwise a cycle of length at most $6$ would occur; edges between depth-$3$ vertices may exist and are ignored).
+
+Assign independent uniform arrival times in $[0, 1]$ to all vertices, and form an independent set greedily in increasing arrival order (admitting a vertex if none of its neighbors was admitted earlier). To lower-bound admission of the root $v$, conservatively treat every depth-$3$ leaf as a \emph{possible blocker} at its own arrival time. Inductively up the tree: a depth-$2$ vertex arriving earlier than its parent is \emph{certainly admitted} if none of its three depth-$3$ children is an earlier possible blocker; a depth-$1$ child arriving earlier than $v$ is a \emph{possible blocker} only if none of its three depth-$2$ children was earlier certainly admitted; and $v$ is admitted if none of its four depth-$1$ children is an earlier possible blocker. Because every child test checks only children arriving earlier than their parent, the parent cannot block those children, and distinct subtrees use disjoint arrival times.
+
+Put $q_1(x) = 1 - x$ and $q_{i+1}(x) = 1 - \int_0^x q_i(t)^3\,dt$ for $i = 1, 2$. Conditioning on arrival times and using independence across the three branches shows that a depth-$2$ child has no certified admission before $x$ with probability $q_2(x)$, and a depth-$1$ child has no possible admission before $x$ with probability $q_3(x)$. Hence the root $v$ is admitted with probability at least
+\[
+  \int_0^1 q_3(t)^4\,dt
+  \;=\; \frac{50140097512491670794133}{162701549018239795200000}
+  \;>\; \frac{200}{649}.
+\]
+Restricting the resulting independent set to $V(G)$ and taking expectations against any $w \in \R_{\ge 0}^{V(G)}$ yields $\alpha_w(G) > (200/649)\,w(V)$ and the stated bound on $\chi_f(G)$.
+\end{proof}
+
+Proposition~\ref{prop:girth7} improves the $17/5$ girth-seven comparison in Pirot and Sereni~\cite{PS21}. Random-priority greedy tree analyses have extensive prior literature (see Lauer and Wormald~\cite{LW07} and Gamarnik and Goldberg~\cite{GG10}), so no separate priority claim is made for Proposition~\ref{prop:girth7}.
+
+\section{Formal Verification and Reproducibility}
+\label{sec:verify}
+
+The formal proof compiles under Lean~4.34.0 (arm64 macOS, commit \texttt{293d5d0c\allowbreak 0c3f3dde\allowbreak d4688b3c\allowbreak cd6a3393\allowbreak 9ac5102b}, Lake \code{5.0.0-src+293d5d0}) using only the Lean core library with an empty Lake dependency manifest. The staged directory \code{lean/} contains $32$ \code{.lean} files totaling $3{,}272$ lines ($31$ library modules under \code{FractionalChromatic} plus \code{Verify.lean}).
+
+\paragraph{Exact theorem signatures and verification boundary.}
+In \code{FractionalChromatic/Bounds.lean}, \code{Circulant.lean}, and \code{Girth.lean} (checked by \code{Verify.lean}), the headline theorems are stated directly on bare \code{SimpleGraph n} with zero external hypotheses:
+\begin{leancode}
+theorem weighted_indep_triangle_free_deg4 {n : Nat} (G : SimpleGraph n)
+    (htf : TriangleFree G) (hdeg : $\forall$ v : Fin n, degree G v $\le$ 4) (w : Fin n $\to$ Nat) :
+    $\exists$ I : List (Fin n), I.Nodup $\wedge$ IsIndep G I $\wedge$
+      8018 * weightSum w I $\ge$ 2323 * weightSum w (List.finRange n)
+
+theorem weighted_indep_triangle_free_deg5 {n : Nat} (G : SimpleGraph n)
+    (htf : TriangleFree G) (hdeg : $\forall$ v : Fin n, degree G v $\le$ 5) (w : Fin n $\to$ Nat) :
+    $\exists$ I : List (Fin n), I.Nodup $\wedge$ IsIndep G I $\wedge$
+      31899 * weightSum w I $\ge$ 8240 * weightSum w (List.finRange n)
+
+theorem weighted_indep_triangle_free_table {d p q n : Nat} (row : (d,p,q) $\in$ Quadrature.table)
+    (G : SimpleGraph n) (htf : TriangleFree G) (hdeg : $\forall$ v : Fin n, degree G v $\le$ d)
+    (w : Fin n $\to$ Nat) :
+    $\exists$ I : List (Fin n), I.Nodup $\wedge$ IsIndep G I $\wedge$
+      p * weightSum w I $\ge$ q * weightSum w (List.finRange n)
+\end{leancode}
+Here \code{Quadrature.table} is literally the $13$-entry list from Table~\ref{tab:degrees} with $q = 10{,}000$, and \code{degree_four_strict_threshold} proves $(8018 : \text{\texttt{Rat}})/2323 < 7/2$. All steps---$d$-regular completion (\code{Regularization.lean}), local gain on the finite rational grid (\code{GridKernel.lean}, \code{PathRemainder.lean}, \code{LocalGain.lean}), cutoff-$28$ monomial compensation (\code{Monomials.lean}, \code{Compensation.lean}, \code{MomentBounds.lean}), finite rational deletion ascent (\code{Deletion.lean}, \code{Move.lean}, \code{Ascent.lean}), and the $24$-block quadrature certificate over $N = 3{,}298{,}534{,}883{,}328$ (\code{QuadratureCore.lean}, \code{Quadrature.lean}, \code{StartingValue.lean})---are checked inside the kernel. For $C_{13}(1, 5)$, Lean checks \code{c13_triangle_free}, \code{c13_regular}, \code{c13_indep_upper}, \code{c13_indep_four}, and \code{c13_universal_lower} (forcing $13q \le 4p$). For girth $7$, Lean verifies the exact polynomial certificate (\code{GirthSeven.integral_q}$_3$, \code{GirthSeven.marginal_gt}, \code{GirthSeven.reciprocal_lt}); the probabilistic coupling from that integral to girth-seven graphs (Proposition~\ref{prop:girth7}), as well as real-weight approximation and strong LP duality from weighted independent sets to $\chi_f(G)$, remain paper proofs outside Lean.
+
+\paragraph{Audit and independent Python verification.}
+After \code{lake clean}, a full build in \code{lean/} completed \code{lake build} ($33$ jobs, zero warnings, $225.85$\,s), \code{lake env lean Verify.lean} ($26.82$\,s; auditing $1{,}031$ declarations including $776$ theorems across $30$ declaration-bearing modules, all dependencies strictly within \code{propext}, \code{Classical.choice}, \code{Quot.sound}), and standalone \code{lake env leanchecker FractionalChromatic} (exit~$0$, $170.59$\,s). An exact substring scan across all $32$ Lean files found zero occurrences of \code{sorry}, \code{admit}, \code{axiom }, \code{native_decide}, \code{unsafe}, \code{implemented_by}, \code{@[extern]}, \code{ofReduceBool}, \code{trustCompiler}, or \code{partial def}. Independently, executing \code{python3 -B verify_r1.py} (SHA-256 \texttt{63e0b6d4\allowbreak e28277fb\allowbreak 3fdd4a32\allowbreak 6596c4f3\allowbreak ec8cb3e0\allowbreak e25721ee\allowbreak 47058e5b\allowbreak 4a04abf6}) checks every exact rational bound via \code{Fraction}, the $N = 512$ rational certificate, the girth-seven polynomial integral, all $5{,}789$ labeled triangle-free graphs on $6$ vertices across all $64$ binary weight profiles ($370{,}496$ profiles), $3{,}000$ additional graphs across $6{,}000$ weighted profiles, and $194$ named-graph weighted checks (including $C_{13}(1,5)$, Chv\'atal, Clebsch, $K_{4,4}$, and the Gr\"otzsch graph), printing \code{PASS} in under $2$\,s.
+
+\section{Status, Limitations and Provenance}
+
+\textbf{Status.} All Lean and Python verifications were performed locally by the author; this work has not yet undergone independent peer review.
+
+\textbf{Limitations.} A gap of roughly $0.2016$ remains between the universal lower bound $13/4 = 3.25$ and the degree-four upper bound $8018/2323 \approx 3.4516$. The strict girth-five Hall-ratio target remains open here. Within the Lean formalization, natural-weight independent-set bounds for $d = 4, \dots, 16$ and the $C_{13}(1,5)$ lower bound are completely machine-checked, whereas strong LP duality to $\chi_f(G)$, real-weight approximation, and the random-priority coupling in Proposition~\ref{prop:girth7} remain paper proofs.
+
+\textbf{Provenance.} The mathematical proof, exact certificates, Python verifier, and Lean~4 formalization were developed with AI coding agents operated by the author in December 2026. The Lean project uses only the Lean~4.34.0 core library with no external dependencies.
+
+\begin{thebibliography}{9}
+\bibitem{Dav26} Davies, first-order directional cancellation via vertex clocks (2026), Appendix~B, arXiv:2609.04654v1.
+\bibitem{DavEtAl26} Davies et al., auxiliary-weight maximization in deletion inductions (2026), arXiv:2611.04297.
+\bibitem{DSV14} Z.~Dvo\v{r}\'ak, J.-S.~Sereni, and J.~Volec, \emph{Subcubic triangle-free graphs have fractional chromatic number at most $14/5$}, J.\ London Math.\ Soc.\ \textbf{89}(3) (2014), 641--662, arXiv:1301.5296.
+\bibitem{GG10} Gamarnik and Goldberg (2010), arXiv:0807.1277.
+\bibitem{LW07} Lauer and Wormald (2007), \url{https://www.sciencedirect.com/science/article/pii/S009589560700024X}.
+\bibitem{Liu14} C.-H.~Liu, \emph{An upper bound on the fractional chromatic number of triangle-free subcubic graphs}, arXiv:1211.4229 (2014).
+\bibitem{MS25} Martinsson and Steiner (2025), \code{doi:10.1017/fms.2025.10112}.
+\bibitem{MR02} M.~Molloy and B.~A.~Reed, \emph{Graph Colouring and the Probabilistic Method}, Algorithms and Combinatorics, vol.~23, Springer-Verlag, Berlin, 2002 (Theorem~21.7).
+\bibitem{PS21} F.~Pirot and J.-S.~Sereni, \emph{Fractional chromatic number, maximum degree and girth}, arXiv:1904.05618 (2021).
+\end{thebibliography}
+
+\end{document}

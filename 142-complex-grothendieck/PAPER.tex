@@ -1,0 +1,545 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage{xcolor}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\urlstyle{tt}
+\def\UrlBreaks{\do\.\do\_\do\/\do\-\do\,\do\ }
+\emergencystretch=1.5em
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\phase}{\operatorname{phase}}
+\newcommand{\Rea}{\operatorname{Re}}
+\newcommand{\Ima}{\operatorname{Im}}
+\newcommand{\KG}{K_G^{\C}}
+
+\lstnewenvironment{leancode}{%
+  \lstset{basicstyle=\small\ttfamily,mathescape=true,columns=fullflexible,keepspaces=true,frame=single,rulecolor=\color{black!15},backgroundcolor=\color{black!2},xleftmargin=0.8em,xrightmargin=0.8em,aboveskip=0.6em,belowskip=0.6em,breaklines=true}%
+}{}
+
+\title{\textbf{Disproof of Haagerup's Conjecture on the Complex Grothendieck Constant: Two-Sided Exact Certificates and a Lean~4 Analytic Reduction}}
+\author{Ali Uyar\\
+\small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In 1987, Haagerup proved $\KG \le 1.4049091327\ldots$ for the complex Grothendieck constant $\KG$ and conjectured the exact equality $\KG = \gamma_\dagger^{-1} = 1.404575934663742\ldots$, where $\gamma_\dagger := \int_0^{\pi/2} \cos^2 t / \sqrt{1+\sin^2 t}\,dt$. Recently, Heilman, Jones, and Malavolta (September~2026) improved the bounds to $4000/2857 < \KG < 1.404898554746$. In this paper, I disprove Haagerup's conjecture and establish the two-sided enclosure
+\[
+  1.40095 \;<\; \KG \;<\; 1.404502384 \;<\; \gamma_\dagger^{-1} \;=\; 1.404575934663742\ldots,
+\]
+placing $\KG$ at least $7.355 \times 10^{-5}$ below $\gamma_\dagger^{-1}$ and narrowing the certified interval width to $0.003552384$. The upper bound mixes six explicit cell-discretized two-coordinate unit-phase rounding maps---driven by independent linear--cubic tensor preprocessors on both complex Gaussian coordinates---with $21$ pure Gaussian helpers; exact Hermite--Laguerre recurrences, dyadic Fourier projections, and holomorphic continuation of the bivariate Gaussian density across $|\Rea x| < 1$ certify both the finite Taylor prefix and the infinite Hardy-space $L^2$ tail. Two compact witnesses---a six-row coarsened cell mixture ($\KG < 1.4045650141$) and a $96$-bin finite-harmonic mixture ($\KG < 1.4045524011$)---also strictly beat $\gamma_\dagger^{-1}$. On the lower side, shifting the complex Hermite penalty to $P_{1,0} - 0.7414\,P_{2,1}$, proving dimension-independent cubic Wick-cumulant moment bounds ($\E Y^6 \le 6 + 9x^2 + 49.423\,x^3$, $\E Y \le 0.97748$), and certifying polar-cell Schur-complement price profiles raise the lower bound to $1.40095$, while explicit radial-table adversaries prove reciprocal-norm ceilings below $1.404565$ for all consecutive Hermite games of length at most $12$.
+
+All numerical inequalities in the main theorem are certified in exact integer and outward rational arithmetic by self-contained Python and C++17/GMP verifiers, corroborated by independent Gauss--Legendre quadrature ($1.65 \times 10^{-14}$ agreement across $80$ coefficients) and Cartesian Gaussian falsification simulations. Separately, a Lean~4.34.0 development against Mathlib~v4.34.0 ($22$ modules, $2{,}565$ lines, $49$ audited declarations, zero warnings, \code{leanchecker} exit~$0$, axioms strictly \code{[propext, Classical.choice, Quot.sound]}) formally proves Haagerup's integral enclosure ($1.4045758 < \gamma_\dagger^{-1} < 1.4045760$) and reduces the disproof $\KG \le 140457/100000 < \gamma_\dagger^{-1}$ for the contracted six-row kernel to a single numerical Taylor-coefficient inequality (\code{hpay}) certified outside Lean.
+\end{abstract}
+
+\section{Introduction and Summary of Results}
+\label{sec:intro}
+
+The \emph{complex Grothendieck constant} $\KG$, introduced by Grothendieck~\cite{Gro53}, is the smallest constant $K > 0$ such that for all integers $m, n, d \ge 1$, every complex $m \times n$ matrix $M = (M_{ij})$, and all unit vectors $u_1, \dots, u_m, v_1, \dots, v_n \in \C^d$ (with inner product $\langle u, v \rangle$ linear in the first argument),
+\begin{equation}
+  \label{eq:grothendieck}
+  \left|\sum_{i=1}^m \sum_{j=1}^n M_{ij} \langle u_i, v_j \rangle\right|
+  \;\le\; K \cdot \sup_{|a_i| = |b_j| = 1} \left|\sum_{i=1}^m \sum_{j=1}^n M_{ij} a_i \overline{b_j}\right|.
+\end{equation}
+For nearly four decades, the sharpest known bounds were Davie's 1984 lower bound $\KG \ge 1.33807$~\cite{Dav84} and Haagerup's 1987 upper bound $\KG \le \gamma_H^{-1} = 1.4049091327\ldots$~\cite{Haa87}. Haagerup conjectured in~\cite{Haa87} that a full complex analogue of Krivine's method would determine the exact constant as
+\begin{equation}
+  \label{eq:haagerup-conj}
+  \KG \;\stackrel{?}{=}\; \gamma_\dagger^{-1} \;=\; 1.404575934663742\ldots,
+  \qquad
+  \gamma_\dagger \;:=\; \int_0^{\pi/2} \frac{\cos^2 t}{\sqrt{1 + \sin^2 t}}\,dt.
+\end{equation}
+In September~2026, Heilman, Jones, and Malavolta~\cite{HJM26c} improved both endpoints to $4000/2857 = 1.4000700035\ldots < \KG < 1.404898554746$, highlighting~\eqref{eq:haagerup-conj} in~\cite[\S1.1]{HJM26c} as a central open conjecture.
+
+\begin{theorem}[Two-sided bounds and disproof of Haagerup's conjecture; exact arithmetic outside Lean]
+\label{thm:main}
+For arbitrary finite complex matrices and arbitrary vector dimensions,
+\begin{equation}
+  \label{eq:main-bounds}
+  1.40095 \;<\; \KG \;<\; 1.404502384 \;<\; \gamma_\dagger^{-1} \;=\; 1.404575934663742\ldots.
+\end{equation}
+In particular, $\KG < \gamma_\dagger^{-1}$ holds by at least $0.00007355066$, disproving Haagerup's 1987 conjecture~\eqref{eq:haagerup-conj}.
+\end{theorem}
+
+\begin{proposition}[Compact alternative upper witnesses; exact arithmetic outside Lean]
+\label{prop:compact}
+Three smaller, explicit rounding mixtures independently certify $\KG < \gamma_\dagger^{-1}$:
+\begin{enumerate}
+  \item \emph{Six-row coarsened cell witness} (\code{verify_short_witness.py}): three cell-discretized unit-phase rules ($D=64$, $A=2048$, $B=1024$) and three pure Gaussian helpers certify $\KG < 1.4045650141 < 140457/100000$.
+  \item \emph{Coarsened $27$-row witness} (\code{verify_lean_witness.py}): coarsening the Round~3 phase grid to $D=64$, $A=2048$, $B=1024$ with at most $540$ phase terms certifies $\KG < 1.404559033$.
+  \item \emph{$96$-bin finite-harmonic witness} (\code{verify_harmonic_witness.py}): five disk-valued finite-harmonic rules on $96$ nonuniform radial bins (angular modes $-48$ through $48$) and twelve pure Gaussian helpers certify $\KG < 1.4045524011 < 140457/100000$.
+\end{enumerate}
+\end{proposition}
+
+\begin{theorem}[Lean~4 analytic reduction for the contracted six-row witness; machine-checked in Lean~4]
+\label{thm:lean}
+In Lean~4.34.0 against Mathlib~v4.34.0 (namespace \code{Grothendieck}, $22$ modules, $2{,}565$ lines, $49$ audited declarations, axioms strictly \code{[propext, Classical.choice, Quot.sound]}), the following hold unconditionally:
+\begin{enumerate}
+  \item \emph{Haagerup's integral enclosure:} \code{haagerupGamma_bounds}, \code{haagerupConstant_bounds}, and \code{candidate_lt_haagerup} prove
+  \[
+    0.71195865 < \gamma_\dagger < 0.71195869,
+    \qquad
+    1.4045758 < \gamma_\dagger^{-1} < 1.4045760,
+    \qquad
+    \frac{140457}{100000} < \gamma_\dagger^{-1}.
+  \]
+  \item \emph{Contracted six-row reduction:} for $s = 999999/1000000$, let $a_k = \text{\code{contractedCoefficient}}\;k$ be the $(2k+1)$-th Taylor coefficient of the holomorphic continuation \code{sixRowContinuation} of the six-row kernel of Proposition~\ref{prop:compact}(1) scaled by $s^{2k+1}$, and put $\text{\code{contractedGain}} := \|a_0\| - \sum_{k \ge 1} \|a_k\|$. Then \code{contractedCoefficient_summable} proves $\sum_{k \ge 0} \|a_k\| < \infty$, \code{contractedCoefficient_radial} shows that the contracted odd series sums to the physical kernel on $[0,1]$, and \code{Witness.comparison_of_contracted_gain} proves that whenever the single numerical inequality
+  \begin{equation}
+    \label{eq:hpay}
+    1 \;\le\; \frac{140457}{100000} \cdot \text{\code{Grothendieck.Witness.contractedGain}}
+  \end{equation}
+  holds, then \code{IsGrothendieckBound (140457/100000)}, $\KG \le 140457/100000$, and $\KG < \gamma_\dagger^{-1}$.
+\end{enumerate}
+\end{theorem}
+
+Table~\ref{tab:progression} compares Theorems~\ref{thm:main} and~\ref{thm:lean} and Proposition~\ref{prop:compact} with prior published results and the intermediate project rounds (\code{R1_REPORT.md}, \code{R2_REPORT.md}).
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\caption{Progression of certified bounds on $\KG$ relative to Haagerup's conjectured constant $\gamma_\dagger^{-1}$.}
+\label{tab:progression}
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Source / witness & Method & Lower bound & Upper bound \\
+\midrule
+Davie~\cite{Dav84} / Haagerup~\cite{Haa87} (1984/1987) & Published & $1.33807\phantom{0000}$ & $1.4049091327\ldots$ \\
+Heilman--Jones--Malavolta~\cite{HJM26c} (Sept.~2026) & Preprint & $4000/2857\textsuperscript{a}$ & $1.404898554746$ \\
+Round~1 (\code{verify_r1.py}) & Exact Python & $4000/2857\phantom{\textsuperscript{a}}$ & $1.404686634\phantom{000}$ \\
+Round~2 (\code{verify_r2.py}) & Exact Python/C++ & $1.40078\phantom{0000}$ & $1.404592370\phantom{000}$ \\
+\midrule
+Haagerup's 1987 conjecture $\gamma_\dagger^{-1}$~\cite{Haa87} & \emph{Refuted target} & \multicolumn{2}{c}{$1.404575934663742\ldots$} \\
+\midrule
+$6$-row witness (\code{verify_short_witness.py}) & Exact Python/C++\textsuperscript{b} & --- & $1.4045650141\phantom{00}$ \\
+$27$-row coarse (\code{verify_lean_witness.py}) & Exact Python/C++ & --- & $1.404559033\phantom{000}$ \\
+$96$-bin harmonic (\code{verify_harmonic_witness.py}) & Exact Python/C++/GMP & --- & $1.4045524011\phantom{00}$ \\
+\textbf{Round~3 (\code{verify_r3.py})} & \textbf{Exact Python/C++/GMP} & $\mathbf{1.40095\phantom{0000}}$ & $\mathbf{1.404502384\phantom{000}}$ \\
+\bottomrule
+\end{tabular}
+\smallskip
+
+\parbox{\textwidth}{\footnotesize \textsuperscript{a}\,$4000/2857 = 1.4000700035\ldots$. \textsuperscript{b}\,For the contracted $6$-row witness, Lean~4 formally reduces $\KG \le 1.40457 < \gamma_\dagger^{-1}$ to the single numerical Taylor-coefficient bound~\eqref{eq:hpay}; the coefficient enclosures themselves are certified outside Lean.}
+\end{table}
+
+\paragraph{Verification boundary.}
+Theorem~\ref{thm:main}, Proposition~\ref{prop:compact}, and the game ceilings of Section~\ref{sec:lower} are certified \emph{outside Lean} in exact integer and outward rational arithmetic by self-contained Python and C++17/GMP verifiers, with no numerical optimizer in the acceptance path. Theorem~\ref{thm:lean} is checked end-to-end by Lean~4.34.0 and \code{leanchecker}; the Lean package does \emph{not} export an unconditional declaration \code{haagerup_conjecture_disproof}, because certifying that the externally computed Hermite--Laguerre--Fourier enclosures discharge~\eqref{eq:hpay} for the Lean-defined Taylor coefficients remains open inside Lean.
+
+\section{Simultaneous Kernel Transfer and Two-Coordinate Preprocessing}
+\label{sec:transfer}
+
+Fix a finite complex $m \times n$ matrix $M$ normalized by $\sup_{|a_i|=|b_j|=1} |\sum_{i,j} M_{ij} a_i \overline{b_j}| = 1$. By successive phase alignment (proved in Lean as \code{PhaseBound.disks}), the same bound~$1$ holds for $|a_i|, |b_j| \le 1$. A function $K : \overline{\mathbb{D}} \to \C$ is a \emph{valid rounding kernel} if, for every pair of finite unit-vector families $(u_i)_{i=1}^m, (v_j)_{j=1}^n \subset \C^d$, a single probability space supports measurable random variables $F_i, G_j$ with $|F_i|, |G_j| \le 1$ a.s.\ and $\E[F_i \overline{G_j}] = K(\langle u_i, v_j \rangle)$ for all $i, j$. Convex mixtures preserve validity.
+
+\begin{lemma}[Kernel transfer; formalized as \code{Grothendieck.kernel_transfer}]
+\label{lem:transfer}
+If a valid rounding kernel $K$ admits an absolutely convergent odd radial expansion $K(z) = \sum_{j=0}^\infty c_j z |z|^{2j}$ ($|z| \le 1$) with $c_0 > \sum_{j=1}^\infty |c_j|$, then
+\begin{equation}
+  \label{eq:master-bound}
+  \Bigl(c_0 - \sum_{j=1}^\infty |c_j|\Bigr)\,\KG \;\le\; 1.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Averaging the scalar disk bound gives $|\sum_{i,j} M_{ij} K(\langle u_i, v_j \rangle)| = |\E \sum_{i,j} M_{ij} F_i \overline{G_j}| \le 1$. Each monomial $z |z|^{2j}$ equals $\langle u_i^{\otimes(j+1)} \otimes \overline{u_i}^{\otimes j},\, v_j^{\otimes(j+1)} \otimes \overline{v_j}^{\otimes j} \rangle$, so its matrix objective has modulus at most $\KG$. Isolating $j = 0$, applying the triangle inequality over $j \ge 1$, and taking the supremum over normalized matrices and unit vectors (bounded for fixed $M$ by $\sum_{i,j} |M_{ij}|$) yields $c_0 \KG \le 1 + \sum_{j \ge 1} |c_j| \KG$, giving~\eqref{eq:master-bound}.
+\end{proof}
+
+\paragraph{Dual linear--cubic Gaussian preprocessing.}
+For parameters $p \in [0, 1]$ and $\sigma \in \{-1, +1\}$, map unit vectors $u, v$ to the unit vectors
+\[
+  \Phi_p(u) := \sqrt{1-p}\,u \oplus \sqrt{p}\,(u \otimes u \otimes \bar{u}),
+  \qquad
+  \Psi_{p,\sigma}(v) := \sigma\sqrt{1-p}\,v \oplus (-\sigma)\sqrt{p}\,(v \otimes v \otimes \bar{v}),
+\]
+whose inner product is $\sigma z(1 - p - p|z|^2)$ at $z = \langle u, v \rangle$. Applying \emph{two independent} standard proper complex Gaussian projections (density $\pi^{-1} e^{-|w|^2}$ per coordinate) with parameters $(a, \sigma_1)$ and $(b, \sigma_2)$ produces independent paired coordinates $(Z_i, W_i)$ and $(Z'_j, W'_j)$ with real-axis cross-covariances
+\begin{equation}
+  \label{eq:preproc-cov}
+  x(t) \;=\; \sigma_1 t(1 - a - a t^2),
+  \qquad
+  y(t) \;=\; \sigma_2 t(1 - b - b t^2)
+  \qquad (t \in [-1, 1]).
+\end{equation}
+Evaluating a measurable map $F : \C^2 \to \overline{\mathbb{D}}$ with \emph{charge one} ($F(e^{i\theta} Z, e^{i\theta} W) = e^{i\theta} F(Z, W)$) gives $F_i = F(Z_i, W_i)$ and $G_j = F(Z'_j, W'_j)$. Unitary invariance and rotation equivariance (zero coordinates being a null set) extend the real-axis kernel $K(t)$ uniquely to $K(e^{i\theta} r) = e^{i\theta} K(r)$ on $\overline{\mathbb{D}}$.
+
+Alongside these two-coordinate rules, \emph{pure Gaussian helpers} take the form $K_P(t) = \mathfrak{h}(t P(t^2))$, where
+\begin{equation}
+  \label{eq:haagerup-phase}
+  \mathfrak{h}(x) \;:=\; \E\bigl[\phase(X)\overline{\phase(Y)}\bigr]
+  \;=\; x \int_0^{\pi/2} \frac{\cos^2\theta}{\sqrt{1 - x^2 \sin^2\theta}}\,d\theta
+  \;=\; \sum_{j=0}^\infty h_j x^{2j+1}
+\end{equation}
+is Haagerup's phase correlation~\cite[Lemma~3.2]{Haa87} ($h_0 = \pi/4$, $h_j = h_{j-1}(2j-1)^2/[4j(j+1)]$), and $P(s) = \sum_j P_j s^j$ is a real rational polynomial with $\|P\|_1 \le 1$, realized by a direct sum of tensor grades weighted by $\sqrt{|P_j|}$ with orthogonal padding.
+
+\begin{remark}[Progression from Rounds~1 and~2 to Round~3]
+Round~1 (\code{R1_REPORT.md}) used two-coordinate skew-Hermitian phase tilts $F(X) = \phase(A(a)\cdot X)\, e^{ik J(X)} B_e(\omega J(X))$ ($J(X) = 2\Ima(\overline{X_1} X_2)$), reaching $1.404686634$. Round~2 (\code{R2_REPORT.md}) introduced three-coordinate Bernstein-weighted radial switching of the phase direction, reaching $1.404592370$ (within $1.644 \times 10^{-5}$ of $\gamma_\dagger^{-1}$). Round~3 crossed $\gamma_\dagger^{-1}$ by combining (i) explicit cell-discretized unit-phase rules $\phase(Z + d(|W|) e^{i\arg W})$ directly on $(|Z|, |W|, \arg Z - \arg W)$ with (ii) linear--cubic preprocessing~\eqref{eq:preproc-cov} on \emph{both} coordinates simultaneously, which both sharpens high-degree cancellation and yields an analytic strip extending past $|t| = 1$ for arbitrary bounded measurable phase rules.
+\end{remark}
+
+\section{The Round~3 Unit-Phase Witness, Exact Evaluation, and Holomorphic Tail Control}
+\label{sec:r3-upper}
+
+\subsection{Explicit cell discretization and mixture table}
+
+Each nonlinear row of the Round~3 witness specifies its rounding map $F : \C^2 \to \mathbb{S}^1$ explicitly on polar cells, removing optimizer accuracy from the proof. Put $D = 128$ and $A = B = 4096$, dividing $[0, 6)$ into $M = 6D = 768$ radial bins of width $1/D$. If $|Z| \ge 6$ or $|W| \ge 6$, output $e^{i\arg W}$. On $[0, 6)^2$, for radial bin indices $(i, j)$ and stored integer shift $d_j \in \Z$, set
+\[
+  h \;=\; \frac{|d_j|}{32768},
+  \qquad
+  s_i \;=\; \frac{2i+1}{2D},
+  \qquad
+  b_{ij} \;=\; \left\lfloor \frac{B h}{h + s_i} + \frac{1}{2} \right\rfloor.
+\]
+Partition $\arg Z - \arg W \in [0, 2\pi)$ into $A$ equal bins with midpoints $\theta_k = 2\pi(k + 1/2)/A$. For $d_j \ge 0$, form $b_{ij} + (B - b_{ij}) e^{i\theta_k}$ from an exact dyadic circle table, divide both components by the ceiling of their Euclidean length on the $Q^{-1} = 2^{-50}$ grid (truncating toward zero, with conjugate symmetry on mirror cells), and output the \emph{unit phase} of that dyadic vector times $e^{i\arg W}$. For $d_j < 0$, advance the relative angle by $\pi$ and negate the result. Every table entry has checked Euclidean norm in $[1 - 16\,Q^{-1}, 1]$, so $F$ is everywhere unit-modulus and charge-one. Table~\ref{tab:r3-rows} lists the six cell rules (combined with $21$ pure Gaussian helpers of total weight $\approx 0.0020716354$); the generating curves $d(r)$ appear in \code{R3_REPORT.md}, \S2, while the stored integer shifts in \code{verify_r3.py} define the exact witness.
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\caption{The six unit-phase cell rules in the Round~3 upper witness (with $21$ pure Gaussian helpers).}
+\label{tab:r3-rows}
+\begin{tabular}{@{}rrccrr@{}}
+\toprule
+Rule & Mixture weight & Signs $(\sigma_1, \sigma_2)$ & $(a, b)$ & Truncation $N$ & Circle radius $r$ \\
+\midrule
+$1$ & $0.1247872688$ & $++$ & $(0.912,\; 0.012)$ & $658$ & $1.015$ \\
+$2$ & $0.4237488208$ & $++$ & $(0.912,\; 0.012)$ & $658$ & $1.015$ \\
+$3$ & $0.1554753915$ & $+-$ & $(0.075,\; 0.025)$ & $173$ & $1.055$ \\
+$4$ & $0.0008828934$ & $++$ & $(0.892,\; 0.012)$ & $432$ & $1.019$ \\
+$5$ & $0.1197134049$ & $++$ & $(0.912,\; 0.012)$ & $658$ & $1.015$ \\
+$6$ & $0.1733205852$ & $++$ & $(0.912,\; 0.012)$ & $658$ & $1.015$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Complex Hermite expansion and exact radial--angular enclosures}
+
+In one complex Gaussian coordinate $Z = r e^{i\theta}$, the orthonormal complex Hermite basis is $H_{u,m}(r) e^{im\theta}$ with radial factor $H_{u,m}(r) = (-1)^u \sqrt{u!/(u+|m|)!}\, r^{|m|} L_u^{|m|}(r^2)$ of ordinary degree $2u + |m|$. Under real correlation $t$, paired Hermite expectations satisfy $\E[H_{u,m}(Z)\overline{H_{u',m'}(Z')}] = \delta_{uu'}\delta_{mm'} t^{2u+|m|}$. For a charge-one map $F(Z, W)$, harmonics pair as $(m, 1-m)$; writing $d = 2u + |m|$, $e = 2v + |1-m|$, $d+e = 2j+1$, and letting $T_{j,d} \ge 0$ be the sum of squared moduli of the Hermite coefficients of $F$ achieving $(j, d)$, setting $s = t^2$ in~\eqref{eq:preproc-cov} gives
+\begin{equation}
+  \label{eq:hermite-preproc}
+  \frac{K(t)}{t} \;=\; \sum_{j \ge 0} \sum_{d=0}^{2j+1} T_{j,d}\, s^j \bigl[\sigma_1(1 - a - a s)\bigr]^d \bigl[\sigma_2(1 - b - b s)\bigr]^{2j+1-d}.
+\end{equation}
+Parseval gives $\sum_{j,d} T_{j,d} = 1$, and both preprocessing polynomials have $\ell_1$ norm~$1$, confirming absolute summability and showing that indices $j \ge N$ do not affect the first $N$ coefficients.
+
+Let $F^\circ$ keep the inward dyadic values on $[0, 6)^2$ and vanish outside. Each Hermite amplitude of $F^\circ$ is a matrix product inserting the cell's angular Fourier coefficient at harmonic $m$ (normalized midpoint DFT times $e^{-im\pi/A}\operatorname{sinc}(m\pi/A)$, multiplied by $(-1)^{m+1}$ when $d_j < 0$) between the radial cell vectors $R_{u,m,i} = \int_{i/D}^{(i+1)/D} 2r e^{-r^2} H_{u,m}(r)\,dr$. Writing $s = r^2$, $l = |m|$,
+\[
+  V_n = \frac{(-1)^n e^{-s} s^{l/2} L_n^l(s)}{\sqrt{l!}},
+  \qquad
+  J_n = \frac{(-1)^n}{\sqrt{l!}} \int_s^\infty e^{-u} u^{l/2} L_n^l(u)\,du
+\]
+(subtracting the constant at $0$ for odd $l$), exact integration by parts and the Laguerre relation yield
+\[
+  (n+1)V_{n+1} = (s - 2n - l - 1)V_n - (n+l)V_{n-1},
+  \qquad
+  (n+1)J_{n+1} = -(n + l/2)J_n + s V_n,
+\]
+with $V_0(l) = r V_0(l-1)/\sqrt{l}$, $J_0(l) = l J_0(l-2)/(2\sqrt{l(l-1)}) + V_0(l)$, $J_0(0) = e^{-s}$, shifted $J_0(1) = r e^{-s} - \int_0^r e^{-u^2}\,du$, and normalized endpoint $J_n / \sqrt{\binom{n+l}{l}}$. Evaluated on the binary grid $2^{-P}$ with $P = 5N_{\max} + 240$ ($180$ extra guard bits for Taylor sums at $s \le 36$), the step error stays below $2^{4N_{\max}+13}$ working units (leaving $> 100$ spare bits), so every cell difference is enclosed within $8/Q$ ($Q = 2^{50}$).
+
+Machin's formula encloses $\pi$, quadrant reduction with $100$ Taylor terms encloses twiddles and $\operatorname{sinc}$ factors, and across at most $13$ radix-two FFT stages every angular Fourier entry has error below $256/Q$. With $b = 8M/Q$ and exact radial $\ell_1$ norms bounded by~$1$ via Cauchy--Schwarz, signed $128$-bit matrix products give per-amplitude error at most $\epsilon = (1+b)^2 256/Q + 2b + b^2 + (2+b)/Q$. The physical map differs from $F^\circ$ in $L^2$ by at most $16/Q + \sqrt{2e^{-36}} < 1/40{,}000{,}000$. Across all $N(N+1)(N+2)/3$ amplitudes of index $< N$, Bessel's inequality and Cauchy--Schwarz bound the total energy error by $(2 + \eta)\eta$, where $\eta = \lceil \sqrt{N(N+1)(N+2)/3} \rceil \epsilon + 1/40{,}000{,}000$; the binomial transform adds $N^2 \cdot 10^{-36}$, with its first seven outputs rechecked by exact rational polynomial multiplication.
+
+\subsection{Holomorphic strip extension, Hardy tail, and assembly}
+
+Extending the bivariate complex Gaussian density holomorphically to the vertical strip $|\Rea x| < 1$ (placing $x$ in both off-diagonal covariance slots) gives diagonal precision eigenvalues $1/(1 \pm x)$ with strictly positive real parts and exact absolute mass (proved in Lean as \code{Grothendieck.diagonalDensity_mass})
+\begin{equation}
+  \label{eq:density-mass}
+  \iint_{\C^2} \left|\rho_x(u, v)\right|\,du\,dv \;=\; \frac{|1 - x^2|}{1 - (\Rea x)^2}
+  \qquad (|\Rea x| < 1).
+\end{equation}
+Locally uniform convergence of the absolute integrals proves that integrating any measurable observable $|F| \le 1$ against $\rho_{x(t)} \otimes \rho_{y(t)}$ defines a holomorphic kernel $K(t)$ on $\{|\Rea x(t)| < 1,\; |\Rea y(t)| < 1\}$ (proved in Lean as \code{Grothendieck.densityKernel_analytic}). On $t = r e^{i\theta}$ ($r > 1$, $R = r^2$) with $A_0 = (1-p)r$, $B_0 = p r^3$, and $v = \cos^2\theta$, the square of~\eqref{eq:density-mass} is
+\begin{equation}
+  \label{eq:circle-mass}
+  \frac{\bigl[1 - (A_0+B_0)^2 + 4 A_0 B_0 v\bigr]^2 + 4(1-v)(A_0 + B_0 - 4 B_0 v)^2}
+       {\bigl[1 - v(A_0 + 3 B_0 - 4 B_0 v)^2\bigr]^2}.
+\end{equation}
+Maximizing $v(A_0 + 3B_0 - 4B_0 v)^2$ on subintervals via its endpoints and unique nonzero critical point $(A_0 + 3B_0)/(12 B_0)$ certifies positivity of the denominator on $|t| = r$; the maximum principle extends $|\Rea x(t)| < 1$ to the closed disk $|t| \le r$. Parametrizing the first quadrant by $u = \tan(\theta/2)$ ($d\theta = 2\,du/(1+u^2)$) and taking an outward rational sum over $160$ cells (using $\pi > 3$) bounds the angular mean of $|K(t)/t|^2$ by $H$. Since $K(t)/t$ is holomorphic in $s = t^2$ on $|s| \le R$, Parseval and Cauchy--Schwarz yield (formalized as \code{Grothendieck.hardy_tail_of_fourier})
+\begin{equation}
+  \label{eq:hardy-tail}
+  \sum_{j \ge N} |c_j| \;\le\; \sqrt{\frac{H R^{-2N}}{1 - R^{-2}}}.
+\end{equation}
+
+For the $21$ pure Gaussian helpers $\mathfrak{h}(t P(t^2))$, the verifier propagates an outward $\ell_1$-error radius on an integer grid and takes the sharper of the nonnegative domination tail ($1$ minus the enclosed prefix of $|P|$) and a circle-contour Cauchy bound certifying zero-freeness of $[1, 1 - s P(s)^2]$ on $|s| = R_h > 1$. As a coarse independent check ($N = 360$, $J = \max(0, \lceil (N - \deg P)/(2\deg P + 1)\rceil)$), charging the elementary tail $1 - \sum_{j < J} h_j$ across all $21$ helpers adds $< 1.0773 \times 10^{-5}$ and still yields $\KG < 1.404524 < \gamma_\dagger^{-1}$.
+
+Combining all $27$ signed prefixes before taking absolute values, \code{verify_r3.py} obtains
+\[
+  c_0 \approx 0.711997599848479, \quad
+  \sum_{1 \le j < N} |c_j| \approx 5.44495862 \times 10^{-7}, \quad
+  \text{allowance} \approx 1.111513261 \times 10^{-6},
+\]
+yielding $\KG < 1.404502384$ by~\eqref{eq:master-bound}. Writing $1 + \sin^2 t = 2 - \cos^2 t$ gives $\gamma_\dagger = \frac{\pi}{2\sqrt{2}} \sum_{j=0}^\infty w_j w_{j+1} 2^{-j}$ ($w_j = 4^{-j}\binom{2j}{j}$), whose tail after $70$ terms is at most $2 \cdot 2^{-70}$ before the prefactor; directed integer square roots and the Machin enclosure certify $1.40457593466374 < \gamma_\dagger^{-1} < 1.40457593466375$, establishing $\KG < \gamma_\dagger^{-1}$ by at least $7.355066 \times 10^{-5}$.
+
+\section{Compact Witnesses for Formalization}
+\label{sec:compact}
+
+To isolate simpler witnesses crossing $\gamma_\dagger^{-1}$ for formalization (\code{LEAN_STATUS.md}), I constructed three compact variants:
+
+\paragraph{Six-row coarsened cell witness (\code{verify_short_witness.py}).}
+Averaging adjacent pairs of shifts (taking floors) on Round~3 rules $1, 2, 3$ reduces the grid to $D = 64$ ($384$ radial bins), $A = 2048$, and $B = 1024$; mixing with three low-degree pure Gaussian helpers (Table~\ref{tab:six-row}) gives
+\begin{align*}
+  c_0 &\approx 0.7120059251020388, &
+  \textstyle\sum_{1 \le j < N} |c_j| &\approx 3.9363519445 \times 10^{-5}, \\
+  \text{error + tail} &\approx 2.3662696001 \times 10^{-6}, &
+  \KG &< 1.40456501406 < 1.4045650141,
+\end{align*}
+certifying $\KG < 140457/100000 < \gamma_\dagger^{-1}$. Two concrete obstructions explain why truncation orders $610, 610, 173$ are needed here: (i) at $N = 96$, the Hardy tail~\eqref{eq:hardy-tail} is $4.89276$ (dropping to $1.15016 \times 10^{-6}$ at $610, 610, 173$), and a $96$-term refit over $146$ columns with tails included reached only $1.40562369$; (ii) raising the analytic radius to $r = 1.04$ fails for $p = 114/125$ because at $t = 13/25 + (9/10)i$ we have $|t|^2 = 2701/2500 < 1.04^2$, yet $\Rea(t(1 - p - p t^2)) = 4179409/3906250 > 1$.
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\caption{Exact six-row witness (\code{verify_short_witness.py}, embedded in \code{Witness.lean}). Weights sum to $10^{12}$.}
+\label{tab:six-row}
+\begin{tabular}{@{}rlr@{}}
+\toprule
+Row & Rule specification & Integer weight \\
+\midrule
+$1$ & Pure Gaussian, $P(s) = (-40817101057 s + 9182898943 s^2)/5{\cdot}10^{10}$, $360$ terms & $220{,}340{,}747$ \\
+$2$ & Coarsened R3 Rule~1, $(a,b) = (114/125, 3/250)$, $++$, $610$ terms, $r = 1.015$ & $359{,}653{,}641{,}740$ \\
+$3$ & Coarsened R3 Rule~2, $(a,b) = (114/125, 3/250)$, $++$, $610$ terms, $r = 1.015$ & $475{,}797{,}875{,}439$ \\
+$4$ & Coarsened R3 Rule~3, $(a,b) = (3/40, 1/40)$, $+-$, $173$ terms, $r = 1.055$ & $163{,}940{,}936{,}912$ \\
+$5$ & Pure Gaussian, $P(s) = 15/16 - s^8/16$, $360$ terms & $183{,}232{,}286$ \\
+$6$ & Pure Gaussian, $P(s) = -3s/4 - s^3/4$, $360$ terms & $203{,}972{,}876$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Finite-harmonic $96$-bin witness (\code{verify_harmonic_witness.py}) and coarsened $27$-row witness.}
+To eliminate the angular FFT and shrink the radial table to $96$ nonuniform bins per axis, an independent witness stores a dyadic Laurent polynomial $v(e^{i\theta})$ (modes $-16 \dots 16$) on each cell satisfying $\sum_k |(\bar{v}*v)_k| \le 4$ (so $|v|^2 \le 4$) and outputs $\frac{1}{2} v(3 - |v|^2) e^{i\arg W}$ (zero outside the radial square). Because $4 - x(3-x)^2 = (4-x)(1-x)^2 \ge 0$ on $[0, 4]$, every output lies in $\overline{\mathbb{D}}$, and exact integer polynomial multiplication directly produces its $97$ Fourier modes ($-48 \dots 48$). Five finite-harmonic rows ($610, 610, 173, 610, 610$ terms) plus twelve pure Gaussian helpers ($360$ terms) certify $\KG < 1.4045524010304207 < 1.4045524011 < 140457/100000$ (nonlinear prefix $1.9978256537 \times 10^{-6}$, error allowance $1.8484993151 \times 10^{-6}$). Separately, coarsening all $27$ Round~3 rows to $D=64$, $A=2048$, $B=1024$ with at most $540$ phase terms (\code{verify_lean_witness.py}) certifies $\KG < 1.404559033$.
+
+\section{The Lower Bound $\KG > 1.40095$ and Finite-Game Ceilings}
+\label{sec:lower}
+
+\subsection{Complex Hermite penalty shift and cubic Wick-cumulant bounds}
+
+Let $P = P_{1,0}$ and $Q = P_{2,1}$ be the orthogonal complex Hermite projections on standard proper complex Gaussian space $\C^n$. Following~\cite{HJM26c}, set $T = P - e Q$ with shifted penalty $e = 3707/5000 = 0.7414$, and let $v_e = \sup_{n \ge 1}\sup_{|f|=|g|=1} \Rea\langle f, T g \rangle$. Measurable partitions reduce this pairing to finite matrices while $z/\|z\|$ lies within $1/\sqrt{n}$ in $L^2$ of $z/\sqrt{n}$ (fixed by $T$, $\|T\|_{2\to 2} = 1$), so $\KG \ge 1/v_e$. Iterating best responses restricts attention to charge-one pairs; writing $h = (f+g)/2$, $k = (f-g)/2$ ($|h|^2 + |k|^2 = 1$) and choosing unitary coordinates $(z, w) \in \C \times \C^{n-1}$ with $P h = t z$ ($0 \le t \le \nu := \sqrt{\pi}/2$) yields
+\[
+  S_e \;=\; \Rea\langle f, T g \rangle \;=\; t^2 - e\|Q h\|^2 + e\|Q k\|^2 - \|P k\|^2.
+\]
+Put $H = z(|z|^2 - 2)/\sqrt{2}$, $b = -\Rea\E[\bar{H} h]$, $c_1(w) = \E_z[k]$, $r = \|Q_w c_1\|_2$, and (for $r > 0$) $Y = |Q_w c_1|/r$ and $x^2 = \E Y^4 - 2$ ($x = 0$ if $r = 0$).
+
+\begin{lemma}[Dimension-independent cubic moment bounds; certified in \code{verify_r3.py}]
+\label{lem:cubic}
+For the modulus $Y = |q|$ of any normalized ($\E Y^2 = 1$), charge-one Wick cubic $q$ in arbitrary finite dimension, with $x^2 := \E Y^4 - 2$,
+\begin{equation}
+  \label{eq:cubic-moments}
+  0 \;\le\; x^2 \;\le\; 60,
+  \qquad
+  \E Y^6 \;\le\; 6 + 9 x^2 + 49.423\, x^3,
+  \qquad
+  \E Y \;\le\; \rho := 0.97748.
+\end{equation}
+By duality, $\|Q u\|_2 \le \rho$ whenever $|u| \le 1$; in particular $0 \le r \le \rho$.
+\end{lemma}
+
+\begin{proof}[Proof outline]
+Write $X = \sqrt{2}\Rea q = I_3(f)$ for a real symmetric $3$-tensor $f$ ($6\|f\|_{\mathrm{HS}}^2 = 1$). Setting $F_{ab,c} = f_{abc}$, $G = F^T F$, $S = \mathrm{sym}_4(F F^T)$, $D = FG$, $U = SF$, $s = \|G\|^2$, $h_4 = \|S\|^2$, $B_0 = \|F^T \operatorname{vec}(G)\|^2$, and $A_0 = \sum f_{abc} f_{dec} G_{ad} G_{be}$, exact enumeration of connected loopless cubic multigraphs on $4$ and $6$ vertices proves the dimension-free connected Wick identities
+\[
+  \kappa_4 = 1296 s + 1944 h_4,
+  \qquad
+  \frac{\kappa_6}{46656} = \frac{135}{2}\operatorname{tr}(S^3) - 20\|D\|^2 + \frac{45}{2} B_0 + \frac{165}{2}\langle D, U \rangle + 45\|U\|^2 + 45 A_0.
+\]
+Contractions ($h_4 \le s$, $\|F\|_{\mathrm{op}}^2 \le \sqrt{s}$, $\|D\|^2, B_0 \le s^{3/2}$, $\operatorname{tr}(S^3) \le h_4^{3/2}$, $\|U\|^2 \le h_4 \sqrt{s}$) and $A_0 \le \|D\|^2$ (diagonalizing $G$) bound $\kappa_6/\kappa_4^{3/2} \le (\frac{95}{2} + \frac{165}{2}y + 45y^2 + \frac{135}{2}y^3)/(1 + \frac{3}{2}y^2)^{3/2}$ for $y = \sqrt{h_4/s} \in [0, 1]$. Circular symmetry gives $\kappa_4 = \frac{3}{2}x^2$ (hence $x^2 \le 60$ via $s \le (\operatorname{tr} G)^2 = 1/36$) and $\kappa_6 = \frac{5}{2}(\E Y^6 - 6 - 9x^2)$; a $500$-interval rational Bernstein check certifies $49.423$. Expanding $(y^2 - Ay + d)^2(y^2 + 2Ay + A^2 + d) \ge 0$ (whose sole odd term is $-2A^3 d y$) and optimizing rational $(A, d) > 0$ on every $1/100$-width subinterval of $0 \le x \le 7.75$ certifies $\E Y \le 0.97748$.
+\end{proof}
+
+\subsection{Conditional scalar price profiles and finite-game ceilings}
+
+For each profile at penalty $e_i \in \{0.74, 0.7414\}$, slopes $(\ell, \beta)$, $0 < \delta < e_i$, and positive-definite matrices $E \succeq \operatorname{diag}(-1, e_i, e_i), \operatorname{diag}(e_i-\delta, 0, 0)$ and $R \succeq \operatorname{diag}(-1, e_i), \operatorname{diag}(e_i, 0)$, decomposing $Qk$ and $Pk$ on the first coordinate yields
+\[
+  S_{e_i} \;\le\; t^2 - 2\ell t + \E\bigl[\Psi(\delta r Y)\bigr] - \delta r^2 - e_i\bigl(b - \sqrt{2}\beta/e_i\bigr)^2,
+\]
+where $\Psi(s)$ is $2\beta^2/e_i$ plus the convex, $2$-Lipschitz one-coordinate phase-pair supremum of $\mathcal{E} + 2\Rea\E(\bar{L} h + s k)$ ($L = z(\ell + \beta(|z|^2 - 2))$). Bounding $|s + \mathcal{B}v \pm L| \le (w_\pm + |s + \mathcal{B}v \pm L|^2/w_\pm)/2$ via strictly positive dyadic polar-cell prices $w_\pm(z)$~\cite{HJM26c} reduces every node cap to positive definiteness of an augmented Schur matrix, verified by integer elimination after subtracting entry-error row sums from the diagonal. Convex chords (with $10^{-7}$ allowance) and a slope-$2$ tail bound $\Psi$, dominated by even degree-$6$ majorants certified via Bernstein subdivision. Profiles verified at $e_0 = 0.74$ transfer to $e = 0.7414$ ($\Delta = 0.0014$) via $S_e - S_{e_0} \le \Delta(1 - t^2) \le \Delta(1 + \ell^2 - 2\ell t)$, while pairing two profiles with weight $\lambda \in \{0, 1/12, \dots, 1\}$ retains the shared-variable negative-square credit $-2\lambda(1-\lambda)(\beta'_i - \beta'_j)^2 / e_0$ ($\beta'_i = e_0 \beta_i / e_i$). Covering $[0, 0.97748] \times [0, 7.75]$ with $425$ rectangles ($3{,}173$ profile-node uses, $883$ majorants), exact integer square roots show that the strict sublevel intervals at $1/1.40095$ cover $[0, 0.886227] \supset [0, \nu]$, proving $\KG > 1.40095$.
+
+To measure the inherent headroom of finite consecutive Hermite games $\sum_{j=0}^{m-1} q_j P_{j+1,j}$ ($q_0 = 1$), replacing each grade-$g$ Gaussian coordinate by a normalized sum of products of $g+1$ Gaussians and $g$ conjugates on disjoint coordinates realizes any preprocessed unit-phase rule as a central-limit sequence of genuine finite-dimensional scalar adversaries. Using radial-table unit-phase adversaries (width $1/384$ up to radius~$6$, shifts on $1/1024$) whose conditioned projections are enclosed via Wirtinger derivatives of $a(d) = \nu d\,\E[e^{-|d|^2 Y}]$ ($Y \sim \mathrm{Beta}(1/2, 3/2)$), outward rational Gaussian elimination finds strictly positive mixture weights cancelling coefficients $c_1, \dots, c_{m-1}$ simultaneously, yielding the rigorous ceilings of Table~\ref{tab:game-ceilings}. (The Round~3 $9$-term ceiling $1.404549$ is tighter than Round~2's $8$-term ceiling $1.404565$ because Round~3 uses stronger radial-table unit-phase adversaries.) Every ceiling for $m \le 12$ lies below $\gamma_\dagger^{-1}$, and no two-term penalty can surpass $1.402279$.
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\caption{Certified strict upper bounds on $1/\sup_n \|\sum_{j=0}^{m-1} q_j P_{j+1,j}\|_{\infty \to 1}$ ($q_0 = 1$) for consecutive complex Hermite games. These bound the lower-bound method, not $\KG$.}
+\label{tab:game-ceilings}
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Length / verifier & Multiplier scope & Unrounded reciprocal & Ceiling \\
+\midrule
+$2$ terms (\code{verify_r2.py}) & Fixed penalty $-37/50$ & --- & $1.401630$ \\
+$2$ terms (\code{verify_r2.py}) & Any cubic penalty $\varepsilon \ge 0$ & --- & $1.402279$ \\
+$3$ terms (\code{verify_r2.py}) & Any real $(q_1, q_2)$ & --- & $1.403839$ \\
+$4$ terms (\code{verify_r2.py}) & Any real $(q_1, q_2, q_3)$ & --- & $1.404195$ \\
+$8$ terms (\code{verify_r2.py}) & Any real $(q_1, \dots, q_7)$ & --- & $1.404565$ \\
+\midrule
+$9$ terms (\code{verify_r3.py}) & Any real $(q_1, \dots, q_8)$ & $1.404548131071426$ & $1.404549$ \\
+$10$ terms (\code{verify_r3.py}) & Any real $(q_1, \dots, q_9)$ & $1.404550851501835$ & $1.404551$ \\
+$12$ terms (\code{verify_r3.py}) & Any real $(q_1, \dots, q_{11})$ & $1.404564578153750$ & $1.404565$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Lean~4 Formalization Architecture and Audit}
+\label{sec:lean}
+
+The Lean~4.34.0 development against Mathlib~v4.34.0 (commit \texttt{5ed2965256\allowbreak 430c3649e8\allowbreak 6755f9576b\allowbreak 54eca72435}) comprises $22$ modules and $2{,}565$ lines (Table~\ref{tab:lean-modules}). It embeds the exact six-row witness of Table~\ref{tab:six-row} (weights, helper polynomials, all $1{,}152$ shifts, and the $4{,}096$-entry dyadic circle recurrence) and proves the complete analytic reduction.
+
+To obtain absolute summability on the \emph{closed} unit disk directly from Mathlib's open-disk Taylor theorem, \code{WitnessSeries.lean} introduces the contraction $s = 999999/1000000$, aligns the leading coefficient by a unit phase \code{alignment} while preserving kernel validity and coefficient norms, and defines
+\begin{align*}
+  a_k \;:=\; \text{\code{contractedCoefficient}}\; k
+  &\;=\; \text{\code{taylorCoefficient}}\;\text{\code{sixRowContinuation}}\;(2k+1) \cdot s^{2k+1}, \\
+  \text{\code{contractedGain}}
+  &\;=\; \|a_0\| - \sum_{k=0}^\infty \|a_{k+1}\|.
+\end{align*}
+Its checked endpoint is:
+
+\begin{leancode}
+theorem Grothendieck.Witness.comparison_of_contracted_gain
+    (hpay : 1 $\le$ (Grothendieck.candidate : $\R$) * Grothendieck.Witness.contractedGain) :
+    Grothendieck.IsGrothendieckBound (Grothendieck.candidate : $\R$) $\wedge$
+    Grothendieck.complexGrothendieckConstant $\le$ Grothendieck.candidate $\wedge$
+    Grothendieck.complexGrothendieckConstant < Grothendieck.haagerupGamma$^{-1}$
+\end{leancode}
+
+Here \code{candidate : }$\Q$\code{ := 140457 / 100000}. Under contraction $s$, the six-row evaluator's outward targets retain an exact payment surplus of $25{,}498{,}030{,}168{,}934{,}333 / 10^{22}$ above~$1$, while the uncontracted rational check \code{Witness.numerical_margin} in \code{Grothendieck.lean} proves
+\[
+  \frac{140457}{100000}\bigl(0.71200592510 - 0.00003936352 - 0.00000236627\bigr)
+  \;=\; 1 + \frac{35498065667}{10^{16}}.
+\]
+Proving that the externally computed Hermite--Laguerre--Fourier enclosures and Hardy tail certify~\eqref{eq:hpay} for the Lean-defined Taylor coefficients remains open inside Lean; no unconditional declaration \code{haagerup_conjecture_disproof} exists in the library.
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{0.95}
+\caption{Module inventory of the Lean~4.34.0 + Mathlib~v4.34.0 development ($22$ files, $2{,}565$ lines).}
+\label{tab:lean-modules}
+\begin{tabular}{@{}lr>{\raggedright\arraybackslash}p{4.15in}@{}}
+\toprule
+Module & Lines & Key machine-checked definitions and theorems \\
+\midrule
+\code{Gamma.lean} & $242$ & \code{haagerupGamma_bounds} ($0.71195865 < \gamma_\dagger < 0.71195869$), \code{haagerupConstant_bounds} \\
+\code{Transfer.lean} & $272$ & \code{IsGrothendieckBound}, \code{PhaseBound.disks/expectation}, \code{Gram.grade}, \code{kernel_transfer} \\
+\code{Comparison.lean} & $31$ & \code{candidate} ($140457/100000$), \code{candidate_lt_haagerup}, \code{comparison_of_kernel} \\
+\code{Gaussian.lean} & $79$ & \code{halfGaussian_from_independent}, \code{properGaussian_unitary}, \code{complexGaussian_rotation} \\
+\code{Projection.lean} & $59$ & \code{gaussianProjection_charFun}, \code{gaussianProjection_eq_of_gram} \\
+\code{Preprocess.lean} & $63$ & \code{Gram.neg}, \code{Gram.mix}, \code{Gram.preprocess} (linear--cubic preprocessing) \\
+\code{Mixture.lean} & $70$ & \code{gram_convex}, \code{Gram.polynomial} ($\|P\|_1 \le 1$), \code{RoundingKernel.mixture} \\
+\code{Rounding.lean} & $188$ & \code{gaussianRoundingKernel_valid}, \code{gaussianPairLaw_rotateFirst/first_ne_zero}, \code{gaussianRoundingKernel_charge} \\
+\code{Charge.lean} & $46$ & \code{grade_charge}, \code{disk_series_of_radial} (real-axis series to closed disk) \\
+\code{RealLaw.lean} & $301$ & \code{gaussianPairLaw_integral_density}, \code{gaussianRoundingKernel_eq_density}, \code{densityKernel_norm_le} \\
+\code{Density.lean} & $87$ & \code{diagonalDensity_mass} ($\|1-x^2\|/(1-(\Rea x)^2)$ on $|\Rea x| < 1$) \\
+\code{Holomorphic.lean} & $132$ & \code{gaussianLaplace_differentiableOn}, \code{diagonalDensity_analytic} \\
+\code{KernelAnalytic.lean} & $144$ & \code{densityKernel_analytic} (holomorphy on $|\Rea X(z)| < 1 \wedge |\Rea Y(z)| < 1$) \\
+\code{Tail.lean} & $61$ & \code{hardy_tail}, \code{hardy_tail_of_fourier} (Parseval--Cauchy--Schwarz tail) \\
+\code{CircleTail.lean} & $42$ & \code{hardy_tail_of_circle_series} (uniformly convergent series on circle) \\
+\code{OddTaylor.lean} & $36$ & \code{taylorCoefficient}, \code{oddTaylor_hasSum} (antisymmetrized Taylor series) \\
+\code{Phase.lean} & $39$ & \code{phase}, \code{shiftedPhase_norm_le/charge/measurable} \\
+\code{Cell.lean} & $123$ & \code{Cell.rule} (exact integer cell rule), \code{rule_norm/measurable/charge} \\
+\code{Witness.lean} & $369$ & \code{sixRowKernel_valid/charge}, \code{sixRowContinuation_analytic/real} \\
+\code{WitnessSeries.lean} & $96$ & \code{contractedCoefficient_summable/radial}, \code{comparison_of_contracted_gain} \\
+\code{Grothendieck.lean} & $23$ & Top-level import hub, \code{Witness.numerical_margin} \\
+\code{Verify.lean} & $62$ & Automated dependency audit of all $49$ exported declarations \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Local Lean~4 audit record (December~5, 2026).}
+Inside \code{lean/}, a recursive forbidden-token scan (\code{sorry}, \code{admit}, \code{axiom}, \code{native_decide}, \code{unsafe}, \code{implemented_by}, \code{extern}) returned zero matches ($0.057\text{ s}$, also re-confirmed on the staged tree); \code{lake build} exited~$0$ in $341.551\text{ s}$ with zero warnings; \code{lake env lean Verify.lean} exited~$0$ in $157.485\text{ s}$, confirming all $49$ listed declarations depend strictly on \code{[propext, Classical.choice, Quot.sound]}; and \code{lake env leanchecker -v Grothendieck Verify} exited~$0$ in $270.157\text{ s}$, replaying all $22$ modules. Reading the Lean literals back into Python matched all $6$ weights, all $1{,}152$ shifts, all helper coefficients, and all $4{,}096$ dyadic circle entries.
+
+\section{Independent Checks, Reproducibility, and Artifact Integrity}
+\label{sec:repro}
+
+Multiple independent cross-checks corroborate the exact-arithmetic certificates without entering the proof path:
+\begin{itemize}
+  \item \textbf{Polar quadrature:} An independent $6$-point Gauss--Legendre polar implementation with a separate complex FFT agreed with the integer evaluator across the first $80$ coefficients of all six final Round~3 nonlinear rows to within $1.65 \times 10^{-14}$.
+  \item \textbf{Radial, density, and GMP checks:} Eight high-order radial cells are rechecked by direct Laguerre incomplete-gamma expansion; the first seven composed outputs per nonlinear row are rechecked by rational polynomial multiplication; $852$ direct rational evaluations verified~\eqref{eq:circle-mass}; and a signed-shift test confirmed byte-identical Python and GMP radial tables.
+  \item \textbf{Gaussian falsification simulations:} In the default run of \code{verify_r3.py} ($844.358\text{ s}$; $440.609\text{ s}$ on a clean replay), $81$ direct Cartesian complex Gaussian covariance checks (including nonreal correlations) had max discrepancy $0.051619$, $16$ finite-game phase simulations had max discrepancy $0.023816$, and held-out two-term phase ascent scored $0.7129488$.
+\end{itemize}
+
+All scripts are self-contained inside \code{142-complex-grothendieck/} of \url{https://github.com/aliuyar1234/verified-math-bounds} (Python~$\ge 3.10$, C++17 with $128$-bit integers; GMP via \code{pkg-config} is required by \code{verify_harmonic_witness.py} and optional for \code{verify_r3.py}; allow $\approx 1.3\text{ GiB}$ scratch space for \code{verify_r3.py}). Table~\ref{tab:hashes} lists the SHA-256 digests and standalone commands; re-running \code{verify_short_witness.py} ($343.27\text{ s}$) and \code{verify_harmonic_witness.py} ($250.68\text{ s}$) inside the staged directory reproduced both compact bounds identically.
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\caption{SHA-256 digests and standalone reproduction commands for the staged verifiers.}
+\label{tab:hashes}
+\begin{tabular}{@{}lll@{}}
+\toprule
+File & Command & SHA-256 (prefix\dots suffix) \\
+\midrule
+\code{verify_r3.py} & \code{python3 -I -B verify_r3.py} & \code{c29fd09f37f4...b6df92cf2} \\
+\code{verify_short_witness.py} & \code{python3 -B verify_short_witness.py} & \code{c49900250d62...880b66c7} \\
+\code{verify_harmonic_witness.py} & \code{python3 -B verify_harmonic_witness.py} & \code{c85cb15d6112...1a8a42eb} \\
+\code{verify_lean_witness.py} & \code{python3 -B verify_lean_witness.py} & \code{8163351a3185...00b08ce4} \\
+\code{verify_r2.py} & \code{python3 -I -B verify_r2.py} & \code{657ec2956004...79fc975} \\
+\code{verify_r1.py} & \code{python3 -B verify_r1.py} & \code{ff16f578ffa7...6b9e6e40} \\
+\bottomrule
+\end{tabular}
+\smallskip
+
+\parbox{\textwidth}{\footnotesize\raggedright
+Full SHA-256 digests:\\
+\code{verify_r3.py}: \code{c29fd09f37f4d67869b88e786329f7fca20f3f195edca4d09dd16cdb6df92cf2}\\
+\code{verify_short_witness.py}: \code{c49900250d62e0952e7b4b2abf18fa76d98e92c6b08de02690bed208880b66c7}\\
+\code{verify_harmonic_witness.py}: \code{c85cb15d6112b546937a67341e0f30ed86ccb38c5a84a841c8ab674d1a8a42eb}\\
+Pass \code{--exact-only} to \code{verify_r3.py} or \code{verify_r2.py} to skip Gaussian simulations.}
+\end{table}
+
+\section{Status, Limitations, and Provenance}
+\label{sec:status}
+
+\paragraph{Status.}
+Theorem~\ref{thm:main} and Proposition~\ref{prop:compact} are verified locally by exact integer and outward rational arithmetic checkers in Python and C++17/GMP; Theorem~\ref{thm:lean} is verified locally by Lean~4.34.0 and \code{leanchecker}. None of these artifacts has yet undergone independent peer review.
+
+\paragraph{Limitations.}
+(1) The exact value of $\KG$ remains open inside $(1.40095, 1.404502384)$ (width $0.003552384$); raising the lower bound past $1.402279$ requires Hermite games of length at least three with new dimension-independent moment bounds. (2) Discharging the single numerical Taylor-coefficient bound~\eqref{eq:hpay} inside Lean remains open; the $96$-bin finite-harmonic witness (\code{verify_harmonic_witness.py}) was built to ease that future formalization. (3) The lower-bound polar-cell price framework adapts nine baseline price recipes from Heilman, Jones, and Malavolta's public repository (\code{sheilman77/grothendieck_cx}, commit \texttt{7139f4cb8d0f30c2eb4c\allowbreak 1267c46732a9d5229c3f}); \code{verify_r3.py} embeds all data and re-certifies every Schur matrix, majorant, and rectangle from scratch in exact integer arithmetic without trusting any upstream precomputed scalar cap.
+
+\paragraph{Provenance.}
+The constructions, witness searches, exact verifiers, and Lean~4 formalization were produced with AI coding agents operated by Ali Uyar (December~2026). The problem originates with Grothendieck~\cite{Gro53}, and prior records and frameworks are due to Davie~\cite{Dav84}, Haagerup~\cite{Haa87}, and Heilman, Jones, and Malavolta~\cite{HJM26c,HJM26r}.
+
+\begin{thebibliography}{9}
+
+\bibitem{Dav84}
+A.~M.~Davie,
+\emph{A lower bound for $K_G$},
+unpublished manuscript (1984).
+
+\bibitem{Gro53}
+A.~Grothendieck,
+\emph{R\'esum\'e de la th\'eorie m\'etrique des produits tensoriels topologiques},
+Bol.\ Soc.\ Mat.\ S\~ao Paulo \textbf{8} (1953), 1--79.
+
+\bibitem{Haa87}
+U.~Haagerup,
+\emph{A new upper bound for the complex Grothendieck constant},
+Israel J.\ Math.\ \textbf{60} (1987), no.~2, 199--224,
+\href{https://doi.org/10.1007/BF02790792}{doi:10.1007/BF02790792}.
+
+\bibitem{HJM26c}
+S.~Heilman, C.~Jones, and G.~Malavolta,
+\emph{Sharper bounds for the complex Grothendieck constant},
+preprint, September~2026,
+\href{https://arxiv.org/abs/2609.25462}{arXiv:2609.25462};
+supporting code at \url{https://github.com/sheilman77/grothendieck_cx}.
+
+\bibitem{HJM26r}
+S.~Heilman, C.~Jones, and G.~Malavolta,
+\emph{Primal/dual method for the Grothendieck constant},
+preprint, October~2026,
+\href{https://arxiv.org/abs/2610.10477}{arXiv:2610.10477}.
+
+\end{thebibliography}
+
+\end{document}

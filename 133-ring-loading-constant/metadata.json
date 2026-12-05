@@ -1,0 +1,43 @@
+{
+  "slug": "ring-loading-five-fourths",
+  "kind": "original",
+  "scope": "original",
+  "rankTier": "archive",
+  "domain": "Combinatorics & Graph Theory",
+  "featured": true,
+  "title": "A Machine-Checked 5/4 Upper Bound for the Ring Loading Constant",
+  "short": "Ring loading constant C₉₅ ≤ 5/4",
+  "date": "2026-12-05",
+  "metric": "C₉₅ ≤ 5/4 = 1.25 (prior published: 13/10 = 1.30)",
+  "verificationBadge": "Machine-checked in Lean 4",
+  "finding": "Every finite sequence of nonnegative real pairs (uᵢ, vᵢ) with uᵢ + vᵢ ≤ D admits a signing zᵢ ∈ {−uᵢ, vᵢ} whose centered partial sums satisfy maxₖ |2Sₖ − Sₘ| ≤ D(1 + r₂/2) ≤ 5D/4, where r₂ is the second largest of min(dᵢ/D, 1 − dᵢ/D). Consequently C₉₅ ≤ 5/4 and every split cycle routing rounds to an unsplittable routing increasing every edge load by at most 5D/4 (giving L ≤ L* + 5D/4). A two-sheet quotient lift also yields 9D/8 when all sizes satisfy dᵢ ≤ D/2 or dᵢ = D with a half-size demand, and D for sizes in {0, D/2, D}. All eight main theorems are formalized and verified end-to-end in Lean 4.34.0 + Mathlib v4.34.0.",
+  "contribution": "Lowers the universal upper bound on the ring loading constant from Däubel's 13/10 = 1.30 to 5/4 = 1.25 via an analytic parity-chain proof, formalized completely in Lean 4 including the uncrossing reduction to cycle routing.",
+  "abstract": "In the unsplittable ring loading problem of Schrijver, Seymour, and Winkler, fractional demands on a cycle are rounded to unsplittable paths while bounding the additive edge-load increase in terms of the maximum demand D. Through uncrossing, the additive constant reduces to choosing signs zᵢ ∈ {−uᵢ, vᵢ} for nonnegative real pairs with uᵢ + vᵢ ≤ D to minimize maxₖ |2Sₖ − Sₘ|. Prior published upper bounds on the universal constant C₉₅ were 3/2 (Schrijver, Seymour, and Winkler), 19/14 ≈ 1.357143 (Skutella), and 13/10 = 1.30 (Däubel), against lower examples at 9/8 = 1.125.\n\nUsing a purely analytic parity contradiction along an arbitrarily fine chain of alternating forward and backward greedy strip walks, I prove the instance-dependent bound maxₖ |2Sₖ − Sₘ| ≤ D(1 + r₂/2) ≤ 5D/4, establishing C₉₅ ≤ 5/4 and the simultaneous edgewise cycle-routing bound L ≤ L* + 5D/4. A two-sheet quotient lifting argument further gives 9D/8 when every demand satisfies dᵢ ≤ D/2 or dᵢ = D with a half-size demand, and D when sizes lie in {0, D/2, D}. All eight main theorems are machine-checked in Lean 4.34.0 with Mathlib v4.34.0 (12 files, 1,257 lines) and replayed by standalone leanchecker with standard axioms only; supplementary Python scripts verify auxiliary corollaries and exact obstructions explaining why local order-parity methods stop at 5/4.",
+  "whyItMatters": "Ring loading is a classic benchmark for unsplittable flow rounding on cycles, connecting network routing to one-dimensional signed prefix discrepancy. Replacing earlier finite case-splitting searches with an analytic parity chain cuts the gap between the published upper bound (13/10) and the best known lower bound (9/8) from 7/40 to 1/8, while isolating the exact local-parity obstruction at 5/4 that any strictly smaller universal bound must overcome.",
+  "setup": "Lean 4.34.0 (commit 293d5d0c0c3f3dded4688b3ccd6a33939ac5102b) with Mathlib v4.34.0 (5ed2965256430c3649e86755f9576b54eca72435); 12 .lean files (1,257 lines) under lean/. Zero warnings on lake build (257.03 s cold, 4.79 s cached); standalone lake env leanchecker RingLoading.Verify (25.37 s) and RingLoading (26.86 s) exit 0; all 8 public theorems use only [propext, Classical.choice, Quot.sound] with zero sorry/axiom/native_decide. Supplementary standard-library Python checks: python3 -B r2_cert.py --audit (23 polytope implications + Fourier-Motzkin replay) and python3 -B r2_stress.py.",
+  "methods": [
+    "Greedy strip walks",
+    "Order-change parity chains",
+    "Two-sheet quotient lifting",
+    "Cycle uncrossing reduction",
+    "Lean 4 formalization"
+  ],
+  "leanLines": 1257,
+  "leanFiles": 12,
+  "leanChecked": true,
+  "originalTheorem": "Schrijver-Seymour-Winkler ring loading constant C₉₅; prior best published upper bound 13/10 (Däubel), lower bound 9/8 (Makarov / Däubel).",
+  "rootIds": [],
+  "prs": [],
+  "folder": "133-ring-loading-constant",
+  "pdfUrl": "/papers/math/ring-loading-five-fourths.pdf",
+  "codeUrl": "https://github.com/aliuyar1234/verified-math-bounds/tree/main/133-ring-loading-constant",
+  "tags": [
+    "ring-loading",
+    "discrepancy",
+    "combinatorial-optimization",
+    "lean-4",
+    "unsplittable-flow"
+  ],
+  "credits": "Builds on the ring loading formulation of Schrijver, Seymour, and Winkler and the greedy walk framework of Skutella and Däubel; proof, rational checks, and Lean 4 formalization produced with AI coding agents operated by Ali Uyar (December 2026).",
+  "statusNote": "Verified locally via Lean 4 lake build, standalone leanchecker, and exact rational Python audit scripts; awaiting independent peer review."
+}

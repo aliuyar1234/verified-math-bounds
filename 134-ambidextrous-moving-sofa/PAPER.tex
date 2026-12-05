@@ -1,0 +1,452 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage{xcolor}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\urlstyle{tt}
+\def\UrlBreaks{\do\.\do\_\do\/\do\-\do\,\do\ }
+\emergencystretch=1.5em
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+
+\title{\textbf{An Unrestricted Machine-Checked Upper Bound of $413/250 = 1.652$ for the Ambidextrous Moving Sofa Constant}}
+\author{Ali Uyar\\
+\small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The ambidextrous moving sofa problem asks for the largest area $C_{41b}$ of a compact connected planar shape that can navigate by continuous rigid motion through a unit-width Z-shaped corridor with sufficiently separated right-angle turns to the left and to the right. Romik~\cite{Rom18} constructed an explicit movable sofa of area $X + \arctan Y = 1.64495521842544\ldots$, where $X^2(X+3)=8$ and $4Y^3+3Y=1$, conjectured to be optimal. On the upper-bound side, Baek's resolution of the ordinary moving sofa problem~\cite{Bae26} inherits $C_{41b} \le 2.2195\ldots$; unrefereed finite-angle certificates gave $2\sqrt{2} - 1 \approx 1.8284271$ (Patankar~\cite{Pat26}, one angle per turn) and $433/250 = 1.732$ (Kirschenman~\cite{Kir26}, two angles per turn), and an earlier sixteen-inclination certificate in this project gave $333/200 = 1.665$.
+
+I prove unconditionally that every compact connected planar set $S \subset \R^2$ admitting a continuous rigid motion through the sufficiently separated unit-width Z-corridor satisfies $|S| \le 413/250 = 1.652$, and therefore $C_{41b} \le 413/250$. No monotonicity, symmetry, or angle-range restriction is placed on the motion: the rotation may reverse, pause, stop short of a right angle, or overshoot it, and the two visits to the middle strip may occur at different orientations. The proof combines a $48$-inclination rational Pythagorean schedule, two-turn separation into outer quarters and a central strip, a joint-convexity theorem for the Dirichlet edge energy plus the ordered central tent integral yielding six exact rational supporting planes on $44$ complement-symmetric inclinations, and a finite exact integer dual branch-and-bound certificate ($61$ roots, $110$ terminal boxes, $9{,}266$ exact dual checks). The entire unrestricted theorem is formalized end-to-end and machine-checked in Lean~4.34.0 with Mathlib~v4.34.0 ($605$ source files, $130{,}432$ lines, $26{,}002$ first-party theorems audited, standalone \code{leanchecker} exit~$0$, axioms strictly a subset of \code{propext}, \code{Classical.choice}, \code{Quot.sound}), and independently checked by a standard-library Python verifier (\code{r2_cert.py}). Separately, an exact rational and dyadic Python stress suite (\code{r2_stress.py}, not in Lean) constructs a connected $48$-angle feasible witness of exact rational area $1.647430699829\ldots$, showing that any bound derived from these $48$ pose constraints alone must exceed Romik's area by at least $0.00247548$ and that $1.652$ lies within $0.00456931$ of the $48$-angle optimum.
+\end{abstract}
+
+\section{Introduction}
+
+In 1966, Leo Moser~\cite{Mos66} asked for the largest planar region of area that can negotiate a right-angled corner in a hallway of unit width. Following Gerver's $18$-arc construction of area $2.2195\ldots$~\cite{Ger92} and the computer-assisted upper bound $2.37$ of Kallus and Romik~\cite{KR18}, Baek~\cite{Bae26} recently resolved the ordinary moving sofa problem by proving the optimality of Gerver's sofa. A natural two-turn variant, studied by Conway and others and brought into sharp focus by Romik~\cite{Rom18}, is the \emph{ambidextrous moving sofa problem}: what is the largest area $C_{41b}$ of a compact connected planar set $S \subset \R^2$ that can move continuously and rigidly through a unit-width Z-shaped corridor containing both a left right-angle turn and a right right-angle turn separated by a sufficiently long vertical middle strip?
+
+Romik~\cite[Theorem~5]{Rom18} derived a closed-form piecewise algebraic movable shape of area
+\[
+  |S_{\mathrm{Romik}}| \;=\; X + \arctan Y \;=\; 1.64495521842544\ldots,
+\]
+where $X > 0$ and $Y > 0$ are the unique positive roots of $X^2(X+3)=8$ and $4Y^3 + 3Y = 1$, and proposed it as a candidate maximizer for $C_{41b}$. The public benchmark record~\cite{Opt41b} tracks bounds on $C_{41b}$. Because every ambidextrous sofa must negotiate a single right-angle turn, Baek's theorem~\cite{Bae26} implies $C_{41b} \le 2.2195\ldots$. Unrefereed finite-angle upper bounds tightened this to $2\sqrt{2} - 1 \approx 1.8284271$ using one angle per turn (Patankar~\cite{Pat26}) and $433/250 = 1.732$ using two rational angles per turn in an unrestricted motion framework (Kirschenman~\cite{Kir26}). Earlier in this project (Round~1, recorded in \code{R1_PROOF.md}), a $16$-inclination vertical-slice certificate lowered the unrestricted upper bound to $333/200 = 1.665$.
+
+This paper establishes and machine-checks in Lean~4 an unrestricted upper bound of $413/250 = 1.652$, closing $91.9\%$ of the gap between $1.732$ and Romik's sofa ($64.9\%$ of the remaining gap from Round~1) and leaving a residual gap of approximately $0.0070448$ above $|S_{\mathrm{Romik}}|$.
+
+\begin{definition}[Separated Z-corridor and continuous rigid motion; \code{Corridor.lean}]
+\label{def:corridor}
+Define the first unit-width L-hallway, the vertically shifted reflected second L-hallway with separation parameter $\mathrm{gap} \ge 0$, the corridor, the middle strip, and the exclusive entry and exit arms by
+\begin{align*}
+  L_1 &= \{(X,Y) \in \R^2 : X \le 1,\; 0 \le Y,\; (0 \le X \;\text{or}\; Y \le 1)\}, \\
+  L_2(\mathrm{gap}) &= \{(X,Y) \in \R^2 : (1-X,\; 1+\mathrm{gap}-Y) \in L_1\}, \\
+  \mathcal{C}(\mathrm{gap}) &= (L_1 \cup L_2(\mathrm{gap})) \cap \{(X,Y) \in \R^2 : 0 \le Y \le 1+\mathrm{gap}\}, \\
+  V &= \{(X,Y) \in \R^2 : 0 \le X \le 1\}, \qquad
+  A_{\mathrm{in}} = \{(X,Y) \in \R^2 : X < 0,\; 0 \le Y \le 1\}, \\
+  A_{\mathrm{out}}(\mathrm{gap}) &= \{(X,Y) \in \R^2 : 1 < X,\; \mathrm{gap} \le Y \le \mathrm{gap}+1\}.
+\end{align*}
+For $\theta \in \R$ and $v = (v_1,v_2) \in \R^2$, write $\mathrm{place}(\theta,v)(x,y) = (x\cos\theta - y\sin\theta + v_1,\, x\sin\theta + y\cos\theta + v_2)$. A set $S \subset \R^2$ is \emph{separated} at parameter $\mathrm{gap}$ if $\mathrm{gap} \ge 0$ and for every rigid placement $(\theta,v) \in \R \times \R^2$, no single placement of $S$ meets both $A_{\mathrm{in}}$ and $A_{\mathrm{out}}(\mathrm{gap})$ (any $\mathrm{gap} > \mathrm{diam}(S) + 1$, or nearest-edge separation exceeding $\mathrm{diam}(S)$, suffices). A \emph{continuous rigid motion} of $S$ through $\mathcal{C}(\mathrm{gap})$ consists of continuous maps $\theta : [0,1] \to \R$ and $v : [0,1] \to \R^2$ such that $\theta(0) = 0$, $\mathrm{place}(\theta(0),v(0))(S) \subseteq A_{\mathrm{in}}$, $\mathrm{place}(\theta(1),v(1))(S) \subseteq A_{\mathrm{out}}(\mathrm{gap})$, and $\mathrm{place}(\theta(t),v(t))(S) \subseteq \mathcal{C}(\mathrm{gap})$ for all $t \in [0,1]$.
+\end{definition}
+
+\begin{theorem}[Machine-checked in Lean~4; see Section~\ref{sec:verify}]
+\label{thm:main}
+Let $S \subset \R^2$ be any compact connected planar set admitting a continuous rigid motion through the separated unit-width Z-corridor $\mathcal{C}(\mathrm{gap})$ in the sense of Definition~\ref{def:corridor}. Then the two-dimensional Lebesgue measure $\mu(S)$ satisfies
+\[
+  \mu(S) \;\le\; \frac{413}{250} \;=\; 1.652.
+\]
+Consequently, defining $C_{41b}$ as the supremum of $\mu(S)$ over all compact connected planar sets $S$, separation parameters $\mathrm{gap}$, and continuous rigid motions through $\mathcal{C}(\mathrm{gap})$,
+\[
+  C_{41b} \;\le\; \frac{413}{250} \;=\; 1.652.
+\]
+In \code{AmbidextrousSofa/Verify.lean}, these statements are formalized as \code{ambidextrous_sofa_le_413_div_250}, \code{ambidextrous_sofa_le_real}, and \code{C41b_le_413_div_250}.
+\end{theorem}
+
+\begin{table}[tbp]
+\centering
+\footnotesize
+\begin{tabular}{@{}llrrl@{}}
+\toprule
+Source / milestone & Status & Area bound & Gap to Romik & Scope \\
+\midrule
+Baek~\cite{Bae26} & Preprint & $2.2195\ldots$ & $\approx 0.5745$ & Inherited from single turn \\
+Patankar~\cite{Pat26} & Unrefereed & $2\sqrt{2}-1 \approx 1.8284$ & $\approx 0.1835$ & One angle per turn \\
+Kirschenman~\cite{Kir26} & Unrefereed & $433/250 = 1.732$ & $\approx 0.0870$ & Unrestricted, $2$ angles/turn \\
+This project (Round~1) & Python exact & $333/200 = 1.665$ & $\approx 0.0200$ & Unrestricted, $16$ angles/turn \\
+\textbf{This work (Round~2)} & \textbf{Lean~4} & $\mathbf{413/250 = 1.652}$ & $\mathbf{\approx 0.00704}$ & \textbf{Unrestricted, $48$ angles/turn} \\
+\midrule
+Romik~\cite{Rom18} (lower) & Published & $1.6449552184\ldots$ & $0$ & Explicit movable sofa \\
+\bottomrule
+\end{tabular}
+\caption{Comparison of upper and lower bounds for the ambidextrous moving sofa constant $C_{41b}$. The exact residual gap between $413/250$ and Romik's sofa lies between $0.00704478157455$ and $0.00704478157457$.}
+\label{tab:progression}
+\end{table}
+
+\section{Orientations, Barriers, and Width Bounds}
+
+Pass to sofa coordinates at entry by translating $S$ so that $S \subset \R \times [0,1]$ and its horizontal projection is $[0,d]$ (nonempty and compact connected sets project onto closed intervals). Because $S$ starts in $A_{\mathrm{in}}$ with $\theta(0)=0$ and finishes in $A_{\mathrm{out}}(\mathrm{gap})$, the separation hypothesis implies that at every $t \in [0,1]$ the placed body lies wholly in $L_1$ or wholly in $L_2(\mathrm{gap})$ (or in $L_1 \cap L_2(\mathrm{gap}) \subseteq V$); otherwise $S$ would meet both $A_{\mathrm{in}}$ and $A_{\mathrm{out}}(\mathrm{gap})$ simultaneously.
+
+\subsection{Orientation barriers and closed-cover handoffs}
+
+Let $T_1 = \{t \in [0,1] : \mathrm{place}(\theta(t),v(t))(S) \subseteq L_1\}$ and $T_2 = \{t \in [0,1] : \mathrm{place}(\theta(t),v(t))(S) \subseteq L_2(\mathrm{gap})\}$. Both $T_1$ and $T_2$ are closed subsets of $[0,1]$ with $0 \in T_1$, $1 \in T_2$, and $T_1 \cup T_2 = [0,1]$. Setting $u = \min T_2$ and $v = \max T_1$, connectedness of $[0,u]$ and $[v,1]$ (\code{closed_handoffs} in \code{Corridor.lean}) yields $u \le v$ with $u, v \in T_1 \cap T_2$ (hence both placements lie in the middle strip $V$), $t \in T_1$ for all $t \le u$, and $t \in T_2$ for all $t \ge v$. Write $b_1 = \theta(u)$, $b_2 = \theta(v)$, and $e_* = \theta(1)$. Notice that $T_1$ and $T_2$ may overlap or meet at multiple times, and $b_1, b_2$ need not be equal.
+
+At $\theta = -\pi/4$, the horizontal section of $L_1$ at height $y$ (relative to translation) spans from $\min(-y, y - \sqrt{2})$ to $\min(\sqrt{2} - y, y)$, which has length exactly $\sqrt{2}$. Central reflection and a half-turn yield the identical slice length $\sqrt{2}$ for $L_2(\mathrm{gap})$ and at $\theta = 3\pi/4$ (\code{Barrier.lean}). Integrating over $y \in [0,1]$ shows that any body of area strictly greater than $\sqrt{2}$ cannot attain $\theta(t) \in \{-\pi/4, 3\pi/4\}$ while contained in $L_1 \cup L_2(\mathrm{gap})$. By continuity from $\theta(0) = 0$, the lifted angle remains strictly inside $(-\pi/4, 3\pi/4)$ throughout $[0,1]$.
+
+\subsection{The 48-inclination Pythagorean schedule and 64 orientation cases}
+
+Define $24$ rational half-angle tangents
+\[
+  \begin{aligned}
+  t_0,\dots,t_{23} \;=\; &\tfrac{1}{20},\; \tfrac{1}{10},\; \tfrac{4}{29},\; \tfrac{1}{6},\; \tfrac{3}{16},\; \tfrac{1}{5},\; \tfrac{3}{14},\; \tfrac{5}{22},\;
+  \tfrac{6}{25},\; \tfrac{1}{4},\; \tfrac{5}{19},\; \tfrac{3}{11}, \\
+  &\tfrac{2}{7},\; \tfrac{3}{10},\; \tfrac{4}{13},\; \tfrac{8}{25},\; \tfrac{1}{3},\; \tfrac{17}{50},\; \tfrac{7}{20},\; \tfrac{4}{11},\; \tfrac{3}{8},\; \tfrac{5}{13},\; \tfrac{2}{5},\; \tfrac{7}{17}.
+  \end{aligned}
+\]
+Each $t_k$ yields a rational unit vector $(c_k, s_k) = \bigl((1-t_k^2)/(1+t_k^2),\, 2t_k/(1+t_k^2)\bigr)$ with $c_k^2 + s_k^2 = 1$ and inclination $\theta_k = \arctan(s_k/c_k) \in (0, \pi/4)$. Appending all $24$ complements $(s_k, c_k)$ in reverse order produces a strictly increasing, complement-symmetric schedule $\theta_0 < \theta_1 < \cdots < \theta_{47}$ in $(0, \pi/2)$ (\code{Schedule.lean}).
+
+Two unit strips at relative angle $\alpha$ intersect in a parallelogram of area $1/|\sin\alpha|$ when their normals are linearly independent (\code{Strips.lean}, \code{CrossStrips.lean}). Applying this to the entry strip $S \subset \R \times [0,1]$ against the middle strip at $b_j$ and the exit strip at $e_*$ gives
+\[
+  \mu(S) \le \frac{1}{|\cos b_j|} \qquad (j=1,2), \qquad \mu(S) \le \frac{1}{|\sin e_*|}.
+\]
+Set the screening threshold $T_p = 16499/10000 = 1.6499$. At index $17$, $\sin\theta_{17} = 1700/2789$, and
+\[
+  T = \frac{413}{250} \;>\; T_p = \frac{16499}{10000} \;>\; \frac{2789}{1700} \approx 1.64059 \;>\; \sqrt{2}.
+\]
+Whenever $\mu(S) \ge T_p$, the strip bounds together with $\theta(t) \in (-\pi/4, 3\pi/4)$ force $b_1, b_2 > \pi/2 - \theta_{17} = \theta_{30}$ and $e_* < \theta_{17}$ (including the degenerate cases of parallel strips, where the inequalities hold trivially with $0 \le 1$).
+
+Introduce the eight cut indices $h = (0, 2, 4, 7, 10, 13, 16, 17)$. Let $m \in \{0,\dots,7\}$ be the least index with $\min(b_1,b_2) \ge \pi/2 - \theta_{h_m} = \theta_{47 - h_m}$, and let $e \in \{0,\dots,7\}$ be the least index with $e_* \le \theta_{h_e}$. By the intermediate value theorem on $[0,u]$ and $[v,1]$:
+\begin{itemize}
+  \item the first turn attains every inclination $\theta_k$ for $k \in \{0, \dots, 47 - h_m\}$;
+  \item the second turn attains every inclination $\theta_k$ for $k \in \{h_e, \dots, 47 - h_m\}$;
+  \item if $m > 0$, the smaller middle angle lies strictly below $\theta_{47 - h_{m-1}}$ and at least $\theta_{47 - h_m}$;
+  \item if $e > 0$, the exit angle lies strictly above $\theta_{h_{e-1}}$ and at most $\theta_{h_e}$.
+\end{itemize}
+This partitions all motions with $\mu(S) \ge T_p$ into $64$ orientation pairs $(m,e) \in \{0,\dots,7\}^2$ (\code{OrientationCases.lean}). Pairing the middle strip at $\min(b_1,b_2)$ directly against the exit strip at $e_*$ gives $T_p |\cos(\min(b_1,b_2) - e_*)| \le 1$, which alone rules out $37$ of the $64$ pairs (\code{CrossStrips.lean}, declaration \code{ambidextrous_sofa_remaining_case_count}); in the full proof, all $60$ partial pairs with $\max(m,e) \ge 2$ are also closed individually at $T_p = 1.6499$, leaving only the four core pairs $(m,e) \in \{0,1\}^2$, all of which contain the $44$ complement-symmetric inclinations $k \in \{2,\dots,45\}$ on both turns.
+
+\subsection{Connectedness width bound}
+
+Since $S \subset [0,d] \times [0,1]$, $\mu(S) \ge T_p$ immediately gives $d \ge T_p$. For an upper bound on $d$ (\code{Width.lean}), consider the attained first-turn hallway at inclination $\theta_{17}$ with $(c,s) = (\cos\theta_{17},\sin\theta_{17})$, and let $h_0$ denote the physical height of its outer corner. If $h_0 < -(s+c)$, then the inner corner lies below $y = 0$, and the common face dividing the two arms of the hallway terminates at height $h_0 + s + c < 0$; hence the two arms are separated inside the entry strip $\R \times [0,1]$. Connectedness of $S$ then confines $S$ to a single unit-width arm strip, forcing $\mu(S) \le \max(1/s, 1/c) = 2789/1700 < T_p$, a contradiction. Therefore $h_0 \ge -(s+c)$, which places the horizontal projection of $S$ inside the height-$1$ cross-section of the upward outer cone, giving
+\[
+  d \;\le\; \frac{1 + s + c}{s c} \;<\; 5, \qquad z := \frac{1}{d} \;\in\; \left[\frac{1}{5},\; \frac{61}{100}\right].
+\]
+
+\section{Finite-Pose Slice Inequalities and Partial Cases}
+
+Rescale both coordinates by $d = 1/z$ so that the normalized sofa $s \subset [0,1] \times [0,z]$ has horizontal projection $[0,1]$ and rescaled area $\mu(s) = \mu(S) z^2$. For the second turn, vertically reflect the body via $(x,y) \mapsto (x, z - y)$. A downward hallway at angle $\theta$ transforms under this reflection into an upward hallway at the complementary angle $\pi/2 - \theta$ up to translation: the rotated coordinates $(u,w) = (cx - sy,\, sx + cy)$ interchange with $(w - cz,\, u + sz)$ (\code{Normalize.lean}). Thus the reflected body attains upward poses at indices $h_m, \dots, 47 - h_e$, and both turns obey identical formulas.
+
+\subsection{Tight outer supports and vertical slice deficits}
+
+For an upward pose at $(c,s)$ of either the original or reflected body $B$, define the tight outer support values
+\[
+  P \;=\; \min_{(x,y) \in B} (sx + cy), \qquad Q \;=\; \min_{(x,y) \in B} \bigl(c(1-x) + sy\bigr).
+\]
+Tightening the containing hallway's outer walls to $P$ and $Q$ preserves containment of $B$ while shrinking the forbidden open inner quadrant (\code{Supports.lean}, \code{Walls.lean}). Because the arms have scaled width $z$, every point $(x,y) \in B$ satisfies
+\begin{equation}
+\label{eq:slice}
+  \max\!\left(\frac{P - sx}{c},\; \frac{Q - c(1-x)}{s}\right)
+  \;\le\; y \;\le\;
+  \max\!\left(\frac{P + z - sx}{c},\; \frac{Q + z - c(1-x)}{s}\right).
+\end{equation}
+Evaluating at the leftmost ($x=0$) and rightmost ($x=1$) points of the projection gives $0 \le P \le cz$, $0 \le Q \le sz$, and the cross-body constraints $P/c + P'/c' \le z$ and $Q/s + Q'/s' \le z$ pairing any pose of the original body with any pose of its reflection. As a function of slope $t = s/c$, $P/c = \min_B(y + tx)$ is concave, nondecreasing, $1$-Lipschitz, and has nonincreasing ratio $(P/c)/t$; the analogous properties hold for $Q/s$ as a function of $n = c/s$.
+
+By compactness and connectedness, every vertical slice $s_x = \{y : (x,y) \in s\}$ for $x \in [0,1]$ is nonempty and compact. Its lower deficit $g(x) = \min s_x$ and upper deficit $h(x) = z - \max s_x$ are bounded measurable functions (\code{Slices.lean}) satisfying $g(x) \ge 0$, $h(x) \ge 0$, $g(x) + h(x) \le z$, and $\mu(s) \le \int_0^1 (z - g(x) - h(x))\,dx$. Writing $G_i, H_i$ for their means on $n$ equal cells $[i/n, (i+1)/n]$, the area hypothesis $\mu(S) \ge T_0$ implies $z - n^{-1}\sum_{i=0}^{n-1}(G_i + H_i) \ge T_0 z^2$. Linearizing $z^2 \ge 2vz - v^2$ at rational sample points $v$ yields valid linear inequalities
+\[
+  (2T_0 v - 1) z + \frac{1}{n}\sum_{i=0}^{n-1}(G_i + H_i) \;\le\; T_0 v^2.
+\]
+
+\subsection{Hinge linearization and partial strip bounds}
+
+The two upper lines in~\eqref{eq:slice} cross at the apex abscissa
+\[
+  a \;=\; c^2 + (s - c)z + sP - cQ,
+\]
+and their maximum equals $(P + z - sx)/c + (x - a)_+/(sc)$, where $u_+ = \max(u,0)$. On a cell $[l,r]$ of midpoint $m_c = (l+r)/2$, the cell mean of $(x-a)_+$ is the convex hinge function (\code{Hinge.lean})
+\[
+  J_{l,r}(a) \;=\; \frac{1}{r-l}\int_l^r (x-a)_+\,dx \;=\;
+  \begin{cases}
+    m_c - a, & a \le l, \\
+    \dfrac{(r-a)^2}{2(r-l)}, & l < a < r, \\
+    0, & a \ge r.
+  \end{cases}
+\]
+Given any certified interval bracket $[A, B]$ for $a$, convexity of $J_{l,r}$ implies that $J_{l,r}(a)$ is bounded above on $[A,B]$ by its linear secant chord $\mathrm{chord}_{A,B} J_{l,r}(a)$. Integrating~\eqref{eq:slice} over $[l,r]$ yields linear lower bounds on the body's own cell deficit (from the two outer walls at $m_c$) and a linear lower bound on the opposite body's cell deficit (from the chord upper bound on $J_{l,r}(a)$).
+
+In partial orientation cases ($m > 0$ or $e > 0$), the attained middle or exit strip contributes an additional linear slab constraint (\code{PhysicalStrips.lean}): a middle strip has slope $k \in [\cot\theta_{47-h_{m-1}},\, \cot\theta_{47-h_m}]$ and scaled vertical thickness at most $z/\sin\theta_{47-h_m}$, while an exit strip has slope $k \in [-\tan\theta_{h_e},\, -\tan\theta_{h_{e-1}}]$ and scaled vertical thickness at most $z/\cos\theta_{h_e}$, each with a lower intercept $b = \min_s(y - kx) \in [-2,2]$. All $60$ partial orientation cases with $\max(m,e) \ge 2$ close at $T_0 = T_p = 1.6499$ using these inequalities across angular sub-schedules of $16$, $28$, or $48$ inclinations (\code{PARTIAL_LEVELS} in \code{r2_cert.py}).
+
+\section{Two-Turn Separation and Quarter-Profile Decomposition}
+
+In the four remaining core orientation cases $(m,e) \in \{0,1\}^2$, both the original body and its vertical reflection attain all $M = 44$ complement-symmetric inclinations $\theta_2, \dots, \theta_{45}$ (re-indexed below as $i = 1, \dots, M$ with $t_i = s_i/c_i$ increasing and $n_i = c_i/s_i$ decreasing; note $t_0 := t_1 = n_M$).
+
+Fix $q = 1/4$. For each turn $r \in \{1,2\}$, define its counted loss $E_r$ as the integral of:
+\begin{itemize}
+  \item the pointwise nonnegative maximum of its left outer wall lower bounds on $[0, q]$;
+  \item the pointwise nonnegative maximum of its right outer wall lower bounds on $[1-q, 1]$;
+  \item the pointwise nonnegative maximum of its upper inner-corner cuts on $[q, 1-q]$.
+\end{itemize}
+On $[0,q]$ and $[1-q,1]$, the two turns' outer losses act on opposite sides of each vertical slice ($g$ versus $h$); on $[q, 1-q]$, their inner-corner cuts likewise act on opposite sides of each vertical slice (\code{TurnSeparation.lean}). Hence
+\[
+  \mu(S) z^2 \;=\; \mu(s) \;\le\; z - E_1 - E_2.
+\]
+If $\mu(S) \ge T$, then at least one of the two turns satisfies $2E_r \le z - Tz^2$. Passing to that cheaper turn reduces the four core cases to a single-turn problem on the $44$ retained inclinations.
+
+For that selected turn, set $B_i = P_i/c_i$ and $C_i = Q_i/s_i$. On the left quarter $[0,q]$, let $O_{\mathrm{L}}(x) = \max\bigl(0,\, \max_i(B_i - t_i x)\bigr)$ be the outer profile, and replace each $B_i$ by the restricted support
+\[
+  \widetilde{B}_i \;=\; \min_{0 \le x \le q} \bigl(O_{\mathrm{L}}(x) + t_i x\bigr) \;\ge\; B_i.
+\]
+Make the analogous replacement $\widetilde{C}_i \ge C_i$ on the right quarter $[1-q, 1]$ using distance $1-x$ from the right endpoint (\code{RestrictedSupports.lean}). This replacement leaves both outer-quarter envelopes unchanged while non-decreasing every support, which can only \emph{decrease} the counted inner-corner cuts on $[q, 1-q]$; thus the restricted supports still satisfy the single-turn loss inequality $2E \le z - Tz^2$. Writing $B_i, C_i$ for these restricted supports from now on, each lies in $[0,z]$, is nondecreasing and concave in its slope ($t_i$ or $n_i$), has adjacent secants in $[0,q]$, and has nonincreasing ratio to its slope. By applying horizontal reflection $x \mapsto 1-x$ if necessary (which preserves the complement-symmetric schedule and the total loss, \code{MirrorLoss.lean}, \code{CoreSelection.lean}), we may assume $\delta := B_1 - C_M \ge 0$.
+
+On $[0,q]$, write $u = O_{\mathrm{L}}(q) \ge 0$ and prepend a zero-slope support $u$. By concavity, the positive increments $\Delta B$ form a prefix and every secant $\Delta B/\Delta t$ lies in $[0,q]$, giving the exact representation (\code{OuterIntegral.lean}, \code{QuarterEnergy.lean})
+\[
+  O_{\mathrm{L}}(x) \;=\; u + \sum \Delta t\,\Bigl(\frac{\Delta B}{\Delta t} - x\Bigr)_+,
+  \qquad
+  \int_0^q O_{\mathrm{L}}(x)\,dx \;=\; q u + \frac{(B_1 - u)^2}{2 t_0} + \frac{1}{2}\sum_{i=1}^{M-1}\frac{(B_{i+1}-B_i)^2}{t_{i+1}-t_i}.
+\]
+Completing the square in $B_1 - u$ and using $qu \ge hu$ for every $h \in [0,q]$ bounds the prefix term below by the Huber function
+\[
+  q u + \frac{(B_1 - u)^2}{2 t_0} \;\ge\; F(B_1), \qquad F(v) := \max_{0 \le h \le q}\!\left\{hv - \frac{t_0 h^2}{2}\right\}.
+\]
+The identical calculation on $[1-q, 1]$ yields $F(C_M)$ plus the right-hand discrete Dirichlet energy $\frac{1}{2}\sum_{i=1}^{M-1} (C_i - C_{i+1})^2 / (n_i - n_{i+1})$.
+
+\section{Joint Convexity of the Ordered Central Integral}
+
+Define the inner-corner offsets $f_i = 1/c_i - 1$ and $g_i = 1/s_i - 1$. In~\eqref{eq:slice}, the inner deficit of pose $i$ at abscissa $x$ is the tent function
+\[
+  h_i(x) \;=\; \min\bigl(t_i x - b_i,\; n_i(1-x) - c_i\bigr),
+\]
+evaluated at the physical intercepts $b_i = B_i + z f_i$ and $c_i = C_i + z g_i$. Fix a subinterval $[L, R] \subset [q, 1-q]$. For arbitrary real intercept vectors $b, c \in \R^M$, define $I(b,c)$ to be the maximum of $\int_L^R h_{i(x)}(x)\,dx$ over all piecewise-constant \emph{nonincreasing} label assignments $i : [L,R] \to \{1,\dots,M\}$ (allowing zero-length pieces, so the space of ordered cut points is compact and the maximum is attained). Since $I(b,c)$ integrates a particular choice of tent at each $x$, it is a lower bound on the actual inner loss $\int_L^R \max(0, \max_i h_i(x))\,dx$; imposing nonincreasing labels is purely a lower-bound device and puts no restriction on the physical motion.
+
+Consider the $2M$ strictly increasing slope nodes
+\[
+  -n_1 < -n_2 < \cdots < -n_M < t_1 < t_2 < \cdots < t_M,
+\]
+carrying values $c_1, \dots, c_M, b_1, \dots, b_M$ respectively, and define the discrete Dirichlet edge energy over consecutive nodes:
+\[
+  D(b,c) \;=\; \frac{1}{2}\sum_{i=1}^{M-1}\frac{(c_{i+1}-c_i)^2}{n_i - n_{i+1}}
+  \;+\; \frac{(b_1 - c_M)^2}{2(t_1 + n_M)}
+  \;+\; \frac{1}{2}\sum_{i=1}^{M-1}\frac{(b_{i+1}-b_i)^2}{t_{i+1}-t_i}.
+\]
+Because $t_1 = n_M = t_0$, the middle edge contributes $(b_1 - c_M)^2 / (4t_0)$.
+
+\begin{lemma}[Joint convexity of $D + I$; \code{JointConvex.lean}, \code{AffinePlane.lean}]
+\label{lem:joint-convex}
+For any strictly increasing positive slopes $t_1 < \cdots < t_M$, strictly decreasing positive slopes $n_1 > \cdots > n_M$, and any interval $[L,R]$, the function $(b,c) \mapsto D(b,c) + I(b,c)$ is jointly convex on $\R^M \times \R^M$.
+\end{lemma}
+
+\begin{proof}
+Vary $(b,c)$ along an affine line $(b(s), c(s)) = (b + s\dot{b},\, c + s\dot{c})$. When two affine arms of slopes $p < p'$ intersect at a moving point $x(s)$ with intercept velocities $-\dot{v}, -\dot{v}'$, differentiating the integral across $x(s)$ contributes $+(\dot{v}'-\dot{v})^2 / (p'-p)$ to the second derivative when the active slope increases from $p$ to $p'$, and $-(\dot{v}'-\dot{v})^2 / (p'-p)$ when the active slope decreases from $p'$ to $p$.
+
+Inside a single tent $h_i$, the slope drops at its peak from $t_i$ to $-n_i$, contributing a negative term of magnitude $(\dot{b}_i - \dot{c}_i)^2 / (t_i + n_i)$. At any interior optimal switch from a positive-length label $i$ to a positive-length label $j < i$, optimality of the cut location requires the two arms to agree and the outgoing slope to be smaller than the incoming slope (otherwise perturbing the cut increases the integral). Since $t_i > t_j$ and $-n_i < -n_j$ whenever $i > j$, the only nondegenerate switch moves from the descending arm $-n_i$ to the ascending arm $t_j$, contributing a positive second-derivative term $(\dot{b}_j - \dot{c}_i)^2 / (t_j + n_i)$.
+
+Now pair every active peak with positive-energy edges in the node graph. If an active label $i$ has a peak and is followed by a switch to $j < i$, form the route from node $-n_i$ to node $t_j$ across the positive switch edge (slope span $t_j + n_i$), and then along consecutive positive-slope nodes $t_j < t_{j+1} < \cdots < t_i$ inside $D$ (total slope span $t_i - t_j$). The total span along this route is $(t_j + n_i) + (t_i - t_j) = t_i + n_i$. By Cauchy--Schwarz, the negative peak energy $(\dot{b}_i - \dot{c}_i)^2/(t_i + n_i)$ is bounded by the sum of the positive switch energy and the Dirichlet edges from $t_j$ to $t_i$. Because the active label sequence strictly decreases, the positive-slope intervals $[t_j, t_i]$ used by distinct peaks are pairwise disjoint. If the final active label $i_{\mathrm{last}}$ also has a peak, route from $-n_{i_{\mathrm{last}}}$ to $t_{i_{\mathrm{last}}}$ along consecutive edges of $D$ through the middle edge $(-n_M, t_1)$; its positive-slope edges all lie at or below $t_{i_{\mathrm{last}}}$, disjoint from all earlier routes. Thus no edge of $D$ is charged twice, so the second derivative of $D + I$ is nonnegative on every generic smooth regime.
+
+For non-generic transitions and boundary peaks, explicit integration of a tent on any fixed partition shows that its second derivative along the line is bounded below by $-\sum_i (\dot{b}_i - \dot{c}_i)^2/(t_i + n_i)$, even across a peak crossing $L$ or $R$. Adding $\frac{s^2}{2}\sum_i (\dot{b}_i - \dot{c}_i)^2/(t_i + n_i)$ therefore makes the integral convex for every fixed partition, and hence for their supremum $I$; consequently $D + I$ has no downward slope jumps. On a generic line there are finitely many active subsequences and quadratic regimes, establishing convexity on generic lines; uniform Lipschitz continuity in $(b,c)$ extends convexity to all lines. (In Lean, \code{JointConvex.lean}, \code{LocalPlane.lean}, and \code{AffinePlane.lean} prove the global affine lower bound directly for every maximizing partition without passing through generic perturbations, handling boundary peaks and arbitrary ties explicitly.)
+\end{proof}
+
+\subsection{Six rational supporting planes and algebraic linearization}
+
+By Lemma~\ref{lem:joint-convex}, every rational reference point $(b^{(k)}, c^{(k)})$ and optimal partition on $[L_k, R_k]$ produces a globally valid rational affine lower bound
+\[
+  h^{(k)} + \gamma^{(k)} \cdot b + \eta^{(k)} \cdot c \;\le\; D(b,c) + I_{[L_k,R_k]}(b,c),
+\]
+where the subgradient $(\gamma^{(k)}, \eta^{(k)})$ equals $\nabla D(b^{(k)}, c^{(k)})$ minus the active left-arm and right-arm lengths of each label in a maximizing partition (\code{Bellman.lean}). Dynamic programming finds a maximizing partition in exact rational arithmetic using candidate switch points $x_{ij} = (n_i - c_i + b_j)/(n_i + t_j)$ satisfying $L_k < x_{ij} < R_k$ and $\mathrm{apex}_i \le x_{ij} \le \mathrm{apex}_j$.
+
+The core certificate uses six explicit rational supporting planes derived from scaled and shifted perturbations of a single rational reference profile (\code{REFERENCE} in \code{r2_cert.py}), integrated over the six rational intervals verified in \code{SixPlanes.lean}:
+\[
+  \Bigl[\tfrac{41}{100},\tfrac{59}{100}\Bigr],\quad
+  \Bigl[\tfrac{17}{40},\tfrac{23}{40}\Bigr],\quad
+  \Bigl[\tfrac{337}{900},\tfrac{563}{900}\Bigr],\quad
+  \Bigl[\tfrac{329}{900},\tfrac{227}{400}\Bigr],\quad
+  \Bigl[\tfrac{173}{400},\tfrac{571}{900}\Bigr],\quad
+  \Bigl[\tfrac{361}{900},\tfrac{539}{900}\Bigr].
+\]
+Expanding $D(B + zf,\, C + zg)$ separates the support energy (which cancels against the outer-quarter integrals of Section~4) from the cross and quadratic terms. Excluding the middle edge and zero-slope prefixes, put
+\[
+  \ell \;=\; \sum_{i=1}^{M-1}\Delta B_i\,\frac{\Delta f_i}{\Delta t_i} + \sum_{i=1}^{M-1}\Delta C_i\,\frac{\Delta g_i}{\Delta n_i},
+  \qquad
+  N \;=\; \sum_{i=1}^{M-1}\frac{(\Delta f_i)^2}{\Delta t_i} + \sum_{i=1}^{M-1}\frac{(\Delta g_i)^2}{\Delta n_i},
+\]
+with increments taken in order of increasing slope on each side. Since $f_1 = g_M$, the middle edge equals $(B_1 - C_M)^2 / (4t_0) = \delta^2 / (4t_0)$. Combining the two outer quarters, the central ordered lower bound on $[L_k, R_k]$, and the averaged single-tent hinge secants $W_{\mathrm{out}}^{(k)}$ on $[1/4, 3/4] \setminus [L_k, R_k]$, we set $K := N - T > 0$, $H := \ell + Kz$, and
+\[
+  V \;=\; 2z\ell + Kz^2 \;=\; \frac{H^2 - \ell^2}{K},
+  \qquad
+  J \;=\; 1 + F(B_1) + F(C_M) - \frac{\delta^2}{4t_0}.
+\]
+The single-turn area hypothesis $2E \le z - Tz^2$ then implies the six linear inequalities (\code{Auxiliary.lean}, \code{PhysicalPlane.lean})
+\begin{equation}
+\label{eq:core-area}
+  2\bigl(h^{(k)} + \gamma^{(k)} \cdot (B + zf) + \eta^{(k)} \cdot (C + zg)\bigr)
+  + 2W_{\mathrm{out}}^{(k)} + 2J - 2 - z \;\le\; V \qquad (k = 0,\dots,5).
+\end{equation}
+The scalar terms $V$ and $J$ are enclosed linearly on certified boxes using secants of $H^2$, tangents of $\ell^2$, the bilinear inequalities $(z-z_l)(\ell_u-\ell) \ge 0$ and $(z_u-z)(\ell-\ell_l) \ge 0$ together with the secant of $z^2$, defining tangents of $F$, the secant of $\delta^2$, and the exact excess-square identity (\code{Auxiliary.lean})
+\[
+  F(B_1) + F(C_M) - \frac{(B_1 - C_M)^2}{4t_0}
+  \;=\; \frac{(B_1 + C_M)^2}{4t_0}
+  - \frac{(B_1 - q t_0)_+^2 + (C_M - q t_0)_+^2}{2 t_0}.
+\]
+All $177$ core variables are explicitly bounded and nonnegative: $z \in [1/5, 61/100]$, all supports and cell losses lie in $[0, 61/100]$, $F(B_1), F(C_M) \in [0, qz]$, $0 \le \ell \le 2z$, $0 \le V \le (4+K)(0.61)^2 < 20$, and $0 \le J \le 2$. An ordinary slice-area test on the same restricted supports is included alongside~\eqref{eq:core-area} to tighten the initial box.
+
+\section{Exact Integer Certificate and Branch-and-Bound Architecture}
+
+All rational inequalities are outward-rounded to integer inequalities before dual checking (\code{Rounding.lean}, \code{IntegerDual.lean}). In the partial-case verifier, every variable satisfies $|x_j| \le 2$ and coefficients are scaled by $10^9$: each scaled coefficient is floored, the scaled right-hand side is ceiled, and $2$ is added for every inexact coefficient rounding. In the $177$-column core verifier, every variable is nonnegative and coefficients are scaled by $10^{11}$, so flooring every coefficient and ceiling the right-hand side is strictly outward.
+
+Given rounded rows $Mx \le b$, an objective $c$, nonnegative integer multipliers $y$ (scaled by $10^8$), and an outward-rounded coordinate box $[l,u]$ (aperture scales $10^5$ for partial cases and $10^6$ for the core), exact integer arithmetic verifies
+\[
+  c \cdot x \;\le\; y \cdot b + \sum_j \max\bigl\{(c - M^T y)_j l_j,\; (c - M^T y)_j u_j\bigr\}.
+\]
+Each proof tree alternates three sound operations (\code{BoundsTree.lean}): (i) simultaneous contraction groups updating form brackets using only the pre-group box; (ii) closed splits partitioning one coordinate interval strictly inside its current bounds; and (iii) terminal dual certificates with zero objective producing a strictly negative integer upper bound on $0$. Floating-point linear programming was used only during search to propose multipliers and split coordinates; soundness rests entirely on the exact integer replay.
+
+\begin{table}[tbp]
+\centering
+\footnotesize
+\begin{tabular}{@{}lr@{}}
+\toprule
+Certificate component & Exact count / parameter \\
+\midrule
+Orientation cases $(m,e) \in \{0,\dots,7\}^2$ & $64$ ($60$ partial + $4$ core) \\
+Proof roots ($60$ partial at $1.6499$ + $1$ shared core at $1.652$) & $61$ \\
+Terminal boxes ($60$ partial + $50$ core) & $110$ \\
+Exact dual checks ($9{,}156$ contractions + $110$ terminal) & $9{,}266$ \\
+Core model columns / tracked form coordinates & $177$ / $30$ \\
+Core contraction groups / closed splits / terminal leaves & $187$ / $49$ / $50$ \\
+Distinct active rounded rows / nonzero multiplier entries & $20{,}093$ / $1{,}216{,}190$ \\
+Packed coordinate width / max observed magnitude & $96$ bits / $77$ bits \\
+Compressed certificate size (\code{r2_proofs.json.gz}) & $6{,}287{,}584$ bytes \\
+\bottomrule
+\end{tabular}
+\caption{Exact structural counts of the R2 integer certificate (\code{r2_cert.py}, \code{r2_proofs.json.gz}).}
+\label{tab:cert}
+\end{table}
+
+To reproduce the standalone Python verification using only Python~3's standard library, run \texttt{python3 -B r2\_cert.py} and \texttt{python3 -B r2\_stress.py} from the track directory. On local verification in the staged directory, \code{r2_cert.py} exited~$0$ in $12.15$~s printing
+\begin{center}\scriptsize\ttfamily
+PASS C\_41b <= 413/250, 64 orientation cases, 61 proof roots, 110 terminal boxes, 9266 exact dual checks
+\end{center}
+and \code{r2_stress.py} exited~$0$ in $6.78$~s. Table~\ref{tab:hashes} records SHA-256 digests of the key staged files.
+
+\begin{table}[tbp]
+\centering
+\scriptsize
+\begin{tabular}{@{}ll@{}}
+\toprule
+File & SHA-256 \\
+\midrule
+\code{r2_cert.py} & \code{7a8e663fe667fcbc1c59c23aead14ec592c7ec87c4d77a1c11ba7166abc86b66} \\
+\code{r2_proofs.json.gz} & \code{6df070646529ed95a5fb20feb8afde2b3b3793009495d41c65c6ac2545cb9252} \\
+\code{r2_stress.py} & \code{f1cb6758caea2749e429d9d62f3a6c4cf5c7722e162a6154fb819f3a94d9d7ee} \\
+\code{R2_PROOF.md} & \code{1f7b12298e029900e2dbdaf6a0c00ae3bbad38f7d26f0ed041faa7139f4217de} \\
+\code{lean/AmbidextrousSofa/Verify.lean} & \code{9de2bcf323958421b8a9b67ebc86e30a381f3fd522ab5893addd1eb2331509cb} \\
+\code{lean/AmbidextrousSofa/Corridor.lean} & \code{3f98788f9ebce4819cc453a496246dfa852f2981da4fe91abc4fa9f5c2d98c44} \\
+\bottomrule
+\end{tabular}
+\caption{SHA-256 checksums of the primary verifier, certificate, proof report, and Lean specification modules.}
+\label{tab:hashes}
+\end{table}
+
+\section{Formal Verification in Lean 4}
+\label{sec:verify}
+
+The entire proof of Theorem~\ref{thm:main}---from the geometric corridor definition and continuous rigid motion through orientation barriers, width bounds, slice measurability, two-turn separation, joint convexity of $D+I$, the six rational supporting planes, fixed-point rounding soundness, and all $9{,}266$ dual checks across all $61$ proof roots---is formalized end-to-end in Lean~4.34.0 using Mathlib~v4.34.0 (revision \code{5ed2965256430c3649e86755f9576b54eca72435}). The Lean project under \code{lean/} comprises $605$ project-owned \code{.lean} files ($130{,}432$ lines total, of which $479$ files reside in twelve generated shard directories), all reachable from the library root \code{AmbidextrousSofa.lean}. Table~\ref{tab:lean-map} maps the proof architecture to its Lean modules.
+
+\begin{table}[tbp]
+\centering
+\footnotesize
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{11.0cm}@{}}
+\toprule
+Mathematical layer & Lean~4 modules under \code{lean/AmbidextrousSofa/} \\
+\midrule
+Corridor, barriers, width & \code{Corridor}, \code{Barrier}, \code{Strips}, \code{Schedule}, \code{OrientationCases}, \code{Width}, \code{CrossStrips}, \code{Normalize} \\
+Slices, walls, hinges & \code{Supports}, \code{Walls}, \code{Slices}, \code{DeficitIntegral}, \code{Hinge}, \code{PhysicalStrips}, \code{PhysicalCases}, \code{PhysicalCells}, \code{PhysicalHinge}, \code{BodyGrid} \\
+Turn separation & \code{TurnSeparation}, \code{RestrictedSupports}, \code{OuterIntegral}, \code{QuarterEnergy}, \code{MirrorLoss}, \code{CoreSelection} \\
+Joint convexity \& planes & \code{JointConvex}, \code{LocalPlane}, \code{AffinePlane}, \code{Bellman}, \code{SixPlanes}, \code{PhysicalPlane}, \code{Auxiliary} \\
+Rounding \& integer dual & \code{Rounding}, \code{IntegerDual}, \code{BoundsTree}, \code{Radix}, \code{Columns}, \code{RoundedMatrix}, \code{ActiveAreaRows}, \code{IntegerChecks/*}, \code{Terminals/*} \\
+Physical bridge \& trees & \code{Individuals}, \code{Individuals/*}, \code{CoreWitness}, \code{CoreOrdinary}, \code{CoreStatic}, \code{CoreHinge}, \code{CoreScalar}, \code{CoreTree}, \code{ConclusionBridge}, \code{Verify} \\
+\bottomrule
+\end{tabular}
+\caption{Mapping of the mathematical proof layers to the $605$-module Lean~4 formalization.}
+\label{tab:lean-map}
+\end{table}
+
+Key audit facts verified locally and documented in \code{LEAN_AUDIT.md}:
+\begin{itemize}\setlength{\itemsep}{2pt}
+  \item \textbf{Clean build and independent kernel replay:} Starting from an empty project \code{.lake/build} with the pinned Mathlib cache, \texttt{lake build} compiled all $605$ project modules in $1{,}947.92$~s with exit~$0$ and zero warnings. Standalone kernel replay via \texttt{lake env leanchecker AmbidextrousSofa.Verify} exited~$0$ in $20.48$~s, and full-namespace replay via \texttt{lake env leanchecker AmbidextrousSofa} exited~$0$ in $2{,}684.81$~s.
+  \item \textbf{Zero forbidden tokens and exhaustive axiom audit:} Running \code{lean/scripts/audit_project.py} over all $605$ first-party \code{.lean} files found zero whole-word occurrences of \code{sorry}, \code{admit}, \code{axiom}, \code{native_decide}, \code{implemented_by}, \code{extern}, \code{unsafe}, \code{partial}, \code{ofReduceBool}, or \code{trustCompiler}. Calling Lean's \code{collectAxioms} on every first-party theorem (including private declarations) checked $26{,}002$ declarations and verified that their axiom dependency union is strictly \texttt{[propext, Classical.choice, Quot.sound]}. Every one of the $15$ public theorems in \code{Verify.lean} prints a subset of these three standard axioms (specifically, \code{ambidextrous_sofa_integer_checks} depends only on \code{propext}, and \code{ambidextrous_sofa_certificate_branches} depends only on \code{propext} and \code{Quot.sound}).
+  \item \textbf{Packed kernel arithmetic and mutation checks:} The $9{,}266$ dual checks use kernel reduction with $96$-bit packed signed coordinates, verifying before signed decoding that the sum of absolute weighted contributions stays strictly below $2^{95}$ (largest observed allowance: $80{,}990{,}770{,}778{,}588{,}376{,}929{,}084$, using $77$ bits). Two independent regeneration runs reproduced $202$ numerical and $288$ geometric/reference/branch modules byte-for-byte. Three negative kernel mutation checks confirmed rejection when a comparison limit was lowered below its computed bound, when an expected bound was incremented by~$1$, or when an event's allowed row mask was cleared.
+\end{itemize}
+
+\section{Finite-Pose Obstructions, Schedule Comparisons, and Stress Checks}
+
+To gauge how tight $413/250 = 1.652$ is relative to the $48$-inclination relaxation itself, the independent standard-library Python stress suite (\code{r2_stress.py}, checked outside Lean using exact rational and outward $2^{-76}$-dyadic interval arithmetic) establishes two explicit lower bounds on the finite-pose relaxation and calibrates the certificate rows:
+\begin{enumerate}\setlength{\itemsep}{2pt}
+  \item \textbf{Romik's $48$-angle enclosure:} Evaluating Romik's three analytical rotation phases~\cite[Theorem~5]{Rom18} with outward dyadic arithmetic at all $48$ inclinations of both turns encloses the $96$-pose intersection area strictly inside $(1.647371148557455172,\, 1.647371148557455173)$, while Romik's continuous area satisfies $1.64495521842543 < |S_{\mathrm{Romik}}| < 1.64495521842545$.
+  \item \textbf{Connected $48$-angle feasible witness:} Taking width $d = 23412294/10^7$ and the symmetric integer left-offset list \code{LEFT} in \code{r2_stress.py} (reversed for the right offsets and reused for the reflected body) produces a compact connected set contained in all $96$ tilted hallways as well as the entry, exit, and right-angle middle strips, with exact rational area
+  \[
+    |W_{48}| \;=\; 1.647430699829156983\ldots
+  \]
+  (the full $137$-digit numerator and denominator are recorded in \code{R2_PROOF.md}). Its continuous movability is unknown, so it is a witness for the finite-pose relaxation rather than a lower bound on $C_{41b}$. It proves that \emph{no} upper bound derived solely from these $48$ pose constraints can drop below $1.647430699829\ldots$ (at least $0.00247548$ above Romik's area), and that our theorem $1.652$ exceeds the exact $48$-angle relaxation optimum by at most $0.004569300170844$.
+  \item \textbf{Row calibrations and negative controls:} On Romik's path, \code{r2_stress.py} verifies all $96$ corridor poses and $39{,}080$ model rows across the certificate's integration grids, checks $14{,}336$ conditional strip rows on explicit thin parallelograms across all $64$ motion cases, cross-checks the dynamic-programming ordered integral against an independent all-crossings evaluator on $28$ rational test instances (including coincident peaks, tied optima, and misordered apexes), and confirms that dropping the Dirichlet energy term $D$ breaks convexity.
+\end{enumerate}
+
+Table~\ref{tab:schedules} reports the exact $12$-digit truncated Romik finite-pose enclosure areas across five uniform and five phase-adapted nonuniform schedules reproduced by \texttt{python3 -B r2\_stress.py --schedules}. The uniform schedule uses $j\pi/(4(k+1/2))$ for $j=1,\dots,k=M/2$; the phase-adapted schedule maps $j/(k+1/2)$ piecewise linearly through $(0,0)$, $(0.24,\beta)$, and $(1,\pi/4)$ where $\tan\beta$ is the positive root of $4t^3+3t-1=0$, approximating each half-angle tangent by the nearest rational of denominator at most $100$ and appending complements.
+
+\begin{table}[tbp]
+\centering
+\footnotesize
+\begin{tabular}{@{}rrr@{}}
+\toprule
+Angles per turn ($M$) & Uniform schedule & Phase-adapted nonuniform schedule \\
+\midrule
+$24$ & $1.651322883281\ldots$ & $1.650361865503\ldots$ \\
+$32$ & $1.649716203623\ldots$ & $1.648973032603\ldots$ \\
+$40$ & $1.648750313263\ldots$ & $1.648148308351\ldots$ \\
+$48$ & $1.648115283139\ldots$ & $1.647607548013\ldots$ \\
+$64$ & $1.647316600582\ldots$ & $1.646933085596\ldots$ \\
+\bottomrule
+\end{tabular}
+\caption{Rigorously enclosed finite-pose areas of Romik's rotation path across uniform and phase-adapted schedules (reproduced by \code{r2_stress.py --schedules}, outside Lean).}
+\label{tab:schedules}
+\end{table}
+
+\section{Status, Limitations, and Provenance}
+
+\textbf{Status.} Theorem~\ref{thm:main} has been verified locally via Lean~4.34.0 (\texttt{lake build}, \code{lean/scripts/audit_project.py}, and standalone \code{leanchecker} replay over both \code{AmbidextrousSofa.Verify} and the full \code{AmbidextrousSofa} namespace) and independently via the standard-library Python exact certificate verifier (\code{r2_cert.py}). The finite-pose witness, Romik enclosure, and schedule tables in Section~8 are checked in exact rational and dyadic arithmetic by \code{r2_stress.py} outside Lean. This work has not yet undergone independent peer review.
+
+\textbf{Limitations.} The bound $C_{41b} \le 413/250 = 1.652$ leaves a gap of approximately $0.0070448$ above Romik's explicit movable sofa ($1.6449552\ldots$). The connected $48$-angle witness of area $1.6474307\ldots$ demonstrates that tightening the upper bound below $1.6474$ requires either finer inclination schedules or continuous inter-pose constraints beyond the $48$ sampled orientations. Whether Romik's sofa achieves the exact maximum $C_{41b}$ remains open.
+
+\textbf{Provenance.} The mathematical reductions, supporting-plane formulation, exact integer certificates, Python verifiers, and the $605$-file Lean~4 formalization were produced with AI coding agents operated by Ali Uyar (December 2026). The geometric formulation builds on the moving-sofa framework of Moser~\cite{Mos66}, Gerver~\cite{Ger92}, Romik~\cite{Rom18}, Kallus and Romik~\cite{KR18}, and Baek~\cite{Bae26}, as well as the orientation-barrier and unrestricted-motion reductions of Patankar~\cite{Pat26} and Kirschenman~\cite{Kir26}.
+
+{\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{2pt}
+\bibitem{Bae26} J.~Baek, \emph{Optimality of Gerver's Sofa}, arXiv:2411.19826 (revised August 2026).
+\bibitem{Ger92} J.~Gerver, \emph{On moving a sofa around a corner}, Geometriae Dedicata \textbf{42} (1992), no.~3, 267--283, doi:10.1007/BF02414066.
+\bibitem{KR18} Y.~Kallus and D.~Romik, \emph{Improved upper bounds in the moving sofa problem}, Advances in Mathematics \textbf{340} (2018), 960--982, doi:10.1016/j.aim.2018.10.022.
+\bibitem{Kir26} Kirschenman, \emph{$C_{41b} \le 433/250 = 1.732$ (ambidextrous moving sofa)}, unrefereed certified upper bound (2026), recorded in~\cite{Opt41b}.
+\bibitem{Mos66} L.~Moser, \emph{Problem 66-11, Moving furniture through a hallway}, SIAM Review \textbf{8} (1966), no.~3, 381.
+\bibitem{Opt41b} Optimization Problems Repository, \emph{Constant 41b (Ambidextrous moving sofa constant)}, \url{https://teorth.github.io/optimizationproblems/constants/41b.html}.
+\bibitem{Pat26} V.~Patankar, \emph{The ambidextrous moving sofa has area at most $2\sqrt{2} - 1$}, unrefereed note (2026), recorded in~\cite{Opt41b}.
+\bibitem{Rom18} D.~Romik, \emph{Differential equations and exact solutions in the moving sofa problem}, Experimental Mathematics \textbf{27} (2018), no.~3, 316--330, doi:10.1080/10586458.2016.1270858, arXiv:1606.08111.
+\end{thebibliography}
+}
+
+\end{document}

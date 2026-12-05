@@ -1,0 +1,306 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{microtype}
+\usepackage{xcolor}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\urlstyle{tt}
+\def\UrlBreaks{\do\.\do\_\do\/\do\-\do\,\do\ }
+\emergencystretch=1.5em
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\ind}{\mathbf{1}}
+
+\title{\textbf{A Universal Reed Colouring Coefficient of $41/250$: Weighted List Pairing, Hermite Offer Bounds, and Six-Vertex Flag Certificates}}
+\author{Ali Uyar\\
+\small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Reed's conjecture asserts that every finite simple graph $G$ satisfies $\chi(G) \le \lceil \frac{1}{2}(\Delta(G)+1) + \frac{1}{2}\omega(G) \rceil$. For graphs of sufficiently large maximum degree $D = \Delta(G)$, Hurley, de~Joannis~de~Verclos and Kang~\cite{HJK22} proved the $\varepsilon$-relaxation $\chi(G) \le \lceil (1-\varepsilon)(D+1) + \varepsilon\,\omega(G) \rceil$ with $\varepsilon = 0.119$ (and noted a $0.113$ alternative in Remark~3.1). I prove that the same asymptotic bound holds with $\varepsilon = \frac{41}{250} = 0.164$, improving the published universal coefficient by $0.045$ without invoking the unpublished Delcourt--Postle announcement or external numerical certificates. In the locally sparse setting, where every neighbourhood spans at most $(1-s)\binom{D}{2}$ edges ($0 < s \le 1$), I obtain an improved universal saving function $B_2(s)$ with closed-form endpoint $103/280$ and exact six-vertex step guarantees $0.1300975$ for $s \ge 7/25$ and $0.218108$ for $s \ge 1/2$.
+
+The principal structural advance is a greedy weighted pairing inequality (H1) that exploits individual residual list lengths inside every subset of a vertex-critical neighbourhood, strengthening the quadratic complementary edge-density lower bound via an integrated harmonic differential inequality (H2)--(H4). Combined with four-clique packing, a two-part palette-splitting partition inequality (P), quadratic degree-selector rows, seventh-order Bonferroni truncation, and Hermite-interpolated six-vertex priority-offer polynomials, exact rational witnesses cover $\alpha = 1 - \omega/(D+1) \in [3/5, 1]$ across $31$ adjacent closed intervals with strict margin above $10^{-6}$, while an analytical concave estimate covers $[10^{-9}, 3/5]$ and Reed's large-clique theorem covers $[0, 10^{-9})$. All finite matching lemmas, (H1), the $24$ Hermite remainder signs, the continuous curve, the $156$-orbit partition, all $1{,}928$ decoded constraint rows, all $31$ interval witnesses, both sparse witnesses, and the exact palette schedules are machine-checked in Lean~4.34.0 (core library only, $85$ files, $14{,}557$ lines, $2{,}166$ declarations, \code{leanchecker} exit $0$). As documented explicitly in \code{LEAN_AUDIT.md}, the asymptotic graph-colouring transfer theorems themselves remain outside the Lean formalization and are proved mathematically in Section~\ref{sec:transfer} (and Appendix~C of \code{R2_REPORT.md}).
+\end{abstract}
+
+\section{Introduction and Main Results}
+\label{sec:intro}
+
+Reed~\cite{Ree98} conjectured in 1998 that every finite simple graph $G$ satisfies $\chi(G) \le \lceil \frac{1}{2}(\Delta(G)+1) + \frac{1}{2}\omega(G) \rceil$, and proved that there exists an absolute $\varepsilon > 0$ such that $\chi(G) \le \lceil (1 - \varepsilon)(\Delta(G) + 1) + \varepsilon\,\omega(G) \rceil$ for sufficiently large $\Delta(G)$. Subsequent work of Bonamy, Perrett and Postle~\cite{BPP18}, Kelly and Postle~\cite{KP20}, and Hurley, de~Joannis~de~Verclos and Kang~\cite{HJK22} raised the best published universal coefficient for large maximum degree to $\varepsilon = 0.119$ (\cite[Theorem~1.10]{HJK22}, with an alternative $0.113$ noted in \cite[Remark~3.1]{HJK22} using Kelly--Postle's density input).
+
+In an intermediate Round~1 stage of this investigation (\code{R1_REPORT.md}), keeping hereditary subset density constraints across all subsets of a vertex-critical neighbourhood together with six-vertex priority-offer polynomials (inspired by Wang's strong chromatic index calculation~\cite{Wan26}) raised the coefficient to $18/125 = 0.144$. Exact primal-dual analysis of that finite linear program (Section~\ref{sec:r1-diag}) showed that unweighted hereditary matching constraints saturate near $0.1445$ on cluster-type distributions. Overcoming this ceiling by tracking \emph{individual residual list lengths} via a weighted pairing inequality (H1), coupled with partition inequalities and Hermite-interpolated offer polynomials, yields $\varepsilon = 41/250 = 0.164$.
+
+\begin{theorem}[Universal Reed bound, Theorem~A]
+\label{thm:A}
+There exists an absolute integer $D_0$ such that every finite simple graph $G$ of maximum degree $D = \Delta(G) \ge D_0$ satisfies
+\[
+  \chi(G) \;\le\; \left\lceil \frac{209}{250}\,(D + 1) + \frac{41}{250}\,\omega(G) \right\rceil.
+\]
+\end{theorem}
+
+\begin{theorem}[Locally sparse colouring bound, Theorem~B]
+\label{thm:B}
+Put $g(s) = \frac{s}{2} - \frac{s^{3/2}}{6}$, $q = \sqrt{s} - s$, and for $0 < s \le 1$,
+\[
+  B_2(s) \;=\; \max\left\{
+    g(s) + \frac{s q^2}{6(2 - q)} + \frac{[6s - 5]_+}{30} + \frac{[15s - 14]_+}{840},\;
+    0.1300975\,\ind_{s \ge 7/25},\;
+    0.218108\,\ind_{s \ge 1/2}
+  \right\},
+\]
+where $[x]_+ = \max(x, 0)$ and the terminating decimals denote exact rationals ($52039/400000$ and $54527/250000$). For each fixed $s \in (0, 1]$ and $\eta > 0$, every graph of sufficiently large maximum degree $D$ in which every neighbourhood spans at most $(1 - s)\binom{D}{2}$ edges satisfies
+\[
+  \chi(G) \;\le\; (1 - B_2(s) + \eta)\,D.
+\]
+\end{theorem}
+
+Table~\ref{tab:comparison} compares Theorems~\ref{thm:A} and~\ref{thm:B} with prior published constants and our Round~1 baseline. For Theorem~\ref{thm:B}, $B_2(s)$ strictly improves both the 2022 curve $g(s)$ and the Round~1 curve $B_1(s) = g(s) + s^2(1 - \sqrt{s})^2/12 + [6s-5]_+/30$ at every $s \in (0, 1]$: for $0 < s < 1$ because $6(2 - q) < 12$, and at $s = 1$ because the $K_6$ term raises the closed-form endpoint to $103/280 \approx 0.367857$. At $s = 1/2$, the certified step value $0.218108$ (exact witness minimum $2181080783653/10^{13}$) exceeds both $g(1/2) = 1/4 - \sqrt{2}/24 \approx 0.19107$ and Wang's generic no-offer bound $L_0(1/2) = 0.2175$~\cite[(4.19)]{Wan26}. At the triangle-free endpoint $s = 1$, classical asymptotic colouring theorems remain stronger.
+
+\begin{table}[h]
+\centering
+\footnotesize
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Result / source & Reed $\varepsilon$ & Sparse saving at $s = 1/2$ \\
+\midrule
+Hurley--de~Joannis~de~Verclos--Kang (Remark~3.1)~\cite{HJK22} & $0.113$ & $1/4 - \sqrt{2}/24 \approx 0.19107$ \\
+Hurley--de~Joannis~de~Verclos--Kang (Theorem~1.10)~\cite{HJK22} & $0.119$ & $1/4 - \sqrt{2}/24 \approx 0.19107$ \\
+Wang (generic no-offer bound $L_0(1/2)$)~\cite{Wan26} & --- & $0.2175$ \\
+This work, Round~1 (\code{R1_REPORT.md}) & $18/125 = 0.144$ & $0.21809$ \\
+\textbf{This work, Round~2 (Theorems~\ref{thm:A} and~\ref{thm:B})} & $\mathbf{41/250 = 0.164}$ & $\mathbf{0.218108}$ \\
+\bottomrule
+\end{tabular}
+\caption{Comparison of asymptotic Reed colouring coefficients (for large $\Delta$) and local-sparsity savings at $s = 1/2$.}
+\label{tab:comparison}
+\end{table}
+
+\section{Criticality, Baseline Constraints, and Round~1 Diagnosis}
+\label{sec:r1-diag}
+
+Fix $z \in (0, 1/2)$ (ultimately $z = 41/250$) and suppose Theorem~\ref{thm:A} fails for some $G$ of maximum degree $D$ and clique number $\omega$. Write $\alpha = 1 - \omega/(D + 1)$ and $k = \lceil (1 - z\alpha)(D + 1) \rceil$. Take a vertex-minimal induced subgraph $C \subseteq G$ that is not $k$-colourable, and set $E = D + 1 - k$ and $W = \omega$. Then $\Delta(C) \le D$, $\omega(C) \le W$, and every proper induced subgraph of $C$ is $k$-colourable.
+
+For any nonempty subset $S \subseteq V(C)$, let $H = C[S]$, $h = |S|$, and $Q_S = \overline{H}$. Colouring $C - S$ with $k$ colours leaves on $H$ an uncolourable residual list assignment in which every $v \in S$ has list size at least
+\begin{equation}
+  \ell_v \;\ge\; k - (D - d_H(v)) \;=\; h - E - d_{Q_S}(v).
+  \label{eq:residual}
+\end{equation}
+
+\paragraph{Baseline matching and triple-packing bounds.}
+By Kelly and Postle's matching list lemma~\cite[Lemma~4.2]{KP20} (proved in Lean's \code{Matching.listColouring} via finite Hall's theorem), a complete graph on $h$ vertices minus a matching of $m$ edges is list-colourable whenever every matched vertex has at least $m$ colours, every matched pair has list-size sum at least $h$, and every unmatched vertex has at least $h - m$ colours. Inducting on $h$ (stopping when either factor vanishes) proves that every matching of $m$ edges in $Q_S$ satisfies
+\begin{equation}
+  e(Q_S) \;\ge\; (m - E)_+\,(h - m - E)_+
+  \label{eq:match-ind}
+\end{equation}
+(\code{Critical.critical_matching_edges}). Taking a maximal matching leaves at most $W$ unmatched vertices (a clique in $H$), yielding in normalized variables $x = h/D$, $e = E/D$, $w = W/D$ the quadratic density bound $2e(Q_S)/D^2 \ge \frac{1}{2}((x - 2e)^2 - w^2)$ for $x \ge 2e + w$, with affine cost $C_K(v) = 2ev + \frac{1}{2}(v^2 + w^2)$ for every slope $v \ge 0$.
+
+Similarly, if $Q_S$ is triangle-free then every neighbourhood in $Q_S$ has size at most $W$ while~\eqref{eq:residual} and a maximal matching force $\Delta(Q_S) \ge h - E + 1 - (h + W)/2$, giving $|S| \le 2E + 3W$. Packing disjoint triangles in $Q_S$ and applying the list-colouring theorem of Noel, West, Wu and Zhu~\cite{NWWZ15}, $\chi_\ell(H) \le \max\{\chi(H), \lceil (h + \chi(H) - 1)/3 \rceil\}$, yields a peeling vertex in $Q_S$ of degree at least $f(h - 2E, W)$, where
+\[
+  f(u, w) \;=\; \max\Bigl\{0,\; \frac{u - w}{2},\; \min\Bigl(\frac{2u}{3} - w,\; \frac{5u}{9} - \frac{w}{3}\Bigr)\Bigr\},
+\]
+giving a convex integral bound with Legendre conjugate $C_P(v)$ (defined piecewise at $b_1 = \min(v, 2w)$ and $b_2 = \min(v, 6w)$).
+
+\paragraph{Regularization.}
+Embed $C$ as an induced subgraph of a $D$-regular graph $Y$ by repeatedly doubling the current graph and joining corresponding degree-deficient vertices by a matching. Each neighbourhood in $Y$ is an original neighbourhood padded with isolated vertices (universal vertices in the complement $Q$). Because adding $j$ universal vertices to $S$ raises the normalized ordered complement edge count by $((h+j)^2 - h^2 - j)/D^2$ while all continuous density bounds below have derivative at most $2x$, every hereditary inequality extends to all subsets of padded neighbourhoods with uniform $O(1/D)$ error.
+
+\paragraph{Where the Round~1 relaxation binds.}
+Solving the finite six-vertex linear program of Round~1 exactly via integer-preserving Bareiss elimination (\code{verify_r2.py}) exposes why unweighted hereditary constraints stall near $0.1445$: at $\alpha = 1$, the exact primal-dual optimum is $0.144537157416\dots$ ($53$ positive orbit masses, $42$ tight hereditary rows, $15$ tight squares, $F_2$ tight and $F_1$ slack by $0.0009450103$, with the $10$ cluster types carrying $> 0.9999772862$ of total mass); at $\alpha = 245/256$, the exact optimum is $0.139281473792\dots$ supported exclusively on the $10$ cluster types ($1^6, 21^4, 31^3, 2^21^2, 41^2, 321, 51, 42, 33, 6$), with zero induced $P_3$ probability. Unweighted matching bounds charge vertices with long residual lists the same price as vertices with short lists; breaking this degeneracy requires weighting by reciprocal list lengths.
+
+\section{Weighted Pairing, Harmonic Density, and Partition Inequalities}
+\label{sec:harmonic}
+
+\subsection{The weighted pairing lemma and harmonic bound (H1)--(H4)}
+
+\begin{lemma}[Weighted pairing (H1); Lean-checked in \code{Reed.Pairing.H1}]
+\label{lem:H1}
+Let $Q$ be a finite graph with independence number at most $W$, and assign every vertex $v \in V(Q)$ a nonnegative weight $a_v$. Processing vertices in nonincreasing order of $a_v$ and greedily matching each vertex to an already-processed unmatched neighbour in $Q$ (if one exists) produces a partition $\mathcal{P}$ of $V(Q)$ into singletons and edges of $Q$ satisfying
+\begin{equation*}
+  \sum_{P \in \mathcal{P}} \max_{v \in P} a_v \;\le\; \frac{1}{2}\sum_{v \in V(Q)} a_v + \frac{W}{2}\max_{v \in V(Q)} a_v.
+  \tag{H1}
+  \label{eq:H1}
+\end{equation*}
+\end{lemma}
+
+\begin{proof}
+After processing any chronological prefix of $j$ vertices, the unmatched vertices in that prefix form an independent set in $Q$, hence number at most $W$, and every matched pair formed so far lies inside the prefix. Therefore the number of final parts in $\mathcal{P}$ meeting a prefix of size $j$ equals $j$ minus the number of matches inside that prefix, which is at most $(j + W)/2$. Summing (Abel summation) this prefix bound over the level sets of the nonincreasing weights yields~\eqref{eq:H1}, with ties unambiguous because each level set is a whole prefix.
+\end{proof}
+
+Apply Lemma~\ref{lem:H1} to $Q = Q_S$ with $a_v = 1/\ell_v$ whenever all residual lists satisfy $\ell_v \ge \delta D$ (truncating lists at $2D$). If the right-hand side of~\eqref{eq:H1} is at most $1 - \delta'$ for fixed $\delta, \delta' > 0$ and large $D$, then $H$ is list-colourable: group the parts of $\mathcal{P}$ into finitely many bins on a fine multiplicative grid according to the smaller list size in each part; a bin with $m$ parts and rounded lower list size $L$ needs a fraction $m/L$ of the outside palette; since the fractions sum to at most $1 - \delta'/2$, assigning each colour independently to a bin with proportionally boosted probabilities gives every vertex in a bin at least $m$ colours (by Chernoff and a union bound over $\le D$ vertices); and each bin is a subgraph of a complete $m$-partite graph with parts of size at most $2$, hence $m$-choosable by Kelly--Postle's matching list lemma.
+
+Now normalize $x = |S|/D$, $e = E/D$, $w = W/D$, $H_0 = x - e$, $d = \Delta(Q)/D$, and $y = 2|E(Q)|/D^2$. Along any sequence $D \to \infty$ with $x > 2e$ and limiting $H_0 - d > 0$, criticality and~\eqref{eq:H1} force
+\[
+  2 \;\le\; D^{-1}\sum_{v \in S} \frac{1}{H_0 - d_Q(v)/D} + \frac{w}{H_0 - d} + o(1).
+\]
+Bounding the convex function $t \mapsto (H_0 - t)^{-1}$ on $[0, d]$ by its chord $H_0^{-1} + t/[H_0(H_0 - d)]$ yields
+\begin{equation*}
+  d \;\ge\; H_0 - \frac{y + w H_0}{x - 2e},
+  \tag{H2}
+  \label{eq:H2}
+\end{equation*}
+which also holds trivially when $H_0 - d \le 0$ in the limit (and holds with uniform vanishing error on compact subintervals of $x > 2e$ by subsequence contradiction).
+
+Repeatedly peeling a maximum-degree vertex from $Q$ (peeling universal padding vertices first, whose normalized degree $x - O(1/D)$ satisfies~\eqref{eq:H2}) and linearly interpolating $2|E(Q)|/D^2$ produces uniformly $2$-Lipschitz curves whose subsequential limit $Y(x)$ satisfies, for almost every $u = x - 2e > 0$,
+\[
+  \bigl(u^2 Y\bigr)' \;=\; u^2 Y' + 2u Y \;\ge\; 2u^3 + 2(e - w)u^2 - 2ew u.
+\]
+Since $Y$ is bounded, the boundary term at $u = 0$ vanishes; integrating and completing the square yields
+\begin{equation*}
+  Y(x) \;\ge\; \frac{u^2}{2} + \frac{2(e - w)}{3} u - ew,
+  \tag{H3}
+  \label{eq:H3}
+\end{equation*}
+and hence for every slope $v \ge 0$ the hereditary affine row $2|E(Q_S)|/D^2 \ge vx - C_H(v) - o(1)$ with
+\begin{equation*}
+  C_H(v) \;=\; 2ev + ew + \frac{1}{2}\Bigl(v - \frac{2(e - w)}{3}\Bigr)^2.
+  \tag{H4}
+  \label{eq:H4}
+\end{equation*}
+At $w = 0$, \eqref{eq:H3} adds $\frac{2}{3}eu$ directly onto the unweighted matching bound $u^2/2$; this is the primary structural gain driving Theorem~\ref{thm:A}.
+
+\subsection{Four-clique packing and the two-part partition inequality (P)}
+Two further structural constraints strengthen the six-vertex relaxation:
+\begin{enumerate}
+  \item \textbf{Four-clique packing:} In a $K_4$-free complementary remainder, every neighbourhood is triangle-free and thus has size at most $2E + 3W$; inverting $f$ gives remainder order $r \le \frac{28}{5}E + 6W$. Packing disjoint complementary $K_4$'s yields a subgraph of a complete multipartite graph with $(h-r)/4$ parts of size $4$, which by Kierstead, Salmon and Wang~\cite{KSW16} has choice number at most $\lceil (3k-1)/2 \rceil$ for $k$ parts. Splitting palettes between the packed part and the triangle-packed remainder gives an additional peeling slope $\frac{5}{8}x - e - \max(\frac{1}{3}e + w, \frac{1}{2}e + \frac{3}{4}w)$, whose integrated Legendre cost is compared pointwise with $C_K(v)$, $C_P(v)$, and $C_H(v)$.
+  \item \textbf{Partition inequality (P):} Partition the padded neighbourhood into two parts $A, B$. At each deletion step from a fresh outside colouring, assign colours randomly to $A, B$ with probabilities $p_A = \rho/(1+\rho)$, $p_B = 1/(1+\rho)$ ($\rho > 0$ fixed). Whenever every vertex in part $i$ (current size $a_i$) has either more list colours than its internal $H$-degree or at least $\lceil (a_i + W)/2 \rceil$, both parts can be list-coloured (removing greedy vertices, applying the matching bound to the rest, and reinserting). Criticality therefore gives a vertex $v$ in some part $i$ with $d_H(v, S) \le E + p_i^{-1}\min\{d_H(v, A_i), (a_i + W)/2\} + O(D^{2/3})$. Selecting binary weights $\lambda_i \in \{0, 1\}$, charging removed edges sequentially down to a stopping fraction $t \in [0, 1]$, and applying weighted Cauchy--Schwarz yields
+  \begin{equation*}
+    \frac{|E(H)|}{D^2} \;\le\; e + \sum_{i \in \{A, B\}} \frac{(1 - \lambda_i)h_i + \lambda_i(a_i^2/4 + w a_i/2)}{p_i} - \mathcal{C} + o(1),
+    \tag{P}
+    \label{eq:P}
+  \end{equation*}
+  where $h_i$ is the normalized internal $H$-edge count of part $i$, $u_i = \min(1, (1 - \lambda_i)/p_i) + \lambda_i/(2p_i)$, $\beta = 1 - (u_A^{-1} + u_B^{-1})^{-1}$, and $\mathcal{C} = \max_{0 \le t \le 1}(et - \beta t^2/2)$ (proved in \code{Structural.credit_optimum}).
+\end{enumerate}
+
+\section{Priority Offers, Hermite Bounds, and Six-Vertex Certificates}
+\label{sec:offers}
+
+In any graph $J$ of maximum degree at most $M$, assign every vertex an independent $\mathrm{Unif}[0,1]$ priority together with $M - d_J(v)$ private $\mathrm{Unif}[0,1]$ comparisons; a vertex receives an \emph{offer} if its priority is smaller than all its neighbours and private comparisons. Offers form an independent set, each vertex receiving one with probability $1/(M+1)$. For a candidate neighbourhood $H$ of at most $M$ vertices ($Q = \overline{H}$), splitting any shared external comparison into independent copies can only increase the chance of at least one offer (assigning the original variable to the eligible user of smallest priority, independent of that variable), and padding with isolated candidates up to $M$ yields a split experiment whose no-offer probability lower-bounds the original one.
+
+Let $Z$ count offers in the padded split model and set $m_j = \mathbb{E}\binom{Z}{j}$. Passing to rate-$1$ exponentials $t = -\log(1 - \xi)$ expresses the joint survival probability of an independent $j$-set of $H$ (a $j$-clique of $Q$) as $\sum_\pi \prod_{i=1}^j (U_i(\pi) + i)^{-1}$, where $U_i(\pi)$ is the comparison-union size of the first $i$ vertices in ordering $\pi$. Moreover, conditioning on a surviving $j$-set using $d$ candidate variables leaves at most $M - d$ eligible extensions, each with conditional survival probability at most $1/(M - d + 1)$, giving $(j + 1)m_{j+1} \le m_j$ for every fixed $j$. The odd seventh Bonferroni truncation (\code{Reed.seventhBonferroni}) therefore yields
+\[
+  \Pr(Z = 0) \;\ge\; 1 - m_1 + m_2 - m_3 + m_4 - m_5 + \frac{6}{7}m_6
+  \;\ge\; m_2 - m_3 + \frac{4}{5}m_4 + \frac{6}{7}m_6.
+\]
+Here a $6$-clique of $Q$ has leading joint weight at least $1$, contributing $\mathbb{E} K_6 / 840$.
+
+\paragraph{Hermite-interpolated offer polynomials.}
+For a pair of candidates in $Q$, let $b = b_{12}$ be the fraction of candidates adjacent to both in $H$; on a triangle of $Q$, set $x = b_{12}/2 \in [0, 1/2]$, $z_3 = (b_{12} + b_{13} + b_{23})/3$, $h_3 = |N_H(1) \cap N_H(2) \cap N_H(3)|/M$, and $y = z_3 - h_3/3 \in [0, 2/3]$; on a $4$-clique of $Q$, let $\bar{b}$ be the mean of its six pair overlaps. The leading pair weight is $(1 - b/2)^{-1}$, the leading triple weight averages $((1-x)(1-y))^{-1}$, and Jensen's inequality (log-convexity) lower-bounds the leading quartet weight by $J(\bar{b}) = \prod_{t \in \{1/2, 2/3, 3/4\}} (1 - t\bar{b})^{-1}$. Because all derivatives of these reciprocal functions are nonnegative on their domains, Hermite interpolation $H[f; t_1, \dots, t_j]$ controls the remainder sign via $\prod_i (t - t_i)$:
+\begin{itemize}
+  \item \emph{Pair minorant:} $H[(1 - b/2)^{-1};\, 0, c, c, 3/4, 3/4]$ on $[0, 1]$.
+  \item \emph{Integrated triple majorant:} Using $((1-x)(1-y))^{-1} = \int_0^1 (1 - tx - (1-t)y)^{-2}\,dt$, substitute $tx + (1-t)y$ into the cubic majorant $H[(1 - u)^{-2};\, 0, a, a, 2/3]$ and integrate termwise ($c_m \sum_{i=0}^m x^i y^{m-i}/(m+1)$).
+  \item \emph{Quartet minorant:} $H[J;\, 0, b_0, b_0]$ on $[0, 1]$.
+\end{itemize}
+All $24$ remainder factorizations and signs for the eight Hermite offer polynomials $g_3, \dots, g_{10}$ (augmenting the two Round~1 polynomials $g_1 = F_1 + \mathbb{E}K_6/840$ and $g_2 = F_2 + \mathbb{E}K_6/840$) are proved symbolically in Lean's \code{Hermite.lean} and \code{Integrated.lean}. (The delivered certificate witnesses use $g_1, g_2, g_3, g_5$.)
+
+\paragraph{Continuous bound for Theorem~\ref{thm:B}.}
+With $s = \mathbb{E}K_2$, $t = \mathbb{E}K_3 \le s^{3/2}$, and $B = \mathbb{E}[K_2 b] \ge t - s^2 - o(1)$, Cauchy--Schwarz applied to the exact pair-excess term $\mathbb{E}[K_2 b^2 / (6(2-b))]$ yields $B^2/[6(2s - B)]$. Writing $v = [t - s^2]_+/s \in [0, 1/4]$, the lower bound is decreasing in $t \le s^{3/2}$ since $(4v - v^2)/(2 - v)^2 \le 15/49 < 1$; substituting $t = s^{3/2}$ (so $v = \sqrt{s} - s = q$) and adding the union bounds $\mathbb{E}K_4 \ge [6s - 5]_+$ and $\mathbb{E}K_6 \ge [15s - 14]_+$ proves the continuous branch of $B_2(s)$, which is strictly increasing on $[0, 1]$ with endpoint $103/280$ (\code{Curve.lean}, \code{Charge.lean}).
+
+\paragraph{Six-vertex flag certificates.}
+Partitioning all $2^{15} = 32{,}768$ six-vertex labelled graphs under $S_6$ yields $156$ unlabelled orbits. Every offer polynomial and every constraint row expands linearly over orbit densities up to uniform $O(1/D)$ sampling error:
+\begin{enumerate}
+  \item \emph{Rooted subset and partition rows:} Fixing up to $4$ ordered roots and their induced type $r$, a binary pattern set defines $A$ and its complement $B$, yielding both hereditary rows $2|E(Q[A])|/D^2 - v|A|/D + C$ (using $\min(C_K, C_P, C_{K_4}, C_H)$ evaluated safely across the interval $[l_0, u_0]$) and partition rows~\eqref{eq:P}.
+  \item \emph{Quadratic degree-selector rows:} Independently including each vertex $x$ in $A$ with probability $(1 - d_x/c)^2 \in [0, 1]$ ($1/2 \le c \le 1$) or its complement, represented unbiasedly using two fresh samples per endpoint via $1 - (Q_{x1} + Q_{x2})/c + Q_{x1}Q_{x2}/c^2$, and testing the same hereditary and partition rows.
+  \item \emph{Generic sparsity and rooted flag squares:} Conditioning edge-density $\ge s_0$ on anchor types (for Theorem~\ref{thm:B}), plus nonnegative squares $\mathbb{E}[I_r a_L a_R] \ge -O(1/D)$ across $12$ rooted flag types ($t \in \{0, 2, 4\}$).
+\end{enumerate}
+Each witness combines a convex mixture of offer polynomials (weights in $10^{-10}$ summing exactly to $1$) minus a nonnegative linear combination of rows; its minimum over all $156$ orbits certifies a universal no-offer lower bound up to $o(1)$.
+
+\section{Completion of Theorems~\ref{thm:A} and~\ref{thm:B} and Iterative Transfer}
+\label{sec:transfer}
+
+\paragraph{Three parameter regimes for Theorem~\ref{thm:A} ($z = 41/250$).}
+\begin{enumerate}
+  \item \emph{Hard range $\alpha \in [3/5, 1]$:} Covered by $31$ adjacent closed intervals. On every interval $[l, u]$, the exact rational witness minimum over all $156$ orbits exceeds $(41/250)u + 10^{-6}$. The tightest absolute margin is
+  \[
+    \frac{4341904463075323968779}{949314240000000000000000000} \;>\; 10^{-6}
+    \qquad\text{on }\left[\frac{57}{64},\; \frac{143}{160}\right].
+  \]
+  \item \emph{Middle range $\alpha \in [10^{-9}, 3/5]$:} On full padded neighbourhoods, the matching density~\eqref{eq:match-ind} gives $s_D(\alpha) = \alpha(1 - 2z)(1 - (\frac{1}{2}+z)\alpha)$. Because $s_D$ is concave and $g$ is increasing and concave, $g(s_D(\alpha))/\alpha$ is decreasing. At $\alpha = 3/5$, $s_D(3/5) = 94752/390625 < 1/4$; bounding its square root by $1/2$ proves $g(s_D(\alpha)) \ge \frac{2632}{15625}\alpha > (\frac{41}{250} + \frac{1}{1000})\alpha$ throughout $(0, 3/5]$ (\code{Reed.lowAlpha}), leaving margin $> 10^{-12}$ on $[10^{-9}, 3/5]$.
+  \item \emph{Large-clique range $\alpha \in [0, 10^{-9})$:} Here $\omega > (1 - 10^{-9})(D+1)$, so Reed's published large-clique theorem~\cite{Ree98} (as quoted in~\cite[Theorem~1.8]{HJK22}) yields $\chi(G) \le \lceil (D + 1 + \omega)/2 \rceil$, which implies Theorem~\ref{thm:A} since $41/250 < 1/2$ (\code{Transfer.theoremA_largeClique}).
+\end{enumerate}
+
+\paragraph{Iterative colouring transfer (Appendix~C of \code{R2_REPORT.md}).}
+Because criticality of $C$ need not persist after partial colouring, we track all six-vertex neighbourhood statistics across a fixed finite number of rounds $T$ on the $D$-regular host $Y$. Fix rational $h \in (0, 1/2)$ and integer $T$ before letting $D \to \infty$, and set $\mu = 1 - h$, $R_i = \mu^i$, $M_i = \lceil R_i D + D^{9/10} \rceil$, and $L_i = \min\{L \in \N : (M_i/(M_i+1))^L \le \mu\}$. Start with $L_0$ common fresh colours. In round $i < T$, on the uncoloured induced subgraph $J$, generate an independent offer set for each colour appearing in working lists; each vertex takes one eligible offer from its list; surviving vertices delete colours offered to an eligible neighbour, then refill from a common globally fresh block and trim to $L_{i+1}$.
+
+Conditional on previous rounds, each vertex remains uncoloured with probability $\mu + O(D^{-1})$, and any $j \le 6$ distinct vertices survive jointly with probability $\mu^j + O(D^{-1})$ (Bonferroni on pair offer probabilities $O(M_i^{-2})$ multiplied over $O(D)$ colours). Truncating a colour's offers inside a root's neighbourhood to $\varnothing$ whenever more than $\log^3 D$ priorities fall below $(\log D)^2/M_i$ occurs with superpolynomially small probability by Chernoff; changing one truncated colour coordinate affects at most $2j D^{j-1}\log^3 D$ ordered $j$-tuples, so McDiarmid's inequality controls every tuple count to deviation $O(D^{j-1/4})$ and Hoeffding controls list deletions to $O(D^{3/4})$ with superpolynomially small failure probability. Because bad events depend only on priority data within distance $2$ of their root in $Y$ (dependency degree $O(D^4)$), the symmetric Lov\'asz Local Lemma yields a simultaneous good outcome at every round.
+
+By induction over the fixed $T$ rounds, normalized six-vertex neighbourhood frequencies at every root stay within $o(1)$ of their initial values, so every local no-offer lower bound $1 - p - o(1)$ persists throughout all $T$ rounds. Summing initial lists $L_0$, round refills $p L_i + o(D)$, and a greedy completion on the remaining graph ($R_T D + o(D)$ colours) gives total palette size divided by $D$ at most
+\[
+  -\log\mu + p(-\log\mu)\frac{1 - R_T}{h} + R_T + o(1) \;\le\; p + \frac{2h}{1 - h} + R_T + o(1),
+\]
+with $R_T \le 2^{-hT}$ whenever $1/h \in \N$. Choosing $(h, T) = (10^{-8}, 30/h)$ on $[3/5, 1]$ (\code{Reed.hardSchedule}) and $(h, T) = (10^{-14}, 50/h)$ on $[10^{-9}, 3/5]$ (\code{Reed.middleSchedule}) gives exact schedule overheads
+\[
+  \frac{2247483647}{107374181326258176} \;<\; 10^{-6}, \qquad
+  \frac{2351799813685247}{112589990684261274100093157376} \;<\; 10^{-12}.
+\]
+Both contradict non-$k$-colourability of $C$ for large $D$, proving Theorem~\ref{thm:A}. Theorem~\ref{thm:B} follows by taking $2h/(1-h) + R_T < \eta/2$ with $p = 1 - B_2(s)$ (using the exact sparse witness minima $22767117397/175000000000$ at $s = 7/25$ and $2181080783653/10^{13}$ at $s = 1/2$).
+
+\paragraph{Methodological limits.}
+Three observations from \code{R2_REPORT.md} frame the boundaries of this method: (i)~truncating priorities at any cutoff $p < 1$ cannot improve the normalized saving $1 - \Pr(Z_p > 0)/\mathbb{E}Z_p$ (conditioning on a surviving candidate's priority $s$, the probability of an earlier offer is nondecreasing in $s$, so full activation dominates); (ii)~class-dependent non-uniform retention rates alter conditional neighbourhood densities on the next round; and (iii)~testing $z = 1/6$ and $z = 0.17$ against the current inequality families did not close the difficult region near $\alpha \approx 0.90$, where the clique term in~\eqref{eq:H2} dominates. Note also that small-clique results such as Bonamy--Kelly--Nelson--Postle~\cite{BKNP22} (containing $72d\sqrt{\log\omega/\log d}$) and Molloy~\cite[Theorem~2]{Mol19} ($200rD\log\log D/\log D$) do not yield a nontrivial constant in the linear regime $\omega = cD$.
+
+\section{Formal Verification Audit and Exact Boundary}
+\label{sec:verify}
+
+A substantial portion of the proof---specifically every finite combinatorial lemma, analytical estimate, Hermite factorization, orbit classification, row check, interval witness, and schedule bound---is formalized in Lean~4.34.0 (\code{lean/}, pinned toolchain commit \code{293d5d0c0c3f}, core library only, empty \code{lake-manifest.json}, $85$ \code{.lean} files, $14{,}557$ lines, $2{,}166$ theorem declarations).
+
+\paragraph{What the Lean kernel checks.}
+After \code{lake clean} (with \code{LEAN_NUM_THREADS=5} on arm64 macOS), \code{lake build} completes all $86$ jobs in $521.39$\,s with zero warnings; \code{lake env lean Verify.lean} completes in $10.02$\,s printing $37$ axiom reports, each a subset of \code{propext}, \code{Classical.choice}, \code{Quot.sound}; and \code{lake env leanchecker ReedConjecture} replays all $84$ project oleans silently with exit status $0$ in $372.10$\,s. All $52$ generated Lean modules regenerate byte-for-byte from the five included scripts \code{generate_*.py}, and a source scan finds zero prohibited declarations (\code{sorry}, \code{admit}, \code{axiom}, \code{native_decide}, \code{unsafe}). Specifically, Lean verifies:
+\begin{itemize}
+  \item greedy weighted pairing, prefix bound $(j+W)/2$, and (H1) over any linearly ordered field (\code{Pairing.H1});
+  \item finite Hall's theorem, Kelly--Postle's matching list lemma, residual lists, and clipped edge-count induction~\eqref{eq:match-ind} (\code{Hall.lean}, \code{Matching.lean}, \code{Critical.lean}, \code{FiniteGraph.lean});
+  \item reciprocal chord algebra, (H4) from (H3), weighted Cauchy--Schwarz, and stopping-credit optimization (\code{Structural.lean}, \code{Analysis.lean});
+  \item pointwise seventh Bonferroni, all $24$ Hermite remainder factorizations and signs, and the integrated bivariate triple majorant (\code{Hermite.lean}, \code{Integrated.lean});
+  \item Theorem~\ref{thm:B}'s continuous curve monotonicity and endpoint $103/280$, the low-$\alpha$ range $(0, 3/5]$ slope $\ge 2632/15625$, and both exact palette schedule bounds (\code{Curve.lean}, \code{Charge.lean}, \code{Analysis.lean});
+  \item the $156$-orbit partition of all $32{,}768$ six-vertex masks (\code{Six.orbit_partition}, \code{Six.exactly_one}), all $15$ edge planes, all $12$ rooted Gram tables (\code{cachedGram_correct}, \code{completeGram}), all $1{,}928$ decoded rows checked against the bit-parallel graph evaluator (\code{Source00.lean}--\code{Source30.lean}), provenance attaching all $4{,}506$ multiplier appearances (\code{Provenance.lean}), all $31$ Reed interval witnesses (including irrational parameters via \code{full_order_cover}), both exact sparse minima ($22767117397/175000000000$ and $2181080783653/10^{13}$ with attaining orbits), weak duality (\code{Expectation.lean}, \code{FiniteBounds.lean}), and the conditional branches \code{Transfer.theoremA_largeClique} and \code{Transfer.sparse_reduction}.
+\end{itemize}
+
+\paragraph{What remains outside the Lean formalization.}
+To be completely explicit, as recorded in \code{LEAN_AUDIT.md}: \textbf{the universal graph-colouring theorems \code{Transfer.TheoremA} and \code{Transfer.TheoremB} remain open in Lean.} Neither global theorem has been derived inside Lean from the five-field interface \code{AnalyticTransferAssumptions} (\code{reedLargeClique}, \code{noelWestWuZhu}, \code{kiersteadSalmonWang}, \code{paletteSplit}, \code{appendixC}). The parts proved mathematically in this paper (and \code{R2_REPORT.md}) rather than in Lean are:
+\begin{enumerate}
+  \item the random-palette-split application of (H1) and the peeling limit yielding (H3);
+  \item the clique-packing and partition derivations producing the hereditary and partition rows, the sampling expectation identities for degree selectors and squares, and the local probabilistic derivation of the offer bounds;
+  \item regularization, the uniform-vanishing-error initial neighbourhood bounds, and the iterative probabilistic colouring transfer of Section~\ref{sec:transfer} (Appendix~C);
+  \item a general Lean theorem equating the bit-parallel evaluator \code{Bitmap.compileRow} (used in the $1{,}928$ row checks) with the direct single-labelled-mask evaluator \code{Flags.entry} across every projection.
+\end{enumerate}
+
+\paragraph{Standalone Python verification.}
+Running \code{python3 -B verify_r1.py} ($7.75$\,s) and \code{python3 -B verify_r2.py} ($27.76$\,s; optional \code{--diagnostic}) independently checks the Round~1 primal-dual LP bases, all $31$ Reed intervals, both sparse witnesses, all Hermite remainder signs, $1{,}278$ offer/Hermite/activation stress graphs, $33{,}947$ critical induced subsets, $511{,}225$ list assignments for $K_{4,4}$, and $180$ larger multipartite tests. Source SHA-256 digests: \code{R2_REPORT.md} (\code{bb2b4459...18a433e}), \code{verify_r1.py} (\code{30b8aabd...726e6b0}), and \code{verify_r2.py} (\code{0f8e2cfb...289fe1}).
+
+\section{Status, Limitations and Provenance}
+\label{sec:status}
+
+\textbf{Status.} All finite certificates, interval covers, Hermite remainder signs, matching lemmas, and algebraic bounds have been verified locally via both exact-arithmetic Python scripts and Lean~4.34.0 (\code{lake build}, \code{Verify.lean}, \code{leanchecker}). The asymptotic colouring transfer and graph-theoretic reductions are proved in Sections~\ref{sec:r1-diag}--\ref{sec:transfer} and have not yet undergone independent peer review.
+
+\textbf{Limitations.} Theorem~\ref{thm:A} holds only for sufficiently large maximum degree $D \ge D_0$ (no explicit $D_0$ is extracted), and $\varepsilon = 41/250 = 0.164$ remains well below Reed's conjectured $1/2$. As highlighted in Section~\ref{sec:verify}, closing the formalization gap from the Lean-checked finite certificates and structural lemmas to the universal colouring statements \code{TheoremA} and \code{TheoremB} remains future work.
+
+\textbf{Provenance.} The mathematical arguments, LP witnesses, Python verification scripts, and Lean~4 formalization were developed with AI coding agents operated by the author in December 2026. No external Lean packages were used. The proof builds on Reed~\cite{Ree98}, Noel--West--Wu--Zhu~\cite{NWWZ15}, Kierstead--Salmon--Wang~\cite{KSW16}, Bonamy--Perrett--Postle~\cite{BPP18}, Kelly--Postle~\cite{KP20}, Hurley--de~Joannis~de~Verclos--Kang~\cite{HJK22}, and Wang's offer calculation~\cite{Wan26}.
+
+\begin{thebibliography}{9}
+\bibitem{BKNP22} Bonamy, Kelly, Nelson, and Postle, \emph{Bounding $\chi$ by a fraction of $\Delta$ for graphs without large cliques}, J.\ Combin.\ Theory Ser.\ B (2022), doi:10.1016/j.jctb.2022.06.002.
+\bibitem{BPP18} Bonamy, Perrett, and Postle, density lemma (\S2), arXiv:1810.06704.
+\bibitem{HJK22} Hurley, de~Joannis~de~Verclos, and Kang, \emph{An improved procedure for colouring graphs of bounded local density}, Advances in Combinatorics (2022), Theorem~1.8, Theorem~1.10, Remark~3.1, and \S3.2; arXiv:2007.07874.
+\bibitem{KP20} Kelly and Postle, \emph{A local epsilon version of Reed's conjecture}, J.\ Combin.\ Theory Ser.\ B \textbf{141} (2020), Lemma~4.2, doi:10.1016/j.jctb.2019.08.001, arXiv:1911.02672.
+\bibitem{KSW16} Kierstead, Salmon, and Wang, choice number of complete multipartite graphs with parts of size four, European J.\ Combin.\ \textbf{58} (2016), 1--16, doi:10.1016/j.ejc.2016.05.001.
+\bibitem{Mol19} Molloy, list colouring without large cliques (Theorem~2), J.\ Combin.\ Theory Ser.\ B \textbf{134} (2019), 264--284.
+\bibitem{NWWZ15} Noel, West, Wu, and Zhu, list-colouring bound ($\chi_\ell \le \max\{\chi, \lceil(h+\chi-1)/3\rceil\}$), European J.\ Combin.\ \textbf{43} (2015), doi:10.1016/j.ejc.2014.08.032.
+\bibitem{Ree98} Reed, \emph{$\omega$, $\Delta$, and $\chi$}, J.\ Graph Theory \textbf{27} (1998), no.~4, \nolinkurl{doi:10.1002/(SICI)1097-0118(199804)27:4<177::AID-JGT1>3.0.CO;2-K}.
+\bibitem{Wan26} Wang, strong chromatic index and priority-offer calculation (\S\S4.4--4.5, (4.19)), arXiv:2611.22031v2.
+\end{thebibliography}
+
+\end{document}

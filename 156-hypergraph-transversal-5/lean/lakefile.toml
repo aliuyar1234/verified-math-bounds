@@ -1,0 +1,6 @@
+name = "hypergraphTransversal"
+version = "1.0.0"
+defaultTargets = ["HypergraphTransversal"]
+
+[[lean_lib]]
+name = "HypergraphTransversal"

@@ -1,0 +1,505 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{microtype}
+\usepackage{xcolor}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\urlstyle{tt}
+\def\UrlBreaks{\do\.\do\_\do\/\do\-\do\,\do\#\do\ }
+\emergencystretch=1.5em
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+\DeclareMathOperator{\disc}{disc}
+\DeclareMathOperator{\Res}{Res}
+\DeclareMathOperator{\Tr}{Tr}
+
+\title{\textbf{Coupled Reciprocal Pairs, Trace-Field Discriminants, and Effective Dobrowolski--Lehmer Bounds}}
+\author{Ali Uyar\\
+\small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For a nonzero algebraic number $\alpha$ of degree $d \ge 2$ that is not a root of unity, let $M(\alpha) = M(P)$ denote the Mahler measure of its primitive integral minimal polynomial $P \in \Z[X]$, and set $B(d) = (\log\log d / \log d)^3$ with natural logarithms. Dobrowolski established $\log M(\alpha) \ge (c - o(1)) B(d)$, sharpened asymptotically to $c = 2$ by Cantor and Straus~\cite{CS} and to $c = 9/4$ by Louboutin~\cite{Lou83}, while Voutier~\cite{Vou} proved the all-degree effective bound $\log M(\alpha) > \frac{1}{4} B(d)$ for every $d \ge 2$.
+
+I establish two independent all-degree effective bounds by using reciprocal conjugate symmetry twice: merging exterior--interior column pairs $(z, 1/\bar{z})$ in a confluent Vandermonde determinant via Schur-function branching while lifting the discriminant floor to the degree-$d/2$ trace field $\Q(z + z^{-1})$ as a function of its real-embedding proportion. First, coupling this determinant with nine auxiliary integer polynomials and a finite-dimensional zonal-harmonic spherical-packing bound yields $\log M(P) > 0.66012\,B(d)$ and $M(P) > 1 + 0.66190\,B(d)$ for all $d \ge 2$; this entire elementary-plus-spherical proof is machine-checked end-to-end in Lean~4.34.0 with Mathlib~v4.34.0 ($126$ files, $22{,}964$ lines, zero warnings, standard axioms only, full \code{leanchecker} replay across all $125$ modules, including ten adapted Apache-2.0 harmonic modules from OpenAI's \emph{ten-proofs}~\cite{OpenAI}). Second, replacing spherical packing by an unconditional Gaussian-smoothed Dedekind zeta explicit formula gives $\log M(\alpha) > 0.77622\,B(d)$ and $M(\alpha) > 1 + 0.77702\,B(d)$ for all $d \ge 2$ ($3.10488\times$ Voutier's $1/4$), reaching $0.88364930\,B(d)$ at $d = 5{,}568$ and exceeding $1.02969812\,B(d)$ for $\log d \ge 8{,}192$; this analytic branch is proved on paper and certified outside Lean in exact integer/rational Python arithmetic (\code{verify_r2.py}). I also establish two sharp method barriers: the block-Gram prime-power determinant functional has asymptotic supremum $9/4$, and no divisor-of-$2310$ Chebyshev factorial weight in $[0,1]$ exceeds slope $0.922$.
+\end{abstract}
+
+\section{Introduction and Main Results}
+\label{sec:intro}
+
+For a nonzero polynomial $P(X) = a \prod_{i=1}^d (X - \alpha_i) \in \Z[X]$ of degree $d$ with leading coefficient $a > 0$, the \emph{Mahler measure} is $M(P) = a \prod_{i=1}^d \max(1, |\alpha_i|)$. For a nonzero algebraic number $\alpha \in \C$ of degree $d = [\Q(\alpha):\Q]$, we write $M(\alpha) = M(P)$, where $P \in \Z[X]$ is its primitive irreducible minimal polynomial with positive leading coefficient. By Kronecker's theorem, $M(\alpha) = 1$ if and only if $\alpha$ is a root of unity; Lehmer's problem asks whether $M(\alpha)$ is bounded away from $1$ uniformly over all non-cyclotomic $\alpha$ (the smallest known value being $M(L) \approx 1.17628$ for Lehmer's degree-$10$ polynomial).
+
+In the absence of a uniform constant, Dobrowolski's theorem gives a degree-dependent lower bound on the scale $B(d) = (\log\log d / \log d)^3$ (natural logarithms throughout). Asymptotically as $d \to \infty$, Cantor and Straus~\cite{CS} proved $\log M(\alpha) \ge (2 - o(1)) B(d)$ via confluent Vandermonde determinants, and Louboutin~\cite{Lou83} raised the constant to $9/4$ (see also Meyer's auxiliary-polynomial proof in~\cite{Vou}, Bombieri's account~\cite{Bom}, and Constant~40b in~\cite{Tao40b}). Effectively for every degree $d \ge 2$, Voutier~\cite{Vou} proved $\log M(\alpha) > \frac{1}{4} B(d)$ and $M(\alpha) > 1 + \frac{1}{4} B(d)$.
+
+This paper establishes two independent all-degree effective bounds with a sharp separation of their verification boundaries.
+
+\begin{theorem}[Elementary + spherical-packing bound; machine-checked in Lean~4]
+\label{thm:lean}
+Let $P \in \Z[X]$ be irreducible of degree $d = \deg P \ge 2$ with positive leading coefficient and a nonzero non-torsion root $z \in \C$. The following three bounds hold and are proved end-to-end in Lean~4.34.0 + Mathlib~v4.34.0 (namespace \code{Dobrowolski}, Section~\ref{sec:verify}):
+\begin{enumerate}
+  \item \emph{(\code{dobrowolski_effective_log}):} $\log M(P) > \frac{66012}{100000}\,B(d) = 0.66012\,B(d)$.
+  \item \emph{(\code{dobrowolski_effective_measure}):} $M(P) > 1 + \frac{66190}{100000}\,B(d) = 1 + 0.66190\,B(d)$.
+  \item \emph{(\code{dobrowolski_effective_algebraic_number}):} For every algebraic number $\alpha \in \C \setminus \{0\}$ of degree $d = [\Q(\alpha):\Q] \ge 2$ that is not a root of unity, its primitive integral minimal polynomial $P_\alpha$ (\code{primitiveMinPoly}) satisfies $\log M(P_\alpha) > 0.66012\,B(d)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Unconditional Dedekind-zeta bound; analytic + Python exact, outside Lean]
+\label{thm:analytic}
+For every nonzero algebraic number $\alpha \in \C$ of degree $d \ge 2$ that is not a root of unity,
+\[
+  \log M(\alpha) \;>\; \frac{77622}{100000}\,B(d) \;=\; 0.77622\,B(d), \qquad M(\alpha) \;>\; 1 + \frac{77702}{100000}\,B(d) \;=\; 1 + 0.77702\,B(d).
+\]
+Moreover, $\log M(\alpha) > 0.88364930\,B(5568)$ at degree $d = 5{,}568$, and $\log M(\alpha) > 1.02969812\,B(d)$ whenever $\log d \ge 8{,}192$. The Dedekind-zeta discriminant bound is proved in Section~\ref{sec:zeta}, and all finite, transition, and tail inequalities are certified in exact integer/rational arithmetic by \code{verify_r2.py} (outside Lean).
+\end{theorem}
+
+The coefficient $0.66012$ in Theorem~\ref{thm:lean} is $2.64048\times$ Voutier's $1/4$, while $0.77622$ in Theorem~\ref{thm:analytic} is $3.10488\times$ Voutier's $1/4$ ($+30.4\%$ over our Round~1 baseline $0.59523538$ in \code{verify_r1.py}; Table~\ref{tab:comparison}).
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Result / milestone & Verification tier & $\log M / B(d)$ & $(M - 1) / B(d)$ \\
+\midrule
+Voutier~\cite{Vou} (all $d \ge 2$) & Published & $0.25000000$ & $0.25000000$ \\
+Round~1 (\code{verify_r1.py}, all $d \ge 2$) & Python exact & $0.59523538$ & $0.59800596$ \\
+\textbf{Theorem~\ref{thm:lean} (elem.\ + spherical, all $d \ge 2$)} & \textbf{Lean~4 + Python} & $\mathbf{0.66012}$ & $\mathbf{0.66190}$ \\
+\textbf{Theorem~\ref{thm:analytic} (Dedekind zeta, all $d \ge 2$)} & \textbf{Analytic + Python} & $\mathbf{0.77622}$ & $\mathbf{0.77702}$ \\
+Theorem~\ref{thm:analytic} at R1 bottleneck ($d = 5{,}568$) & Analytic + Python & $0.88364930$ & --- \\
+Theorem~\ref{thm:analytic} far tail ($\log d \ge 8{,}192$) & Analytic + Python & $1.02969812$ & --- \\
+Cantor--Straus~\cite{CS} ($d \to \infty$) & Published (asymp.) & $2 - o(1)$ & $2 - o(1)$ \\
+Louboutin~\cite{Lou83} ($d \to \infty$; R1 barrier) & Published (asymp.) & $9/4 - o(1)$ & $9/4 - o(1)$ \\
+\bottomrule
+\end{tabular}
+\caption{Effective all-degree lower bounds and asymptotic benchmarks on the scale $B(d) = (\log\log d / \log d)^3$.}
+\label{tab:comparison}
+\end{table}
+
+\paragraph{Core idea.}
+After standard reductions, the only remaining case is a power-separated reciprocal algebraic unit $z$ of even degree $d = 2m$ with off-circle conjugate fraction $f \in [0, 1]$. We exploit $z \mapsto z^{-1}$ twice: when $f$ is large, merging the $k = fd/2$ exterior--interior exponent-one pairs $(z, 1/\bar{z})$ into $2r$-column blocks yields a Cauchy--Binet gain $f r^2 \log\bigl(f C_r / (4LS)\bigr)$ ($L = \log M$); when $f$ is small, the degree-$m$ trace field $F = \Q(z + z^{-1})$ has real proportion $\ge 1 - f$, lifting any signature-aware discriminant floor $\delta_0 - h f$ to every powered polynomial $F_n$. Minimizing $f \log(f/a) - tf \ge -a e^{t-1}$ eliminates $f$ at the exact cost of a denominator term $4 S r^2 C_r^{-1} \exp(hQ/r^2 - 1)$ (Section~\ref{sec:det}).
+
+\section{Reduction to Power-Separated Even Reciprocal Units}
+\label{sec:reduction}
+
+Define the positive nonincreasing majorant
+\[
+  b(d) \;=\; \begin{cases} 1/20 & \text{if } \log d < 3, \\ B(d) = (\log\log d / \log d)^3 & \text{if } \log d \ge 3. \end{cases}
+\]
+Since $x \mapsto (\log x)/x$ achieves its maximum $1/e$ at $x = e$, is strictly decreasing on $[e, \infty)$, and satisfies $e^3 > 20$, we have $B(d) < 1/20$ for every integer $d \ge 2$ (including $d = 2$, where $B(2) < 0$), $B(d) \le b(d)$, and $b(d') \ge b(d)$ whenever $2 \le d' \le d$ (\code{Reduction.lean}). Proving $\log M(P) > c_1 b(d)$ and $M(P) > 1 + c_2 b(d)$ therefore implies both bounds with $B(d)$ and transfers monotonically under any degree descent $d' \le d$.
+
+Let $P \in \Z[X]$ be irreducible of degree $d \ge 2$ with leading coefficient $a > 0$ and a nonzero non-torsion root.
+\begin{enumerate}
+  \item \textbf{Nonmonic polynomials and non-units:} If $a \ge 2$ or $|P(0)| \ge 2$, then $M(P) \ge \max(a, |P(0)|) \ge 2$, which immediately satisfies $\log M(P) \ge \log 2 > 0.693 > 0.77622/20$ and $M(P) \ge 2 > 1 + 0.77702/20$. Thus we may assume $P$ is monic with $|P(0)| = 1$.
+  \item \textbf{Degree $2$:} Since $B(2) < 0$ and $M(P) > 1$, both inequalities hold trivially when $d = 2$ (\code{bounds_degree_two}).
+  \item \textbf{Nonreciprocal units:} Suppose $P(X) \neq P(0) P^*(X)$, where $P^*(X) = X^d P(1/X)$ is the reciprocal polynomial. This includes every odd degree $d \ge 3$, since a reciprocal polynomial of odd degree has $\pm 1$ as a root, contradicting irreducibility. We use two self-contained proofs depending on the verification track:
+  \begin{itemize}
+    \item \emph{Parallelogram bound (formalized in Lean~4, \code{Nonreciprocal.lean}):} Set $Q = P(0) P^*$, $A = P + Q$, and $B = P - Q$. Because $P$ is monic with $|P(0)| = 1$ and nonreciprocal, $A$ has constant term $\pm 2$ so $M(A) \ge 2$, while $B \in \Z[X] \setminus \{0\}$ so $M(B) \ge 1$. On the unit circle $|z| = 1$, we have $|Q(z)| = |P(z)|$. For any $u, v \in \C$ with $|u| = |v|$, the parallelogram identity $|u + v|^2 + |u - v|^2 = 4|u|^2$ and the elementary identity
+    \begin{align*}
+      7|u|^3 - 2|u+v|^2|u-v| &= 2|u-v|^3 - 8|u|^2|u-v| + 7|u|^3 \\
+      &= 2\bigl(|u-v| - \tfrac{7}{6}|u|\bigr)^2\bigl(|u-v| + \tfrac{7}{3}|u|\bigr) + \tfrac{1}{6}|u|^2|u-v| + \tfrac{35}{54}|u|^3 \ge 0
+    \end{align*}
+    give $2|A(z)|^2 |B(z)| \le 7|P(z)|^3$ pointwise on $|z|=1$. Comparing Mahler measures via Jensen's circle integral yields $8 \le 2 M(A)^2 M(B) \le 7 M(P)^3$, hence $M(P) \ge (8/7)^{1/3} > 26/25 = 1.04$, which clears both Lean constants since $\log(26/25) \ge 1/26 > 0.66012/20$ and $1/25 > 0.66190/20$.
+    \item \emph{Rational Schur-compression bound (Python exact, \code{verify_r1.py} / \code{verify_r2.py}):} Writing $P(0) P / P^* = f/g$ with outer denominator (as in Smyth's theorem~\cite{Smy}), $f, g$ are real-analytic on the unit disk with $f(0) = g(0) = 1$ and circle $L^2$-multiplier norm at most $M$. Compression to indices $\{0, k\}$ already gives $|u_j| \le M - 1/M$ and hence $2(M - 1/M) \ge 1$ ($M \ge (\sqrt{17}+1)/4 > 1.2807$, sufficient for all table entries). In addition, \code{verify_r1.py} replays an explicit four-vector integer Schur compression certificate on $\{0, l-k, k, l\}$ (when a second nonzero Taylor coefficient $b$ occurs at $l < 2k$) and $\{0, k, 2k\}$ (otherwise), proving $M > 331/250 = 1.324$ and $\log M > 0.28$ using exact integer arithmetic alone.
+  \end{itemize}
+  \item \textbf{Class-product descent (\code{Orbit.lean}, \code{OrbitDescent.lean}, \code{ReciprocalDescent.lean}):} Partition the roots of the remaining even-degree monic reciprocal unit polynomial $P$ by $z_1 \sim z_2 \iff z_1/z_2$ is torsion. Galois transitivity gives a common class size $h \mid d$, and the class products $z^h \zeta$ form a distinct non-torsion reciprocal algebraic-integer orbit of even degree $d' = d/h \ge 2$ with unchanged Mahler measure $M$ (since every root in a class shares $|z|$). One descent suffices for full power separation: $(z')^a = \sigma(z')^b$ iterated through the order of $\sigma$ forces $a = b$, and equal positive powers of distinct class products would merge their representatives' classes. Monotonicity of $b(d)$ transfers any bound at $d'$ back to $d$.
+\end{enumerate}
+
+\section{Confluent Determinants and Coupled Reciprocal Pairs}
+\label{sec:det}
+
+Let $z$ be a power-separated even-degree reciprocal algebraic unit of degree $d = 2m$, with conjugates $z_1, \dots, z_d$ and logarithmic Mahler measure $L = \log M > 0$. For each integer $n \ge 1$, let $F_n(X) = \prod_{i=1}^d (X - z_i^n) \in \Z[X]$ be the minimal polynomial of $z^n$. Given a finite set of positive exponents with integer multiplicities $r_n \ge 1$ (always including $r = r_1 \ge 1$), set
+\[
+  S = \sum_n r_n, \qquad H = \sum_n n r_n, \qquad Q = \sum_n r_n^2, \qquad T = \sum_n n r_n^2, \qquad N = dS.
+\]
+
+\subsection{Confluent Vandermonde factorization and Frobenius congruences}
+Form the $N \times N$ confluent Vandermonde matrix $V$ whose block at node $z_i^n$ consists of the $r_n$ columns $\bigl(\binom{t}{j} (z_i^n)^{t-j}\bigr)_{0 \le t < N,\, 0 \le j < r_n}$ (with $\binom{t}{j} = 0$ for $t < j$). Taylor-expanding the ordinary Vandermonde determinant at coalescing groups $z_u + \varepsilon l$ ($0 \le l < r_u$)---or using a monic Newton interpolation basis as in \code{Confluent.lean}---yields the exact factorization (\code{PoweredFactors.lean}):
+\begin{equation}
+  |V|^2 \;=\; \prod_n |\disc F_n|^{r_n^2} \prod_{m < n} |\Res(F_m, F_n)|^{2 r_m r_n}.
+  \label{eq:confluent-det}
+\end{equation}
+All factors on the right-hand side are nonzero integers by power separation and symmetry.
+
+\begin{lemma}[Prime-power Frobenius congruence]
+\label{lem:frobenius}
+For every $u, e \ge 1$ and every prime $p$, one has $F_{u p^e}(X) \equiv F_{u p^{e-1}}(X) \pmod{p^e}$ coefficientwise in $\Z[X]$ (\code{Frobenius.lean}, \code{PoweredResultant.lean}). Consequently, whenever $n = m p^j$ with $j \ge 1$, the integer resultant $\Res(F_m, F_n)$ is divisible by $p^{d(1 + v_p(m))}$.
+\end{lemma}
+
+\begin{proof}
+Up to sign, the coefficient of $X^{d-k}$ in $F_{u p^e}$ is the trace of the $p^e$-th power of the integer matrix $\bigwedge^k (C^u)$, where $C \in M_d(\Z)$ is the companion matrix of $F_1$. In the expansion of $\Tr(A^{p^e})$ for any integer matrix $A$, partition the closed index words of length $p^e$ into orbits under cyclic rotation. A primitive orbit of period $p^a$ contributes $p^a w^{p^{e-a}}$ with integer cycle product $w$. Orbits of period $p^e$ are directly multiples of $p^e$; for $a < e$, subtracting the corresponding contribution $p^a w^{p^{e-1-a}}$ from $\Tr(A^{p^{e-1}})$ leaves $p^a(w^{p^{e-a}} - w^{p^{e-1-a}})$, which is divisible by $p^e$ because $w^{p^k} \equiv w^{p^{k-1}} \pmod{p^k}$ follows from Fermat's little theorem and the binomial theorem by induction on $k$. Summing adjacent steps from $p^{v_p(m)}$ to $p^{v_p(m)+j}$ gives $F_n \equiv F_m \pmod{p^{1+v_p(m)}}$. Evaluating $F_n - F_m$ at each conjugate $z_i^m$ and taking the product over $i = 1, \dots, d$ divides $\Res(F_m, F_n)$ by $p^{d(1+v_p(m))}$.
+\end{proof}
+
+Denote the guaranteed arithmetic logarithmic gain (per degree) by
+\[
+  E \;=\; 2 \sum_{\substack{m, n,\, p,\, j \ge 1 \\ n = m p^j}} r_m r_n (1 + v_p(m)) \log p.
+\]
+(In Lean~4, the certified profiles use only exponent $1$ and prime exponents $p$, where $E = 2 r_1 \sum_p r_p \log p$.)
+
+\subsection{Exact block Gram volume}
+For any positive integer $a \le N$, let $G_a(N)$ be the squared volume (Gram determinant) of the $a$-column confluent block at node $z = 1$.
+
+\begin{lemma}[Exact orthogonalized Gram determinant]
+\label{lem:gram}
+For $1 \le a \le N$ (\code{GramOrthogonal.lean}, \code{GramVolume.lean}),
+\begin{align*}
+  G_a(N) &\;=\; \prod_{j=0}^{a-1} \frac{\binom{N+j}{2j+1}}{\binom{2j}{j}} \;=\; \frac{N^{a^2}}{J(a)} \prod_{i=1}^{a-1} \left(1 - \frac{i^2}{N^2}\right)^{a-i}, \\
+  J(a) &\;=\; \prod_{j=0}^{a-1} (2j+1)\left(\frac{(2j)!}{j!}\right)^2.
+\end{align*}
+Moreover, for every $z \in \C$, the $a$-column confluent block at $z$ has squared Gram volume at most $G_a(N)\max(1, |z|)^{2a(N-a)}$.
+\end{lemma}
+
+\begin{proof}
+With the counting inner product on $t \in \{0, \dots, N-1\}$, define the discrete orthogonal polynomials $D_j(t) = \Delta^j \bigl[\binom{t}{j}\binom{t-N}{j}\bigr]$, where $\Delta f(t) = f(t+1) - f(t)$. Because $\binom{t}{j}\binom{t-N}{j}$ vanishes at $t = 0, \dots, j-1$ and $t = N, \dots, N+j-1$, $j$-fold summation by parts shifts $\Delta^j$ onto any test polynomial of degree $< j$ with zero boundary terms, proving orthogonality. Its leading coefficient is $\binom{2j}{j}/j!$, and its inner product with $\binom{t}{j}$ is $\sum_{t=j}^{N-1} \binom{t}{j}\binom{N+j-1-t}{j} = \binom{N+j}{2j+1}$ (counting $(2j+1)$-element subsets of $\{0,\dots,N+j-1\}$ by their median). Multiplying the squared norms of the orthogonalized columns gives the first formula; expanding $\binom{N+j}{2j+1} = \frac{N}{(2j+1)!}\prod_{l=1}^j (N^2 - l^2)$ gives the second. For arbitrary $z \in \C$, Cauchy--Binet expresses the block's Gram determinant as the sum of squared moduli of its $a \times a$ minors. On rows $0 \le t_1 < \dots < t_a < N$, the minor equals its value at $z = 1$ multiplied by $z^{\sum t_i - a(a-1)/2}$; since $0 \le \sum t_i - a(a-1)/2 \le a(N-a)$, the modulus bound follows termwise.
+\end{proof}
+
+\subsection{Coupling reciprocal conjugate pairs on a common ray}
+Because $z$ is reciprocal and its minimal polynomial has real coefficients, every exterior root $z_j = e^{u_j + i\theta_j}$ ($u_j > 0$) pairs uniquely with the interior root $w_j = 1/\bar{z}_j = e^{-u_j + i\theta_j}$ on the same ray. Let $f \in [0, 1]$ be the fraction of conjugates off the unit circle, so there are $k = fd/2$ disjoint exterior--interior pairs with $\sum_{j=1}^k u_j = L$.
+
+\begin{proposition}[Merged two-block volume bound]
+\label{prop:merged}
+For any $z, w \in \C$ with $|w| \le 1 \le |z|$ and $w \neq z$, the $2r$-column matrix concatenating the $r$-column confluent blocks at $z$ and $w$ has squared Gram volume at most (\code{Alternants.lean}, \code{ConfluentMinors.lean}, \code{MergedPairs.lean})
+\[
+  |z - w|^{2r^2} G_{2r}(N) |z|^{2r(N - 2r)}.
+\]
+\end{proposition}
+
+\begin{proof}
+For any row subset $0 \le t_1 < \dots < t_h < N$ ($h = 2r$), let $\lambda_j = t_{h+1-j} - (h - j)$. Dividing the ordinary alternant $\det(x_a^{t_b})$ by the Vandermonde $\prod_{a<b}(x_b - x_a)$ yields the Schur polynomial $s_\lambda(x_1, \dots, x_h)$, which satisfies the branching identity
+\[
+  s_\lambda(x_1, \dots, x_h) \;=\; \sum_{\lambda_1 \ge \mu_1 \ge \lambda_2 \ge \dots \ge \mu_{h-1} \ge \lambda_h} x_h^{|\lambda| - |\mu|} s_\mu(x_1, \dots, x_{h-1}),
+\]
+proved by telescoping geometric sums after multiplying by $\prod_{i<h}(x_i - x_h)$ and subtracting adjacent columns of the alternant. Induction shows that $s_\lambda$ has nonnegative integer coefficients and degree at most $\lambda_1 \le N - h$ in each variable. Coalescing $r$ variables at $z$ and $r$ variables at $w$ cancels the internal Vandermonde factors upon divided differentiation, leaving $(w - z)^{r^2} s_\lambda(z, \dots, z, w, \dots, w)$. Since $|w| \le 1 \le |z|$ and each variable has degree at most $N - 2r$ in $s_\lambda$, nonnegativity of the coefficients gives $|s_\lambda(z,\dots,w)| \le |z|^{r(N-2r)} s_\lambda(1,\dots,1)$, where $s_\lambda(1,\dots,1)$ is the corresponding minor of the single $2r$-column block at $1$. Summing squared moduli over all row subsets via Cauchy--Binet completes the proof.
+\end{proof}
+
+Apply Proposition~\ref{prop:merged} to each of the $k = fd/2$ exponent-one pairs $(z_j, w_j) = (e^{u_j + i\theta_j}, e^{-u_j + i\theta_j})$. Since $|z_j - w_j| = 2\sinh u_j \le 2 u_j e^{u_j}$, the combined radial factor is $e^{2 r^2 u_j} e^{2 r(N-2r) u_j} = e^{2r(N-r) u_j}$, preserving the exact unmerged radial cost $2(SH - T/d)L$. Using $G_{2r}(N)/G_r(N)^2 \le (N/C_r)^{2r^2}$ where
+\[
+  \log C_r \;=\; \frac{\log J(2r) - 2\log J(r)}{2r^2},
+\]
+and applying the arithmetic--geometric mean inequality $\prod_{j=1}^k u_j \le (L/k)^k = (2L/(fd))^k$, the merged exponent-one blocks reduce the logarithmic Fischer upper bound on $\frac{1}{d}\log|V|^2$ by at least
+\[
+  f r^2 \log \frac{f C_r}{4 L S}
+\]
+(continuously $0$ at $f = 0$). Combining this with \eqref{eq:confluent-det}, Lemma~\ref{lem:frobenius}, Lemma~\ref{lem:gram}, and Fischer's block-projection inequality (contracting successive volumes) yields our master inequality:
+
+\begin{theorem}[Signature-coupled determinant bound]
+\label{thm:master}
+Suppose that for a given power-separated even-degree reciprocal unit $z$ with off-circle root fraction $f \in [0, 1]$, every powered polynomial $F_n$ satisfies $\frac{1}{d}\log|\disc F_n| \ge \delta_0 - h f$ with $h > 0$. Set $g(N) = -\sum_n \sum_{i=1}^{r_n - 1} (r_n - i)\log(1 - i^2/N^2) \ge 0$. Then (\code{Determinant.lean}, \code{ProfileBound.lean})
+\begin{equation}
+  L \;=\; \log M \;\ge\; \frac{E + \sum_n \log J(r_n) + Q\bigl(\delta_0 - \log(dS)\bigr) + g(N)}{2(SH - T/d) + 4 S r^2 C_r^{-1} \exp\bigl(hQ/r^2 - 1\bigr)}.
+  \label{eq:master}
+\end{equation}
+If instead a signature-free floor $\frac{1}{d}\log|\disc F_n| \ge \delta$ is used, then \eqref{eq:master} holds with $h = 0$ and the extra denominator term $4 S r^2 C_r^{-1} \exp(hQ/r^2 - 1)$ omitted.
+\end{theorem}
+
+\begin{proof}
+Moving all terms to one side gives
+\[
+  2\bigl(SH - T/d\bigr) L \;\ge\; E + \sum_n \log J(r_n) + Q\bigl(\delta_0 - \log(dS)\bigr) + g(N) + r^2 \Bigl[ f \log\frac{f C_r}{4 L S} - \frac{hQ}{r^2} f \Bigr].
+\]
+For every $a > 0$, $t \in \R$, and $f \ge 0$, minimizing $f\log(f/a) - tf$ at $f = a e^{t-1}$ yields $f\log(f/a) - tf \ge -a e^{t-1}$. Setting $a = 4LS/C_r$ and $t = hQ/r^2$ gives $-r^2 \cdot \frac{4LS}{C_r} e^{hQ/r^2 - 1}$, which is linear in $L$; moving it to the left-hand side proves \eqref{eq:master}.
+\end{proof}
+
+\section{Trace-Field Discriminants: Elementary Packing and Dedekind Zeta}
+\label{sec:disc}
+
+Let $m = d/2$. Since $z$ is reciprocal, $z \mapsto z^{-1}$ restricts to an involution of $K = \Q(z)$ whose fixed field $F = \Q(z + z^{-1})$ has degree $m$. Because $z^n$ has degree $d$, every $z^n + z^{-n}$ generates the same trace field $F$, with minimal polynomial $T_n \in \Z[X]$ satisfying $F_n(X) = X^m T_n(X + X^{-1})$. Each conjugate pair $(e^{i\theta}, e^{-i\theta})$ on the unit circle produces a real embedding $2\cos\theta$ of $F$, so the number of real embeddings $r_1(F)$ satisfies $r_1(F)/m \ge 1 - f$. Computing pairwise root differences between quadratic factors $X^2 - tX + 1$ and $X^2 - uX + 1$ yields the exact identity (\code{Discriminant.lean}, \code{TraceOrbit.lean}):
+\begin{equation}
+  |\disc F_n| \;=\; |\disc T_n|^2 \, |T_n(2) T_n(-2)| \;\ge\; |\disc T_n|^2 \;\ge\; |\disc \mathcal{O}_F|^2.
+  \label{eq:trace-disc}
+\end{equation}
+Thus $\frac{1}{d}\log|\disc F_n| \ge \frac{1}{m}\log|\disc \mathcal{O}_F|$ uniformly for all $n \ge 1$: any signature-dependent log root-discriminant lower bound for the trace field $F$ enters Theorem~\ref{thm:master} directly.
+
+\subsection{Elementary branch: auxiliary polynomials and spherical packing (Lean~4)}
+\label{sec:spherical}
+
+Embed the ring of integers $\mathcal{O}_F$ into $\R^m$ via its $r_1$ real embeddings and $\sqrt{2}$ times the real and imaginary parts of each of its $r_2$ conjugate complex-embedding pairs ($r_1 + 2r_2 = m$). The resulting lattice has covolume $\sqrt{|\disc \mathcal{O}_F|}$ and squared Euclidean norm $\|x\|^2 = \sum_{\sigma} |\sigma(x)|^2$, which is at least $m$ for every $x \in \mathcal{O}_F \setminus \{0\}$ by AM--GM and $|N_{F/\Q}(x)| \ge 1$.
+
+To gain from the real embeddings, we use the nine monic integer polynomials $P \in \Z[y]$ and rational weights $a_P = w_P / 1000$ listed in Table~\ref{tab:aux} (\code{AUX} in \code{verify_r2.py}; \code{Auxiliary.lean}).
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}rrl@{\qquad}rrl@{}}
+\toprule
+$w_P$ & $\deg P$ & $P(y)$ & $w_P$ & $\deg P$ & $P(y)$ \\
+\midrule
+$678$ & $1$ & $y$ & $69$ & $3$ & $y^3 - 5y^2 + 6y - 1$ \\
+$600$ & $1$ & $y - 1$ & $8$ & $3$ & $y^3 - 6y^2 + 8y - 1$ \\
+$115$ & $1$ & $y - 2$ & $5$ & $3$ & $y^3 - 6y^2 + 9y - 2$ \\
+$214$ & $2$ & $y^2 - 3y + 1$ & $23$ & $4$ & $y^4 - 7y^3 + 13y^2 - 7y + 1$ \\
+$24$ & $2$ & $y^2 - 4y + 2$ & & & \\
+\bottomrule
+\end{tabular}
+\caption{The nine auxiliary integer polynomials $P(y)$ and scaled weights $a_P = w_P/1000$ used to bound the squared lattice length in the trace field $F$. Note $\sum 2\deg P = 40$, yielding at most $40$ exceptional elements and a $41$-coloring of $\mathcal{O}_F$.}
+\label{tab:aux}
+\end{table}
+
+Certified rational interval Horner evaluation on $[0, 32]$ (391 real cells and 80 absolute-coefficient cells in \code{Auxiliary/Cells.lean}) plus a monotonic tail bound on $[32, \infty)$ prove that for every $y \ge 0$,
+\[
+  y - \sum_P a_P \log |P(y)| \;\ge\; 1.725, \qquad y - \sum_P a_P \log\Bigl(\sum_j |P_j| y^j\Bigr) \;\ge\; -0.340.
+\]
+For any $x \in \mathcal{O}_F$ that is not a root of $\prod_P P(X^2)$, every $P(x^2)$ is a nonzero algebraic integer with $\log|N_{F/\Q}(P(x^2))| \ge 0$. Summing the first inequality at real embeddings of $F$ and the second at non-real embeddings (with $y = |\sigma(x)|^2$) yields
+\[
+  \|x\|^2 \;\ge\; m \, h_f, \qquad h_f \;=\; \max(1,\; 1.725 - 2.065\,f).
+\]
+There are at most $40 = \sum_P 2\deg P$ exceptional roots of $\prod_P P(X^2)$ in $F$, symmetric under negation (\code{TraceLength.lean}). Connecting points of $\mathcal{O}_F$ whose difference is exceptional produces a countable graph of maximum degree at most $40$, hence $41$-colorable by greedy enumeration (\code{TracePacking.lean}). Every lattice packing density bound for separation $D_0 = \sqrt{m h_f}$ therefore applies with at most a factor $C = 41$ covolume loss.
+
+\paragraph{Blichfeldt and spherical-code packing.}
+Blichfeldt's density weight $(1 - 2\|x\|^2/D_0^2)_+$ gives covolume at least $V_m (D_0/\sqrt{2})^m / \bigl(C(1 + m/2)\bigr)$ (\code{PackingVolume.lean}), where $V_m = \pi^{m/2}/\Gamma(1 + m/2)$ and $\log\Gamma(t+1) \le t\log t - t + 1 + \frac{1}{2}\log(m+1)$ for $t = m/2$ (\code{PackingGamma.lean}). However, as confirmed in Section~\ref{sec:ablations}, Blichfeldt packing alone yields only $0.64856$ at $d = 12{,}000$ and cannot clear $0.65$ uniformly.
+
+To surpass $0.66$, we lift separated points inside a ball of radius $R = D_0 / \sqrt{2(1 - s)}$ in $\R^m$ to the unit sphere $S^m \subset \R^D$ ($D = m + 1$) via $v \mapsto \bigl(v, \sqrt{R^2 - \|v\|^2}\bigr)/R$, producing a spherical code with pairwise inner products at most $s$ (\code{Spherical/Ball.lean}). If at most $A$ such code points fit on $S^m$, averaging over translates yields covolume at least $V_m R^m / (C A)$.
+
+\begin{proposition}[Finite-dimensional spherical-code bound]
+\label{prop:spherical}
+Let $D \ge 3$ and $k \ge 1$. On $S^{D-1}$, the orthonormal Gegenbauer polynomials $p_0, \dots, p_k$ with respect to the inner-product density $(1 - t^2)^{(D-3)/2}$ have tridiagonal multiplication-by-$t$ Jacobi matrix with zero diagonal and off-diagonal entries
+\[
+  a_j^2 \;=\; \frac{j(j + D - 3)}{(2j + D - 2)(2j + D - 4)} \qquad (j \ge 1).
+\]
+If $\eta$ is the largest eigenvalue of the $(k+1) \times (k+1)$ truncated Jacobi matrix and $s < \eta$, then every spherical code on $S^{D-1}$ with pairwise inner products at most $s$ satisfies (\code{SphericalCode.lean}, \code{Upstream/Transport.lean})
+\[
+  A \;\le\; \frac{1 - s}{\eta - s}\binom{D + k}{k}.
+\]
+\end{proposition}
+
+\begin{proof}
+Let $g = \sum_{j=0}^k c_j p_j$ be a unit-norm positive top eigenvector of the truncated Jacobi matrix. Since $(t - \eta)g$ is a positive multiple of $p_{k+1}$, the polynomial $(t - s)g(t)^2$ decomposes as a sum of two positive semidefinite zonal kernels on $S^{D-1}$ with constant Fourier coefficient $\eta - s$ and nonnegative coefficients in the zonal harmonic expansion. Summing $(u \cdot v - s) g(u \cdot v)^2$ over all pairs in a code of size $A$ yields $(\eta - s) A^2 \le A (1 - s) g(1)^2$, since off-diagonal entries are nonpositive. Finally, Cauchy--Schwarz gives $g(1)^2 \le \sum_{j=0}^k p_j(1)^2 \le \binom{D+k}{k}$, the dimension of polynomials of degree $\le k$ on $\R^D$.
+\end{proof}
+
+To evaluate Proposition~\ref{prop:spherical} uniformly across all dimensions $m' \ge m$ ($D' = m' + 1 \ge D$), we lower-bound $\eta$ by the Rayleigh quotient of a compactly supported window vector (sine weights in \code{verify_r2.py}; explicit integer quadratic weights in \code{Spherical/Window.lean}) on the top $w$ indices of $k = \lceil D/v \rceil$, and upper-bound $\log\binom{D'+k}{k} \le D'[(1+z)\log(1+z) - z\log z]$ ($z = 1/v + 1/D$) via a single term of the binomial expansion (\code{Spherical/Entropy.lean}). Combining this packing floor with the chord linearization of $\log h_f$ on $[1, 1.725]$,
+\[
+  \log h_f \;\ge\; \log(1.725) - \frac{2.065\,\log(1.725)}{0.725}\,f,
+\]
+produces the explicit affine discriminant floor $\delta_0 - h f$ used in Theorem~\ref{thm:lean} (\code{Spherical/Floor.lean}, \code{Spherical/Uniform.lean}).
+
+\subsection{Unconditional Dedekind-zeta branch (analytic + Python exact, outside Lean)}
+\label{sec:zeta}
+
+To obtain Theorem~\ref{thm:analytic}, we replace spherical packing by an unconditional Gaussian-smoothed explicit formula for the Dedekind zeta function $\zeta_F(s)$ of any number field $F$ of degree $n$, signature $(r_1, r_2)$, and absolute field discriminant $D = |\disc \mathcal{O}_F|$ (cf.\ Odlyzko's survey~\cite{Odl90}).
+
+\begin{proposition}[Unconditional Gaussian-smoothed discriminant bound]
+\label{prop:zeta}
+For every number field $F$ of degree $n = r_1 + 2r_2$ and absolute discriminant $D$, and every real $b > 0$,
+\begin{equation}
+  \frac{\log D}{n} \;\ge\; \gamma + \log(4\pi) + \frac{r_1}{n} - \frac{9}{b^2} - \frac{3.55\,b}{n},
+  \label{eq:zeta-disc}
+\end{equation}
+where $\gamma$ is Euler's constant.
+\end{proposition}
+
+\begin{proof}[Proof outline (complete derivation in \code{R2_REPORT.md}, \S4)]
+Using the covolume-one ideal lattices $L_{\mathfrak{a}} = (\sqrt{D}\,N\mathfrak{a})^{-1/n}\sigma(\mathfrak{a})$ and Poisson summation for the lattice theta function $\Theta_{\mathfrak{a}}(t) = T^{-1}\Theta_{\mathfrak{a}^\vee}(t^{-1})$ integrated over the compact unit fundamental domain, the completed zeta function
+\[
+  \Lambda(s) \;=\; D^{s/2} \bigl[\pi^{-s/2}\Gamma(s/2)\bigr]^{r_1} \bigl[(2\pi)^{-s}\Gamma(s)\bigr]^{r_2} \zeta_F(s)
+\]
+extends meromorphically to $\C$ with $\Lambda(1-s) = \Lambda(s)$ and simple poles only at $s = 0, 1$. The even entire function $\xi(s) = s(s-1)\Lambda(s)$ has growth $\exp(O_F((R+2)\log(R+2)))$, yielding a centered Hadamard product over its nontrivial zeros $\rho$ in the closed critical strip $0 \le \Re\rho \le 1$.
+
+Now take the Gaussian test function $f_b(x) = e^{-x^2/b^2}$, set $F_b(x) = f_b(x)/\cosh(x/2)$, and let $\Phi(s) = \int_\R F_b(x) e^{(s-1/2)x}\,dx$. Then $\Phi$ is entire, $\Phi(1-s) = \Phi(s)$, $\Phi$ decays superpolynomially on vertical strips, and on both boundary lines $\Re s \in \{0, 1\}$ we have $\Re\Phi(s) = \int_\R f_b(x) \cos(x\Im s)\,dx \ge 0$; by the harmonic minimum principle, $\Re\Phi(\rho) \ge 0$ throughout the entire critical strip, unconditionally.
+
+Writing $J(g) = \frac{1}{2\pi i}\int_{(2)} \Phi(s) g(s)\,ds$, Fourier inversion gives $J(1) = 1$ and $J(e^{-su}) = e^{-u/2} F_b(u)$, while shifting the contour across the critical strip using $\Lambda(1-s) = \Lambda(s)$ gives
+\[
+  2 J(\Lambda'/\Lambda) \;=\; \sum_\rho \Phi(\rho) - \Phi(0) - \Phi(1), \qquad \Phi(0) + \Phi(1) \;=\; 4\int_0^\infty f_b(x)\,dx \;=\; 2\sqrt{\pi}\,b.
+\]
+Using the integral representation $\psi(s) = -\gamma + \int_0^\infty \frac{e^{-x} - e^{-sx}}{1 - e^{-x}}\,dx$ and the duplication identity $\psi(s) = \frac{1}{2}[\psi(s/2) + \psi((s+1)/2)] + \log 2$, moving the gamma terms to the discriminant side produces:
+\begin{itemize}
+  \item Per complex embedding (twice per complex pair): $\log(2\pi) - J(\psi(s)) = \gamma + \log(4\pi) - \int_0^\infty \frac{1 - f_b(x)}{\sinh x}\,dx$. (A single-point argument at $\sigma \downarrow 1$ recovers only $\gamma + \log(2\pi) \approx 2.415$; smoothing supplies the extra $\log 2 = \int_0^\infty (e^x+1)^{-1} dx$.)
+  \item Additional gain per real embedding: $\frac{1}{2}J\bigl(\psi((s+1)/2) - \psi(s/2)\bigr) = \int_0^\infty \frac{f_b(x)}{2\cosh^2(x/2)}\,dx$.
+  \item Nonnegative Euler term $-2J(\zeta_F'/\zeta_F) \ge 0$ (since $F_b \ge 0$ and $-\zeta_F'/\zeta_F$ has nonnegative Dirichlet coefficients) and nonnegative zero sum $\sum_\rho \Re\Phi(\rho) \ge 0$.
+\end{itemize}
+Discarding the zero and prime-ideal sums and bounding $1 - e^{-x^2/b^2} \le x^2/b^2$ gives complex error $\le 4\sum_{j\text{ odd}} j^{-3}/b^2 < 5/b^2$, real-place error $\le \int_0^\infty 2e^{-x} x^2 dx / b^2 = 4/b^2$, and pole cost $2\sqrt{\pi}\,b < 3.55\,b$, proving \eqref{eq:zeta-disc}.
+\end{proof}
+
+Applying Proposition~\ref{prop:zeta} to the trace field $F$ ($n = m$, $r_1/m \ge 1 - f$) and certifying $\gamma + \log(4\pi) > 3.108$ (via $\gamma \ge H_{10000} - \log 10001$ and Machin's $\pi$ enclosure $3.14159 < \pi < 22/7$ in \code{verify_r2.py}) gives the affine floor $\delta_0 - hf$ with slope $h = 1$ and $\delta_0 = 4.108 - 9/b^2 - 3.55\,b/m_0$ for any degree lower bound $m_0 \le m$, optimized over the two integer scales $b \in \{\lfloor (5m_0)^{1/3}\rfloor, \lfloor (5m_0)^{1/3}\rfloor + 1\}$.
+
+\section{Explicit Prime Estimates, All-Degree Coverage, and Barriers}
+\label{sec:primes}
+
+\subsection{Elementary modulus-30 prime estimates}
+To cover arbitrarily large degrees without invoking the prime number theorem or any external prime table, we use Chebyshev's modulus-30 factorial combination $T(X) = L_0(X) - L_0(X/2) - L_0(X/3) - L_0(X/5) + L_0(X/30)$, where $L_0(X) = \log(\lfloor X \rfloor!)$. Because $g(n) = n - \lfloor n/2 \rfloor - \lfloor n/3 \rfloor - \lfloor n/5 \rfloor + \lfloor n/30 \rfloor$ is periodic modulo $30$, lies in $\{0, 1\}$, and equals $1$ on $\{1,2,3,4,5\}$, we obtain (\code{Primes.lean})
+\[
+  \psi(X) - \psi(X/6) \;\le\; T(X) \;\le\; \psi(X).
+\]
+Stirling-type integral comparison $|L_0(v) - (v\log v - v)| \le 1 + \log v$, iteration of the upper bound on $X/6^k$, subtraction of $\psi(X) - \theta(X) \le 2\sqrt{X} + 2 X^{1/3}\log X/\log 2$ (from $\theta(X) \le 2X\log 2$), and a finite block verification down to $X = 10^5$ yield (\code{PrimeBounds.lean}, \code{PrimeTheta.lean}, \code{PrimeEstimates.lean}, and \code{prime_constants} in \code{verify_r2.py}):
+\[
+  0.918\,X \;\le\; \theta(X) \;\le\; 1.109\,X \qquad (X \ge 100{,}000).
+\]
+Partial summation with an exact anchor at $X = 100{,}000$ ($\pi(100{,}000) = 9{,}592$) then establishes $\pi(X) \ge 0.918 X (1 + 1/\log X)/\log X$ and $\pi(X) \le 1.247 X/\log X$ for $X \ge 100{,}000$, hence explicit two-sided prime-index bounds $p_i \ge i\log i / 1.247$ (all $i \ge 1$) and $p_i \le 1.10\,i(\log i + \log\log i - 0.65)$ ($i \ge 100$, with $\sum_{i<100} p_i < 55{,}000$). Summing over $1 \le i \le s$ yields explicit lower bounds on $\Theta_s = \sum_{i \le s} \log p_i$ and upper bounds on $P_s = \sum_{i \le s} p_i$ (\code{PrimePrefixes.lean}), e.g., for $s \ge 2{,}000{,}000$ with $V = \log s$:
+\[
+  \Theta_s \;\ge\; s(V + \log V - 1.37), \qquad P_s \;\le\; 0.551\,s^2(V + \log V - 1.10).
+\]
+Substituting two nested prime prefixes of lengths $s_1 = \lceil b_1 t^2 \rceil \le s_2 = \lceil b_2 t^2 \rceil$ ($t = x/\log x$, $x = \log d$) with base multiplicity $r_1 = k$ and prime multiplicities $2$ (on $i \le s_1$) and $1$ (on $s_1 < i \le s_2$) yields a uniform all-tail lower bound (\code{TwoStep.lean}, \code{Tail.lean}, and \code{tail()} in \code{verify_r2.py}).
+
+\subsection{All-degree cell decompositions}
+Write $x = \log d$ for the logarithm of the reduced degree after class-product descent. Both proofs partition $[1/2, \infty)$ into contiguous rational intervals and verify every inequality with outward-rounded rational arithmetic (grid $U = 10^{16}$ and exact \code{Fraction}s in Python; rational Taylor/arctanh log enclosures in Lean). Table~\ref{tab:coverage} compares the two complete all-degree partitions.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\begin{tabular}{@{}ll>{\raggedright\arraybackslash}p{7.6cm}@{}}
+\toprule
+Track & Reduced $x = \log d$ & Certificate / verified lower bound \\
+\midrule
+Lean~4 (Thm.~\ref{thm:lean}) & $x \le 4.25$ & $10$ ordinary cells (\code{OrdinaryBank.lean}) \\
+ & $4.25 \le x \le 27$ & $43$ merged cells ($40$ prime profiles: $11$ Blichfeldt, $32$ spherical) \\
+ & $27 \le x \le 80$ & $4$ ordinary cells (\code{OrdinaryBank.lean}) \\
+ & $80 \le x \le 466$ & $25$ two-step prime-prefix cells ($4{,}977$ primes $\le 48{,}383$; \code{Medium.lean}) \\
+ & $x \ge 466$ & $6$ analytic ranges in $\log x$, last unbounded (\code{Tail.lean}) \\
+\midrule
+Python (Thm.~\ref{thm:lean}) & $1/2 \le x \le 80$ (elem.) & $3{,}125$ cells; min log $0.66012005$, measure $0.66190977$ \\
+Python (Thm.~\ref{thm:analytic}) & $1/2 \le x \le 80$ (analytic) & $3{,}389$ cells; min log $0.77622005$, measure $0.77703872$ \\
+Python (both) & $80 \le x \le 23{,}000$ & Sieve to $9\times 10^7$; min $0.77710538$ (above $8{,}192$: $1.23043502$) \\
+Python (both) & $\log x \ge 10$ ($x \ge 22{,}026$) & $801$ rational intervals in $y$; min $1.02969812$ \\
+\bottomrule
+\end{tabular}
+\caption{All-degree cell partitions in the Lean~4 proof (Theorem~\ref{thm:lean}) and in \code{verify_r2.py} (Theorems~\ref{thm:lean} and~\ref{thm:analytic}). In the Python far tail ($\log d \ge 8{,}192$), a descent bridge on $x \ge 4{,}096$ certifies $1.19235858 > 1.02969812$, and smaller descents clear $0.66012\,b(e^{4096}) > 1.02969812\,b(e^{8192})$.}
+\label{tab:coverage}
+\end{table}
+
+\subsection{Ablations at degree \texorpdfstring{$5{,}568$}{5,568} and method barriers}
+\label{sec:ablations}
+
+Degree $d = 5{,}568$ gave the weakest numerical certificate in Round~1 ($0.5952353855$). Table~\ref{tab:ablations} isolates each mechanism of Round~2 at $d = 5{,}568$ as replayed by \code{verify_r2.py}. (Proper descents from $5{,}568$ have degree $\le 2{,}784$, where the uniform analytic bound gives $0.77622\,b(2784) > 0.88365\,b(5568)$.)
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\begin{tabular}{@{}lr@{}}
+\toprule
+Configuration at $d = 5{,}568$ & Certified $\log M / B(5568)$ \\
+\midrule
+Round~1 baseline witness bank (\code{verify_r1.py}) & $0.59523538$ \\
+Round~2 bank, ordinary uncolored packing & $0.59558552$ \\
+Spherical packing on full-degree order (no signature) & $0.60724045$ \\
+Trace signature + merged pairs, Blichfeldt only (no spherical) & $0.65143899$ \\
+Trace signature + merged pairs, elementary + spherical (Thm.~\ref{thm:lean}) & $0.66174051$ \\
+Gaussian Dedekind-zeta discriminant, signature omitted & $0.71568805$ \\
+Trace signature + merged pairs, Dedekind zeta (Thm.~\ref{thm:analytic}) & $0.88364930$ \\
+\bottomrule
+\end{tabular}
+\caption{Matched ablations at degree $d = 5{,}568$ (rounded down; from \code{verify_r2.py} and the Blichfeldt fallback test in \code{LEAN_AUDIT.md}). At $d = 12{,}000$, replacing spherical packing by Blichfeldt packing drops the elementary bound to $0.64856241$, confirming that spherical packing is necessary to clear $0.65$ uniformly.}
+\label{tab:ablations}
+\end{table}
+
+Four further diagnostics and rigorous barriers clarify where the current determinant framework stops (full proofs appear in \code{R1_REPORT.md} and \code{R2_REPORT.md}):
+\begin{enumerate}
+  \item \textbf{Composite nodes and exact Gram/radial gains:} On the winning analytic profile at $d = 5{,}568$ ($r_1 = 1024$ and $20$ prime exponents $5 \le p \le 79$), forcing any single composite exponent in $\{4,6,8,9,10,12,14,15,16,25,27,35,49,121\}$ with weight $1$ or $32$ lowers the certificate (at best $0.88352904$ at $n = 9$). Exact radial and Gram corrections improve the coarse figure $0.88364255$ only slightly to $0.88364930$.
+  \item \textbf{Symmetric Laurent and rectangular Siegel oversampling:} Passing directly to trace-coordinate Chebyshev columns $1, z^t + z^{-t}$ with the same signature-free analytic discriminant drops the certificate from $0.67860170$ to $0.53238632$. In rectangular interpolation with $N + e$ coefficient columns and $P_* = \prod F_n^{r_n}$, the remainder matrix $R = [I, B]$ satisfies $\det(A_{N+e} A_{N+e}^*) = |\det A_N|^2 \det(RR^\top)$, where $\det(RR^\top)$ equals the squared covolume of the shift lattice $\mathrm{span}_\Z(P_*, X P_*, \dots, X^{e-1} P_*)$. Using only $\det(RR^\top) \ge 1$ strictly worsens the bound ($0.87280$, $0.78489$, $0.36814$ at oversampling factors $1.01, 1.10, 2$).
+  \item \textbf{Asymptotic $9/4$ barrier for the R1 determinant model (\code{R1_REPORT.md}):} For \emph{every} sequence of finite positive exponent sets and integer multiplicities varying arbitrarily with $d$, if the lower bound uses the prime-power ratio divisors of Lemma~\ref{lem:frobenius} plus a bounded log-discriminant floor and the upper bound uses individual block Gram volumes, then the resulting normalized limsup is at most $9/4$ (attained by the triangular profile $f(u) = (1 - u)_+$). Moreover, a reciprocal two-coset unit-circle family ($z^m = w^{\pm 1}$ for prime $m$ and $d = 2m$) satisfies $\log|V|^2 \ge dQ\log(d/2)$ at a suitable angle, ruling out a fixed fractional saving in the leading archimedean term from power geometry and reciprocity alone.
+  \item \textbf{Modulus-2310 Chebyshev barrier (\code{verify_r2.py}, \code{modulus_ablation}):} Allowing arbitrary real weights $c_q$ on divisors $q \mid 2310$ with $c_1 = 1$, $\sum c_q/q = 0$, and $0 \le \sum c_q \lfloor n/q \rfloor \le 1$ for all $n$, an exact rational LP dual certificate (\code{MOD_DUAL}, \code{MOD_EQ}) proves that the factorial slope $-\sum c_q (\log q)/q$ is strictly less than $0.922$. Thus replacing modulus $30$ ($A > 0.921$) by $210$ or $2310$ cannot reach $0.96$ within this class.
+\end{enumerate}
+
+\section{Formal Verification in Lean~4 and Independent Certificates}
+\label{sec:verify}
+
+Table~\ref{tab:boundary} states the exact verification boundary between what is machine-checked by the Lean~4 kernel and what is proved analytically and certified by exact Python arithmetic outside Lean.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\begin{tabular}{@{}lll@{}}
+\toprule
+Claim / artifact & Verification status & Entry point \\
+\midrule
+Theorem~\ref{thm:lean} ($0.66012\,B(d)$, $1+0.66190\,B(d)$) & End-to-end machine-checked in Lean~4 & \code{lean/Verify.lean} \\
+Theorem~\ref{thm:lean} (independent cross-check) & Exact integer/rational Python replay & \code{verify_r2.py} \\
+Theorem~\ref{thm:analytic} ($0.77622\,B(d)$, $1+0.77702\,B(d)$) & Analytic (\S\ref{sec:zeta}) + exact Python & \code{verify_r2.py} \\
+$d = 5{,}568$ ablations, far tail, mod-$2310$ dual & Analytic proof + exact Python & \code{verify_r2.py} \\
+$18$ published examples ($d = 10$--$44$), stress checks & Exact integer/rational Python & \code{stress_test_r2.py} \\
+Round~1 bound ($0.59523538\,B(d)$) & Exact integer/rational Python & \code{verify_r1.py} \\
+\bottomrule
+\end{tabular}
+\caption{Exact verification boundary. No part of the Dedekind-zeta analytic proof (Section~\ref{sec:zeta}, Theorem~\ref{thm:analytic}) is formalized in Lean~4; the entire elementary-plus-spherical proof (Theorem~\ref{thm:lean}) is formalized end-to-end in Lean~4.}
+\label{tab:boundary}
+\end{table}
+
+\subsection{Lean~4.34.0 audit and upstream harmonic provenance}
+The formalization under \code{lean/} builds with Lean~4.34.0 (\code{leanprover/lean4:v4.34.0}) and Mathlib~v4.34.0 (commit in Table~\ref{tab:hashes}) across $126$ \code{.lean} files totaling $22{,}964$ lines. The root-product definition \code{Dobrowolski.mahlerMeasure} is proved equal to Mathlib's \code{Polynomial.mahlerMeasure} (\code{mahlerMeasure_eq_map}), and \code{primitiveMinPoly} clears rational denominators, removes integer content, and normalizes leading sign (\code{primitiveMinPoly_spec}).
+
+All four audit gates recorded in \code{LEAN_AUDIT.md} pass with exit code~$0$:
+\begin{itemize}
+  \item \textbf{Forbidden-token scan:} $0$ occurrences across all $126$ \code{.lean} files outside \code{.lake/} of \code{sorry}, \code{admit}, \code{axiom }, \code{native_decide}, \code{implemented_by}, \code{unsafe}, \code{opaque }, \code{partial }, \code{extern }, and \code{LC.Proof}.
+  \item \textbf{Full build:} \code{lake build} completes all $9{,}049$ jobs with $0$ warnings.
+  \item \textbf{Acceptance file and axiom check:} \code{lake env lean Verify.lean} type-checks all three headline theorems in namespace \code{Dobrowolski} at their full types and reports strictly \code{[propext, Classical.choice, Quot.sound]}.
+  \item \textbf{Independent kernel replay:} \code{lake env leanchecker -v Dobrowolski} exits $0$ after replaying all $125$ compiled project modules.
+\end{itemize}
+
+\paragraph{Adapted harmonic modules.}
+To formalize Proposition~\ref{prop:spherical} without axiomatizing spherical harmonics, ten modules under \code{lean/Dobrowolski/Spherical/Upstream/} (\code{Certificate}, \code{Channels}, \code{Features}, \code{Fischer}, \code{Harmonics}, \code{Jacobi}, \code{Operators}, \code{Projection}, \code{Transport}, and \code{Weights}) were extracted from OpenAI's \emph{ten-proofs} (\code{MetricCodes.lean}~\cite{OpenAI}; full commit in Table~\ref{tab:hashes}) and adapted from Lean~4.32 to Lean~4.34 under the Apache License, Version~2.0 (preserved in \code{Spherical/Upstream/LICENSE}). All remaining $116$ \code{.lean} files were written for this project.
+
+\subsection{Standalone reproduction and SHA-256 fingerprints}
+Every Python verifier uses only the standard library and runs cleanly from the track root without external downloads:
+\begin{itemize}
+  \item \code{python3 -B verify_r2.py} ($10.8\,\text{s}$ wall time, exit $0$): checks Machin's $\pi$ enclosure, $\gamma + \log(4\pi) > 3.108$, the nine auxiliary polynomials, R1's nonreciprocal Schur certificate ($M > 331/250$), the modulus-$2310$ dual ($< 0.922$), $3{,}125$ elementary and $3{,}389$ analytic cells on $[1/2, 80]$, the $9\times 10^7$ prime sieve, the medium range $[80, 23{,}000]$, the tail $y \ge 10$, the $x = 4{,}096$ descent bridge, and all $d = 5{,}568$ ablations.
+  \item \code{python3 -B stress_test_r2.py} ($10.3\,\text{s}$, exit $0$): replays the R1 suite plus exact resultant/discriminant elimination on $18$ published polynomials of even degrees $10$--$44$~\cite{Mos} (starting with Lehmer's polynomial; for stress testing only), coupled block volumes, rectangular kernel covolumes, and Jacobi Sturm-sign checks.
+  \item \code{python3 -B lean/check_cells.py} and \code{python3 -B lean/check_tail.py}: independently replay the $86$-cell intermediate prime-only table (\code{lean/finite_cells.json}) and the shortened Lean tail starting at $x = 466$.
+  \item Inside \code{lean/}: \code{lake build}, \code{lake env lean Verify.lean}, and \code{lake env leanchecker -v Dobrowolski} reproduce the complete Lean~4 audit.
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Artifact / pinned dependency & SHA-256 or Git commit \\
+\midrule
+\code{lean/Verify.lean} & \code{d3c100ed347a09c789bac9dff14f204b17b15a33b55e2534967753c7f2b68582} \\
+\code{verify_r2.py} & \code{d99cec6535ba3edf03f70171a5af82a1bd49abaa400b67355d4947145588d8be} \\
+\code{verify_r1.py} & \code{922b57432eb4c47374cc6898e97e693e70b44d4173c8cad215bf2fa61700360a} \\
+\code{R2_REPORT.md} & \code{f62876a91923325f82e19ced1b168c00fe06acac4353e9b674f691891a61ae7a} \\
+Mathlib \code{v4.34.0} (pinned commit) & \code{5ed2965256430c3649e86755f9576b54eca72435} \\
+OpenAI \emph{ten-proofs} (upstream commit) & \code{94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6} \\
+\bottomrule
+\end{tabular}
+\caption{SHA-256 fingerprints of primary verification files and exact pinned Git revisions.}
+\label{tab:hashes}
+\end{table}
+
+\section{Status, Limitations, and Provenance}
+\label{sec:status}
+
+\paragraph{Status.}
+Theorem~\ref{thm:lean} is verified locally by Lean~4.34.0 (\code{lake build}, \code{Verify.lean}, standalone \code{leanchecker}) and cross-checked by \code{verify_r2.py}. Theorem~\ref{thm:analytic} is proved analytically in \code{R2_REPORT.md} (Section~\ref{sec:zeta}) and certified in exact integer/rational arithmetic by \code{verify_r2.py}. Neither result has yet undergone independent peer review.
+
+\paragraph{Limitations.}
+The Dedekind-zeta bound (Proposition~\ref{prop:zeta}, Theorem~\ref{thm:analytic}) is not formalized in Lean~4; formalizing the continuation, functional equation, and Hadamard product of $\zeta_F(s)$ remains future work. An all-degree constant $c > 1$ remains open (achieved for $\log d \ge 8{,}192$, while the analytic certificate is weakest near $\log d = 20$), as does Lehmer's conjecture ($M(\alpha) \ge M(L) \approx 1.17628$). The block-Gram prime-power determinant framework hits a sharp asymptotic ceiling of $9/4$ (Section~\ref{sec:ablations}).
+
+\paragraph{Provenance.}
+The proofs, Python verifiers, stress suites, and $116$ project-native Lean~4 modules were produced with AI coding agents operated by the author (December~2026). Ten harmonic modules under \code{lean/Dobrowolski/Spherical/Upstream/} were adapted from OpenAI's \emph{ten-proofs} (Apache-2.0~\cite{OpenAI}). The mathematics builds on Dobrowolski, Cantor--Straus~\cite{CS}, Louboutin~\cite{Lou83}, Smyth~\cite{Smy}, Odlyzko~\cite{Odl90}, Voutier~\cite{Vou}, and Bombieri~\cite{Bom}.
+
+{\raggedright
+\begin{thebibliography}{9}
+\bibitem{Bom} E.~Bombieri, account of Dobrowolski's theorem and successive minima, \emph{J.\ Th\'eor.\ Nombres Bordeaux}, \url{https://jtnb.centre-mersenne.org/item/10.5802/jtnb.656.pdf}.
+\bibitem{CS} D.~G.~Cantor and E.~G.~Straus, asymptotic Dobrowolski constant, \emph{Acta Arith.}\ \textbf{42}, 97--100, \url{https://doi.org/10.4064/aa-42-1-97-100}.
+\bibitem{Lou83} R.~Louboutin, asymptotic improvement to $9/4$, \emph{C.\ R.\ Acad.\ Sci.\ Paris} \textbf{296} (1983), 707--708.
+\bibitem{Mos} M.~J.~Mossinghoff, \emph{Mahler Measure Database} (\code{BestByDegree_200.txt}), \url{https://github.com/mossinghoff/Mahler-Measure-Database/blob/main/BestByDegree_200.txt}.
+\bibitem{Odl90} A.~M.~Odlyzko, survey on bounds for discriminants, \emph{J.\ Th\'eor.\ Nombres Bordeaux} \textbf{2} (1990), \url{https://jtnb.centre-mersenne.org/item/JTNB_1990__2_1_119_0.pdf}.
+\bibitem{OpenAI} OpenAI, \emph{ten-proofs} (\code{MetricCodes.lean}, commit \code{94bc0feb}, Apache-2.0), \href{https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/MetricCodes.lean#L35766-L35784}{\code{github.com/openai/ten-proofs} (lines 35766--35784)}.
+\bibitem{Smy} C.~J.~Smyth, lower bound for nonreciprocal algebraic integers, \emph{Bull.\ London Math.\ Soc.}, \url{https://doi.org/10.1112/blms/3.2.169}.
+\bibitem{Tao40b} T.~Tao et al., \emph{Optimization Problems: Constant 40b}, \url{https://teorth.github.io/optimizationproblems/constants/40b.html}.
+\bibitem{Vou} P.~Voutier, effective lower bound $1/4$ for the Dobrowolski--Lehmer problem, \code{arXiv:1211.3110}, \url{https://arxiv.org/abs/1211.3110}.
+\end{thebibliography}
+}
+
+\end{document}
