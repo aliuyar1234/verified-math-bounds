@@ -1,0 +1,41 @@
+Verified fibre 1 (1/22)
+Verified fibre 0 (2/22)
+Verified fibre 3 (3/22)
+Verified fibre 4 (4/22)
+Verified fibre 6 (5/22)
+Verified fibre 9 (6/22)
+Verified fibre 12 (7/22)
+Verified fibre 15 (8/22)
+Verified fibre 2 (9/22)
+Verified fibre 17 (10/22)
+Verified fibre 19 (11/22)
+Verified fibre 22 (12/22)
+Verified fibre 20 (13/22)
+Verified fibre 24 (14/22)
+Verified fibre 34 (15/22)
+Verified fibre 28 (16/22)
+Verified fibre 23 (17/22)
+Verified fibre 25 (18/22)
+Verified fibre 32 (19/22)
+Verified fibre 27 (20/22)
+Verified fibre 30 (21/22)
+Verified fibre 26 (22/22)
+{
+  "radial": {
+    "score": "881933796505447/1000000000000000",
+    "upper": "1781081905488803/1000000000000000",
+    "gate_tail": "20552504523/5000000000000000",
+    "arc_tail": "30579591/10000000000000000",
+    "max_real": "955951351047/1000000000000"
+  },
+  "original_game_response_at_least": "563848928428599/1000000000000000",
+  "new_game_response_at_least": "1409600739029/2500000000000",
+  "necessary_linf_change_from_original_for_1774": "1604750913/1000000000000",
+  "global": {
+    "game_norm": "56394851756937/100000000000000",
+    "lower": "100000000000000/56394851756937",
+    "active_row": 9,
+    "fibres": 22
+  }
+}
+Verified in 571.841 seconds

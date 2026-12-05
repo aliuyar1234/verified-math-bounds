@@ -83,7 +83,7 @@ Every directory is self-contained (all third-party PDFs, `.lake/` caches, and co
 16. **`136-flatness-dim3`:** `cd 136-flatness-dim3 && python3 -IBS r3_cert.py && python3 -B r3_stress.py`
 17. **`137-lebesgue-universal-cover`:** `cd 137-lebesgue-universal-cover && python3 -IBS r3_cert.py && python3 -B r3_stress.py`
 18. **`143-landau-bloch-constant`:** `cd 143-landau-bloch-constant && python3 -B verify_r2.py` (Lean library: `cd lean && lake build && lake env lean Verify.lean && lake env leanchecker Bloch`)
-19. **`145-real-grothendieck`:** `cd 145-real-grothendieck && python3 -B verify_r1.py && python3 -B verify_r2.py --upper-only`
+19. **`145-real-grothendieck`:** `cd 145-real-grothendieck && python3 -B verify_r1.py && python3 -B verify_r2.py --upper-only` (full lower replay uses pinned upstream HJM commit `7ab01d11`, omitted to avoid redistributing third-party code)
 20. **`124-erdos-minimum-overlap`:** `cd 124-erdos-minimum-overlap && python3 -B r2_verify.py && python3 -B r2_joint.py`
 21. **`151-crossing-lemma-constant`:** `cd 151-crossing-lemma-constant && python3 -B verify_r2.py` (Lean: `cd lean && lake build && lake env lean Verify.lean && lake env leanchecker CrossingLemma`)
 22. **`155-crossing-lemma-variants`:** `cd 155-crossing-lemma-variants && python3 -B verify_r1.py` (Lean: `cd lean && lake build && lake env lean Verify.lean && lake env leanchecker CrossingVariants`)
