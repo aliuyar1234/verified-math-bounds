@@ -1,0 +1,14 @@
+name = "MartonPFR"
+version = "0.1.0"
+defaultTargets = ["MartonPFR", "Verify"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.34.0"
+
+[[lean_lib]]
+name = "MartonPFR"
+
+[[lean_lib]]
+name = "Verify"

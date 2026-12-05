@@ -33,7 +33,7 @@
 \newcommand{\E}{\mathbb{E}}
 \newcommand{\KL}{D_{\mathrm{KL}}}
 
-\title{\textbf{Sub-Five Covering Exponent for Marton's Conjecture over $\F_2^n$ via an Exact Rational Entropy Certificate}}
+\title{\textbf{A Machine-Checked Sub-Five Covering Exponent for Marton's Conjecture over $\F_2^n$ in Lean~4}}
 \author{Ali Uyar\\
 \small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
 \date{December 2026}
@@ -42,9 +42,13 @@
 \maketitle
 
 \begin{abstract}
-Marton's conjecture over binary vector spaces (the polynomial Freiman--Ruzsa conjecture in $\F_2^n$), proved by Gowers, Green, Manners and Tao~\cite{GGMT25} with covering exponent $12$ (and $7+\sqrt{17} \approx 11.1231$), was sharpened by Liao~\cite{Lia24} to covering exponent $9$ (with two-law entropic coefficient $10$ and one-law symmetric coefficient $5$), and subsequently by Song and Yue~\cite{SY26} to stated covering exponent $5.286816985$, two-law coefficient $7.792457$, and one-law coefficient $3.1434084925$. Building on Liao's penalty framework and the chain-power and cyclic-comparison method of Song and Yue, I prove by a self-contained exact rational certificate that every nonempty finite subset $A \subseteq \F_2^n$ with $|A+A| \le K|A|$ is covered by at most $2K^{4.9980864}$ translates of a single subspace $V \le \F_2^n$ of size $|V| \le |A|$, breaking the threshold $5$. The underlying universal Kullback--Leibler (KL) subgroup distance bound satisfies $c_{\mathrm{KL}} < 3.9980864 < 4$.
+Marton's conjecture over binary vector spaces (the polynomial Freiman--Ruzsa conjecture in $\F_2^n$), proved by Gowers, Green, Manners and Tao~\cite{GGMT25} with covering exponent $12$ (and $7+\sqrt{17} \approx 11.1231$), was sharpened by Liao~\cite{Lia24} to covering exponent $9$ (with two-law entropic coefficient $10$ and one-law symmetric coefficient $5$), and subsequently by Song and Yue~\cite{SY26} to stated covering exponent $5.286816985$, two-law coefficient $7.792457$, and one-law coefficient $3.1434084925$. Building on Liao's penalty framework and the chain-power and cyclic-comparison method of Song and Yue, I prove and machine-check unconditionally end-to-end in Lean~4 that every nonempty finite subset $A \subseteq \F_2^n$ with $|A+A| \le K|A|$ is covered by at most $2K^{C_{18}}$ translates of a single subspace $V \le \F_2^n$ of size $|V| \le |A|$, with
+\[
+  C_{18} \;=\; \frac{312{,}380{,}397}{62{,}500{,}000} \;=\; 4.998086352 \;<\; 5,
+\]
+breaking the threshold $5$ via the universal Kullback--Leibler (KL) subgroup bound $c_{\mathrm{KL}} = 249{,}880{,}397 / 62{,}500{,}000$ $= 3.998086352 < 4$ (margin $119{,}603 / 62{,}500{,}000 = 0.001913648$). Both headline theorems (\code{MartonPFR.marton_kl_below_four} and \code{MartonPFR.marton_covering_below_five}, together with \code{MartonPFR.marton_covering_strict_exponent}) are formally verified in Lean~4.34.0 with Mathlib~v4.34.0 ($1{,}562$ files, $282{,}394$ lines, $62{,}024$ audited declarations) from the elementary initialization~$16$ through all $133$ retained certificate matrices ($43{,}741$ positive-weight inequality rows), $4{,}395$ specialized cyclic rows, and $4{,}348$ geometric/basis witnesses, with zero forbidden tokens, strictly standard axioms (\code{propext}, \code{Classical.choice}, \code{Quot.sound}), and independent kernel replay by \code{leanchecker} over all $1{,}562$ modules (exit~$0$).
 
-In parallel, the same certificate establishes the entropic inverse bounds $\min_V [d(X,U_V)+d(Y,U_V)] \le 5.2156652\, d(X,Y)$ for all random variables $X,Y$ on $\F_2^n$ (below $5.25$, improving on Song--Yue by more than $2.576$) and $\min_V d(X,U_V) \le 2.4347052\, d(X,X)$ for any single law $X$ (below $2.5$, improving on Song--Yue by more than $0.708$). Every nontrivial bound in the proof starts from the elementary self-contained initialization coefficient $16$, without importing external numerical certificates. The final certificate comprises $182$ exact rational identities and $52{,}497$ positive rational multipliers stored in per-identity common-denominator integer form (\code{r5_weights.json}, $37.6\,\mathrm{MB}$), verified in exact integer and rational arithmetic by a standalone Python standard-library checker (\code{r5_cert.py}) in roughly $20$ seconds. The proof is not formalized in a proof assistant; the primitive information-theoretic inequalities and asymptotic ensemble transfers are proved mathematically in the text and independently stress-tested against finite distributions.
+In parallel, the full exact rational certificate (\code{r5_weights.json}, $182$ identities, $52{,}497$ positive rational multipliers, $37.6\,\mathrm{MB}$), verified in exact integer and rational arithmetic by a standalone Python standard-library checker (\code{r5_cert.py}, $\sim 20\text{ s}$) and stress-tested by \code{r5_stress.py}, establishes from the remaining $49$ identities outside Lean the companion entropic inverse bounds $\min_V [d(X,U_V)+d(Y,U_V)] \le 5.2156652\, d(X,Y)$ for all random variables $X,Y$ on $\F_2^n$ (below $5.25$, improving on Song--Yue by more than $2.576$) and $\min_V d(X,U_V) \le 2.4347052\, d(X,X)$ for any single law $X$ (below $2.5$, improving on Song--Yue by more than $0.708$). Every bound starts from the elementary initialization coefficient $16$, without importing external numerical certificates.
 \end{abstract}
 
 \section{Introduction and Main Results}
@@ -67,21 +71,21 @@ When $P = U_A$ is uniform on a finite nonempty set $A \subseteq G$ with $|A|=a$,
 \label{thm:main}
 Let $G = \F_2^n$ be a finite binary vector space.
 \begin{enumerate}
-  \item \emph{(Universal KL bound):} For every probability distribution $P$ on $G$,
+  \item \emph{(Universal KL bound; machine-checked end-to-end in Lean~4, \code{MartonPFR.marton_kl_below_four}):} For every probability distribution $P$ on $G$ (and more generally on any finite elementary abelian $2$-group),
   \[
     \mathcal{K}(P) \;\le\; c_{\mathrm{KL}}\, d(P,P)
-    \qquad\text{with } c_{\mathrm{KL}} \;<\; 3.9980864.
+    \qquad\text{with } c_{\mathrm{KL}} \;=\; \frac{249{,}880{,}397}{62{,}500{,}000} \;=\; 3.998086352 \;<\; 4.
   \]
-  \item \emph{(Marton covering bound):} For every nonempty subset $A \subseteq G$ with $|A+A| \le K|A|$, there exists a subspace $V \le G$ with $|V| \le |A|$ such that $A$ is covered by at most $2 K^{C_{18}}$ translates of $V$, where
+  \item \emph{(Marton covering bound; machine-checked end-to-end in Lean~4, \code{MartonPFR.marton_covering_below_five} and \code{MartonPFR.marton_covering_strict_exponent}):} For every nonempty subset $A \subseteq G$ with $|A+A| \le K|A|$, there exists a subspace $V \le G$ with $|V| \le |A|$ such that $A$ is covered by at most $2 K^{C_{18}}$ translates of $V$, where
   \[
-    C_{18} \;=\; 1 + c_{\mathrm{KL}} \;<\; 4.9980864.
+    C_{18} \;=\; 1 + c_{\mathrm{KL}} \;=\; \frac{312{,}380{,}397}{62{,}500{,}000} \;=\; 4.998086352 \;<\; 5.
   \]
-  \item \emph{(Two-law entropic PFR):} For every pair of probability distributions $X,Y$ on $G$,
+  \item \emph{(Companion two-law entropic PFR; certified via \code{r5_cert.py}):} For every pair of probability distributions $X,Y$ on $G$,
   \[
     \min_{V \le G} \bigl[d(X,U_V) + d(Y,U_V)\bigr] \;\le\; c_{\mathrm{ent}}\, d(X,Y)
     \qquad\text{with } c_{\mathrm{ent}} \;<\; 5.2156652.
   \]
-  \item \emph{(One-law symmetric entropic PFR):} For every probability distribution $X$ on $G$,
+  \item \emph{(Companion one-law symmetric entropic PFR; certified via \code{r5_cert.py}):} For every probability distribution $X$ on $G$,
   \[
     \min_{V \le G} d(X,U_V) \;\le\; c_{\mathrm{sym}}\, d(X,X)
     \qquad\text{with } c_{\mathrm{sym}} \;<\; 2.4347052.
@@ -95,9 +99,9 @@ The exact unrounded rational upper bounds certified by \code{r5_cert.py} (printe
   c_{\mathrm{KL}} &\;\le\; 3.998086351108\dots, &
   C_{18} &\;\le\; 4.998086351108\dots, \\
   c_{\mathrm{ent}} &\;\le\; 5.215665150104\dots, &
-  c_{\mathrm{sym}} &\;\le\; 2.434705192408\dots.
+  c_{\mathrm{sym}} &\;\le\; 2.434705192408\dots,
 \end{align*}
-Table~\ref{tab:comparison} compares Theorem~\ref{thm:main} against prior published and preprint bounds and tracks the five self-contained certification rounds of this project.
+and the Lean~4 formalization proves the exact rational upper bound $249{,}880{,}397 / 62{,}500{,}000 = 3.998086352$ directly above the terminal \code{klstep28} fraction (\code{MartonPFR/Terminal.lean}), giving $C_{18} = 312{,}380{,}397 / 62{,}500{,}000 = 4.998086352$ with margin $119{,}603 / 62{,}500{,}000 = 0.001913648$ below~$5$. Table~\ref{tab:comparison} compares Theorem~\ref{thm:main} against prior published and preprint bounds and tracks the five self-contained certification rounds of this project.
 
 \begin{table}[h]
 \centering
@@ -113,15 +117,18 @@ Round 1 (independent) & $8.19004525$ & --- & $8.77562223$ & $4.11367013$ \\
 Round 2 (independent) & $5.657514$ & --- & $5.910356$ & $2.773797$ \\
 Round 3 (independent) & $5.416866$ & --- & $5.778036$ & $2.700822$ \\
 Round 4 (independent) & $5.076004$ & $4.076004$ & $5.374637$ & $2.522747$ \\
-\textbf{Round 5 (Theorem~\ref{thm:main})} & $\mathbf{4.9980864}$ & $\mathbf{3.9980864}$ & $\mathbf{5.2156652}$ & $\mathbf{2.4347052}$ \\
+\textbf{Round 5 (Theorem~\ref{thm:main})} & $\mathbf{4.998086352}$ & $\mathbf{3.998086352}$ & $\mathbf{5.2156652}$ & $\mathbf{2.4347052}$ \\
 \midrule
-Margin below $5 / 4 / 5.25 / 2.5$ & $> 0.0019136$ & $> 0.0019136$ & $> 0.0343348$ & $> 0.0652948$ \\
+Margin below $5 / 4 / 5.25 / 2.5$ & $0.001913648$ & $0.001913648$ & $> 0.0343348$ & $> 0.0652948$ \\
 Gain over Song--Yue v2 & $> 0.288730$ & $> 0.288730$ & $> 2.576791$ & $> 0.708703$ \\
 \bottomrule
 \end{tabular}
-\caption{Comparison of upper bounds for Marton's covering conjecture and entropic PFR over $\F_2^n$. Song--Yue's universal $c_{\mathrm{KL}}$ column reflects their stated diagonal bound $857{,}363{,}397 / 200{,}000{,}000$, which implies the universal KL bound by the admissibility of $\tau_P$. The arXiv v2 source bundle of~\cite{SY26} did not include its Appendix~B witnesses, so those witnesses were not replayed here; all Round~1--5 entries are independently proved from scratch.}
+\caption{Comparison of upper bounds for Marton's covering conjecture and entropic PFR over $\F_2^n$. Parts~(1) and~(2) of Theorem~\ref{thm:main} ($c_{\mathrm{KL}} \le 3.998086352$ and $C_{18} \le 4.998086352$) are unconditionally machine-checked end-to-end in Lean~4.34.0 (\code{leanchecker} exit~$0$); parts~(3) and~(4) ($c_{\mathrm{ent}}$ and $c_{\mathrm{sym}}$) are certified in exact rational arithmetic via \code{r5_cert.py}. Song--Yue's universal $c_{\mathrm{KL}}$ column reflects their stated diagonal bound $857{,}363{,}397 / 200{,}000{,}000$, which implies the universal KL bound by the admissibility of $\tau_P$. The arXiv v2 source bundle of~\cite{SY26} did not include its Appendix~B witnesses, so those witnesses were not replayed here; all Round~1--5 entries are independently proved from scratch.}
 \label{tab:comparison}
 \end{table}
+
+\paragraph{Verification boundary.}
+Theorem~\ref{thm:main}(1) and~(2)---the universal KL bound $c_{\mathrm{KL}} \le 3.998086352 < 4$ (exact rational $249{,}880{,}397/62{,}500{,}000$) and the Marton covering bound $C_{18} \le 4.998086352 < 5$ ($312{,}380{,}397/62{,}500{,}000$)---are proved unconditionally end-to-end in Lean~4.34.0 with Mathlib~v4.34.0 ($1{,}562$ files, $282{,}394$ lines under \code{lean/}; Section~\ref{sec:lean}), checking the entire dependency chain from the elementary initialization~$16$ through all $133$ retained certificate matrices ($43{,}741$ positive-weight inequality rows) with zero external certificate oracles, zero forbidden tokens, standard axioms only (\code{propext}, \code{Classical.choice}, \code{Quot.sound}), and independent kernel replay by \code{leanchecker} over all $1{,}562$ modules (exit~$0$). The two companion entropic PFR constants in Theorem~\ref{thm:main}(3) and~(4) ($c_{\mathrm{ent}} < 5.2156652$ and $c_{\mathrm{sym}} < 2.4347052$, drawn from the remaining $49$ of the $182$ identities in \code{r5_weights.json}) remain outside Lean~4 and are certified in exact integer and rational arithmetic by the standalone Python standard-library checker \code{r5_cert.py}, with their projection-transfer reductions proved mathematically in Section~4 and \code{R5_PROOF.md} and cross-checked numerically by \code{r5_stress.py}.
 
 \section{Admissible Penalties, Initialization, and Ensemble Transfer}
 
@@ -264,6 +271,101 @@ Choosing one element of $A$ in each $V$-coset meeting $A$ yields disjoint transl
 For a subspace $V_0$ of size $N$ and $t$ linearly independent vectors $e_1,\dots,e_t$ modulo $V_0$, set $A = V_0 \cup \{e_1,\dots,e_t\}$ and $V = V_0$. Then $v=m=N$, $a=N+t$, the coset count is $t+1$, and $|A+A| = (t+1)N + \binom{t}{2}$. Letting $N \gg t^2$ sends $av/m^2 \to 1$ while the coset count and $K$ grow together. Thus the extra factor $K$ cannot be eliminated from the slice parameters $(a,v,m)$ alone (though this places no lower bound of $1+c_{\mathrm{KL}}$ on the true covering exponent).
 \end{remark}
 
+\section{End-to-End Lean~4 Formalization and Kernel Verification}
+\label{sec:lean}
+
+Theorem~\ref{thm:main}(1) and~(2)---both the universal KL subgroup bound below~$4$ and the Marton covering bound below~$5$---are formalized and machine-checked unconditionally end-to-end in Lean~4.34.0 with Mathlib~v4.34.0 (commit \code{5ed2965256430c3649e86755f9576b54eca72435}) under \code{131-marton-pfr-exponent/lean/}, with full verification logs recorded in \code{LEAN_AUDIT.md}.
+
+\subsection{Headline theorem signatures}
+
+In \code{lean/MartonPFR/Terminal.lean}, the two exported rational exponents are defined as
+\begin{align*}
+  \texttt{klExponent} &\;=\; \frac{249{,}880{,}397}{62{,}500{,}000} \;=\; 3.998086352, \\
+  \texttt{coveringExponent} &\;=\; \frac{312{,}380{,}397}{62{,}500{,}000} \;=\; 4.998086352,
+\end{align*}
+with kernel-checked strict inequalities \code{klExponent_lt_four}, \code{coveringExponent_lt_five}, and \code{coveringExponent_eq}. In \code{lean/MartonPFR/Entropy.lean}, Shannon entropy and Ruzsa distance are defined using natural logarithm (\code{Real.log}); because both sides of the KL inequality are homogeneous in the logarithm base, the universal coefficient $c_{\mathrm{KL}}$ is base-independent. For any finite additive commutative group $G$ with a \code{ZMod 2}-module structure, \code{KLSubgroupBound G c} asserts that for every probability distribution $P : \texttt{StdSimplex}\ \R\ G$, there exist a subgroup $V \le G$ and $t \in G$ with positive coset mass $P(t+V) > 0$ such that $\log|V| - H(P) - 2\log P(t+V) \le c\, d(P,P)$. In \code{lean/MartonPFR/Covering.lean}, \code{points H} denotes the finite set of elements of $H$.
+
+The headline declarations in \code{lean/MartonPFR/Record.lean} (lines 24--42, namespace \code{MartonPFR}, with \code{Pointwise} notation open) are:
+\begin{itemize}
+  \item \code{MartonPFR.marton_kl_below_four}: for every finite additive commutative group \code{G} with \code{[Module (ZMod 2) G]}, proves \code{KLSubgroupBound G klExponent};
+  \item \code{MartonPFR.marton_covering_below_five}: for every $n \in \N$ and nonempty finite subset $A \subseteq (\texttt{Fin}\ n \to \texttt{ZMod}\ 2)$, proves the existence of a subgroup $H \le (\texttt{Fin}\ n \to \texttt{ZMod}\ 2)$ and a finite translate set $T \subseteq (\texttt{Fin}\ n \to \texttt{ZMod}\ 2)$ satisfying
+  \begin{align*}
+    \texttt{Nat.card}\ H &\le A.\texttt{card}, \qquad A \subseteq T + \texttt{points}\ H, \\
+    (T.\texttt{card} : \R) &\le 2 \left(\frac{(A + A).\texttt{card}}{A.\texttt{card}}\right)^{\texttt{coveringExponent}};
+  \end{align*}
+  \item \code{MartonPFR.marton_covering_strict_exponent}: directly conjoins \code{coveringExponent < 5} with the full covering statement of \code{marton_covering_below_five};
+  \item \code{MartonPFR.marton_kl_step9}: records the intermediate sub-$4$ crossing at stage \code{klstep9} (\code{milestone_lt_four}).
+\end{itemize}
+All signatures are independently type-checked verbatim against \code{MartonPFR} in \code{lean/Verify.lean} (lines 127--147).
+
+\subsection{Retained dependency chain, source inventory, and kernel replay}
+
+Every mathematical component of the KL and covering proof is formalized inside the Lean kernel without external certificate oracles: finite Shannon entropy, submodularity, and the entropic Ruzsa triangle inequality (\code{Shannon/}, \code{Entropy.lean}, \code{Ruzsa.lean}); admissibility of $\tau_P$, initialization at~$16$, chain-power ensemble transfer, and cyclic symmetrization (\code{Penalty.lean}, \code{KL.lean}, \code{Initialization.lean}, \code{ChainPenalty.lean}, \code{EnsembleTransfer.lean}, \code{Symmetrization.lean}, \code{KLSymmetrization.lean}, \code{KLTransfer.lean}); the simultaneous common and KL cyclic bootstraps (\code{R5Bootstrap.lean}, \code{SymmetricStages.lean}); the $30$-stage KL descent chain from \code{kl} through \code{klstep28} (\code{R5KLChain.lean}, \code{Terminal.lean}); and the dense-slice covering transfer (\code{Covering.lean}, \code{Marton.lean}).
+
+Pruning the dependency graph of \code{klstep28} from the $182$ identities in \code{r5_weights.json} (omitting the $49$ identities used exclusively for the companion entropic bounds $c_{\mathrm{ent}}$ and $c_{\mathrm{sym}}$, unused cyclic branches, and \code{kluniform}) yields exactly \textbf{133 retained certificate matrices} containing \textbf{43{,}741 positive-weight inequality rows} (excluding the target row of each matrix, checked in the kernel by \code{retained_positive_row_count} in \code{Verify.lean}), as itemized in Table~\ref{tab:lean-matrices}. In addition, \code{Verify.lean} verifies all $133$ sparse matrix transposes, $100$ cyclic, $30$ KL, and $3$ pair-stage applications, $4{,}395$ specialized cyclic rows reused across the $100$ cyclic matrices, and $4{,}348$ coordinate and basis witnesses across the ordinary ($1{,}385$), shared-label ($119$), and KL ($387$) catalogs.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Retained matrix family in Lean~4 & Matrices & Positive-weight inequality rows \\
+\midrule
+Outer diagonal (\code{outer}) & 1 & 253 \\
+General bootstrap and refinement (\code{genboot}, \code{gen}) & 2 & 331 \\
+Common cyclic (\code{branch4}--\code{branch46}) & 43 & 15{,}087 \\
+KL cyclic (\code{klbranch4}--\code{klbranch63}, retained) & 57 & 20{,}124 \\
+Initial KL and $29$ tightening steps (\code{kl}, \code{klstep0}--\code{klstep28}) & 30 & 7{,}946 \\
+\midrule
+\textbf{Total kernel-verified matrices} & \textbf{133} & \textbf{43{,}741} \\
+\bottomrule
+\end{tabular}
+\caption{Breakdown of the $133$ certificate matrices ($43{,}741$ positive-weight inequality rows, excluding target rows) formally verified inside the Lean~4 kernel in the dependency chain of \code{MartonPFR.marton_covering_below_five}.}
+\label{tab:lean-matrices}
+\end{table}
+
+The staged Lean~4 project under \code{131-marton-pfr-exponent/lean/} comprises \textbf{1{,}562 \code{.lean} files and 282{,}394 lines} (excluding \code{.lake/}), distributed across $13$ source groups (Table~\ref{tab:lean-arch}).
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\begin{tabular}{@{}lrr@{\qquad}lrr@{}}
+\toprule
+Source group & Files & Lines & Source group & Files & Lines \\
+\midrule
+\code{Bridges/} & 7 & 228 & \code{KLSemantics/} & 94 & 11{,}659 \\
+\code{Certificates/} & 133 & 93{,}108 & \code{R5Results/} & 104 & 3{,}178 \\
+\code{CommonCatalogData/} & 337 & 23{,}458 & \code{ResolvedData/} & 185 & 21{,}358 \\
+\code{Conditioning/} & 19 & 960 & \code{Rows/} & 133 & 45{,}869 \\
+Core and project roots & 123 & 12{,}477 & \code{Shannon/} & 18 & 1{,}794 \\
+\code{Equivalences/} & 145 & 40{,}582 & \code{SharedCatalogData/} & 133 & 11{,}170 \\
+\code{KLCatalogData/} & 131 & 16{,}553 & \textbf{Total (excl.\ \code{.lake/})} & \textbf{1{,}562} & \textbf{282{,}394} \\
+\bottomrule
+\end{tabular}
+\caption{Source inventory of the Lean~4.34.0 formalization under \code{131-marton-pfr-exponent/lean/} (physical source lines, excluding \code{.lake/}).}
+\label{tab:lean-arch}
+\end{table}
+
+\paragraph{Audit and independent kernel replay.}
+Scanning all $1{,}562$ \code{.lean} files outside \code{.lake/} returns $0$ matches for \code{sorry}, \code{admit}, \code{axiom}, \code{native_decide}, \code{unsafe}, \code{implemented_by}, \code{extern}, \code{partial}, \code{ofReduceBool}, \code{trustCompiler}, \code{skipKernelTC}, \code{addDecl}, \code{elabCommand}, or \code{macro_rules}. Table~\ref{tab:lean-verify} records the canonical verification run logged in \code{LEAN_AUDIT.md}: \code{lake build} exits~$0$ with zero warnings ($4{,}766$ jobs); \code{lake env lean Verify.lean} exits~$0$ after auditing all $62{,}024$ declarations in the \code{MartonPFR} namespace (including private declarations) and verifying that every declaration depends strictly on \code{[propext, Classical.choice, Quot.sound]}; and independent kernel replay via \code{lake env leanchecker -v MartonPFR Verify} exits~$0$ in $7{,}351.22\,\mathrm{s}$ after replaying all $1{,}562$ project modules.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Command in \code{131-marton-pfr-exponent/lean/} & Exit & Wall time (s) \\
+\midrule
+Forbidden-token scan (\code{rg}, zero matches) & 1 & 0.06 \\
+\code{lake build} ($4{,}766$ jobs, zero warnings) & 0 & 41.15 \\
+\code{lake env lean Verify.lean} ($62{,}024$ declarations, standard axioms) & 0 & 7.08 \\
+\code{lake env leanchecker -v MartonPFR Verify} ($1{,}562$ modules replayed) & 0 & 7{,}351.22 \\
+\bottomrule
+\end{tabular}
+\caption{Canonical local verification results logged in \code{LEAN_AUDIT.md} (Lean~4.34.0, Mathlib~v4.34.0; build/verify with \code{LEAN\_NUM\_THREADS=3}, \code{leanchecker} with \code{LEAN\_NUM\_THREADS=2}).}
+\label{tab:lean-verify}
+\end{table}
+
 \section{Certificate Architecture, Ablation, and Verification}
 \label{sec:verify}
 
@@ -292,29 +394,38 @@ Two-law $c_{\mathrm{ent}}$ & $5.368795$ & $5.357702$ & $5.326048$ & $5.315683$ \
 \label{tab:ablation}
 \end{table}
 
-\paragraph{Exact replay and stress testing.}
-Each identity stores positive integer numerators together with a single common integer denominator \code{weight_denominator}; \code{r5_cert.py} (Python standard library only) accumulates exact integers, performs exact rational cancellation on every coordinate, checks strict positivity of every multiplier, verifies the dependency DAG of source caps and absence of \code{klplus} outside \code{kluniform}, and confirms both bootstrap contractions. Run in the track root:
+\paragraph{Reproduction, exact replay, and stress testing.}
+The machine-checked Lean~4 proofs of Theorem~\ref{thm:main}(1) and~(2) are reproduced and independently kernel-replayed from \code{131-marton-pfr-exponent/lean/} via:
+\begin{verbatim}
+cd lean
+lake build
+lake env lean Verify.lean
+lake env leanchecker -v MartonPFR Verify
+\end{verbatim}
+Independently of Lean, each identity in \code{r5_weights.json} stores positive integer numerators together with a single common integer denominator \code{weight_denominator}; \code{r5_cert.py} (Python standard library only) accumulates exact integers, performs exact rational cancellation on every coordinate, checks strict positivity of every multiplier, verifies the dependency DAG of source caps and absence of \code{klplus} outside \code{kluniform}, confirms both bootstrap contractions, and certifies all four parts of Theorem~\ref{thm:main} (including the companion bounds $c_{\mathrm{ent}}$ and $c_{\mathrm{sym}}$). Run in the track root:
 \begin{verbatim}
 python3 -IBS r5_cert.py
 python3 -IBS r5_cert.py --fractions
 python3 -B r5_stress.py
 \end{verbatim}
-In local runs, exact replay (\code{r5_cert.py}) completed in $19.70\,\mathrm{s}$ (and was re-executed cleanly in the staged repository without any Round~3/4 weight dumps). The numerical stress suite (\code{r5_stress.py}, $324.40\,\mathrm{s}$ in the recorded log) independently tests every certified row on $65{,}536$ exact paired-flip mass comparisons, $192$ directly enumerated Dirichlet distributions on $\F_2^2$, $512$ small-bias tests of decisive star overlaps through rank~$123$, $3{,}000$ affine-product trials, and $2{,}048$ sparse nonlinear trials per certified row (tolerance $7 \times 10^{-8}$). Superseded intermediate weight files (\code{r3_weights.json}, \code{r4_weights.json}) are intentionally omitted from the staged repository because Round~5 verification depends exclusively on \code{r5_weights.json}. The staged artifact SHA-256 hashes are:
-{\small
+In local runs, exact replay (\code{r5_cert.py}) completed in $19.70\,\mathrm{s}$ (and was re-executed cleanly in the staged repository without any Round~3/4 weight dumps). The numerical stress suite (\code{r5_stress.py}, $324.40\,\mathrm{s}$ in the recorded log) independently tests every certified row on $65{,}536$ exact paired-flip mass comparisons, $192$ directly enumerated Dirichlet distributions on $\F_2^2$, $512$ small-bias tests of decisive star overlaps through rank~$123$, $3{,}000$ affine-product trials, and $2{,}048$ sparse nonlinear trials per certified row (tolerance $7 \times 10^{-8}$). Superseded intermediate weight files (\code{r3_weights.json}, \code{r4_weights.json}) are intentionally omitted from the staged repository because Round~5 verification depends exclusively on \code{r5_weights.json}. The staged cryptographic pins are:
+{\footnotesize
 \begin{itemize}
-  \item \code{r5_weights.json}: \code{20e51bebc0e4660f83b3cbd46670518928684eed84f96dfb600d77ae9831f0f6}
-  \item \code{r5_cert.py}: \code{24aee213877ed05cadd08902bdcf1d916f55a83749df0070f9ec59dd5b15d580}
-  \item \code{r5_stress.py}: \code{4be50515c4af3fe3afeb9f677cff0a7123db6003c4b6ff05e3b4b9cd07db2f38}
+  \item \code{lean/Verify.lean} SHA-256: {\scriptsize\code{f0b3d2524e9e57c729fb44912f6d32c110301a825601669e276799c16e250ab6}}
+  \item Mathlib \code{v4.34.0} (\code{lean/lake-manifest.json}): {\scriptsize\code{5ed2965256430c3649e86755f9576b54eca72435}}
+  \item \code{r5_weights.json} SHA-256: {\scriptsize\code{20e51bebc0e4660f83b3cbd46670518928684eed84f96dfb600d77ae9831f0f6}}
+  \item \code{r5_cert.py} SHA-256: {\scriptsize\code{24aee213877ed05cadd08902bdcf1d916f55a83749df0070f9ec59dd5b15d580}}
+  \item \code{r5_stress.py} SHA-256: {\scriptsize\code{4be50515c4af3fe3afeb9f677cff0a7123db6003c4b6ff05e3b4b9cd07db2f38}}
 \end{itemize}
 }
 
 \section{Status, Limitations and Provenance}
 
-\textbf{Status.} All $182$ rational identities and $52{,}497$ multipliers were verified locally by \code{r5_cert.py}, and every certified row class passed \code{r5_stress.py}. The work has not yet undergone independent peer review.
+\textbf{Status.} Theorem~\ref{thm:main}(1) and~(2)---the universal KL bound $c_{\mathrm{KL}} \le 249{,}880{,}397 / 62{,}500{,}000 = 3.998086352 < 4$ (\code{MartonPFR.marton_kl_below_four}) and the sub-five Marton covering bound $C_{18} \le 312{,}380{,}397 / 62{,}500{,}000 = 4.998086352 < 5$ (\code{MartonPFR.marton_covering_below_five} and \code{MartonPFR.marton_covering_strict_exponent})---have been machine-checked unconditionally end-to-end locally in Lean~4.34.0 with Mathlib~v4.34.0 ($1{,}562$ files, $282{,}394$ lines, $62{,}024$ audited declarations), including standalone \code{leanchecker} replay over all $1{,}562$ modules using strictly \code{[propext, Classical.choice, Quot.sound]}. In addition, all $182$ rational identities and $52{,}497$ multipliers in \code{r5_weights.json} were verified locally by \code{r5_cert.py}, and every certified row class passed \code{r5_stress.py}. The work has not yet undergone independent peer review.
 
-\textbf{Limitations.} Unlike Tracks~130 and~132 in this collection, Track~131 is \emph{not} formalized in Lean~4. The exact Python checker verifies the finite linear-algebraic identities and dependency graph in exact integer/rational arithmetic, while the validity of each primitive Shannon/KL/projection inequality, the initialization at $16$, the chain-power ensemble transfers, and the symmetrization reductions rest on the mathematical proofs in Sections~2--6 and \code{R5_PROOF.md} (cross-checked numerically by \code{r5_stress.py}). Moreover, Marton's conjecture over $\F_2^n$ is conjectured to hold with a much smaller covering exponent (possibly $2$), and a numerical test of the present row menu at KL input $3.95$ gave $3.96833740 > 3.95$, so substantially smaller exponents will require new structural inequalities or non-Shannon techniques.
+\textbf{Limitations.} The companion two-law and one-law entropic PFR bounds in Theorem~\ref{thm:main}(3) and~(4) ($c_{\mathrm{ent}} < 5.2156652$ and $c_{\mathrm{sym}} < 2.4347052$, drawn from the $49$ identities outside the KL/covering dependency chain) remain outside Lean~4 and are certified in exact integer and rational arithmetic by \code{r5_cert.py}; accordingly, their projection-transfer reductions rest on the written proofs in Section~4 and \code{R5_PROOF.md} (cross-checked numerically by \code{r5_stress.py}). Moreover, Marton's conjecture over $\F_2^n$ is conjectured to hold with a much smaller covering exponent (possibly $2$), and a numerical test of the present row menu at KL input $3.95$ gave $3.96833740 > 3.95$, so substantially smaller exponents will require new structural inequalities or non-Shannon techniques.
 
-\textbf{Provenance.} The LP discovery pipelines, rational recovery routines, standalone verifier, stress suite, and proof documentation were developed with AI coding agents operated by the author (December 2026). The mathematical framework builds directly on Gowers--Green--Manners--Tao~\cite{GGMT25}, Liao~\cite{Lia24}, and Song--Yue~\cite{SY26}.
+\textbf{Provenance.} The LP discovery pipelines, rational recovery routines, standalone verifier, stress suite, proof documentation, and $1{,}562$-file Lean~4 formalization were developed with AI coding agents operated by the author (December 2026). The mathematical framework builds directly on Gowers--Green--Manners--Tao~\cite{GGMT25}, Liao~\cite{Lia24}, and Song--Yue~\cite{SY26}. All Lean source files, audit logs (\code{LEAN_AUDIT.md}, \code{R1_PROOF.md}--\code{R5_PROOF.md}), exact rational certificates, and verification scripts are archived at \url{https://github.com/aliuyar1234/verified-math-bounds/tree/main/131-marton-pfr-exponent}.
 
 \begin{thebibliography}{9}
 \bibitem{GGMT25} W.~T.~Gowers, B.~Green, F.~Manners, and T.~Tao, \emph{On a conjecture of Marton}, Ann.\ of Math.\ \textbf{201} (2025), no.~2, 515--549, arXiv:2311.05762.
