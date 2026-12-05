@@ -1,3 +1,4 @@
+import Grothendieck.IntegralTaylor
 import Grothendieck.RealLaw
 import Grothendieck.Holomorphic
 import Mathlib.Analysis.Calculus.Deriv.Slope
@@ -140,5 +141,58 @@ theorem densityKernel_analytic {F : ℂ × ℂ → ℂ} (hF : Measurable F) (hn 
     simp only [norm_mul]
     exact (mul_le_of_le_one_left (by positivity) hc).trans
       (mul_le_mul (h₁ _) (h₂ _) (norm_nonneg _) ((norm_nonneg _).trans (h₁ _)))
+
+/-- The Taylor coefficients for the actual two-input density are integrals of
+pointwise density coefficients. The observable only needs to be measurable. -/
+theorem densityKernel_taylorCoefficient {F : ℂ × ℂ → ℂ} (hF : Measurable F)
+    (h1 : ∀ p, ‖F p‖ ≤ 1) {X Y : ℂ → ℂ} (hX : Differentiable ℂ X)
+    (hY : Differentiable ℂ Y) (hx : |(X 0).re| < 1) (hy : |(Y 0).re| < 1) (n : ℕ) :
+    taylorCoefficient (fun z => densityKernel F (X z) (Y z)) n =
+      ∫ p : GaussianDiagonal × GaussianDiagonal, diagonalResponse F p *
+        taylorCoefficient (fun z => diagonalDensity (X z) p.1 * diagonalDensity (Y z) p.2) n := by
+  let U := {z : ℂ | |(X z).re| < 1 ∧ |(Y z).re| < 1}
+  have hU : IsOpen U := (isOpen_lt (Complex.continuous_re.comp hX.continuous).abs continuous_const).inter
+    (isOpen_lt (Complex.continuous_re.comp hY.continuous).abs continuous_const)
+  obtain ⟨B,hB,hb⟩ := local_density_bound hX.continuous.continuousAt hx
+  obtain ⟨C,hC,hc⟩ := local_density_bound hY.continuous.continuousAt hy
+  have hu : ∀ᶠ z in 𝓝 (0 : ℂ), z ∈ U := hU.mem_nhds ⟨hx,hy⟩
+  have hall := hu.and (hb.and hc)
+  obtain ⟨r,hr,hball⟩ := Metric.mem_nhds_iff.mp hall
+  have hr' : 0 < r/2 := by positivity
+  have inside : closedBall (0 : ℂ) (r/2) ⊆ ball 0 r := Metric.closedBall_subset_ball (by linarith)
+  let G (z : ℂ) (p : GaussianDiagonal × GaussianDiagonal) :=
+    diagonalResponse F p * (diagonalDensity (X z) p.1 * diagonalDensity (Y z) p.2)
+  have he (p : GaussianDiagonal × GaussianDiagonal) : taylorCoefficient (fun z => G z p) n =
+      diagonalResponse F p * taylorCoefficient
+        (fun z => diagonalDensity (X z) p.1 * diagonalDensity (Y z) p.2) n := by
+    unfold G taylorCoefficient
+    rw [iteratedDeriv_const_mul_field]
+    ring
+  simp_rw [← he]
+  apply taylorCoefficient_integral volume G _ hr' _ _ (fun p => B p.1*C p.2)
+  · rw [Measure.volume_eq_prod]; exact hB.mul_prod hC
+  · intro z hz p
+    have hh := hball (inside (sphere_subset_closedBall hz))
+    have hj : ‖diagonalResponse F p‖ ≤ 1 := by
+      unfold diagonalResponse
+      rw [norm_mul,norm_star]
+      exact (mul_le_mul (h1 _) (h1 _) (norm_nonneg _) zero_le_one).trans_eq (one_mul 1)
+    simp only [G,norm_mul]
+    exact (mul_le_of_le_one_left (by positivity) hj).trans
+      (mul_le_mul (hh.2.1 _) (hh.2.2 _) (norm_nonneg _) ((norm_nonneg _).trans (hh.2.1 _)))
+  · have hmX := hX.continuous.measurable
+    have hmY := hY.continuous.measurable
+    have hmF : Measurable (diagonalResponse F) := by unfold diagonalResponse; fun_prop
+    change Measurable (fun q : ℂ × (GaussianDiagonal × GaussianDiagonal) =>
+      diagonalResponse F q.2 * (diagonalDensity (X q.1) q.2.1 * diagonalDensity (Y q.1) q.2.2))
+    simp only [diagonalDensity_exp]
+    unfold planarSq
+    fun_prop
+  · intro p z hz
+    obtain ⟨hx',hy'⟩ := (hball (inside hz)).1
+    exact ((((density_differentiable hx' _).comp z (hX z)).mul
+      ((density_differentiable hy' _).comp z (hY z))).const_mul (diagonalResponse F p)).differentiableWithinAt
+  · exact (densityKernel_analytic hF h1 hX hY).differentiableOn.mono
+      fun _ hz => (hball (inside hz)).1
 
 end Grothendieck

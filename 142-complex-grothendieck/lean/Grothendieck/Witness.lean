@@ -17,11 +17,11 @@ def Row.Valid : Row → Prop
 
 instance (r : Row) : Decidable r.Valid := by cases r <;> unfold Row.Valid <;> infer_instance
 
-private def pre (p : ℚ) (neg : Bool) (z : ℂ) : ℂ :=
+def pre (p : ℚ) (neg : Bool) (z : ℂ) : ℂ :=
   let v := z * (1-(p : ℂ)-p*(z*star z))
   if neg then -v else v
 
-private theorem gram_pre {m n} {X : Fin m → Fin n → ℂ} (h : Gram X)
+theorem gram_pre {m n} {X : Fin m → Fin n → ℂ} (h : Gram X)
     (p : ℚ) (hp : 0 ≤ p) (hq : p ≤ 1) (neg : Bool) : Gram (fun i j => pre p neg (X i j)) := by
   have hh := h.preprocess (p : ℝ) (by exact_mod_cast hp) (by exact_mod_cast hq)
   cases neg
@@ -189,7 +189,7 @@ theorem sixRowKernel_valid : RoundingKernel sixRowKernel := by
   intro m n M X hX S hS
   simpa only [sixRowKernel, Complex.ofReal_ratCast] using hh M X hX S hS
 
-private theorem pre_charge (p : ℚ) (neg : Bool) (a : Circle) (z : ℂ) :
+theorem pre_charge (p : ℚ) (neg : Bool) (a : Circle) (z : ℂ) :
     pre p neg (a*z) = a*pre p neg z := by
   have hh : (a : ℂ)*star (a : ℂ) = 1 := by
     change (a : ℂ)*(starRingEnd ℂ) (a : ℂ) = 1
@@ -254,12 +254,12 @@ theorem sixRow_comparison_of_radial {lead tail : ℝ} {c : ℕ → ℂ}
     (disk_series_of_radial sixRowKernel_charge hseries)
   exact ⟨hb, hg, hg.trans_lt hc⟩
 
-private def signed {R : Type*} [Neg R] (b : Bool) (x : R) : R := if b then -x else x
+def signed {R : Type*} [Neg R] (b : Bool) (x : R) : R := if b then -x else x
 
-private noncomputable def polyCov (cs : Array ℚ) (t : ℂ) : ℂ :=
+noncomputable def polyCov (cs : Array ℚ) (t : ℂ) : ℂ :=
   ∑ j : Fin cs.size, (cs[j.val] : ℂ)*t^(2*j.val+1)
 
-private noncomputable def cellCov (p : ℚ) (b : Bool) (t : ℂ) : ℂ :=
+noncomputable def cellCov (p : ℚ) (b : Bool) (t : ℂ) : ℂ :=
   signed b (t*(1-(p : ℂ)-(p : ℂ)*t^2))
 
 private theorem polyCov_lt {cs : Array ℚ} (hcs : (Row.helper cs).Valid) {z : ℂ}
@@ -278,7 +278,7 @@ private theorem polyCov_lt {cs : Array ℚ} (hcs : (Row.helper cs).Valid) {z : �
       exact mul_le_of_le_one_left (norm_nonneg _) hp
     _ ≤ ‖z‖ := by rw [← Finset.sum_mul]; exact mul_le_of_le_one_left (norm_nonneg _) hh
 
-private theorem cellCov_lt {p : ℚ} (hp : 0 ≤ p) (hp' : p ≤ 1) (b : Bool) {z : ℂ}
+theorem cellCov_lt {p : ℚ} (hp : 0 ≤ p) (hp' : p ≤ 1) (b : Bool) {z : ℂ}
     (hz : ‖z‖ < 1) : ‖cellCov p b z‖ < 1 := by
   have hp₀ : 0 ≤ (p : ℝ) := by exact_mod_cast hp
   have hp₁ : (p : ℝ) ≤ 1 := by exact_mod_cast hp'

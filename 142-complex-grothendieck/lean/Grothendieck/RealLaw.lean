@@ -18,6 +18,44 @@ theorem properGaussian_from_independent (d : ℕ) :
   simp only [← Complex.ofReal_pow, Complex.ofReal_sum]
   rw [← Finset.sum_div, Finset.sum_neg_distrib]
 
+/-- The two physical observations at covariance zero are independent. -/
+noncomputable def packPair (p : ℂ × ℂ) : Vectors 2 := WithLp.toLp 2 ![p.1,p.2]
+
+@[fun_prop] theorem packPair_measurable : Measurable packPair := by
+  apply (WithLp.measurable_toLp 2 _).comp
+  apply Measurable.of_eval
+  intro i
+  fin_cases i <;> simp <;> fun_prop
+
+theorem gaussianPairLaw_zero :
+    gaussianPairLaw 0 = ((halfGaussian ℂ).prod (halfGaussian ℂ)).map packPair := by
+  let e := MeasurableEquiv.finTwoArrow (α := ℂ)
+  have he : (Measure.pi (fun _ : Fin 2 => halfGaussian ℂ)) =
+      ((halfGaussian ℂ).prod (halfGaussian ℂ)).map e.symm :=
+    (measurePreserving_finTwoArrow (halfGaussian ℂ)).symm.map_eq.symm
+  let u : Vectors 2 := WithLp.toLp 2 ![(1:ℂ),0]
+  let v : Vectors 2 := WithLp.toLp 2 ![(0:ℂ),1]
+  have hu : ‖u‖=1 := by simp [u,EuclideanSpace.norm_eq,Fin.sum_univ_two]
+  have hv : ‖v‖=1 := by simp [v,EuclideanSpace.norm_eq,Fin.sum_univ_two]
+  have hvu : inner ℂ v u=0 := by simp [u,v,PiLp.inner_apply,Fin.sum_univ_two]
+  rw [← hvu,gaussianPairLaw_eq u v hu hv,← properGaussian_from_independent,he]
+  have hm : Measurable (fun g : Vectors 2 => WithLp.toLp 2 (fun i => inner ℂ g (![u,v] i))) := by
+    fun_prop
+  rw [Measure.map_map (WithLp.measurable_toLp 2 _) e.symm.measurable]
+  change Measure.map (fun g : Vectors 2 => WithLp.toLp 2 (fun i => inner ℂ g (![u,v] i)))
+    (Measure.map (WithLp.toLp 2 ∘ e.symm) _) = _
+  rw [Measure.map_map hm ((WithLp.measurable_toLp 2 _).comp e.symm.measurable)]
+  have heq : (fun g : Vectors 2 => WithLp.toLp 2 (fun i => inner ℂ g (![u,v] i))) ∘
+      (WithLp.toLp 2 ∘ e.symm) = packPair ∘ Prod.map (conj : ℂ → ℂ) conj := by
+    funext g
+    ext i
+    fin_cases i <;> simp [e,packPair,Function.comp_def,MeasurableEquiv.finTwoArrow,u,v,
+      PiLp.inner_apply,Fin.sum_univ_two]
+  rw [heq, ← Measure.map_map packPair_measurable (by fun_prop),
+    ← Measure.map_prod_map _ _ (by fun_prop) (by fun_prop)]
+  have hc : (halfGaussian ℂ).map (conj : ℂ → ℂ) = halfGaussian ℂ := halfGaussian_map_isometry Complex.conjLIE
+  rw [hc]
+
 /-- Independent symmetric and antisymmetric observations with real correlation `r`. -/
 noncomputable def diagonalObservation (r : ℝ) (g : Fin 2 → ℂ) : Vectors 2 :=
   let x := (Real.sqrt ((1+r)/2) : ℂ) * conj (g 0)
@@ -124,6 +162,33 @@ noncomputable def combineDiagonal (p : (ℝ × ℝ) × (ℝ × ℝ)) : Vectors 2
   intro i
   fin_cases i <;> simp <;> fun_prop
 
+/-- The diagonal change of coordinates preserves the squared radii and turns
+their difference into the two cross terms of the physical covariance. -/
+theorem combineDiagonal_quadratics (p : (ℝ × ℝ) × (ℝ × ℝ)) :
+    let z := combineDiagonal p 0
+    let w := combineDiagonal p 1
+    z*conj z+w*conj w = (planarSq p.1 : ℂ)+(planarSq p.2 : ℂ) ∧
+      z*conj w+conj z*w = (planarSq p.1 : ℂ)-(planarSq p.2 : ℂ) := by
+  let L := conj (planeValue p.1)
+  let R := conj (planeValue p.2)
+  let d : ℂ := Real.sqrt 2
+  have hd : d^2=2 := by dsimp [d]; norm_cast; exact Real.sq_sqrt (by norm_num)
+  have hn : d ≠ 0 := by intro h; rw [h] at hd; norm_num at hd
+  have hs (q : ℝ × ℝ) : conj (planeValue q) * planeValue q = (planarSq q : ℂ) := by
+    rw [Complex.conj_mul',← Complex.ofReal_pow,← Complex.normSq_eq_norm_sq]
+    congr 1
+    simp [planeValue,planarSq,pow_two,Complex.normSq_apply]
+  have hL : L*conj L=(planarSq p.1 : ℂ) := by simpa [L] using hs p.1
+  have hR : R*conj R=(planarSq p.2 : ℂ) := by simpa [R] using hs p.2
+  change (L/d+R/d)*conj (L/d+R/d)+(L/d-R/d)*conj (L/d-R/d)=_ ∧
+    (L/d+R/d)*conj (L/d-R/d)+conj (L/d+R/d)*(L/d-R/d)=_
+  have hdc : conj d=d := Complex.conj_ofReal _
+  simp only [map_add,map_sub,map_div₀,hdc]
+  rw [← hL,← hR]
+  constructor <;> field_simp [hn]
+  · linear_combination -(L*conj L+R*conj R)*hd
+  · linear_combination -(L*conj L-R*conj R)*hd
+
 private theorem pair_diagonal {r : ℝ} (hr : |r| ≤ 1) :
     gaussianPairLaw (r : ℂ) = ((planeLaw (1+r)).prod (planeLaw (1-r))).map combineDiagonal := by
   let e := (MeasurableEquiv.finTwoArrow (α := ℂ))
@@ -177,6 +242,25 @@ private theorem plane_density {s : ℝ} (hs : 0 < s) :
     ← mul_inv, ← sq, Real.sq_sqrt (by positivity), ← Real.exp_add]
   congr 2
   ring
+
+/-- The density of one standard complex Gaussian relative to planar volume. -/
+theorem halfGaussian_integral (g : ℂ → ℂ) (hg : Measurable g) :
+    (∫ z, g z ∂halfGaussian ℂ) =
+      ∫ z : ℂ, ((Real.pi : ℂ)⁻¹*(Real.exp (-‖z‖^2) : ℂ))*g z := by
+  rw [← plane_standard, integral_map measurable_planeValue.aemeasurable hg.aestronglyMeasurable,
+    plane_density zero_lt_one, integral_withDensity_eq_integral_toReal_smul
+      (by unfold planeWeight planarSq; fun_prop) (ae_of_all _ (fun _ => ENNReal.ofReal_lt_top))]
+  rw [← Complex.volume_preserving_equiv_real_prod.symm.integral_comp'
+    (fun z : ℂ => ((Real.pi : ℂ)⁻¹*(Real.exp (-‖z‖^2) : ℂ))*g z)]
+  apply integral_congr_ae
+  apply ae_of_all
+  intro p
+  have he : planarSq p = ‖planeValue p‖^2 := by
+    rw [← Complex.normSq_eq_norm_sq]
+    simp [planarSq,planeValue,Complex.normSq_apply,pow_two]
+  change (ENNReal.ofReal (planeWeight 1 p)).toReal • g (planeValue p) = _
+  rw [ENNReal.toReal_ofReal (planeWeight_nonneg zero_lt_one _),Complex.real_smul]
+  simp [planeWeight,he,planeValue]
 
 private theorem diagonalDensity_real {r : ℝ} (p : (ℝ × ℝ) × (ℝ × ℝ)) :
     diagonalDensity (r : ℂ) p = ((planeWeight (1+r) p.1 * planeWeight (1-r) p.2 : ℝ) : ℂ) := by
@@ -237,6 +321,30 @@ noncomputable def diagonalResponse (F : ℂ × ℂ → ℂ) (p : GaussianDiagona
 noncomputable def densityKernel (F : ℂ × ℂ → ℂ) (x y : ℂ) : ℂ :=
   ∫ p, diagonalResponse F p * (diagonalDensity x p.1 * diagonalDensity y p.2)
 
+/-- Integrating an arbitrary measurable observable against two independent Gaussian
+pairs in their diagonal coordinates. -/
+theorem gaussianPairs_integral_density {x y : ℝ} (hx : |x| < 1) (hy : |y| < 1)
+    (G : Vectors 2 × Vectors 2 → ℂ) (hm : Measurable G) :
+    (∫ p, G p ∂(gaussianPairLaw x).prod (gaussianPairLaw y)) =
+      ∫ p : GaussianDiagonal × GaussianDiagonal, G (combineDiagonal p.1,combineDiagonal p.2) *
+        (diagonalDensity x p.1 * diagonalDensity y p.2) := by
+  rw [pair_density_measure hx, pair_density_measure hy,
+    Measure.map_prod_map _ _ measurable_combineDiagonal measurable_combineDiagonal,
+    integral_map (measurable_combineDiagonal.prodMap measurable_combineDiagonal).aemeasurable hm.aestronglyMeasurable,
+    prod_withDensity (by unfold diagonalWeight planeWeight planarSq; fun_prop)
+      (by unfold diagonalWeight planeWeight planarSq; fun_prop), ← Measure.volume_eq_prod,
+    integral_withDensity_eq_integral_toReal_smul (by unfold diagonalWeight planeWeight planarSq; fun_prop)
+      (ae_of_all _ (fun _ => ENNReal.mul_lt_top ENNReal.ofReal_lt_top ENNReal.ofReal_lt_top))]
+  apply integral_congr_ae
+  apply ae_of_all
+  intro p
+  change (ENNReal.ofReal (diagonalWeight x p.1)*ENNReal.ofReal (diagonalWeight y p.2)).toReal •
+    G (combineDiagonal p.1,combineDiagonal p.2) = _
+  rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal (diagonalWeight_nonneg hx _),
+    ENNReal.toReal_ofReal (diagonalWeight_nonneg hy _)]
+  simp only [Complex.real_smul, diagonalDensity_real, diagonalWeight, Complex.ofReal_mul]
+  ring
+
 /-- The product density computes the physical two-input rounding kernel for real
 interior correlations. The two diagonal observations still use the same response rule. -/
 theorem gaussianRoundingKernel_eq_density {A B : ℂ → ℂ} {F : ℂ × ℂ → ℂ} (hf : Measurable F)
@@ -244,25 +352,10 @@ theorem gaussianRoundingKernel_eq_density {A B : ℂ → ℂ} {F : ℂ × ℂ �
     (hA : A z = (x : ℂ)) (hB : B z = (y : ℂ)) :
     gaussianRoundingKernel A B F z = densityKernel F x y := by
   unfold gaussianRoundingKernel densityKernel
-  rw [hA, hB, pair_density_measure hx, pair_density_measure hy,
-    Measure.map_prod_map _ _ measurable_combineDiagonal measurable_combineDiagonal]
-  change (∫ p : Vectors 2 × Vectors 2, F (p.1 0,p.2 0) * star (F (p.1 1,p.2 1)) ∂_) = _
-  rw [integral_map (measurable_combineDiagonal.prodMap measurable_combineDiagonal).aemeasurable
-      (show AEStronglyMeasurable (fun p : Vectors 2 × Vectors 2 =>
-        F (p.1 0,p.2 0) * star (F (p.1 1,p.2 1))) _ by
-          apply Measurable.aestronglyMeasurable; fun_prop)]
-  rw [prod_withDensity (by unfold diagonalWeight planeWeight planarSq; fun_prop)
-      (by unfold diagonalWeight planeWeight planarSq; fun_prop), ← Measure.volume_eq_prod,
-    integral_withDensity_eq_integral_toReal_smul (by unfold diagonalWeight planeWeight planarSq; fun_prop)
-      (ae_of_all _ (fun _ => ENNReal.mul_lt_top ENNReal.ofReal_lt_top ENNReal.ofReal_lt_top))]
-  apply integral_congr_ae
-  apply ae_of_all
-  intro p
-  change _ • diagonalResponse F p = _
-  simp only [ENNReal.toReal_mul, ENNReal.toReal_ofReal (diagonalWeight_nonneg hx _),
-    ENNReal.toReal_ofReal (diagonalWeight_nonneg hy _)]
-  simp only [Complex.real_smul, diagonalDensity_real, diagonalWeight, Complex.ofReal_mul]
-  ring
+  rw [hA,hB]
+  apply gaussianPairs_integral_density hx hy
+    (fun p : Vectors 2 × Vectors 2 => F (p.1 0,p.2 0) * star (F (p.1 1,p.2 1)))
+  fun_prop
 
 /-- On the product of the two strips the density integral obeys the product of the
 one-pair masses, independently of the shape or number of radial cells. -/

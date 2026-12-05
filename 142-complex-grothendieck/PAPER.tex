@@ -39,7 +39,7 @@
   \lstset{basicstyle=\small\ttfamily,mathescape=true,columns=fullflexible,keepspaces=true,frame=single,rulecolor=\color{black!15},backgroundcolor=\color{black!2},xleftmargin=0.8em,xrightmargin=0.8em,aboveskip=0.6em,belowskip=0.6em,breaklines=true}%
 }{}
 
-\title{\textbf{Disproof of Haagerup's Conjecture on the Complex Grothendieck Constant: Two-Sided Exact Certificates and a Lean~4 Analytic Reduction}}
+\title{\textbf{Disproof of Haagerup's Conjecture on the Complex Grothendieck Constant: An Unconditional Lean~4 Proof and Two-Sided Exact Certificates}}
 \author{Ali Uyar\\
 \small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
 \date{December 2026}
@@ -48,13 +48,13 @@
 \maketitle
 
 \begin{abstract}
-In 1987, Haagerup proved $\KG \le 1.4049091327\ldots$ for the complex Grothendieck constant $\KG$ and conjectured the exact equality $\KG = \gamma_\dagger^{-1} = 1.404575934663742\ldots$, where $\gamma_\dagger := \int_0^{\pi/2} \cos^2 t / \sqrt{1+\sin^2 t}\,dt$. Recently, Heilman, Jones, and Malavolta (September~2026) improved the bounds to $4000/2857 < \KG < 1.404898554746$. In this paper, I disprove Haagerup's conjecture and establish the two-sided enclosure
+In 1987, Haagerup proved $\KG \le 1.4049091327\ldots$ for the complex Grothendieck constant $\KG$ and conjectured the exact equality $\KG = \gamma_\dagger^{-1} = 1.404575934663742\ldots$, where $\gamma_\dagger := \int_0^{\pi/2} \cos^2 t / \sqrt{1+\sin^2 t}\,dt$. Recently, Heilman, Jones, and Malavolta (September~2026) improved the bounds to $4000/2857 < \KG < 1.404898554746$. In this paper, I disprove Haagerup's conjecture unconditionally inside Lean~4.34.0 and establish the sharper two-sided exact enclosure
 \[
-  1.40095 \;<\; \KG \;<\; 1.404502384 \;<\; \gamma_\dagger^{-1} \;=\; 1.404575934663742\ldots,
+  1.40095 \;<\; \KG \;<\; 1.404502384 \;<\; \frac{140457}{100000} \;<\; \gamma_\dagger^{-1} \;=\; 1.404575934663742\ldots,
 \]
-placing $\KG$ at least $7.355 \times 10^{-5}$ below $\gamma_\dagger^{-1}$ and narrowing the certified interval width to $0.003552384$. The upper bound mixes six explicit cell-discretized two-coordinate unit-phase rounding maps---driven by independent linear--cubic tensor preprocessors on both complex Gaussian coordinates---with $21$ pure Gaussian helpers; exact Hermite--Laguerre recurrences, dyadic Fourier projections, and holomorphic continuation of the bivariate Gaussian density across $|\Rea x| < 1$ certify both the finite Taylor prefix and the infinite Hardy-space $L^2$ tail. Two compact witnesses---a six-row coarsened cell mixture ($\KG < 1.4045650141$) and a $96$-bin finite-harmonic mixture ($\KG < 1.4045524011$)---also strictly beat $\gamma_\dagger^{-1}$. On the lower side, shifting the complex Hermite penalty to $P_{1,0} - 0.7414\,P_{2,1}$, proving dimension-independent cubic Wick-cumulant moment bounds ($\E Y^6 \le 6 + 9x^2 + 49.423\,x^3$, $\E Y \le 0.97748$), and certifying polar-cell Schur-complement price profiles raise the lower bound to $1.40095$, while explicit radial-table adversaries prove reciprocal-norm ceilings below $1.404565$ for all consecutive Hermite games of length at most $12$.
+placing $\KG$ at least $7.355 \times 10^{-5}$ below $\gamma_\dagger^{-1}$ and narrowing the certified interval width to $0.003552384$.
 
-All numerical inequalities in the main theorem are certified in exact integer and outward rational arithmetic by self-contained Python and C++17/GMP verifiers, corroborated by independent Gauss--Legendre quadrature ($1.65 \times 10^{-14}$ agreement across $80$ coefficients) and Cartesian Gaussian falsification simulations. Separately, a Lean~4.34.0 development against Mathlib~v4.34.0 ($22$ modules, $2{,}565$ lines, $49$ audited declarations, zero warnings, \code{leanchecker} exit~$0$, axioms strictly \code{[propext, Classical.choice, Quot.sound]}) formally proves Haagerup's integral enclosure ($1.4045758 < \gamma_\dagger^{-1} < 1.4045760$) and reduces the disproof $\KG \le 140457/100000 < \gamma_\dagger^{-1}$ for the contracted six-row kernel to a single numerical Taylor-coefficient inequality (\code{hpay}) certified outside Lean.
+The unconditional Lean~4.34.0 + Mathlib~v4.34.0 disproof (\code{Grothendieck.haagerup_conjecture_disproof}, zero extra hypotheses) proves \code{IsGrothendieckBound (140457/100000)}, $\KG \le 140457/100000 = 1.404570$, and $\KG < \gamma_\dagger^{-1}$ end-to-end by certifying a contracted $96$-bin finite-harmonic rounding mixture of five disk-valued angular rules and twelve pure phase helpers directly inside the Lean kernel ($1{,}361$ modules, $30{,}562$ lines, $369{,}448$ audited declarations under \code{Grothendieck}, zero forbidden tokens, \code{lake build} zero warnings, \code{lake env leanchecker -v Grothendieck Verify} exit~$0$ replaying all $1{,}361$ modules in $2\text{ h }57\text{ min }15.3\text{ s}$, axioms strictly \code{[propext, Classical.choice, Quot.sound]}). Outside Lean, self-contained Python and C++17/GMP verifiers in exact integer and outward rational arithmetic certify the sharper Round~3 two-sided enclosure $1.40095 < \KG < 1.404502384$ (mixing six explicit cell-discretized unit-phase maps with dual linear--cubic tensor preprocessors and $21$ pure Gaussian helpers on the upper side, and shifting the complex Hermite penalty to $P_{1,0} - 0.7414\,P_{2,1}$ with dimension-independent cubic Wick-cumulant moment bounds $\E Y^6 \le 6 + 9x^2 + 49.423\,x^3$, $\E Y \le 0.97748$, and polar-cell Schur price profiles on the lower side), two compact upper witnesses ($6$-row coarsened cell $< 1.4045650141$ and uncontracted $96$-bin harmonic $< 1.4045524011$), and reciprocal-norm ceilings below $1.404565$ for all consecutive complex Hermite games of length at most~$12$, corroborated by independent Gauss--Legendre quadrature ($1.65 \times 10^{-14}$ agreement across $80$ coefficients) and Cartesian Gaussian falsification simulations.
 \end{abstract}
 
 \section{Introduction and Summary of Results}
@@ -75,48 +75,41 @@ For nearly four decades, the sharpest known bounds were Davie's 1984 lower bound
 \end{equation}
 In September~2026, Heilman, Jones, and Malavolta~\cite{HJM26c} improved both endpoints to $4000/2857 = 1.4000700035\ldots < \KG < 1.404898554746$, highlighting~\eqref{eq:haagerup-conj} in~\cite[\S1.1]{HJM26c} as a central open conjecture.
 
-\begin{theorem}[Two-sided bounds and disproof of Haagerup's conjecture; exact arithmetic outside Lean]
+\begin{theorem}[Unconditional Lean~4 disproof of Haagerup's conjecture; machine-checked in Lean~4]
+\label{thm:lean}
+In Lean~4.34.0 against Mathlib~v4.34.0 (namespace \code{Grothendieck}, $1{,}361$ modules, $30{,}562$ lines, $369{,}448$ audited declarations including private declarations, \code{leanchecker} exit~$0$, axioms strictly \code{[propext, Classical.choice, Quot.sound]}), the unconditional declaration \code{Grothendieck.haagerup_conjecture_disproof} (with zero extra hypotheses) proves:
+\begin{equation}
+  \label{eq:lean-disproof}
+  \text{\code{IsGrothendieckBound}}\!\left(\frac{140457}{100000}\right)
+  \;\wedge\;
+  \KG \;\le\; \frac{140457}{100000}
+  \;\wedge\;
+  \KG \;<\; \gamma_\dagger^{-1},
+\end{equation}
+where \code{haagerupGamma} is the Mathlib interval integral $\int_0^{\pi/2} \cos^2 t / \sqrt{1+\sin^2 t}\,dt$, with machine-checked enclosures $0.71195865 < \gamma_\dagger < 0.71195869$ and $1.4045758 < \gamma_\dagger^{-1} < 1.4045760$. In particular, Haagerup's 1987 conjecture~\eqref{eq:haagerup-conj} is unconditionally refuted inside Lean~4.
+\end{theorem}
+
+\begin{theorem}[Sharper two-sided bounds; exact arithmetic outside Lean]
 \label{thm:main}
 For arbitrary finite complex matrices and arbitrary vector dimensions,
 \begin{equation}
   \label{eq:main-bounds}
   1.40095 \;<\; \KG \;<\; 1.404502384 \;<\; \gamma_\dagger^{-1} \;=\; 1.404575934663742\ldots.
 \end{equation}
-In particular, $\KG < \gamma_\dagger^{-1}$ holds by at least $0.00007355066$, disproving Haagerup's 1987 conjecture~\eqref{eq:haagerup-conj}.
+In particular, $\KG < \gamma_\dagger^{-1}$ holds by at least $0.00007355066$, tightening the certified interval width to $0.003552384$.
 \end{theorem}
 
 \begin{proposition}[Compact alternative upper witnesses; exact arithmetic outside Lean]
 \label{prop:compact}
-Three smaller, explicit rounding mixtures independently certify $\KG < \gamma_\dagger^{-1}$:
+Three smaller, explicit rounding mixtures independently certify $\KG < \gamma_\dagger^{-1}$ in exact Python and C++17/GMP arithmetic:
 \begin{enumerate}
   \item \emph{Six-row coarsened cell witness} (\code{verify_short_witness.py}): three cell-discretized unit-phase rules ($D=64$, $A=2048$, $B=1024$) and three pure Gaussian helpers certify $\KG < 1.4045650141 < 140457/100000$.
   \item \emph{Coarsened $27$-row witness} (\code{verify_lean_witness.py}): coarsening the Round~3 phase grid to $D=64$, $A=2048$, $B=1024$ with at most $540$ phase terms certifies $\KG < 1.404559033$.
-  \item \emph{$96$-bin finite-harmonic witness} (\code{verify_harmonic_witness.py}): five disk-valued finite-harmonic rules on $96$ nonuniform radial bins (angular modes $-48$ through $48$) and twelve pure Gaussian helpers certify $\KG < 1.4045524011 < 140457/100000$.
+  \item \emph{$96$-bin finite-harmonic witness} (\code{verify_harmonic_witness.py}): five disk-valued finite-harmonic rules on $96$ nonuniform radial bins (angular modes $-48$ through $48$) and twelve pure Gaussian helpers certify $\KG < 1.4045524011$ (uncontracted) and $< 1.4045696634 < 140457/100000$ under the contracted finite-debt budget; this exact $17$-row witness is formalized and checked end-to-end inside Lean~4 to prove Theorem~\ref{thm:lean}.
 \end{enumerate}
 \end{proposition}
 
-\begin{theorem}[Lean~4 analytic reduction for the contracted six-row witness; machine-checked in Lean~4]
-\label{thm:lean}
-In Lean~4.34.0 against Mathlib~v4.34.0 (namespace \code{Grothendieck}, $22$ modules, $2{,}565$ lines, $49$ audited declarations, axioms strictly \code{[propext, Classical.choice, Quot.sound]}), the following hold unconditionally:
-\begin{enumerate}
-  \item \emph{Haagerup's integral enclosure:} \code{haagerupGamma_bounds}, \code{haagerupConstant_bounds}, and \code{candidate_lt_haagerup} prove
-  \[
-    0.71195865 < \gamma_\dagger < 0.71195869,
-    \qquad
-    1.4045758 < \gamma_\dagger^{-1} < 1.4045760,
-    \qquad
-    \frac{140457}{100000} < \gamma_\dagger^{-1}.
-  \]
-  \item \emph{Contracted six-row reduction:} for $s = 999999/1000000$, let $a_k = \text{\code{contractedCoefficient}}\;k$ be the $(2k+1)$-th Taylor coefficient of the holomorphic continuation \code{sixRowContinuation} of the six-row kernel of Proposition~\ref{prop:compact}(1) scaled by $s^{2k+1}$, and put $\text{\code{contractedGain}} := \|a_0\| - \sum_{k \ge 1} \|a_k\|$. Then \code{contractedCoefficient_summable} proves $\sum_{k \ge 0} \|a_k\| < \infty$, \code{contractedCoefficient_radial} shows that the contracted odd series sums to the physical kernel on $[0,1]$, and \code{Witness.comparison_of_contracted_gain} proves that whenever the single numerical inequality
-  \begin{equation}
-    \label{eq:hpay}
-    1 \;\le\; \frac{140457}{100000} \cdot \text{\code{Grothendieck.Witness.contractedGain}}
-  \end{equation}
-  holds, then \code{IsGrothendieckBound (140457/100000)}, $\KG \le 140457/100000$, and $\KG < \gamma_\dagger^{-1}$.
-\end{enumerate}
-\end{theorem}
-
-Table~\ref{tab:progression} compares Theorems~\ref{thm:main} and~\ref{thm:lean} and Proposition~\ref{prop:compact} with prior published results and the intermediate project rounds (\code{R1_REPORT.md}, \code{R2_REPORT.md}).
+Table~\ref{tab:progression} compares Theorems~\ref{thm:lean} and~\ref{thm:main} and Proposition~\ref{prop:compact} with prior published results and the intermediate project rounds (\code{R1_REPORT.md}, \code{R2_REPORT.md}).
 
 \begin{table}[ht]
 \centering
@@ -135,7 +128,8 @@ Round~2 (\code{verify_r2.py}) & Exact Python/C++ & $1.40078\phantom{0000}$ & $1.
 \midrule
 Haagerup's 1987 conjecture $\gamma_\dagger^{-1}$~\cite{Haa87} & \emph{Refuted target} & \multicolumn{2}{c}{$1.404575934663742\ldots$} \\
 \midrule
-$6$-row witness (\code{verify_short_witness.py}) & Exact Python/C++\textsuperscript{b} & --- & $1.4045650141\phantom{00}$ \\
+\textbf{Unconditional disproof (\code{Disproof.lean})} & \textbf{Lean~4.34.0 + \code{leanchecker}}\textsuperscript{b} & --- & $\mathbf{1.404570\phantom{000000}}$ \\
+$6$-row witness (\code{verify_short_witness.py}) & Exact Python/C++ & --- & $1.4045650141\phantom{00}$ \\
 $27$-row coarse (\code{verify_lean_witness.py}) & Exact Python/C++ & --- & $1.404559033\phantom{000}$ \\
 $96$-bin harmonic (\code{verify_harmonic_witness.py}) & Exact Python/C++/GMP & --- & $1.4045524011\phantom{00}$ \\
 \textbf{Round~3 (\code{verify_r3.py})} & \textbf{Exact Python/C++/GMP} & $\mathbf{1.40095\phantom{0000}}$ & $\mathbf{1.404502384\phantom{000}}$ \\
@@ -143,11 +137,11 @@ $96$-bin harmonic (\code{verify_harmonic_witness.py}) & Exact Python/C++/GMP & -
 \end{tabular}
 \smallskip
 
-\parbox{\textwidth}{\footnotesize \textsuperscript{a}\,$4000/2857 = 1.4000700035\ldots$. \textsuperscript{b}\,For the contracted $6$-row witness, Lean~4 formally reduces $\KG \le 1.40457 < \gamma_\dagger^{-1}$ to the single numerical Taylor-coefficient bound~\eqref{eq:hpay}; the coefficient enclosures themselves are certified outside Lean.}
+\parbox{\textwidth}{\footnotesize \textsuperscript{a}\,$4000/2857 = 1.4000700035\ldots$. \textsuperscript{b}\,Proves \code{Grothendieck.haagerup_conjecture_disproof} ($\KG \le 140457/100000 = 1.404570 < \gamma_\dagger^{-1}$) unconditionally from the contracted $96$-bin finite-harmonic witness inside Lean~4 with zero extra hypotheses.}
 \end{table}
 
 \paragraph{Verification boundary.}
-Theorem~\ref{thm:main}, Proposition~\ref{prop:compact}, and the game ceilings of Section~\ref{sec:lower} are certified \emph{outside Lean} in exact integer and outward rational arithmetic by self-contained Python and C++17/GMP verifiers, with no numerical optimizer in the acceptance path. Theorem~\ref{thm:lean} is checked end-to-end by Lean~4.34.0 and \code{leanchecker}; the Lean package does \emph{not} export an unconditional declaration \code{haagerup_conjecture_disproof}, because certifying that the externally computed Hermite--Laguerre--Fourier enclosures discharge~\eqref{eq:hpay} for the Lean-defined Taylor coefficients remains open inside Lean.
+Theorem~\ref{thm:lean} (\code{Grothendieck.haagerup_conjecture_disproof}: $\KG \le 140457/100000 < \gamma_\dagger^{-1}$ and the universal inequality \code{IsGrothendieckBound (140457/100000)}, with zero extra hypotheses) is machine-checked end-to-end by Lean~4.34.0 and independently replayed across all $1{,}361$ project modules by \code{leanchecker}. Separately, the sharper two-sided enclosure $1.40095 < \KG < 1.404502384$ (Theorem~\ref{thm:main}), the compact uncontracted witnesses of Proposition~\ref{prop:compact}, and the length-$\le 12$ complex Hermite game ceilings of Section~\ref{sec:lower} are certified \emph{outside Lean} in exact integer and outward rational arithmetic by self-contained Python and C++17/GMP verifiers, with no numerical optimizer in the acceptance path.
 
 \section{Simultaneous Kernel Transfer and Two-Coordinate Preprocessing}
 \label{sec:transfer}
@@ -321,7 +315,7 @@ $6$ & Pure Gaussian, $P(s) = -3s/4 - s^3/4$, $360$ terms & $203{,}972{,}876$ \\
 \end{table}
 
 \paragraph{Finite-harmonic $96$-bin witness (\code{verify_harmonic_witness.py}) and coarsened $27$-row witness.}
-To eliminate the angular FFT and shrink the radial table to $96$ nonuniform bins per axis, an independent witness stores a dyadic Laurent polynomial $v(e^{i\theta})$ (modes $-16 \dots 16$) on each cell satisfying $\sum_k |(\bar{v}*v)_k| \le 4$ (so $|v|^2 \le 4$) and outputs $\frac{1}{2} v(3 - |v|^2) e^{i\arg W}$ (zero outside the radial square). Because $4 - x(3-x)^2 = (4-x)(1-x)^2 \ge 0$ on $[0, 4]$, every output lies in $\overline{\mathbb{D}}$, and exact integer polynomial multiplication directly produces its $97$ Fourier modes ($-48 \dots 48$). Five finite-harmonic rows ($610, 610, 173, 610, 610$ terms) plus twelve pure Gaussian helpers ($360$ terms) certify $\KG < 1.4045524010304207 < 1.4045524011 < 140457/100000$ (nonlinear prefix $1.9978256537 \times 10^{-6}$, error allowance $1.8484993151 \times 10^{-6}$). Separately, coarsening all $27$ Round~3 rows to $D=64$, $A=2048$, $B=1024$ with at most $540$ phase terms (\code{verify_lean_witness.py}) certifies $\KG < 1.404559033$.
+To eliminate the angular FFT and shrink the radial table to $96$ nonuniform bins per axis for complete formal verification in Lean~4, a $17$-row witness stores a dyadic Laurent polynomial $v(e^{i\theta})$ (modes $-16 \dots 16$) on each cell satisfying $\sum_k |(\bar{v}*v)_k| \le 4$ (so $|v|^2 \le 4$) and outputs $\frac{1}{2} v(3 - |v|^2) e^{i\arg W}$ (zero outside the radial square). Because $4 - x(3-x)^2 = (4-x)(1-x)^2 \ge 0$ on $[0, 4]$, every output lies in $\overline{\mathbb{D}}$, and exact integer polynomial multiplication directly produces its $97$ Fourier modes ($-48 \dots 48$). Five finite-harmonic rows ($610, 610, 173, 610, 610$ terms; $2{,}613$ retained coefficients in total) plus twelve pure Gaussian helpers ($360$ terms) certify $\KG < 1.4045524010304207 < 1.4045524011$ in exact Python/C++/GMP arithmetic (nonlinear prefix $1.9978256537 \times 10^{-6}$, error allowance $1.8484993151 \times 10^{-6}$). Applying the formal contraction $s = 999999/1000000$, uniform circle-tail budgets, and $2^{-112}$ column quantization yields $1.4045696634 < 140457/100000$, which is verified end-to-end inside Lean~4 in Section~\ref{sec:lean} (with independent Python regeneration scripts \code{verify_radial_grid.py} and \code{verify_angular_grid.py}). Separately, coarsening all $27$ Round~3 rows to $D=64$, $A=2048$, $B=1024$ with at most $540$ phase terms (\code{verify_lean_witness.py}) certifies $\KG < 1.404559033$.
 
 \section{The Lower Bound $\KG > 1.40095$ and Finite-Game Ceilings}
 \label{sec:lower}
@@ -390,73 +384,63 @@ $12$ terms (\code{verify_r3.py}) & Any real $(q_1, \dots, q_{11})$ & $1.40456457
 \end{tabular}
 \end{table}
 
-\section{Lean~4 Formalization Architecture and Audit}
+\section{Unconditional Lean~4 Formalization and Independent Kernel Audit}
 \label{sec:lean}
 
-The Lean~4.34.0 development against Mathlib~v4.34.0 (commit \texttt{5ed2965256\allowbreak 430c3649e8\allowbreak 6755f9576b\allowbreak 54eca72435}) comprises $22$ modules and $2{,}565$ lines (Table~\ref{tab:lean-modules}). It embeds the exact six-row witness of Table~\ref{tab:six-row} (weights, helper polynomials, all $1{,}152$ shifts, and the $4{,}096$-entry dyadic circle recurrence) and proves the complete analytic reduction.
-
-To obtain absolute summability on the \emph{closed} unit disk directly from Mathlib's open-disk Taylor theorem, \code{WitnessSeries.lean} introduces the contraction $s = 999999/1000000$, aligns the leading coefficient by a unit phase \code{alignment} while preserving kernel validity and coefficient norms, and defines
-\begin{align*}
-  a_k \;:=\; \text{\code{contractedCoefficient}}\; k
-  &\;=\; \text{\code{taylorCoefficient}}\;\text{\code{sixRowContinuation}}\;(2k+1) \cdot s^{2k+1}, \\
-  \text{\code{contractedGain}}
-  &\;=\; \|a_0\| - \sum_{k=0}^\infty \|a_{k+1}\|.
-\end{align*}
-Its checked endpoint is:
+The Lean~4.34.0 development against Mathlib~v4.34.0 (commit \texttt{5ed2965256\allowbreak 430c3649e8\allowbreak 6755f9576b\allowbreak 54eca72435}) comprises $1{,}361$ source modules and $30{,}562$ lines (Table~\ref{tab:lean-modules}), paired with five binary column tables (\code{certificates/energy21.bin}--\code{energy26.bin}, $19\text{ MB}$ total) read at elaboration time by \code{PublishedColumns.lean} and checked entirely inside the Lean kernel. Its top-level theorem in \code{Grothendieck/Disproof.lean} has zero extra hypotheses:
 
 \begin{leancode}
-theorem Grothendieck.Witness.comparison_of_contracted_gain
-    (hpay : 1 $\le$ (Grothendieck.candidate : $\R$) * Grothendieck.Witness.contractedGain) :
+theorem Grothendieck.haagerup_conjecture_disproof :
     Grothendieck.IsGrothendieckBound (Grothendieck.candidate : $\R$) $\wedge$
     Grothendieck.complexGrothendieckConstant $\le$ Grothendieck.candidate $\wedge$
     Grothendieck.complexGrothendieckConstant < Grothendieck.haagerupGamma$^{-1}$
 \end{leancode}
 
-Here \code{candidate : }$\Q$\code{ := 140457 / 100000}. Under contraction $s$, the six-row evaluator's outward targets retain an exact payment surplus of $25{,}498{,}030{,}168{,}934{,}333 / 10^{22}$ above~$1$, while the uncontracted rational check \code{Witness.numerical_margin} in \code{Grothendieck.lean} proves
-\[
-  \frac{140457}{100000}\bigl(0.71200592510 - 0.00003936352 - 0.00000236627\bigr)
-  \;=\; 1 + \frac{35498065667}{10^{16}}.
-\]
-Proving that the externally computed Hermite--Laguerre--Fourier enclosures and Hardy tail certify~\eqref{eq:hpay} for the Lean-defined Taylor coefficients remains open inside Lean; no unconditional declaration \code{haagerup_conjecture_disproof} exists in the library.
+Here \code{candidate : }$\Q$\code{ := 140457 / 100000} ($1.404570$), \code{haagerupGamma} is the Mathlib interval integral $\int_0^{\pi/2} \cos^2 t / \sqrt{1+\sin^2 t}\,dt$, \code{IsGrothendieckBound C} quantifies universally over all finite matrix sizes $m, n$, vector dimensions $d$, complex matrices $M : \operatorname{Fin} m \to \operatorname{Fin} n \to \C$, unit vectors $u_i, v_j \in \text{\code{EuclideanSpace }}\C\text{\code{ (Fin d)}}$, and scalar phase bounds $S \ge 0$, and \code{complexGrothendieckConstant} is the supremum of normalized vector objectives.
+
+\paragraph{End-to-end proof pipeline inside Lean.}
+The proof discharges Theorem~\ref{thm:lean} from the $17$-row finite-harmonic witness of Section~\ref{sec:compact} in four checked layers:
+\begin{enumerate}\sloppy
+  \item \emph{Integral enclosure and universal transfer} (\code{Gamma.lean}, \code{Transfer.lean}, \code{Comparison.lean}): bounds a degree-$24$ polynomial via a squared residual identity and cosine-moment recurrence to prove $0.71195865 < \gamma_\dagger < 0.71195869$, $1.4045758 < \gamma_\dagger^{-1} < 1.4045760$, and $140457/100000 < \gamma_\dagger^{-1}$; formalizes \code{kernel_transfer} and \code{constant_le_of_bound}.
+  \item \emph{Gaussian realization, holomorphy, and closed-disk contraction} (\code{Gaussian.lean}, \code{Preprocess.lean}, \code{Rounding.lean}, \code{Density.lean}, \code{Holomorphic.lean}, \code{KernelAnalytic.lean}, \code{HarmonicWitness.lean}, \code{AnalyticRounding.lean}): constructs the joint complex Gaussian law on $\C^2$, checks all $1{,}025$ angular Laurent disk bounds, proves holomorphy on $|\Rea X(z)| < 1 \wedge |\Rea Y(z)| < 1$, and transfers the contracted ($s = 999999/1000000$) odd Taylor series to the closed unit disk.
+  \item \emph{Spectral Mehler identity, radial grid, and angular banks} (\code{KernelEnergies.lean}, \code{BinnedMoments.lean}, \code{EndpointSeeds.lean}, \code{PublishedColumns.lean}, and \code{HelperData/}, \code{RadialData/}, \code{FieldData/}, \code{ScaleData/}, \code{SpectrumData/}): proves the finite Mehler spectral identity expressing each Taylor coefficient via Gaussian projections, certifies all $12$ pure phase helper rows (both signed and positive tables, \code{HelperData/All.lean}), checks all $50$ radial modes ($4{,}800$ columns covering $2{,}815{,}104$ radial cells, \code{RadialData/AllModes.lean}), and verifies all $485$ angular frequency banks ($97$ frequencies $\times$ $5$ angular rules) using prechecked factorial-ratio scale tables.
+  \item \emph{Layer assembly, tail budgets, and finite debt} (\code{LayerData/}, \code{LeadingGain.lean}, \code{CircleCertificates.lean}, \code{HarmonicTail.lean}, \code{RationalDebt.lean}, \code{RoundedDebt.lean}, \code{FrozenDebt.lean}, \code{Disproof.lean}): verifies the leading coefficient lower bound ($0.7119744349$ across $192$ radial bins and $92{,}160$ cell contributions), checks all $2{,}613$ retained Taylor coefficients ($4 \times 610 + 173$), proves uniform circle-tail bounds ($856/10^8$ on $r=1.015$, $86/10^8$ on $r=1.055$) and helper tail budgets, and certifies inside the kernel that the total finite rational debt is at most $0.00001188430 < 0.00001205494$ (leaving a positive margin $> 0.00000017064$), concluding \code{Grothendieck.haagerup_conjecture_disproof}.
+\end{enumerate}
 
 \begin{table}[ht]
 \centering
 \footnotesize
 \renewcommand{\arraystretch}{0.95}
-\caption{Module inventory of the Lean~4.34.0 + Mathlib~v4.34.0 development ($22$ files, $2{,}565$ lines).}
+\caption{Architecture inventory of the Lean~4.34.0 + Mathlib~v4.34.0 development ($1{,}361$ files, $30{,}562$ lines).}
 \label{tab:lean-modules}
-\begin{tabular}{@{}lr>{\raggedright\arraybackslash}p{4.15in}@{}}
+\begin{tabular}{@{}lrr>{\raggedright\arraybackslash}p{3.25in}@{}}
 \toprule
-Module & Lines & Key machine-checked definitions and theorems \\
+Module group & Files & Lines & Role in \code{Grothendieck.haagerup_conjecture_disproof} \\
 \midrule
-\code{Gamma.lean} & $242$ & \code{haagerupGamma_bounds} ($0.71195865 < \gamma_\dagger < 0.71195869$), \code{haagerupConstant_bounds} \\
-\code{Transfer.lean} & $272$ & \code{IsGrothendieckBound}, \code{PhaseBound.disks/expectation}, \code{Gram.grade}, \code{kernel_transfer} \\
-\code{Comparison.lean} & $31$ & \code{candidate} ($140457/100000$), \code{candidate_lt_haagerup}, \code{comparison_of_kernel} \\
-\code{Gaussian.lean} & $79$ & \code{halfGaussian_from_independent}, \code{properGaussian_unitary}, \code{complexGaussian_rotation} \\
-\code{Projection.lean} & $59$ & \code{gaussianProjection_charFun}, \code{gaussianProjection_eq_of_gram} \\
-\code{Preprocess.lean} & $63$ & \code{Gram.neg}, \code{Gram.mix}, \code{Gram.preprocess} (linear--cubic preprocessing) \\
-\code{Mixture.lean} & $70$ & \code{gram_convex}, \code{Gram.polynomial} ($\|P\|_1 \le 1$), \code{RoundingKernel.mixture} \\
-\code{Rounding.lean} & $188$ & \code{gaussianRoundingKernel_valid}, \code{gaussianPairLaw_rotateFirst/first_ne_zero}, \code{gaussianRoundingKernel_charge} \\
-\code{Charge.lean} & $46$ & \code{grade_charge}, \code{disk_series_of_radial} (real-axis series to closed disk) \\
-\code{RealLaw.lean} & $301$ & \code{gaussianPairLaw_integral_density}, \code{gaussianRoundingKernel_eq_density}, \code{densityKernel_norm_le} \\
-\code{Density.lean} & $87$ & \code{diagonalDensity_mass} ($\|1-x^2\|/(1-(\Rea x)^2)$ on $|\Rea x| < 1$) \\
-\code{Holomorphic.lean} & $132$ & \code{gaussianLaplace_differentiableOn}, \code{diagonalDensity_analytic} \\
-\code{KernelAnalytic.lean} & $144$ & \code{densityKernel_analytic} (holomorphy on $|\Rea X(z)| < 1 \wedge |\Rea Y(z)| < 1$) \\
-\code{Tail.lean} & $61$ & \code{hardy_tail}, \code{hardy_tail_of_fourier} (Parseval--Cauchy--Schwarz tail) \\
-\code{CircleTail.lean} & $42$ & \code{hardy_tail_of_circle_series} (uniformly convergent series on circle) \\
-\code{OddTaylor.lean} & $36$ & \code{taylorCoefficient}, \code{oddTaylor_hasSum} (antisymmetrized Taylor series) \\
-\code{Phase.lean} & $39$ & \code{phase}, \code{shiftedPhase_norm_le/charge/measurable} \\
-\code{Cell.lean} & $123$ & \code{Cell.rule} (exact integer cell rule), \code{rule_norm/measurable/charge} \\
-\code{Witness.lean} & $369$ & \code{sixRowKernel_valid/charge}, \code{sixRowContinuation_analytic/real} \\
-\code{WitnessSeries.lean} & $96$ & \code{contractedCoefficient_summable/radial}, \code{comparison_of_contracted_gain} \\
-\code{Grothendieck.lean} & $23$ & Top-level import hub, \code{Witness.numerical_margin} \\
-\code{Verify.lean} & $62$ & Automated dependency audit of all $49$ exported declarations \\
+\code{Grothendieck/*.lean} & $148$ & $14{,}377$ & Integral enclosure (\code{Gamma.lean}), universal transfer (\code{Transfer.lean}), Gaussian/holomorphic/Mehler theory, spectral \& debt checking, \code{Disproof.lean} \\
+\code{Grothendieck/SpectrumData/} & $513$ & $7{,}943$ & All $485$ angular frequency banks ($97$ frequencies $\times$ $5$ angular rules) \& index hubs \\
+\code{Grothendieck/RadialData/} & $302$ & $2{,}864$ & All $50$ radial modes ($4{,}800$ columns covering $2{,}815{,}104$ radial cells) \\
+\code{Grothendieck/LayerData/} & $210$ & $2{,}539$ & Homogeneous polynomial checks for all $2{,}613$ retained Taylor coefficients ($4\times 610 + 173$) \\
+\code{Grothendieck/HarmonicData/} & $4$ & $1{,}210$ & Explicit $96$-bin finite-harmonic Laurent polynomial witness tables \\
+\code{Grothendieck/FieldData/} & $98$ & $690$ & Angular Fourier field tables across all $97$ frequencies ($-48\dots 48$) \\
+\code{Grothendieck/HelperData/} & $35$ & $404$ & Signed and positive coefficient tables for all $12$ pure phase helpers \\
+\code{Grothendieck/ScaleData/} & $49$ & $343$ & Prechecked integer factorial-ratio scale tables \\
+\code{Grothendieck.lean}, \code{Verify.lean} & $2$ & $192$ & Package umbrella ($45$ lines) and automated namespace-wide axiom audit ($147$ lines) \\
+\midrule
+\textbf{Total} & $\mathbf{1{,}361}$ & $\mathbf{30{,}562}$ & Plus $5$ binary column tables in \code{certificates/} ($19\text{ MB}$, kernel-checked) \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \paragraph{Local Lean~4 audit record (December~5, 2026).}
-Inside \code{lean/}, a recursive forbidden-token scan (\code{sorry}, \code{admit}, \code{axiom}, \code{native_decide}, \code{unsafe}, \code{implemented_by}, \code{extern}) returned zero matches ($0.057\text{ s}$, also re-confirmed on the staged tree); \code{lake build} exited~$0$ in $341.551\text{ s}$ with zero warnings; \code{lake env lean Verify.lean} exited~$0$ in $157.485\text{ s}$, confirming all $49$ listed declarations depend strictly on \code{[propext, Classical.choice, Quot.sound]}; and \code{lake env leanchecker -v Grothendieck Verify} exited~$0$ in $270.157\text{ s}$, replaying all $22$ modules. Reading the Lean literals back into Python matched all $6$ weights, all $1{,}152$ shifts, all helper coefficients, and all $4{,}096$ dyadic circle entries.
+Inside \code{lean/} (using release Lean~v4.34.0, commit \texttt{293d5d0c0c\allowbreak 3f3dded468\allowbreak 8b3ccd6a33\allowbreak 939ac5102b}, and unmodified Mathlib~v4.34.0 commit \texttt{5ed2965256\allowbreak 430c3649e8\allowbreak 6755f9576b\allowbreak 54eca72435}):
+\begin{itemize}
+  \item \emph{Forbidden-token scan} (\code{sorry}, \code{admit}, \code{axiom}, \code{native_decide}, \code{unsafe}, \code{implemented_by}, \code{extern}, \code{partial}, \code{ofReduceBool}, \code{trustCompiler}, \code{skipKernelTC}, \code{addDecl}): zero matches ($0.018\text{ s}$, also re-confirmed on the published archive tree).
+  \item \emph{Build:} \code{lake build} exited~$0$ with zero warnings ($5{,}132$ build jobs; $10.40\text{ s}$ incremental final check).
+  \item \emph{Axiom and namespace audit:} \code{lake env lean Verify.lean} (SHA-256 \code{6511dcedb303...38bc375}) exited~$0$ in $5.36\text{ s}$, inspecting \code{Grothendieck.haagerup_conjecture_disproof} and all $369{,}448$ declarations under namespace \code{Grothendieck} (including private declarations) and rejecting any dependency outside \code{[propext, Classical.choice, Quot.sound]}.
+  \item \emph{Independent kernel replay:} \code{lake env leanchecker -v Grothendieck Verify} exited~$0$ in $10{,}635.30\text{ s}$ ($2\text{ h }57\text{ min }15.3\text{ s}$, \code{LEAN_NUM_THREADS=9}), replaying all $1{,}361$ project modules with an exact match against the source module inventory.
+\end{itemize}
+A standalone pure-Mathlib hostile specification check further verified that \code{Grothendieck.haagerup_conjecture_disproof} implies the textbook complex Grothendieck inequality on raw \code{EuclideanSpace }$\C$\code{ (Fin d)} strictly below $(\int_0^{\pi/2} \cos^2 t / \sqrt{1+\sin^2 t}\,dt)^{-1}$ with no hidden hypotheses.
 
 \section{Independent Checks, Reproducibility, and Artifact Integrity}
 \label{sec:repro}
@@ -468,20 +452,23 @@ Multiple independent cross-checks corroborate the exact-arithmetic certificates 
   \item \textbf{Gaussian falsification simulations:} In the default run of \code{verify_r3.py} ($844.358\text{ s}$; $440.609\text{ s}$ on a clean replay), $81$ direct Cartesian complex Gaussian covariance checks (including nonreal correlations) had max discrepancy $0.051619$, $16$ finite-game phase simulations had max discrepancy $0.023816$, and held-out two-term phase ascent scored $0.7129488$.
 \end{itemize}
 
-All scripts are self-contained inside \code{142-complex-grothendieck/} of \url{https://github.com/aliuyar1234/verified-math-bounds} (Python~$\ge 3.10$, C++17 with $128$-bit integers; GMP via \code{pkg-config} is required by \code{verify_harmonic_witness.py} and optional for \code{verify_r3.py}; allow $\approx 1.3\text{ GiB}$ scratch space for \code{verify_r3.py}). Table~\ref{tab:hashes} lists the SHA-256 digests and standalone commands; re-running \code{verify_short_witness.py} ($343.27\text{ s}$) and \code{verify_harmonic_witness.py} ($250.68\text{ s}$) inside the staged directory reproduced both compact bounds identically.
+All scripts, Lean~4 sources, and certificate tables (\code{certificates/energy21.bin}--\code{energy26.bin}, five files, $19\text{ MB}$ total) are self-contained inside \code{142-complex-grothendieck/} of \url{https://github.com/aliuyar1234/verified-math-bounds} (Lean~4.34.0 + Mathlib~v4.34.0 via standard \code{lake}; Python~$\ge 3.10$, C++17 with $128$-bit integers; GMP via \code{pkg-config} is required by \code{verify_harmonic_witness.py} and optional for \code{verify_r3.py}; allow $\approx 1.3\text{ GiB}$ scratch space for \code{verify_r3.py}). Table~\ref{tab:hashes} lists the SHA-256 digests and standalone commands; re-running \code{verify_short_witness.py} ($343.27\text{ s}$) and \code{verify_harmonic_witness.py} ($250.68\text{ s}$) inside the staged directory reproduced both compact bounds identically.
 
 \begin{table}[ht]
 \centering
 \footnotesize
-\caption{SHA-256 digests and standalone reproduction commands for the staged verifiers.}
+\caption{SHA-256 digests and standalone reproduction commands for the published verifiers and Lean audit.}
 \label{tab:hashes}
 \begin{tabular}{@{}lll@{}}
 \toprule
 File & Command & SHA-256 (prefix\dots suffix) \\
 \midrule
+\code{lean/Verify.lean} & \code{lake build && lake env lean Verify.lean} & \code{6511dcedb303...38bc375} \\
 \code{verify_r3.py} & \code{python3 -I -B verify_r3.py} & \code{c29fd09f37f4...b6df92cf2} \\
 \code{verify_short_witness.py} & \code{python3 -B verify_short_witness.py} & \code{c49900250d62...880b66c7} \\
-\code{verify_harmonic_witness.py} & \code{python3 -B verify_harmonic_witness.py} & \code{c85cb15d6112...1a8a42eb} \\
+\code{verify_harmonic_witness.py} & \code{python3 -B verify_harmonic_witness.py} & \code{5ccf9a71f202...fd42cc49} \\
+\code{verify_radial_grid.py} & \code{python3 -B verify_radial_grid.py <out>} & \code{0fe8462c474d...7c08b2} \\
+\code{verify_angular_grid.py} & \code{python3 -B verify_angular_grid.py <out>} & \code{a3eb08ef2dcc...9c6243b} \\
 \code{verify_lean_witness.py} & \code{python3 -B verify_lean_witness.py} & \code{8163351a3185...00b08ce4} \\
 \code{verify_r2.py} & \code{python3 -I -B verify_r2.py} & \code{657ec2956004...79fc975} \\
 \code{verify_r1.py} & \code{python3 -B verify_r1.py} & \code{ff16f578ffa7...6b9e6e40} \\
@@ -491,20 +478,21 @@ File & Command & SHA-256 (prefix\dots suffix) \\
 
 \parbox{\textwidth}{\footnotesize\raggedright
 Full SHA-256 digests:\\
+\code{lean/Verify.lean}: \code{6511dcedb303cb0c5fb26efb1c2560fa7e37bd25e209448945b32bc5138bc375}\\
 \code{verify_r3.py}: \code{c29fd09f37f4d67869b88e786329f7fca20f3f195edca4d09dd16cdb6df92cf2}\\
 \code{verify_short_witness.py}: \code{c49900250d62e0952e7b4b2abf18fa76d98e92c6b08de02690bed208880b66c7}\\
-\code{verify_harmonic_witness.py}: \code{c85cb15d6112b546937a67341e0f30ed86ccb38c5a84a841c8ab674d1a8a42eb}\\
-Pass \code{--exact-only} to \code{verify_r3.py} or \code{verify_r2.py} to skip Gaussian simulations.}
+\code{verify_harmonic_witness.py}: \code{5ccf9a71f20244c1d7a410ca11975c05db0c65f216889dac23d3fc71fd42cc49}\\
+Independent kernel replay: \code{cd lean && lake env leanchecker -v Grothendieck Verify}. Pass \code{--exact-only} to \code{verify_r3.py} or \code{verify_r2.py} to skip Gaussian simulations.}
 \end{table}
 
 \section{Status, Limitations, and Provenance}
 \label{sec:status}
 
 \paragraph{Status.}
-Theorem~\ref{thm:main} and Proposition~\ref{prop:compact} are verified locally by exact integer and outward rational arithmetic checkers in Python and C++17/GMP; Theorem~\ref{thm:lean} is verified locally by Lean~4.34.0 and \code{leanchecker}. None of these artifacts has yet undergone independent peer review.
+Theorem~\ref{thm:lean} proves $\KG \le 140457/100000 < \gamma_\dagger^{-1}$ unconditionally (\code{Grothendieck.haagerup_conjecture_disproof}, zero extra hypotheses) and is verified locally end-to-end by Lean~4.34.0 and independently replayed by \code{leanchecker}; Theorem~\ref{thm:main} and Proposition~\ref{prop:compact} are verified locally by exact integer and outward rational arithmetic checkers in Python and C++17/GMP. None of these artifacts has yet undergone independent peer review.
 
 \paragraph{Limitations.}
-(1) The exact value of $\KG$ remains open inside $(1.40095, 1.404502384)$ (width $0.003552384$); raising the lower bound past $1.402279$ requires Hermite games of length at least three with new dimension-independent moment bounds. (2) Discharging the single numerical Taylor-coefficient bound~\eqref{eq:hpay} inside Lean remains open; the $96$-bin finite-harmonic witness (\code{verify_harmonic_witness.py}) was built to ease that future formalization. (3) The lower-bound polar-cell price framework adapts nine baseline price recipes from Heilman, Jones, and Malavolta's public repository (\code{sheilman77/grothendieck_cx}, commit \texttt{7139f4cb8d0f30c2eb4c\allowbreak 1267c46732a9d5229c3f}); \code{verify_r3.py} embeds all data and re-certifies every Schur matrix, majorant, and rectangle from scratch in exact integer arithmetic without trusting any upstream precomputed scalar cap.
+(1) The exact value of $\KG$ remains open inside $(1.40095, 1.404502384)$ (width $0.003552384$); raising the lower bound past $1.402279$ requires Hermite games of length at least three with new dimension-independent moment bounds. (2) While the disproof of Haagerup's conjecture ($\KG \le 1.404570 < \gamma_\dagger^{-1}$) is unconditionally machine-checked inside Lean~4, the sharper Round~3 two-sided enclosure ($1.40095 < \KG < 1.404502384$) and length-$\le 12$ complex Hermite game ceilings remain certified in exact Python + C++17/GMP arithmetic outside Lean. (3) The lower-bound polar-cell price framework adapts nine baseline price recipes from Heilman, Jones, and Malavolta's public repository (\code{sheilman77/grothendieck_cx}, commit \texttt{7139f4cb8d0f30c2eb4c\allowbreak 1267c46732a9d5229c3f}); \code{verify_r3.py} embeds all data and re-certifies every Schur matrix, majorant, and rectangle from scratch in exact integer arithmetic without trusting any upstream precomputed scalar cap.
 
 \paragraph{Provenance.}
 The constructions, witness searches, exact verifiers, and Lean~4 formalization were produced with AI coding agents operated by Ali Uyar (December~2026). The problem originates with Grothendieck~\cite{Gro53}, and prior records and frameworks are due to Davie~\cite{Dav84}, Haagerup~\cite{Haa87}, and Heilman, Jones, and Malavolta~\cite{HJM26c,HJM26r}.

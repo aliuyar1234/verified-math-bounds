@@ -1,5 +1,6 @@
 """Replay a finite-angular-mode witness, with the original integer radial and composition recurrences."""
 
+import argparse
 import base64, json, math, os, shlex, subprocess, tempfile, zlib
 from fractions import Fraction as F
 from pathlib import Path
@@ -473,7 +474,39 @@ DATA = (
 )
 
 
-def main():
+def helper_factor_ticks(coefficients, count):
+    """Round the phase helper with its common factor of pi removed."""
+    order = 2*count
+    high_grid = 1 << 240
+    tick_grid = 1 << 80
+    den = math.lcm(*(x.denominator for x in coefficients))
+    terms = [(2*j+1, int(den*x)) for j, x in enumerate(coefficients) if x]
+    state = [0]*order
+    for degree in reversed(range(order)):
+        numerator = [0]*order
+        for power, weight in terms:
+            for n in range(power, order):
+                numerator[n] += weight*state[n-power]
+        state = [v//den for v in numerator]
+        if degree % 2:
+            j = degree//2
+            mid = math.comb(2*j, j)
+            state[0] += high_grid*mid*(mid//(j+1))//(4**degree)
+    # The coefficient error increases by at most two high-grid units per
+    # Horner step since the sum of absolute input coefficients is at most one.
+    assert sum(map(abs, coefficients)) <= 1
+    out = [round(F(state[2*j+1]*tick_grid, high_grid)) for j in range(count)]
+    assert all(abs(state[2*j+1]*tick_grid-y*high_grid)+2*order*tick_grid <= high_grid
+               for j, y in enumerate(out))
+    return out
+
+
+def main(lean_tail_budgets=False, energy_dir=None, ticks_out=None):
+    if ticks_out is not None and energy_dir is None:
+        raise ValueError("Coefficient export requires the reconstructed energy tables.")
+    compact = {}
+    if energy_dir is not None:
+        lean_tail_budgets = True
     root = Path(__file__).resolve().parent
     if not __debug__:
         raise RuntimeError("Run with Python assertions enabled.")
@@ -715,18 +748,33 @@ def main():
     def run_row(i):
         _, kind, data = W[i]
         if kind == "pure":
-            return V.pure_certificate(list(map(F, data)), V.PURE_ORDER)
+            polynomial = list(map(F, data))
+            if ticks_out is not None:
+                compact[str(i)] = {"signed": helper_factor_ticks(polynomial, 360),
+                                   "positive": helper_factor_ticks(list(map(abs, polynomial)), 360)}
+            if lean_tail_budgets:
+                signed = V.pure_prefix(polynomial, V.PURE_ORDER)
+                positive = V.pure_prefix(list(map(abs, polynomial)), V.PURE_ORDER)
+                prefix = [F(value, V.SCALE) for value in signed.a]
+                tail = 1 - F(sum(positive.a) - positive.e, V.SCALE)
+                return prefix, tail + F(signed.e, V.SCALE)
+            return V.pure_certificate(polynomial, V.PURE_ORDER)
         par, _, num, radius = data
         n = min(order, num)
         delta = signed_shift[str(i)]
         inp = mode_input + " ".join(map(str, delta)) + "\n"
-        T = invoke(["project", radial, n, bins // 6, 3 * degree, U, 3], inp)
+        if energy_dir is None:
+            T = invoke(["project", radial, n, bins // 6, 3 * degree, U, 3], inp)
+        else:
+            T = (energy_dir / f"energy{i}.txt").read_text()
         en = [list(map(int, l.split())) for l in T.splitlines()]
         assert len(en) == n and sum(map(sum, en)) * 100000 <= V.Q**2 * 100001
         a, b = map(F, par[:2])
         D = math.lcm(a.denominator, b.denominator)
         out = invoke(["compose", "unused", n, D, int(D * a), int(D * b), *par[2:]], T)
         v = [F(int(x), 10**36) for x in out.split()]
+        if ticks_out is not None:
+            compact[str(i)] = {"angular": [round(x*(1 << 80)) for x in v]}
         # Direct polynomial expansion independently checks the first seven outputs.
         check = [F(0)] * 7
         for j, line in enumerate(en[:7]):
@@ -738,7 +786,16 @@ def main():
                 for k, c0 in enumerate(p):
                     check[j + k] += factor * c0
         assert all(0 <= c0 - c1 <= F(7, 10**36) for c0, c1 in zip(check, v))
-        return v, V.hardy_tail(par, F(radius), n) + V.angular_amplitude_error(
+        if lean_tail_budgets:
+            tail = {
+                (F(114,125), F(3,250), 1, 1, 610): F(856,100000000),
+                (F(3,40), F(1,40), 1, -1, 173): F(86,100000000),
+            }[(a,b,*par[2:],n)]
+        else:
+            tail = V.hardy_tail(par, F(radius), n)
+        if energy_dir is not None:
+            return v, tail + F(n*n, 10**36)
+        return v, tail + V.angular_amplitude_error(
             n, bins
         ) + F(n * n, 10**36)
 
@@ -753,7 +810,13 @@ def main():
         for j, c in enumerate(v):
             centers[j] += w * c
         print(i, W[i][1], len(v), float(v[0]), float(e), flush=True)
-    gain = centers[0] - sum(map(abs, centers[1:])) - err
+    lead = centers[0]
+    if lean_tail_budgets:
+        # The exact lower endpoint proved by Harmonic.Leading.mixture_leading.
+        lead = F(999999,1000000) * F(7119744349,10000000000)
+    if energy_dir is not None:
+        err += 609 * F(29, 10**11)  # Harmonic.angularCenter_error for the whole mixture.
+    gain = lead - sum(map(abs, centers[1:])) - err
     print(
         "combined",
         float(1 / gain),
@@ -767,8 +830,18 @@ def main():
     )
     if F(140457, 100000) * gain <= 1:
         raise ArithmeticError("The finite-mode witness missed the target.")
+    if ticks_out is not None:
+        ticks_out.write_text(json.dumps(compact, separators=(",", ":"), sort_keys=True)+"\n")
     workspace.cleanup()
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--lean-tail-budgets", action="store_true",
+                        help="use the Lean leading enclosure, contraction, and uniform tail estimates")
+    parser.add_argument("--energy-dir", type=Path,
+                        help="read the energy tables from verify_angular_grid.py and use the Lean rounding budget")
+    parser.add_argument("--ticks-out", type=Path,
+                        help="write the reconstructed normalized coefficient proposals on the 2^-80 grid")
+    args = parser.parse_args()
+    main(args.lean_tail_budgets, args.energy_dir, args.ticks_out)

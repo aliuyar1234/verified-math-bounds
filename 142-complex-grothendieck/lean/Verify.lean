@@ -1,4 +1,14 @@
 import Grothendieck
+import Grothendieck.BinaryLiteral
+import Grothendieck.FieldData.K48
+import Grothendieck.FieldData.K49
+import Grothendieck.HelperData.Compact12
+import Grothendieck.LayerData.Pilot21
+import Grothendieck.LayerData.Pilot23
+import Grothendieck.RadialData.Expanded49
+import Grothendieck.ScaleData.M00
+import Grothendieck.ScaleData.M01
+import Grothendieck.SpectrumData.FirstLine
 
 open Lean Elab Command
 
@@ -60,3 +70,78 @@ elab "#inspect_dependencies " decl:ident : command => do
 #inspect_dependencies Grothendieck.Witness.contractedCoefficient_summable
 #inspect_dependencies Grothendieck.Witness.contractedCoefficient_radial
 #inspect_dependencies Grothendieck.Witness.comparison_of_contracted_gain
+#inspect_dependencies Grothendieck.Harmonic.kernel_valid
+#inspect_dependencies Grothendieck.Harmonic.kernel_charge
+#inspect_dependencies Grothendieck.Harmonic.response_laurent
+#inspect_dependencies Grothendieck.Radial.amplitude_enclosure
+#inspect_dependencies Grothendieck.taylorCoefficient_integral
+#inspect_dependencies Grothendieck.densityKernel_taylorCoefficient
+#inspect_dependencies Grothendieck.densityKernel_coefficient_integral
+#inspect_dependencies Grothendieck.mehler_wick_coefficient
+#inspect_dependencies Grothendieck.diagonalDensity_wick_coefficient
+#inspect_dependencies Grothendieck.taylor_prepared_product
+#inspect_dependencies Grothendieck.independent_product_integral
+#inspect_dependencies Grothendieck.densityKernel_zero
+#inspect_dependencies Grothendieck.densityKernel_energy_formula
+#inspect_dependencies Grothendieck.Harmonic.response_fourier
+#inspect_dependencies Grothendieck.Harmonic.cellMode_wick_integral
+#inspect_dependencies Grothendieck.Harmonic.binnedRule_projection
+#inspect_dependencies Grothendieck.Harmonic.binnedRule_energy
+#inspect_dependencies Grothendieck.Radial.Sample.ten_projections
+#inspect_dependencies Grothendieck.analytic_hardy_tail
+#inspect_dependencies Grothendieck.Harmonic.projectionEnergy_enclosure
+#inspect_dependencies Grothendieck.Harmonic.sparseProjection_contains
+#inspect_dependencies Grothendieck.Covariance.strong_tail
+#inspect_dependencies Grothendieck.Covariance.mild_tail
+#inspect_dependencies Grothendieck.Harmonic.continuation_real
+#inspect_dependencies Grothendieck.Harmonic.comparison_of_contracted_gain
+#inspect_dependencies Grothendieck.Harmonic.coefficientEnclosure_correct
+#inspect_dependencies Grothendieck.Radial.moments_contains
+#inspect_dependencies Grothendieck.Pure.helper_energy
+#inspect_dependencies Grothendieck.Pure.phaseWick_closed
+#inspect_dependencies Grothendieck.Pure.plainWick_closed
+#inspect_dependencies Grothendieck.Pure.helper_taylor
+#inspect_dependencies Grothendieck.Harmonic.Leading.binValue_contains
+#inspect_dependencies Grothendieck.Harmonic.fixedPackedCoefficient_correct
+#inspect_dependencies Grothendieck.Harmonic.Leading.dot_correct
+#inspect_dependencies Grothendieck.Harmonic.Leading.mixture_leading
+#inspect_dependencies Grothendieck.Pure.finite_mass
+#inspect_dependencies Grothendieck.Harmonic.helper_odd_tail
+#inspect_dependencies Grothendieck.Radial.wickCell_eq_cell
+#inspect_dependencies Grothendieck.Radial.state_contains
+#inspect_dependencies Grothendieck.Radial.expSeed_contains
+#inspect_dependencies Grothendieck.Radial.primitiveSeed_contains
+#inspect_dependencies Grothendieck.Radial.HighSample.enclosure
+#inspect_dependencies Grothendieck.Radial.columnCheck_correct
+#inspect_dependencies Grothendieck.Harmonic.spectral_row
+#inspect_dependencies Grothendieck.Harmonic.matrixWord_digit
+#inspect_dependencies Grothendieck.Harmonic.quantizedEnergy_error
+#inspect_dependencies Grothendieck.Harmonic.comparison_of_finite_debt
+#inspect_dependencies Grothendieck.Radial.CertifiedColumn.contains
+#inspect_dependencies Grothendieck.Harmonic.tickMode_error
+#inspect_dependencies Grothendieck.Harmonic.preCoefficient_abs
+#inspect_dependencies Grothendieck.Harmonic.angularCenter_error
+#inspect_dependencies Grothendieck.Harmonic.projectionWord_digit
+#inspect_dependencies Grothendieck.Harmonic.packedPolynomial_digit
+#inspect_dependencies Grothendieck.Harmonic.rationalDebt_correct
+
+#inspect_dependencies Grothendieck.Harmonic.Frozen.debt_le
+#inspect_dependencies Grothendieck.Harmonic.Data.comparison_of_angular_rows
+#inspect_dependencies Grothendieck.Harmonic.Data.layerFits23
+#inspect_dependencies Grothendieck.Harmonic.Data.fitted23
+
+#check Grothendieck.haagerup_conjecture_disproof
+#print axioms Grothendieck.haagerup_conjecture_disproof
+
+/- Include private declarations using their original namespace. -/
+set_option maxHeartbeats 0 in
+run_cmd do
+  let env ← getEnv
+  let mut count : Nat := 0
+  for (decl, _) in env.constants.toList do
+    if (`Grothendieck).isPrefixOf (privateToUserName decl) then
+      count := count + 1
+      for dep in ← collectAxioms decl do
+        unless #[`propext, `Classical.choice, `Quot.sound].contains dep do
+          throwError "Unexpected dependency {dep} in {decl}"
+  logInfo m!"Audited {count} Grothendieck declarations"

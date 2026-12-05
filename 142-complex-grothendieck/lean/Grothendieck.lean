@@ -12,6 +12,28 @@ import Grothendieck.WitnessSeries
 import Grothendieck.Charge
 import Grothendieck.CircleTail
 
+import Grothendieck.HarmonicWitness
+import Grothendieck.RadialSample
+import Grothendieck.CoefficientEnclosures
+import Grothendieck.HarmonicTail
+import Grothendieck.RadialRecurrence
+import Grothendieck.PureSeries
+import Grothendieck.LeadingGain
+import Grothendieck.FiniteGain
+import Grothendieck.HighSample
+import Grothendieck.RadialBlock
+import Grothendieck.AngularLookup
+import Grothendieck.AngularProduct
+import Grothendieck.RationalDebt
+import Grothendieck.PolynomialPacking
+import Grothendieck.RadialData.Mode00
+import Grothendieck.RadialData.Mode01
+import Grothendieck.HelperData.All
+import Grothendieck.LayerData.Physical23
+import Grothendieck.RadialData.AllModes
+import Grothendieck.GroupTables
+import Grothendieck.Disproof
+
 namespace Grothendieck.Witness
 
 /-- Rational arithmetic for the six-row evaluator's displayed outward targets. -/

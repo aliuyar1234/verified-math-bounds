@@ -1,72 +1,118 @@
 # Track 142 — Lean verification status
 
-**The unconditional disproof is still open.** The rational target is `candidate = 140457 / 100000`. Lean now constructs the Taylor coefficients of a slightly contracted six-row kernel, proves their absolute convergence and identifies their sum with the physical kernel. One numerical inequality about those specific coefficients remains open.
+**The unconditional theorem passed Lean and independent kernel replay.** For every finite complex matrix, the vector objective is at most 1.404570 times its scalar phase bound. Consequently the complex Grothendieck constant is at most 1.404570, strictly below the reciprocal of Haagerup’s integral. [Final proof](lean/Grothendieck/Disproof.lean)
 
-The requested declaration in namespace `Grothendieck` remains a target.
-
-```lean
-theorem haagerup_conjecture_disproof :
-    IsGrothendieckBound (candidate : ℝ) ∧
-    complexGrothendieckConstant ≤ candidate ∧
-    complexGrothendieckConstant < haagerupGamma⁻¹
-```
-
-## Current proof
-
-The checked reduction has exactly one hypothesis.
-
-```lean
-theorem Grothendieck.Witness.comparison_of_contracted_gain
-    (hpay : 1 ≤ (Grothendieck.candidate : ℝ) * Grothendieck.Witness.contractedGain) :
+~~~lean
+theorem Grothendieck.haagerup_conjecture_disproof :
     Grothendieck.IsGrothendieckBound (Grothendieck.candidate : ℝ) ∧
     Grothendieck.complexGrothendieckConstant ≤ Grothendieck.candidate ∧
     Grothendieck.complexGrothendieckConstant < Grothendieck.haagerupGamma⁻¹
-```
+~~~
 
-The contraction is `s = 999999 / 1000000`. Let `a[k]` be the Taylor coefficient of degree `2*k+1` of the six-row continuation, multiplied by `s^(2*k+1)`. The remaining claim is **`‖a[0]‖ − ∑ k≥1, ‖a[k]‖ ≥ 100000 / 140457`**. Both the sequence and its sum have fixed definitions in Lean. Applying the contraction to the old evaluator’s outward gain target would still leave an exact payment surplus of `25498030168934333 / 10000000000000000000000`. Proving that the evaluated numbers enclose the Taylor coefficients is the missing step.
+The universal bound quantifies over all finite matrix sizes, vector dimensions and families of complex unit vectors. Its scalar bound quantifies over all unit complex phases on both sides. The constant is the supremum of the normalized vector objectives. The target is the rational number 140457/100000. Haagerup’s parameter is the integral of cos²(t)/√(1+sin²(t)) from zero to π/2. [Universal inequality and supremum](lean/Grothendieck/Transfer.lean) · [Candidate](lean/Grothendieck/Comparison.lean) · [Integral](lean/Grothendieck/Gamma.lean)
 
-- Lean proves rotation equivariance for the actual Gaussian kernel and the six-row mixture. It handles the exceptional zero observations by proving their probability is zero. [Gaussian rotation](lean/Grothendieck/Rounding.lean) · [Six-row continuation](lean/Grothendieck/Witness.lean)
-- For real correlations in the open interval `(-1,1)`, Lean identifies the physical two-input rounding integral with the product of the two explicit Gaussian densities. It bounds the complex extension by the product of their absolute masses and proves analyticity wherever both covariance real parts are in that interval. [Density identity](lean/Grothendieck/RealLaw.lean) · [Analytic extension](lean/Grothendieck/KernelAnalytic.lean)
-- Each row’s continuation agrees with its physical kernel on the real interval. The Taylor theorem on the open unit disk gives an absolutely summable odd series on the **closed** unit disk after contraction. Rotating the output makes the leading coefficient real and preserves every coefficient norm. [Odd Taylor series](lean/Grothendieck/OddTaylor.lean) · [Closed-disk transfer](lean/Grothendieck/WitnessSeries.lean)
+## Proof certificates
 
-## Compact finite-harmonic witness
+- All 12 helper rows fit both their signed and positive coefficient tables. [Helper reduction](lean/Grothendieck/HelperData/All.lean)
+- All 50 radial modes are compiled and replayed. Their 4,800 columns check 2,815,104 cells. [Radial input](lean/Grothendieck/RadialData/AllModes.lean)
+- All 485 angular banks check the Gaussian projections, 97 frequencies for each of five rows. Each row’s certified modes reconstruct its energy columns. The homogeneous polynomial calculation then checks all 2,613 retained coefficients, comprising four rows of 610 and one of 173. [Physical row 21](lean/Grothendieck/LayerData/Physical21.lean) · [Row 22](lean/Grothendieck/LayerData/Physical22.lean) · [Row 23](lean/Grothendieck/LayerData/Physical23.lean) · [Row 25](lean/Grothendieck/LayerData/Physical25.lean) · [Row 26](lean/Grothendieck/LayerData/Physical26.lean)
+- The rational upper bound in the finite calculation rounds upward to 0.00001188430. The admissible value exceeds 0.00001205494. Their difference exceeds 0.00000017064. The analytic transfer converts this margin to the universal inequality. [Finite inequality](lean/Grothendieck/FrozenDebt.lean) · [Transfer](lean/Grothendieck/RoundedDebt.lean)
 
-A separate integer replay gives **1.4045524010304207**, with the final comparison against `140457 / 100000` made in rational arithmetic. This witness has five disk-valued finite-harmonic rows and twelve pure Gaussian helpers. It uses 96 nonuniform radial bins on each axis. The widest angular polynomial has modes from −48 through 48. Four phase rows use 610 Taylor coefficients and one uses 173. The helpers use the original 360-term evaluator.
+## Final verification
 
-Inside a radial cell, a stored dyadic Laurent polynomial `v` has modes −16 through 16. The sum of the absolute autocorrelation coefficients bounds `|v|²` by four. The response is `v(3−|v|²)/2`, multiplied by the phase of the conditioning coordinate, with the original signed-shift convention. It has modulus at most one by the identity `4−x(3−x)² = (4−x)(1−x)²` for `0 ≤ x ≤ 4`. The output is zero outside the radial square. The replay obtains the 97 Fourier coefficients by exact polynomial multiplication. Eight radial entries are checked independently by incomplete-gamma and Laguerre moment sums.
+The commands below ran in the track’s `lean/` directory on 2026-12-05, using the release build of Lean v4.34.0 at commit 293d5d0c0c3f3dded4688b3ccd6a33939ac5102b. The Mathlib checkout matched its manifest commit 5ed2965256430c3649e86755f9576b54eca72435 and had no tracked changes. Lake reused the certified shards in `.lean-cache/build`. The build timing covers that final incremental invocation. The replay checked every project module. It used `LEAN_NUM_THREADS=9`. [Machine-readable results](.lean-cache/round2-final/status.json)
 
-Run `python3 -B verify_harmonic_witness.py` from the track directory. It requires a C++17 compiler, GMP and `pkg-config`. The input coefficients and radial endpoints are frozen integers. The replay reports a combined absolute nonlinear prefix of `0.0000019978256537000307` and an error allowance of `0.000001848499315146103`. The Lean gain reduction above concerns the original six-row witness. The compact witness currently has a Python/C++ replay only. [Reproduction script](verify_harmonic_witness.py)
-
-The suggested radius increase also faces a concrete obstruction for the existing preprocessing. At `t = 13/25 + (9/10)i`, one has `|t|² = 2701/2500 < 1.04²`, while the real part of `t(1−p−p t²)` for `p = 114/125` is `4179409/3906250 > 1`. The strip bound cannot certify the entire disk of radius 1.04 for these rows.
-
-## Current verification
-
-The commands below ran on 5 December 2026 in `142-complex-grothendieck/lean/` with Lean and Mathlib v4.34.0. The final build used the existing dependency cache and rebuilt the changed witness series and its dependents.
-
-| Check | Wall time | Result |
-|---|---:|---|
-| Recursive forbidden-token scan including hidden, ignored and binary files | 0.057 s | Zero matches, `rg` exit 1 |
-| `~/.elan/bin/lake build` | 341.551 s | Exit 0, zero warnings |
-| `~/.elan/bin/lake env lean Verify.lean` | 157.485 s | Exit 0, all 49 declarations report exactly the three standard dependencies |
-| `~/.elan/bin/lake env leanchecker -v Grothendieck Verify` | 270.157 s | Exit 0, replayed all 22 project modules including `Verify` |
-
-The audit for the conditional comparison printed
-
-```text
-'Grothendieck.Witness.comparison_of_contracted_gain' depends on axioms: [propext, Classical.choice, Quot.sound]
-```
-
-The compact witness replay ran in 240.49 s from the track directory. [Integer replay output](.lean-cache/harmonic-release.log) · [Lean audit file](lean/Verify.lean) · [Dependency output](.lean-cache/contraction-check/verify.log) · [Kernel replay](.lean-cache/contraction-check/leanchecker.log) · [Build output](.lean-cache/contraction-check/build.log) · [Timings and exit codes](.lean-cache/contraction-check/status.json)
-
-```sh
-cd /Users/user/Developer/math/142-complex-grothendieck/lean
-rg -a --hidden --no-ignore -l 'sorry|admit|axiom|native_decide|unsafe|implemented_by|extern' .
+~~~sh
+rg -a --hidden --no-ignore -n '\b(sorry|admit|axiom|native_decide|unsafe|implemented_by|extern|partial|ofReduceBool|trustCompiler|skipKernelTC)\b' . --glob '!{.lake/**}'
 ~/.elan/bin/lake build
 ~/.elan/bin/lake env lean Verify.lean
 ~/.elan/bin/lake env leanchecker -v Grothendieck Verify
-cd ..
-python3 -B verify_harmonic_witness.py
+~~~
+
+| Command | Exit | Wall time | Result |
+|---|---:|---:|---|
+| Source scan above | 1 | 0.017634583 s | [Zero matches](.lean-cache/round2-final/scan.log) |
+| `~/.elan/bin/lake build` | 0 | 10.403500209 s | [5132 build jobs, zero warnings](.lean-cache/round2-final/build.log) |
+| `~/.elan/bin/lake env lean Verify.lean` | 0 | 5.358388083 s | [Checked the theorem signature and all 369,448 namespace declarations](.lean-cache/round2-final/verify.log) |
+| `~/.elan/bin/lake env leanchecker -v Grothendieck Verify` | 0 | 10635.301859625 s | [Replayed 1,361 modules](.lean-cache/round2-final/replay.log) |
+
+The final theorem depends on exactly `[propext, Classical.choice, Quot.sound]`. The namespace audit includes private declarations and rejects any dependency outside those three. The project contains 1,361 Lean source files and 30,562 lines, including the umbrella module and verifier. The source module list and the replayed module list agree exactly. The saved source for the pre-existing BinaryLiteral pilot was restored to the package so its declarations are included in both checks. SHA-256 of `Verify.lean` is `6511dcedb303cb0c5fb26efb1c2560fa7e37bd25e209448945b32bc5138bc375`. [Audit implementation](lean/Verify.lean) · [Source and input checksums](.lean-cache/round2-final/sources.sha256)
+
+## Arithmetic benchmark
+
+The matched test checked the same 32 stored lines of row 26, frequency index 80, in each run. Each variant completed five times, with the run order rotated on the shared machine. Each line contains its full prefix. The table gives elapsed time for a fresh Lean process including imports. [All 20 exits and timings](.lean-cache/radial-pilot/round2-match-results.jsonl) · [Measurement script](.lean-cache/radial-pilot/round2_compare.py)
+
+| Implementation and proof group | Median | Range |
+|---|---:|---:|
+| Recompute scales, 32 lines | 78.206 s | 64.047–84.940 s |
+| Checked scales, 32 lines | 9.462 s | 8.455–11.144 s |
+| Checked scales, 16 lines | 8.796 s | 7.773–10.662 s |
+| Checked scales, 8 lines | 9.445 s | 7.220–12.113 s |
+
+The checked scale table removes repeated integer logarithms of the same factorial ratios. The observed ranges overlap across the three group sizes, so the spectral modules retain 32-line groups. For row 26, frequency index 0, the full optimized bank built in 67.57 s including Lake and newly required dependencies. Replaying that bank alone took 79.07 s on the shared machine, with a reported peak resident size of 3,340,107,776 bytes. Each figure comes from one completed invocation. [Single-bank replay and memory measurement](.lean-cache/radial-pilot/round2-one-bank-replay.log) · [Scale identity](lean/Grothendieck/ScaleLines.lean) · [Full bank build](.lean-cache/radial-pilot/round2-scale-full.log) · [Targeted kernel replay](.lean-cache/radial-pilot/round2-scaled-replay.log)
+
+## Earlier checkpoints
+
+<details>
+<summary>Verification history before the unconditional theorem</summary>
+
+## What Lean proves for this witness
+
+| Quantity | Checked result |
+|---|---|
+| Rounding rule | Five angular rules and twelve phase helpers, with exact rational weights. All 1,025 angular input polynomials pass their disk bounds. The measured kernel agrees with its analytic continuation on the real interval. [Witness](lean/Grothendieck/HarmonicWitness.lean) |
+| Taylor coefficients | A finite Mehler identity expresses each coefficient as a sum of squared Gaussian projections. Each angular projection reduces to Gaussian moments on radial bins. Only one angular Fourier mode can contribute to a specified projection. [Spectral identity](lean/Grothendieck/KernelEnergies.lean) · [Radial reduction](lean/Grothendieck/BinnedMoments.lean) · [Rational interval theorem](lean/Grothendieck/CoefficientEnclosures.lean) |
+| Leading coefficient | All 192 radial enclosures and 92,160 physical cell contributions are checked. The real part of the uncontracted leading coefficient lies in the displayed interval. [Radial intervals](lean/Grothendieck/LeadingBins.lean) · [Integer sums](lean/Grothendieck/LeadingDots.lean) · [Mixture bound](lean/Grothendieck/LeadingGain.lean) |
+| Angular tails | For each strong row the sum from odd index 610 is at most `856 / 100000000`. For the mild row the sum from index 173 is at most `86 / 100000000`. These follow from certified supremum bounds of 115 and 32 on circles of radii 1.015 and 1.055. [Circle certificates](lean/Grothendieck/CircleCertificates.lean) · [Tail bounds](lean/Grothendieck/HarmonicTail.lean) |
+| Pure helpers | The scalar phase coefficient at degree `2j+1` is π times the square of the central binomial ratio, divided by `4(j+1)`. The remaining absolute tail of each preprocessed helper is bounded by one minus its finite positive prefix. [Exact coefficients](lean/Grothendieck/PureSeries.lean) · [Helper tail](lean/Grothendieck/HelperTail.lean) |
+| Final comparison | `Grothendieck.Harmonic.comparison_of_contracted_gain` gives all three requested conclusions assuming `1 ≤ (candidate : ℝ) * Harmonic.rounding.contractedGain`. The contraction is `999999 / 1000000`. [Closed-disk transfer](lean/Grothendieck/AnalyticRounding.lean) |
+
+## Exact finite computation
+
+`Harmonic.rationalDebt_correct` bounds all the required nonlinear terms by a rational expression in certified radial columns. The expression includes all 609 absolute values *after* mixing the 17 rows, each infinite tail allowance, and the total rounding charge `609 * 29 / 10^11`. The latter follows from `Harmonic.angularCenter_error`. The two rational endpoints used for π are `3.14159265358979323846` and `3.14159265358979323847`. [Rational expression](lean/Grothendieck/RationalDebt.lean) · [Per-coefficient error](lean/Grothendieck/AngularError.lean) · [Transfer from the finite inequality](lean/Grothendieck/FiniteGain.lean)
+
+Each cell is computed from endpoint intervals for the Gaussian density and its primitive, followed by two Laguerre recurrences. The high-precision grid is `2^-2500`. The stored centers use `2^-112`. All 97 endpoint seed pairs have Lean certificates. Lean compiled all 117,120 radial cells at frequencies zero and one. The independent Python recurrence checked all 2,815,104 cells across 50 frequencies. The complete finite rational debt still requires a kernel-checked numerical evaluation. [Endpoint enclosures](lean/Grothendieck/EndpointSeeds.lean) · [Column validation](lean/Grothendieck/ColumnProposal.lean) · [Packed projection identity](lean/Grothendieck/AngularProduct.lean)
+
+The complete independent reconstruction uses the following three commands. The first recomputes 2,815,104 real radial enclosures at the same precision as the Lean columns. The second uses signed 320-bit digits to evaluate all angular matrix products. The third applies the exact same angular rounding charge as the Lean inequality.
+
+```sh
+python3 -B verify_radial_grid.py .lean-cache/regenerated-112
+python3 -B verify_angular_grid.py .lean-cache/regenerated-112
+python3 -B verify_harmonic_witness.py --energy-dir .lean-cache/regenerated-112
 ```
+
+```text
+combined 1.4045696633484177 absolute prefix 1.9978256539396e-06 error 9.886470950374779e-06 strict comparison True
+```
+
+[Radial generator](verify_radial_grid.py) · [Packed angular products](verify_angular_grid.py) · [Lean identity for adding entire columns across all angular frequencies](lean/Grothendieck/CombinedColumns.lean) · [Lean modular polynomial evaluation](lean/Grothendieck/SpectralWitness.lean)
+
+## Numerical replay
+
+Run `python3 -B verify_harmonic_witness.py` from this directory. The original integer replay gives **1.4045524010304207**. The stricter command below uses the formally proved leading lower endpoint, the contraction, the uniform angular tail estimates and the positive-series helper tail formula. The finite prefix evaluations in this replay still run in Python and C++.
+
+```sh
+python3 -B verify_harmonic_witness.py --lean-tail-budgets
+```
+
+```text
+combined 1.4045694608996024 absolute prefix 1.9978256537000307e-06 error 9.783851724733975e-06 strict comparison True
+```
+
+Both replays compare rationals before printing decimals. They require a C++17 compiler, GMP and `pkg-config`. The witness uses 96 radial bins per axis and angular modes −48 through 48. Four phase rows use 610 Taylor coefficients, one uses 173, and the twelve helpers use 360. [Reproduction script](verify_harmonic_witness.py)
+
+## Verification of the harmonic leading coefficient
+
+On 5 December 2026 the following commands ran in `142-complex-grothendieck/lean`. The build reused the local Mathlib and project cache. The preceding build of changed sources completed with zero warnings. There are 68 project Lean source files and 8,304 lines including the umbrella module and dependency audit.
+
+| Command | Exit | Wall time | Output |
+|---|---:|---:|---|
+| `rg -a --hidden --no-ignore -l 'sorry\|admit\|axiom\|native_decide\|unsafe\|implemented_by\|extern\|partial\|ofReduceBool\|trustCompiler\|skipKernelTC' Grothendieck Grothendieck.lean Verify.lean` | 1 | 0.015 s | Empty |
+| `~/.elan/bin/lake build` | 0 | 4.180 s | `Build completed successfully (3839 jobs).` Zero warnings |
+| `~/.elan/bin/lake env lean Verify.lean` | 0 | 22.041 s | All 86 declarations report exactly `[propext, Classical.choice, Quot.sound]` |
+| `~/.elan/bin/lake env leanchecker -v Grothendieck Verify` | 0 | 477.808 s | 68 modules replayed |
+
+SHA-256 of `Verify.lean` is `9e79d97a5d85cebffc02e78085e300369fe6c202f0a325a661976dac22b7e269`. [Exact dependency output](.lean-cache/radial-pilot/leading-check/verify.log) · [Kernel replay](.lean-cache/radial-pilot/leading-check/leanchecker.log) · [Timings and exit codes](.lean-cache/radial-pilot/leading-check/status.json)
 
 ## Original six-row numerical witness
 
@@ -133,7 +179,7 @@ hseries : ∀ z : ℂ, ‖z‖ ≤ 1 →
     (Witness.sixRowKernel z - (lead : ℂ)*z)
 ```
 
-The original evaluator uses Gaussian Hermite coefficients, radial Laguerre integrals and angular Fourier sums. The contracted route above proves existence, convergence and the physical series identity. Relating the evaluator’s finite coefficient enclosures and numerical tail bound to the Lean Taylor coefficients remains open. There is no declaration named `haagerup_conjecture_disproof` in the project.
+The original evaluator uses Gaussian Hermite coefficients, radial Laguerre integrals and angular Fourier sums. The contracted route above proves existence, convergence and the physical series identity. Relating the evaluator’s finite coefficient enclosures and numerical tail bound to the Lean Taylor coefficients remains open. At this earlier checkpoint the project had no checked declaration named `haagerup_conjecture_disproof`.
 
 ## Earlier verification of the original 32 declarations
 
@@ -187,5 +233,7 @@ The build used cached Mathlib dependencies and recompiled changed project module
 'Grothendieck.Cell.rule_charge' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Grothendieck.Witness.numerical_margin' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
+
+</details>
 
 </details>

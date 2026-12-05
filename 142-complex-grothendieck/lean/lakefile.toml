@@ -1,7 +1,5 @@
 name = "Grothendieck"
 version = "0.1.0"
-packagesDir = "../.lean-cache/packages"
-buildDir = "../.lean-cache/build"
 defaultTargets = ["Grothendieck", "Verify"]
 
 [[require]]
