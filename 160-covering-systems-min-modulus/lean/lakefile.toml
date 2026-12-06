@@ -1,0 +1,9 @@
+name = "CoveringSystems"
+version = "0.1.0"
+defaultTargets = ["CoveringSystems", "Verify"]
+
+[[lean_lib]]
+name = "CoveringSystems"
+
+[[lean_lib]]
+name = "Verify"

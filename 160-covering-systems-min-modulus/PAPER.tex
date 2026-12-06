@@ -3,6 +3,7 @@
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs,array}
+\usepackage{listings}
 \usepackage{microtype}
 \usepackage{xcolor}
 \PassOptionsToPackage{obeyspaces}{url}
@@ -29,76 +30,115 @@
 \newcommand{\Q}{\mathbb{Q}}
 \newcommand{\E}{\mathbb{E}}
 
-\title{\textbf{Every Distinct Covering System Has Minimum Modulus at Most $13{,}224$}}
+\lstnewenvironment{leancode}{%
+  \lstset{basicstyle=\small\ttfamily,mathescape=true,columns=fullflexible,keepspaces=true,frame=single,rulecolor=\color{black!15},backgroundcolor=\color{black!2},xleftmargin=0.8em,xrightmargin=0.8em,aboveskip=0.6em,belowskip=0.6em,breaklines=true}%
+}{}
+
+\title{\textbf{Every Distinct Covering System Has Minimum Modulus at Most $13{,}224$: An Unconditional Pure Lean~4 Proof}}
 \author{Ali Uyar\\
 \small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
-\date{December 2026}
+\date{December 6, 2026}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-A \emph{distinct covering system} of the integers is a finite collection of residue classes $a_i \bmod m_i$ with pairwise distinct positive moduli $1 < m_1 < m_2 < \dots < m_k$ whose union is all of $\Z$. Answering Erd\H{o}s's minimum-modulus problem in the negative, Hough~\cite{Hou15} proved that $m_1 \le 10^{16}$, Balister, Bollob\'as, Morris, Sahasrabudhe, and Tiba~\cite{BBMST22} improved this to $m_1 < 616{,}000$, and Dai, Li, Li, and Yi~\cite{DLLY26} established $m_1 < 14{,}000$ in Theorem~1.3(i) while separately reporting $m_1 \le 13{,}278$ in Remark~1.4. Working within the distortion-sieve and directionally convex comparison framework of~\cite{DLLY26} under the same general hypotheses (arbitrary prime powers, periods, and residue choices), I prove by an exact directed-integer C++20 certificate that every finite distinct covering system has minimum modulus at most $13{,}224$.
+A \emph{distinct covering system} of the integers is a finite collection of residue classes $a_i \bmod m_i$ with pairwise distinct positive moduli $1 < m_1 < m_2 < \dots < m_k$ whose union is all of $\Z$. Answering Erd\H{o}s's minimum-modulus problem in the negative, Hough~\cite{Hou15} proved that $m_1 \le 10^{16}$, Balister, Bollob\'as, Morris, Sahasrabudhe, and Tiba~\cite{BBMST22} improved this to $m_1 < 616{,}000$, and Dai, Li, Li, and Yi~\cite{DLLY26} established $m_1 < 14{,}000$ in Theorem~1.3(i) while separately reporting $m_1 \le 13{,}278$ in Remark~1.4. Working within the distortion-sieve and directionally convex comparison framework of~\cite{DLLY26} under the same general hypotheses (arbitrary prime powers, periods, and residue choices), I prove unconditionally inside pure core Lean~4.34.0 that every finite distinct covering system has minimum modulus at most $13{,}224$, improving Remark~1.4 of~\cite{DLLY26} by $54$ and Theorem~1.3(i) by $775$.
 
-Assuming instead that all moduli satisfy $m_i \ge 13{,}225$, the integer verifier certifies an upper bound of
-\[
-  \frac{18{,}013{,}764{,}182{,}923{,}982}{18{,}014{,}398{,}509{,}481{,}984}
-  \;=\;
-  \frac{18{,}013{,}764{,}182{,}923{,}982}{2^{54}}
-  \;<\; 1
-\]
-on the total charged mass across all primes, leaving a strictly positive uncovered mass of at least $634{,}326{,}558{,}002 / 2^{54} \approx 3.52 \times 10^{-5}$. This improves the $13{,}278$ bound reported in Remark~1.4 of~\cite{DLLY26} by $54$ and the formal bound $13{,}999$ of Theorem~1.3(i) by $775$. The improvement comes from a multi-tier backward dynamic program for the joint saving (combining a broad interval grid, a narrow divisor-profile bank through prime $100{,}003$, a three-identity active rough-prime tracker, and full backward propagation through the nine small primes $2$--$23$), an exact conditional stopping inequality using a certified empty-core floor, a finite dyadic-histogram extension through $3 \times 10^8$, and a segmented-sieve prime lower bound feeding the cubic infinite tail. The verifier \code{verify\_r4.py} compiles \code{certify\_r4.cpp} from source with undefined-behavior and unsigned-integer-overflow sanitizers enabled, runs all exact CRT and rational oracle checks, and replays the exact integer bound; there is no Lean~4 formalization in this track.
+The machine-checked theorem \code{CoveringSystems.erdos_minimum_modulus_le_13224} depends solely on the Lean~4.34.0 core library (zero external packages, zero Mathlib) and strictly on Lean's three standard axioms \code{[propext, Classical.choice, Quot.sound]} across all $1{,}117{,}546$ declarations audited by \code{Verify.lean}. The complete proof spans $12{,}392$ source modules ($2{,}539{,}703$ lines; $854.71\text{ MB}$ uncompressed, $88.82\text{ MB}$ in a single \code{zstd -19} archive), passes a zero-match forbidden-token scan and warning-free \code{lake build}, and is independently replayed across all $12{,}392$ modules by \code{leanchecker} (exit~$0$ in $19{,}867.802\text{ s}$). Inside Lean, the secant third-moment tail reduction, a coarsened $512$-position broad height grid, smooth-product cutoff saturation beyond $10^9$, and a $17$-label virtual-prime lane projection certify a scaled backward saving of $382{,}273{,}010{,}586{,}113$, clearing the strict threshold $382{,}242{,}994{,}889{,}741$ by $30{,}015{,}696{,}372$ units of $2^{-54}$. Alongside the unconditional Lean~4 proof, the repository preserves the v1 standalone directed-integer C++20 certificate (compiled with UBSan and unsigned-overflow traps), which independently certifies total bad mass $18{,}013{,}764{,}182{,}923{,}982 / 2^{54} < 1$ (margin $634{,}326{,}558{,}002 / 2^{54}$) using conditional stopping and a three-identity rough-prime tracker.
 \end{abstract}
 
 \section{Introduction}
 
 Erd\H{o}s asked whether finite distinct covering systems of $\Z$ can have arbitrarily large minimum modulus $m_1$. Hough~\cite{Hou15} resolved the question negatively by proving $m_1 \le 10^{16}$. Balister, Bollob\'as, Morris, Sahasrabudhe, and Tiba~\cite{BBMST22} introduced the distortion method and lowered the general bound to $m_1 < 616{,}000$ ($m_1 \le 615{,}999$). In November~2026, Dai, Li, Li, and Yi~\cite{DLLY26} introduced a scalar and joint directionally convex comparison principle for the distortion sieve, proving $m_1 < 14{,}000$ ($m_1 \le 13{,}999$) in Theorem~1.3(i) and reporting a further computational bound $m_1 \le 13{,}278$ in Remark~1.4.
 
-This paper proves the following general upper bound under the exact same unrestricted hypotheses (arbitrary finite periods, arbitrary prime-power moduli, and arbitrary residue choices).
+This paper proves the following general upper bound under the exact same unrestricted hypotheses (arbitrary finite periods, arbitrary prime-power moduli, and arbitrary residue choices), formalized unconditionally end-to-end in pure core Lean~4.34.0.
 
-\begin{theorem}
+\begin{theorem}[Unconditional pure Lean~4 theorem]
 \label{thm:main}
-Every finite distinct covering system of the integers contains a modulus at most $13{,}224$.
+Every finite distinct covering system of the integers contains a modulus at most $13{,}224$. In \code{CoveringSystems/MinimumModulus.lean} (exported by \code{CoveringSystems.lean}), with zero external packages and zero Mathlib:
+\begin{leancode}
+theorem CoveringSystems.erdos_minimum_modulus_le_13224
+    (S : List (Nat $\times$ Int))
+    (hmod : $\forall$ p $\in$ S, 1 < p.1)
+    (hdist : (S.map Prod.fst).Nodup)
+    (hcov : $\forall$ n : Int, $\exists$ p $\in$ S, (p.1 : Int) $\mid$ (n - p.2)) :
+    $\exists$ p $\in$ S, p.1 $\le$ 13224
+\end{leancode}
 \end{theorem}
 
-Assuming every modulus in a finite distinct covering system is at least $K = 13{,}225$, the exact integer computation certifies that the total bad mass under the constructed probability measure on the Chinese Remainder Theorem (CRT) product space is strictly less than $1$:
-\[
-  \frac{18{,}013{,}764{,}182{,}923{,}982}{2^{54}}
-  \;=\;
-  1 - \frac{634{,}326{,}558{,}002}{18{,}014{,}398{,}509{,}481{,}984}
-  \;<\; 1.
-\]
-Hence some integer remains uncovered, contradicting the covering hypothesis. Table~\ref{tab:history} records the progression of general minimum-modulus upper bounds from Hough~\cite{Hou15} through Rounds~1--4 of this project, and Table~\ref{tab:accounting} gives the exact additive breakdown of the R4 integer certificate at both $K = 13{,}278$ and $K = 13{,}225$.
+Theorem~\ref{thm:main} is certified in two distinct ways, with the pure Lean~4 proof providing the complete unconditional verification inside the Lean kernel and the retained v1 C++20 engine providing an independent external cross-check with a larger margin:
+\begin{enumerate}
+  \item \textbf{Unconditional pure Lean~4.34.0 proof (v2, primary).} Assuming every modulus is at least $K = 13{,}225$, the Lean kernel certifies finite scalar cost plus excluded-divisor credit for primes $37\dots 13{,}224$ at most $33{,}561{,}569{,}230{,}536{,}222 / 2^{54}$ (\code{StrikeGrid.scalar300M_after31}), excluded-divisor credit at least $15{,}165{,}101{,}536{,}838{,}631 / 2^{54}$ (\code{Census.full_credit}), infinite remainder beyond $3 \times 10^8$ at most $173{,}810{,}674{,}134 / 2^{54}$ (\code{R4.secant_remainder}), and backward joint saving at least $382{,}273{,}010{,}586{,}113 / 2^{54}$ (\code{Round5.SmoothRoot.root_lower}). Because
+  \begin{align*}
+    &\frac{33{,}561{,}569{,}230{,}536{,}222 - 15{,}165{,}101{,}536{,}838{,}631 + 173{,}810{,}674{,}134 - 382{,}273{,}010{,}586{,}113}{2^{54}} \\
+    &\qquad =\; \frac{18{,}014{,}368{,}493{,}785{,}612}{18{,}014{,}398{,}509{,}481{,}984} \;<\; 1,
+  \end{align*}
+  clearing the strict threshold $382{,}242{,}994{,}889{,}741$ by $30{,}015{,}696{,}372$ units of $2^{-54}$, the kernel directly concludes that some integer remains uncovered. No external checker, C++ code, or unformalized paper lemma enters this proof.
+  \item \textbf{Companion C++20 directed-integer certificate (v1, preserved).} Using additionally conditional stopping at the $23$-smooth core boundary and a three-identity rough-prime tracker, the standalone C++20 verifier (\code{verify_r4.py} / \code{certify_r4.cpp}, compiled with UBSan and unsigned-overflow traps) certifies the tighter total charged mass
+  \[
+    \frac{18{,}013{,}764{,}182{,}923{,}982}{2^{54}}
+    \;=\;
+    1 - \frac{634{,}326{,}558{,}002}{18{,}014{,}398{,}509{,}481{,}984}
+    \;<\; 1.
+  \]
+\end{enumerate}
+
+Table~\ref{tab:history} records the progression of general minimum-modulus upper bounds from Hough~\cite{Hou15} through the v1 C++20 rounds and the v2 unconditional Lean~4 proof. Table~\ref{tab:lean-accounting} summarizes the exact Lean~4 integer ledger, and Table~\ref{tab:accounting} records the additive breakdown of the preserved v1 C++20 certificate at both $K = 13{,}278$ and $K = 13{,}225$.
 
 \begin{table}[h]
 \centering
 \footnotesize
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lrr@{}}
 \toprule
-Source / milestone & Upper bound on $m_1$ & Numerator at $K = m_1 + 1$ (denom.\ $2^{54}$) \\
+Source / milestone & Upper bound on $m_1$ & Numerator at $K = m_1 + 1$ (scale $2^{54}$) \\
 \midrule
 Hough~\cite{Hou15} & $10^{16}$ & --- \\
 Balister--Bollob\'as--Morris--Sahasrabudhe--Tiba~\cite{BBMST22} & $615{,}999$ & --- \\
 Dai--Li--Li--Yi~\cite{DLLY26}, Theorem~1.3(i) & $13{,}999$ & --- \\
-This project, Round~1 (\code{R1\_REPORT.md}) & $13{,}809$ & $18{,}012{,}557{,}666{,}933{,}475$ \\
-This project, Round~2 (\code{R2\_REPORT.md}) & $13{,}490$ & $18{,}014{,}129{,}569{,}132{,}945$ \\
-This project, Round~3 (\code{R3\_REPORT.md}) & $13{,}325$ & $18{,}014{,}391{,}553{,}439{,}327$ \\
+This project, Round~1 (\code{R1_REPORT.md}, C++20) & $13{,}809$ & $18{,}012{,}557{,}666{,}933{,}475$ \\
+This project, Round~2 (\code{R2_REPORT.md}, C++20) & $13{,}490$ & $18{,}014{,}129{,}569{,}132{,}945$ \\
+This project, Round~3 (\code{R3_REPORT.md}, C++20) & $13{,}325$ & $18{,}014{,}391{,}553{,}439{,}327$ \\
 Dai--Li--Li--Yi~\cite{DLLY26}, Remark~1.4 & $13{,}278$ & --- \\
-\textbf{This paper, Round~4 (Theorem~\ref{thm:main})} & $\mathbf{13{,}224}$ & $\mathbf{18{,}013{,}764{,}182{,}923{,}982}$ \\
+This paper, Round~4 (v1, C++20 UBSan) & $13{,}224$ & $18{,}013{,}764{,}182{,}923{,}982$ \\
+\textbf{This paper, Round~5 (v2, pure Lean~4.34.0)} & $\mathbf{13{,}224}$ & $\mathbf{18{,}014{,}368{,}493{,}785{,}612}$ \\
 \bottomrule
 \end{tabular}
 \caption{Progression of general upper bounds on the minimum modulus $m_1$ of a finite distinct covering system. Here $2^{54} = 18{,}014{,}398{,}509{,}481{,}984$.}
 \label{tab:history}
 \end{table}
 
-At the adjacent cutoff $K = 13{,}224$, the same frozen schedule and verifier return numerator $18{,}015{,}112{,}577{,}249{,}301$, exceeding $2^{54}$ by $714{,}067{,}767{,}317$; this identifies the exact one-integer crossing of the frozen sufficient test and gives no example of a covering system with minimum modulus $13{,}224$. At the benchmark $K = 13{,}278$, where R3 exceeded $1$ by $15{,}687{,}603{,}973{,}916 / 2^{54}$, R4 sits below $1$ by $14{,}658{,}302{,}486{,}257 / 2^{54}$.
+\begin{table}[h]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.2in}>{\raggedright\arraybackslash}p{2.35in}r@{}}
+\toprule
+Lean~4 theorem & Quantity (scaled by $2^{54}$) & Certified bound \\
+\midrule
+\code{StrikeGrid.scalar300M_after31} & Finite scalar cost $+$ excluded credit ($37\dots 13{,}224$) & $\le +33{,}561{,}569{,}230{,}536{,}222$ \\
+\code{Census.full_credit} & Excluded-divisor credit ($37\dots 13{,}224$) & $\ge +15{,}165{,}101{,}536{,}838{,}631$ \\
+\code{R4.secant_remainder} & Infinite remainder beyond $3 \times 10^8$ & $\le +173{,}810{,}674{,}134$ \\
+\midrule
+\code{R4.minimum_modulus_of_secant_saving} & Strict backward-saving threshold above $2^{54}$ & $> 382{,}242{,}994{,}889{,}741$ \\
+\code{Round5.SmoothRoot.root_lower} & Certified backward saving root & $\ge 382{,}273{,}010{,}586{,}113$ \\
+\midrule
+\textbf{\code{Round5.SmoothRoot.enough}} & \textbf{Certified saving minus strict threshold} & $\mathbf{+30{,}015{,}696{,}372}$ \\
+\bottomrule
+\end{tabular}
+\caption{Exact integer ledger checked unconditionally inside Lean~4.34.0 at $K = 13{,}225$ (units of $2^{-54}$; $2^{54} = 18{,}014{,}398{,}509{,}481{,}984$).}
+\label{tab:lean-accounting}
+\end{table}
+
+At the adjacent cutoff $K = 13{,}224$, the frozen R4 C++20 schedule and verifier return numerator $18{,}015{,}112{,}577{,}249{,}301$, exceeding $2^{54}$ by $714{,}067{,}767{,}317$; this identifies the exact one-integer crossing of the frozen sufficient test and gives no example of a covering system with minimum modulus $13{,}224$. At the benchmark $K = 13{,}278$, where R3 exceeded $1$ by $15{,}687{,}603{,}973{,}916 / 2^{54}$, R4 sits below $1$ by $14{,}658{,}302{,}486{,}257 / 2^{54}$.
 
 \begin{table}[h]
 \centering
 \footnotesize
 \begin{tabular}{@{}lrr@{}}
 \toprule
-Signed contribution (denominator $2^{54}$) & $K = 13{,}278$ & $K = 13{,}225$ \\
+Signed contribution (denominator $2^{54}$, v1 C++20) & $K = 13{,}278$ & $K = 13{,}225$ \\
 \midrule
 Early prime stages through $23$ & $+1{,}834{,}750{,}933{,}521{,}089$ & $+1{,}839{,}591{,}907{,}283{,}294$ \\
 Unrestricted scalar through $10^7$ & $+37{,}749{,}341{,}579{,}871{,}378$ & $+37{,}749{,}341{,}579{,}871{,}378$ \\
@@ -115,12 +155,12 @@ Infinite remainder (beyond $3 \times 10^8$) & $+174{,}337{,}413{,}846$ & $+174{,
 \textbf{Total minus $2^{54}$} & $\mathbf{-14{,}658{,}302{,}486{,}257}$ & $\mathbf{-634{,}326{,}558{,}002}$ \\
 \bottomrule
 \end{tabular}
-\caption{Exact additive accounting of the frozen R4 integer certificate (all entries scaled by $2^{54} = 18{,}014{,}398{,}509{,}481{,}984$). Differences of nested lower bounds keep every saving credit strictly disjoint.}
+\caption{Exact additive accounting of the preserved v1 R4 directed-integer C++20 certificate (all entries scaled by $2^{54} = 18{,}014{,}398{,}509{,}481{,}984$). Differences of nested lower bounds keep every saving credit strictly disjoint.}
 \label{tab:accounting}
 \end{table}
 
 \paragraph{Verification boundary.}
-There is no Lean~4 formalization in this track. Every numerical inequality in Table~\ref{tab:accounting} is computed in exact directed integer arithmetic (scale $2^{54}$, with 128-bit intermediate products where needed and zero floating-point arithmetic in the certificate path) by \code{certify\_r4.cpp}, compiled from source by \code{verify\_r4.py} using Clang C++20 with \code{-fsanitize=undefined,unsigned-integer-overflow -fno-sanitize-recover=all}. The analytical proofs establishing soundness of the distortion measure, directional convexity, backward saving recurrence, conditional stopping, and infinite prime tail are written mathematical arguments (Sections~\ref{sec:joint}--\ref{sec:stopping}) guarded by exact finite CRT and rational oracle tests in \code{test\_r1.py}--\code{test\_r4.py}.
+Theorem~\ref{thm:main} (\code{CoveringSystems.erdos_minimum_modulus_le_13224}) is machine-checked unconditionally end-to-end in pure core Lean~4.34.0 (zero external packages, zero Mathlib, zero forbidden tokens, all $1{,}117{,}546$ namespace declarations using strictly \code{[propext, Classical.choice, Quot.sound]}, independently replayed across all $12{,}392$ modules by \code{leanchecker} with exit~$0$). Separately, the v1 C++20 directed-integer certificate of Table~\ref{tab:accounting} (using conditional stopping and the three-identity rough-prime tracker) and its CRT/rational oracle suites are preserved outside Lean for independent comparison and cross-checking via \code{verify_r4.py}.
 
 \section{The Distortion Sieve and Joint Saving Recurrence}
 \label{sec:joint}
@@ -174,11 +214,11 @@ where $D_u(R) = \#\{d \mid R : d \le u\}$. Subtracting the admissible charge $c(
   c\,\min\!\left\{\frac{D_j(R)}{p} + \frac{D_{j_2}(R)}{p^2},\; \left(\frac{h}{p - 1} - \delta\right)_+\right\}.
 \]
 
-The verifier splits the forward scalar calculation into three exact pieces:
+The forward scalar calculation splits into three exact pieces:
 \begin{enumerate}
-  \item \textbf{Early prime stages ($p \le 23$).} For the nine small primes $2, 3, \dots, 23$, the frozen schedule starts with positive distortion at $2$. An upper bound on $\E Z$ is computed from the exact Euler product $\prod_{r < p}(1 + c_r/(r - 1)) / (p - 1)$ minus lower-bounded excluded terms (using aligned probability $(\prod_{r \mid d} c_r)/d$ for $d \mid R$). Writing $(Z - \delta)_+ = Z - \delta + (\delta - Z)_+$, whenever $Rp \ge K$ the single divisor $R$ already supplies $1/(p-1) \ge \delta_p$ (verified at runtime), so the shortfall $(\delta - Z)_+$ is supported solely on the finite list $R \le (K - 1)/p$, where upper atom weights and lower loads give an exact upper bound.
+  \item \textbf{Early prime stages ($p \le 23$).} For the nine small primes $2, 3, \dots, 23$, the frozen schedule starts with positive distortion at $2$. An upper bound on $\E Z$ is computed from the exact Euler product $\prod_{r < p}(1 + c_r/(r - 1)) / (p - 1)$ minus lower-bounded excluded terms (using aligned probability $(\prod_{r \mid d} c_r)/d$ for $d \mid R$). Writing $(Z - \delta)_+ = Z - \delta + (\delta - Z)_+$, whenever $Rp \ge K$ the single divisor $R$ already supplies $1/(p-1) \ge \delta_p$ (verified at runtime and in Lean), so the shortfall $(\delta - Z)_+$ is supported solely on the finite list $R \le (K - 1)/p$, where upper atom weights and lower loads give an exact upper bound.
   \item \textbf{Unrestricted finite scalar ($29 \le p \le 10^7$).} Using $\E(H - x)_+ = \E H - \E\min(H, x)$, the first moment is rounded upward by multiplying by $1 + c_p/(p - 1)$, while downward-rounded lower distributions of $H$ evaluate $\E\min(H, x)$. Up to $p = 997$, an exact table maintains both ordinary masses and size-weighted masses $H\,P(H)$ through height $2^{20}$; above $997$, the table retains independent size-weighted multipliers $2^i 3^j$ ($i \le 48$, $j \le 4$), evaluating $\E\min(H, x)$ via prefix sums of size-weighted masses and suffix sums of ordinary masses.
-  \item \textbf{Admissible-divisor exclusions ($29 \le p \le 10^7$).} The verifier enumerates all $892{,}644$ $23$-smooth core integers $n \le 10^{12}$ with downward-rounded exponent probabilities. For $29 \le p < 503$, every excluded divisor is either a core divisor or a single rough prime $r \ge 29$ times a core divisor (since $29^2 \cdot 29 > K$ and $29^2 > j$ above $16$, no rough prime divides an excluded $p^2$ term). Grouping core atoms by $(\tau(n), D_j(n), D_{j_2}(n))$ and exact small-divisor flags through $\lfloor j/29 \rfloor$, the verifier propagates the joint distribution of the rough divisor multiplier $w$ (folded down at $1{,}024$) and the active rough-prime exclusion sum $\sum_{r\text{ active}} D_{\lfloor j/r \rfloor}(n)$. For $p \ge 503$, all exclusions are purely core divisors ($j < 29$), evaluated against the ordinary rough height law folded down at $8{,}192$.
+  \item \textbf{Admissible-divisor exclusions ($29 \le p \le 10^7$).} Enumerating $23$-smooth core integers with downward-rounded exponent probabilities ($892{,}644$ integers $n \le 10^{12}$ in the v1 C++20 engine, and exact kernel-checked census shards in Lean), every excluded divisor for $29 \le p < 503$ is either a core divisor or a single rough prime $r \ge 29$ times a core divisor (since $29^2 \cdot 29 > K$ and $29^2 > j$ above $16$, no rough prime divides an excluded $p^2$ term). Grouping core atoms by $(\tau(n), D_j(n), D_{j_2}(n))$ and exact small-divisor flags through $\lfloor j/29 \rfloor$ propagates the joint distribution of the rough divisor multiplier $w$ and the active rough-prime exclusion sum $\sum_{r\text{ active}} D_{\lfloor j/r \rfloor}(n)$; for $p \ge 503$, all exclusions are purely core divisors ($j < 29$).
 \end{enumerate}
 
 \section{Integrated Multi-Tier Backward Bounds}
@@ -194,90 +234,155 @@ Let $J_v$ denote the expected sum of the $v$-th increments over later primes und
   B^0 \;\ge\; b_0 + \frac{v_2 - v_1}{p(p - 1)} + \frac{v_3 - v_2}{p^2(p - 1)}.
 \end{equation}
 
-The R4 verifier couples four backward tiers, taking pointwise maxima wherever two valid lower bounds apply to the same state so no saving is ever double-counted:
+In the v1 R4 C++20 verifier, four backward tiers are coupled by pointwise maxima so no saving is ever double-counted:
 \begin{enumerate}
   \item \textbf{Broad interval grid ($p$ down from $3 \times 10^8$).} Maintains an interval grid of heights; at multiplier $d$, takes the minimum lower saving across all intersecting cells (and zero in the unbounded top cell). Because the universal local increment divided by $h$ is nondecreasing in $h$ and full multiplicative kernels preserve this normalized monotonicity, any universal lower bound $J(L)$ at cell endpoint $L$ yields $J(h) \ge (h/L)J(L)$ for $h \ge L$. Above $250{,}007$, constant-cap blocks of $m$ primes $[a, b]$ use explicit binomial lower bounds $(1 - c/a)^m \binom{m}{i} [c/(b - c)]^i$ ($i \le 5$) for increments and exact-double odds $(1 - 1/a)/b$ for nonmonotone savings.
   \item \textbf{Narrow divisor-profile bank ($p \le 100{,}003$, heights $\le 4{,}096$).} Initialized at $100{,}003$ from the broad saving (using broad exits above height $4{,}096$), splits profiles by small-divisor bits once $j > 0$, propagates all three absolute $J_1, J_2, J_3$ rows alongside a normalized-slope first-increment grid plus its exact nonnegative divisor-profile correction, and uses the pointwise maximum.
   \item \textbf{Three-identity rough-prime tracker and per-core rows ($29 \le p < 503$).} Tracks up to three active rough primes $\le j$ (forgetting any prime exceeding the next $j$, which can never again exclude a divisor). The frozen table retains exact three-identity multipliers through $64$ ($n \le 600$), $48$ ($600 < n \le 1{,}800$), and $18$ ($1{,}800 < n \le 10{,}000$), backed up at every state by the pointwise maximum with generic per-core rows (widths $256$ for $n \le 40{,}000$ and $48$ for $40{,}000 < n \le 500{,}000$, using the additive bound $\Omega(w)$ on active rough primes), complete small-divisor flag groups through $10^7$, and interval groups covering the remaining smooth census. The virtual-prime table covers every prime from $29$ through $113$ plus a single representative at $127$ (above which no mixed exclusion occurs).
-  \item \textbf{Small-prime backward propagation ($2 \le p \le 23$).} Feeds the largest certified terminal saving at each enumerated smooth atom into the exact difference recurrence~\eqref{eq:saving-rec} across the nine small primes (keeping numerical prefixes through $10^9$, rough-response smooth suffixes through $10^6$, and intervening small-prime suffixes through $300{,}000$), propagating four hinge layers against weights $p^{-1}, p^{-2}, p^{-3}, p^{-3}/(p-1)$. This produces the full joint credit $J$ (\code{joint} $= 382{,}726{,}295{,}225{,}311 / 2^{54}$), while averaging the terminal row under the independent full-cap core law yields the rough-only credit $J_R$ (\code{rough\_only} $= 379{,}952{,}108{,}671{,}006 / 2^{54}$).
+  \item \textbf{Small-prime backward propagation ($2 \le p \le 23$).} Feeds the largest certified terminal saving at each enumerated smooth atom into the exact difference recurrence~\eqref{eq:saving-rec} across the nine small primes (keeping numerical prefixes through $10^9$, rough-response smooth suffixes through $10^6$, and intervening small-prime suffixes through $300{,}000$), propagating four hinge layers against weights $p^{-1}, p^{-2}, p^{-3}, p^{-3}/(p-1)$. This produces the full joint credit $J$ (\code{joint} $= 382{,}726{,}295{,}225{,}311 / 2^{54}$), while averaging the terminal row under the independent full-cap core law yields the rough-only credit $J_R$ (\code{rough_only} $= 379{,}952{,}108{,}671{,}006 / 2^{54}$).
 \end{enumerate}
 
 \section{Conditional Stopping, Finite Extension, and the Infinite Tail}
 \label{sec:stopping}
 
-\subsection{Conditional stopping at the $23$-smooth core boundary}
-Let $H_{\mathrm{early}}$ be the sum of the bad-set indicators through prime $23$, and let $F$ denote the padded conditional joint upper bound over primes $p \ge 29$. In any covering system, every fibre missed through $23$ must satisfy $F \ge 1$, while \emph{every} fibre satisfies $F \ge t$, where $t$ is a certified lower bound for the empty-core ($n = 1$) post-$23$ future. To compute $t$, the verifier retains only moduli with no prime factor $\le 23$ and takes the larger of an older uniform-kernel floor through $5{,}003$ and a direct backward run of the joint Bellman operator from $0$ after $100{,}003$ using the monotone lower load at height $h$ (bounding excluded primes by $\min(\lfloor \log_2 h \rfloor, \#\text{eligible})$). At $K = 13{,}225$, this certifies \code{floor23} $= t = 1{,}385{,}299{,}968{,}000 / 2^{54} \approx 0.0769$.
+\subsection{Conditional stopping at the $23$-smooth core boundary (v1 C++20)}
+In the v1 C++20 certificate, let $H_{\mathrm{early}}$ be the sum of the bad-set indicators through prime $23$, and let $F$ denote the padded conditional joint upper bound over primes $p \ge 29$. In any covering system, every fibre missed through $23$ must satisfy $F \ge 1$, while \emph{every} fibre satisfies $F \ge t$, where $t$ is a certified lower bound for the empty-core ($n = 1$) post-$23$ future. To compute $t$, \code{certify_r4.cpp} retains only moduli with no prime factor $\le 23$ and takes the larger of an older uniform-kernel floor through $5{,}003$ and a direct backward run of the joint Bellman operator from $0$ after $100{,}003$ using the monotone lower load at height $h$ (bounding excluded primes by $\min(\lfloor \log_2 h \rfloor, \#\text{eligible})$). At $K = 13{,}225$, this certifies \code{floor23} $= t = 1{,}385{,}299{,}968{,}000 / 2^{54} \approx 0.0769$.
 
 On every fibre, $\mathbf{1}\{\text{covered}\} \le (1 - t) H_{\mathrm{early}} + F$; taking expectations gives $1 \le (1 - t)\E H_{\mathrm{early}} + \E F$. Writing $B$ for the early scalar upper bound and $C$ for the post-$23$ scalar upper bound (after exclusions and tails), we have $\E H_{\mathrm{early}} + \E F \le B + C - J$ and, applying the full-cap comparison through the core to $F$ alone, $\E F \le C - J_R$. Taking the convex combination yields
 \[
   1 \;\le\; B + C - J - t\bigl(B + J_R - J\bigr)_+,
 \]
-which supplies the disjoint conditional-stopping credit of $141{,}250{,}540{,}694 / 2^{54}$ in Table~\ref{tab:accounting}.
+which supplies the disjoint conditional-stopping credit of $141{,}250{,}540{,}694 / 2^{54}$ in Table~\ref{tab:accounting}. (The v2 Lean~4 proof closes Theorem~\ref{thm:main} unconditionally without invoking conditional stopping.)
 
 \subsection{Finite extension ($10^7$ to $3 \times 10^8$) and cubic infinite tail}
-From $10^7$ to $N = 3 \times 10^8$, the verifier evolves upper size-weighted masses $h P(H = h)$ on dyadic log bins through height $2^{34}$ with exact integer endpoints and 128-bit numerator products. Across each constant-cap block of $n$ primes $[a, b]$ (split at every schedule boundary), the total size-weighted multiplier is bounded by $W = (1 - cn/(a - 1))^{-1}$, retained configurations track zero masses, doubles, and triples (shifting triples up by $51/32$ log-levels since $3^{32} < 2^{51}$), and omitted configurations (a factor $\ge 4$, two factors $\ge 3$, or $9$ doubles) are sent to the top linear-loss bin via union bounds.
+From $10^7$ to $N = 3 \times 10^8$, the calculation evolves upper size-weighted masses $h P(H = h)$ on dyadic log bins through height $2^{34}$ with exact integer endpoints and 128-bit numerator products. Across each constant-cap block of $n$ primes $[a, b]$ (split at every schedule boundary), the total size-weighted multiplier is bounded by $W = (1 - cn/(a - 1))^{-1}$, retained configurations track zero masses, doubles, and triples (shifting triples up by $51/32$ log-levels since $3^{32} < 2^{51}$), and omitted configurations (a factor $\ge 4$, two factors $\ge 3$, or $9$ doubles) are sent to the top linear-loss bin via union bounds.
 
 Beyond $N = 3 \times 10^8$, the frozen schedule fixes $\delta_p = 1/2$ ($c_p = 2$). By calculus, $(y - x)_+ \le 4y^3 / (27 x^2)$ for $y, x > 0$, so stage $p$ costs at most $32 \E H^3 / [27(p - 1)^3]$. Summing the geometric exponent law multiplies $\E H^3$ by $1 + c(7u + 12u^2 + 6u^3)$ with $u = 1/(p - 1)$, which is bounded above by $1 + 14.1/(p - 1)$ for $p > 10^7$.
 
 \begin{lemma}[Segmented-sieve prime lower bound and infinite remainder]
 \label{lem:tail}
-Put $N = 3 \times 10^8$ and $I = \pi(N)$. A segmented sieve verifies $14\pi(n) \le n - 1$ for every $N \le n \le 2N$. For all $n > 2N$, putting $m = \lceil n/2 \rceil \ge N > 2^{28}$, the product of all primes in $(m, n]$ divides $\binom{n}{m} \le 2^n$ (even $n$) or $2^{n-1}$ (odd $n$), giving $14(\pi(n) - \pi(m)) \le n - m$. By induction, $p_i - 1 \ge 14i$ for every $i > I$.
+Put $N = 3 \times 10^8$ and $I = \pi(N) = 16{,}252{,}325$. A segmented sieve verifies $14\pi(n) \le n - 1$ for every $N \le n \le 2N$. For all $n > 2N$, putting $m = \lceil n/2 \rceil \ge N > 2^{28}$, the product of all primes in $(m, n]$ divides $\binom{n}{m} \le 2^n$ (even $n$) or $2^{n-1}$ (odd $n$), giving $14(\pi(n) - \pi(m)) \le n - m$. By induction, $p_i - 1 \ge 14i$ for every $i > I$.
 \end{lemma}
 
 Applying Lemma~\ref{lem:tail}, the third moment before prime $p_i$ ($i > I$) is at most $M_3 (i/I)^{14.1/14}$ by the harmonic-sum integral bound, and integrating $i^{14.1/14 - 3}$ bounds the entire infinite tail over $p > 3 \times 10^8$ by
 \[
   \frac{32 M_3}{27 \cdot 14^2 \cdot (28 - 14.1)\,I^2},
 \]
-evaluated with directed integer arithmetic (carrying $M_3$ at scale $1{,}024$) to yield $+174{,}337{,}413{,}846 / 2^{54}$. This completes the proof of Theorem~\ref{thm:main} for arbitrary finite periods.
+evaluated in \code{certify_r4.cpp} (carrying $M_3$ at scale $1{,}024$) to yield $+174{,}337{,}413{,}846 / 2^{54}$ in Table~\ref{tab:accounting}, and tightened further inside Lean~4 to $+173{,}810{,}674{,}134 / 2^{54}$ via the secant third-moment bound described next.
 
-\section{Reproducibility, Sanitizers, and Oracle Verification}
-\label{sec:verify}
+\section{Formalization in Pure Lean~4 and Certificate Compression}
+\label{sec:lean}
 
-The complete theorem and all supporting exact tests are replayed from source in the staged directory \code{160-covering-systems-min-modulus/} (or from an extraction of \code{certificate\_r4.tar.gz}) via:
-\begin{center}
-\code{python3 -B verify\_r4.py}
-\end{center}
-Additional checks are \code{python3 -B verify\_r4.py 13278} (benchmark verification), \code{python3 -B verify\_r4.py 13224} (returns exit~$1$, confirming the adjacent boundary crossing), and \code{python3 -B verify\_r4.py --tests-only}.
+Formalizing Theorem~\ref{thm:main} end-to-end inside the pure core Lean~4.34.0 kernel (without Mathlib, without conditional stopping, and without an external C++ engine) requires compressing both the mathematical proof obligations and the certificate representation so that the entire proof replays in reasonable wall time under \code{leanchecker}. Four structural reductions in Rounds~4 and~5 close the gap between the baseline forward/backward formalization and the $K = 13{,}225$ threshold:
 
-On execution, \code{verify\_r4.py} verifies exact regeneration of \code{bins.h}, checks the SHA-256 digest of the witness \code{schedule\_r4.txt} (specifying individual prime caps over $10{,}000$ through $100{,}003$, band endpoints through $3 \times 10^8$, and $\delta = 1/2$ thereafter), compiles \code{certify\_r4.cpp} using
-\begin{center}
-\code{clang++ -std=c++20 -O3 -fsanitize=undefined,unsigned-integer-overflow -fno-sanitize-recover=all}
-\end{center}
-and runs the full oracle test suite before evaluating $K = 13{,}225$:
-\begin{itemize}
-  \item Exhaustive small CRT enumerations ($1{,}728$, $41{,}472$, and $331{,}776$ assignments, finding $24$, $576$, and $5{,}424$ covers);
-  \item Exhaustive R4 oracle checks of all $15{,}410$ triple-mask identity transitions, $1{,}920$ explicit divisor-profile increment layers, $16$ small-chain finite six-prime rational enclosures (checking all $16$ combinations of test core and identity width against an independent exact rational oracle), and all inherited R1--R3 unit tests.
-\end{itemize}
-Re-executed inside the staged directory, \code{python3 -B verify\_r4.py} exited with status~$0$, printing the exact numerator $18{,}013{,}764{,}182{,}923{,}982 < 2^{54}$ together with the conclusion line ``\code{CERTIFIED minimum modulus at most 13224}''. Multi-threaded worker loops write disjoint cells and reduce in a fixed deterministic order; two independent clean extractions of \code{certificate\_r4.tar.gz} produced the identical integer numerator. Table~\ref{tab:sha160} records the SHA-256 digests of the main verification files.
+\begin{enumerate}\sloppy
+  \item \textbf{Secant third-moment tail reduction (\code{SecantMoment.lean}, \code{SecantRemainder.lean}).} An earlier block-wise Lean tail certificate (\code{CubicCut.lean}) bounded the third-moment product at $3 \times 10^8$ by $18{,}025{,}420{,}544{,}893{,}502 / 1{,}024$, giving an infinite remainder of $522{,}263{,}362{,}896 / 2^{54}$. Across each prime band $[l, h]$ above $100{,}003$ with verified prime count $n$ and prime sum $s$ (\code{BandSieve/}), convexity of $p \mapsto (p - 1)^{-1}$ gives the secant bound $\sum_{p \in [l,h]} (p - 1)^{-1} \le [n(l + h - 1) - s]/[(l - 1)(h - 1)]$. Combining the local growth bound $1 + 64 f(p) \le (1 + f(p))^{64}$ (Bernoulli's inequality) with $\prod (1 + f) \le (1 - \sum f)^{-1}$ in \code{SecantMoment.step} cuts the third-moment product at $3 \times 10^8$ to $5{,}998{,}909{,}207{,}575{,}200 / 1{,}024$, reducing \code{R4.secant_remainder} to $173{,}810{,}674{,}134 / 2^{54}$---a gain of $348{,}452{,}688{,}762$ units of $2^{-54}$. This sets the strict backward-saving requirement of \code{R4.minimum_modulus_of_secant_saving} at $382{,}242{,}994{,}889{,}741$.
+
+  \item \textbf{Coarse height-grid transfer (\code{SavingCoarseGrid.lean}, \code{Round5/BroadGrid.lean}).} The far-band backward calculation (\code{SavingFarRows/}) originally tracked a $2{,}048$-interval ($2{,}049$-endpoint) height grid. The transfer lemma \code{Broad.coarsen} projects any certified row onto a coarser grid by selecting an existing fine endpoint for every coarse increment and taking the range minimum of gains across each merged interval. Coarsening to a $512$-position height grid allows Round~5 to certify the broad contribution individually across all $9{,}584$ rough primes down to $29$ (\code{Round5/Broad.lean}) in $5{,}462.32\text{ s}$ on $12$ Lean threads.
+
+  \item \textbf{Smooth-product cutoff saturation (\code{SavingBeyondCutoff.lean}, \code{SavingComputedCore.lean}, \code{SavingMixedRoot.lean}).} Whenever a smooth product $n$ exceeds the enumerated cutoff $10^9 > 13{,}224$, $n$ itself supplies an admissible divisor at every later small prime $p \le 23$ with load $1/(p-1) \ge \delta_p$. Lemma \code{SavingLedger.Core.beyond_step} proves that both branches of the saving recurrence~\eqref{eq:saving-rec} then collapse to the same fixed full-cap exponent law on the broad height bound alone. Using \code{propagate_tail} with two extra smooth powers beyond $10^9$ eliminates all nonzero responses at primes $3\dots 13$, reuses only the existing $220$ positive scalar responses at primes $17, 19, 23$ (\code{SavingCases/}), and restricts the rough-prime projection to $30{,}278$ selected smooth products (verified against $133{,}440$ origin checks in \code{Round5/Origins.lean}).
+
+  \item \textbf{Virtual-prime lane collapse and packed integer pages (\code{SavingMaskCutoff.lean}, \code{SavingVirtual.lean}, \code{SavingPackedProfile.lean}, \code{SavingSparseProjection.lean}, \code{SavingMaskRoute.lean}).} Three further algebraic compressions shrink the rough-prime profile bank to kernel-replayable size:
+  \begin{itemize}
+    \item \emph{Threshold cutoff masking (\code{CutoffCounts}, \code{chooseCountCut}):} once the divisor count above a threshold $m$ already forces saturation at the scheduled cap, exact divisor counts above $m$ are discarded while preserving sound two-sided load enclosures.
+    \item \emph{$17$-label virtual monotonicity and two stored layers:} \code{SavingVirtual.virtual_delta} proves monotonicity of scalar increments in the virtual rough prime, allowing \code{ProfileCell.repeat_valid} and \code{ProfileCell.Sparse.finish} to represent all virtual primes with $17$ labels, while \code{ProfileCell.Sparse.cell} reuses the second increment layer for the third (by monotonicity of increments in the layer index), leaving only two stored layers in the numerical obligations.
+    \item \emph{Packed integer pages and monotone bitset routing:} across $19{,}678{,}556$ distinct rough-prime states before padding (tiled in $64$-position blocks), data tables are stored as \code{noncomputable} packed natural-number words routed by switch masks computed from two stored bitsets (\code{SavingMaskRoute.plan}), keeping kernel reduction fast and memory-bounded without generating executable C code for large data declarations.
+  \end{itemize}
+\end{enumerate}
+
+{\sloppy Assembling the checked broad row (\code{Round5/Broad.lean}), the prime-$29$ profile bank (\code{Round5/Rough/Certified/P29.lean} and \code{Round5/Rough/Root/Join.lean}), and the nine small-prime backward tables (\code{Round5/SmoothRoot.lean}) certifies \code{root_lower} ($382{,}273{,}010{,}586{,}113 \le \text{\code{priceFrom terminal}}$) and \code{enough} ($382{,}242{,}994{,}889{,}741 < \text{\code{priceFrom terminal}}$), which \code{Round5/CoverFromRows.lean}, \code{Round5/CoverFromBank.lean}, and \code{CoveringSystems/MinimumModulus.lean} connect directly to Theorem~\ref{thm:main} via \code{R4.minimum_modulus_of_secant_saving}.\par}
+
+\subsection{Architecture inventory and independent kernel audit}
+
+The complete Lean~4.34.0 project pins \code{leanprover/lean4:v4.34.0} with \code{"packages": []} in \code{lake-manifest.json} (zero external packages, zero Mathlib). Pruning unreferenced intermediate files against Lean's exact import closure removed $6{,}096$ unused files ($74{,}772{,}041$ bytes), leaving an exact one-to-one match between the $12{,}392$ released \code{.lean} files ($2{,}539{,}703$ lines, $854{,}708{,}028$ bytes uncompressed; largest file \code{CoveringSystems/Round5/Rough/Raw/Input/P181B2.lean} at $6{,}310{,}214$ bytes) and the $12{,}392$ modules printed by \code{leanchecker}. Table~\ref{tab:lean-arch} summarizes the distribution of source files across the git-tracked core and the three certificate shard archives.
 
 \begin{table}[h]
 \centering
 \footnotesize
-\begin{tabular}{@{}ll@{}}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.0in}rrrr@{}}
 \toprule
-File & SHA-256 digest \\
+Component / Release archive & Files & Lines & Uncompressed B & \code{zstd -19} B \\
 \midrule
-\code{schedule\_r4.txt} & {\scriptsize\code{2987c800c0aa7f28ec8363edfdb29dcde547810777d3eb49cdf04dae9ad50fc1}} \\
-\code{verify\_r4.py} & {\scriptsize\code{3d90adb16eac64047f0767cb5cd146c778b68e17dc2b0c008eaf53406bbcb21a}} \\
-\code{certify\_r4.cpp} & {\scriptsize\code{9ef8f3010330ae20dd0636a689f870be62fec971038e9c11c0f232d3dd5c3c80}} \\
-\code{certificate\_r4.tar.gz} & {\scriptsize\code{c411ce2f0bf069333602a3632787d7c9e581c9eb6655ca8677822376e581184b}} \\
+Git-tracked top-level (\code{CoveringSystems.lean}, \code{Verify.lean}, \code{CoveringSystems/*.lean}) & $234$ & $23{,}362$ & $1{,}431{,}949$ & (in git) \\
+\code{covering13224-census-shards.tar.zst} (\code{CensusRows}, \code{CensusRough*}) & $3{,}744$ & $1{,}609{,}295$ & $509{,}744{,}760$ & $31{,}777{,}089$ \\
+\code{covering13224-core-shards.tar.zst} (pre-Round-5 shard dirs) & $5{,}607$ & $683{,}623$ & $181{,}554{,}729$ & $33{,}856{,}181$ \\
+\code{covering13224-round5-shards.tar.zst} (\code{CoveringSystems/Round5/}) & $2{,}807$ & $223{,}423$ & $161{,}976{,}590$ & $23{,}032{,}281$ \\
+\midrule
+\textbf{Complete Lean~4.34.0 project} & $\mathbf{12{,}392}$ & $\mathbf{2{,}539{,}703}$ & $\mathbf{854{,}708{,}028}$ & $\mathbf{88{,}665{,}551}$\textsuperscript{a} \\
 \bottomrule
 \end{tabular}
-\caption{SHA-256 digests of the frozen witness, verifier, C++20 engine, and self-contained source bundle in \code{160-covering-systems-min-modulus/}.}
+\smallskip
+
+\parbox{\textwidth}{\footnotesize \textsuperscript{a}\,Sum of the three Release shard archives; a single GNU-tar \code{zstd -19} archive of all $12{,}392$ files is $88{,}820{,}128$ bytes, and the $2{,}808$ new Round~5 files (\code{Round5/} plus \code{MinimumModulus.lean}) total $161{,}977{,}235$ bytes uncompressed ($22{,}972{,}635$ bytes \code{zstd -19}).}
+\caption{Source inventory and GitHub Release packaging (\code{v2026.12-covering-13224-lean4}) of the pure core Lean~4.34.0 proof.}
+\label{tab:lean-arch}
+\end{table}
+
+All four audit gates recorded in \code{LEAN_AUDIT.md} passed on December~6, 2026 inside \code{160-covering-systems-min-modulus/lean}:
+\begin{itemize}\sloppy
+  \item \textbf{Forbidden-token scan:} \code{rg} scan across all $12{,}392$ source files for \code{sorry}, \code{admit}, \code{axiom}, \code{native_decide}, \code{unsafe}, \code{implemented_by}, \code{extern}, \code{partial}, \code{ofReduceBool}, \code{trustCompiler}, and \code{skipKernelTC} returned zero matches ($0.172\text{ s}$).
+  \item \textbf{Default build:} \code{lake build} exited~$0$ with zero warnings ($12{,}395$ jobs; $10.256\text{ s}$ final incremental verification after $17{,}378.068\text{ s}$ end-to-end Round~5 generation and build).
+  \item \textbf{Signature and namespace-wide axiom audit:} \code{lake env lean Verify.lean} exited~$0$ ($3.878\text{ s}$), confirming the exact statement of \code{CoveringSystems.erdos_minimum_modulus_le_13224} and auditing all $1{,}117{,}546$ declarations under namespace \code{CoveringSystems} (including private declarations) to depend strictly on \code{[propext, Classical.choice, Quot.sound]}.
+  \item \textbf{Independent kernel replay:} running \code{lake env leanchecker -v CoveringSystems Verify} with \code{LEAN_NUM_THREADS=18} exited~$0$ in $19{,}867.802\text{ s}$ ($5\text{ h }31\text{ min }8\text{ s}$), replaying every one of the $12{,}392$ modules.
+\end{itemize}
+
+\section{Reproducibility, Packaging, and Companion C++20 Verification}
+\label{sec:verify}
+
+\paragraph{Reproducing the unconditional pure Lean~4 proof.}
+In \code{160-covering-systems-min-modulus/lean/} of \url{https://github.com/aliuyar1234/verified-math-bounds}, the $234$ hand-written top-level Lean files, \code{lakefile.toml}, \code{lake-manifest.json}, \code{lean-toolchain}, \code{SHA256SUMS}, and \code{scripts/fetch_certificates.sh} are tracked directly in git, while the three deterministic \code{.tar.zst} shard archives ($12{,}158$ generated files, $88.67\text{ MB}$ total) are hosted on GitHub Release \code{v2026.12-covering-13224-lean4} (\url{https://github.com/aliuyar1234/verified-math-bounds/releases/tag/v2026.12-covering-13224-lean4}). To fetch, checksum-verify, extract, build, audit, and independently kernel-replay the full proof:
+\begin{center}
+\code{cd 160-covering-systems-min-modulus/lean && ./scripts/fetch_certificates.sh}\\
+\code{lake build && lake env lean Verify.lean && lake env leanchecker -v CoveringSystems Verify}
+\end{center}
+A clean smoke-test copy of \code{lean/} running \code{scripts/fetch_certificates.sh} verified all three SHA-256 checksums, extracted all $12{,}392$ \code{.lean} files, and matched the audited build tree byte-for-byte with zero differences.
+
+\paragraph{Reproducing the companion v1 C++20 directed-integer certificate.}
+The standalone v1 C++20 verifier remains preserved intact in \code{160-covering-systems-min-modulus/} (and in \code{certificate_r4.tar.gz}) and replays via:
+\begin{center}
+\code{python3 -B verify_r4.py}
+\end{center}
+Additional checks are \code{python3 -B verify_r4.py 13278} (benchmark verification), \code{python3 -B verify_r4.py 13224} (returns exit~$1$, confirming the adjacent boundary crossing), and \code{python3 -B verify_r4.py --tests-only}. On execution, \code{verify_r4.py} verifies exact regeneration of \code{bins.h}, checks the SHA-256 digest of \code{schedule_r4.txt}, compiles \code{certify_r4.cpp} using
+\begin{center}
+\code{clang++ -std=c++20 -O3 -fsanitize=undefined,unsigned-integer-overflow -fno-sanitize-recover=all}
+\end{center}
+and runs all exact CRT enumerations ($1{,}728$, $41{,}472$, and $331{,}776$ assignments finding $24$, $576$, and $5{,}424$ covers) and R1--R4 rational oracle suites ($15{,}410$ triple-mask transitions, $1{,}920$ divisor-profile increment layers, $16$ small-chain rational enclosures), outputting \code{18,013,764,182,923,982 < 2^54} together with ``\code{CERTIFIED minimum modulus at most 13224}''. Table~\ref{tab:sha160} lists the SHA-256 digests of the key Lean~4, Release shard, and C++20 artifacts.
+
+\begin{table}[h]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}ll@{}}
+\toprule
+File / Release archive & SHA-256 digest \\
+\midrule
+\code{lean/Verify.lean} & {\scriptsize\code{53d83654688163fffe598ca2b112ede4d1c298ba8afb4dd55a10c211a79c1b63}} \\
+\code{lean/CoveringSystems/MinimumModulus.lean} & {\scriptsize\code{cfe1dca6d71e97bf535faa27c1030abdc65af76543975931a21651ec7e0d0a0a}} \\
+\code{covering13224-census-shards.tar.zst} & {\scriptsize\code{74bf35cf850206d4cf23b1b6f74c765ffcb9b91480f1e7cad8fcfc3eb6947e26}} \\
+\code{covering13224-core-shards.tar.zst} & {\scriptsize\code{224a21557d21f6fdf740926c87444f20524d27978cd8f6fe6befa9aa7422f939}} \\
+\code{covering13224-round5-shards.tar.zst} & {\scriptsize\code{4c57b016d62b0f9e50ab2efc16786a1be47055f025eedff88ecc0d6554e3805b}} \\
+\code{schedule_r4.txt} & {\scriptsize\code{2987c800c0aa7f28ec8363edfdb29dcde547810777d3eb49cdf04dae9ad50fc1}} \\
+\code{verify_r4.py} & {\scriptsize\code{3d90adb16eac64047f0767cb5cd146c778b68e17dc2b0c008eaf53406bbcb21a}} \\
+\code{certify_r4.cpp} & {\scriptsize\code{9ef8f3010330ae20dd0636a689f870be62fec971038e9c11c0f232d3dd5c3c80}} \\
+\code{certificate_r4.tar.gz} & {\scriptsize\code{c411ce2f0bf069333602a3632787d7c9e581c9eb6655ca8677822376e581184b}} \\
+\bottomrule
+\end{tabular}
+\caption{SHA-256 digests of the Lean~4 audit root, main theorem file, GitHub Release certificate shard archives (\code{v2026.12-covering-13224-lean4}), and preserved v1 C++20 verification bundle.}
 \label{tab:sha160}
 \end{table}
 
-\section{Status, Limitations and Provenance}
+\section{Status, Limitations, and Provenance}
 \label{sec:status}
 
 \paragraph{Status.}
-The complete directed-integer C++20 certificate (with undefined-behavior and unsigned-overflow sanitizers active) and all exact CRT and rational oracle suites passed locally on a clean replay inside the staged directory. The theorem is not formalized in Lean~4 and has not yet undergone independent peer review or an exhaustive priority check beyond the November~2026 preprint~\cite{DLLY26}.
+Theorem~\ref{thm:main} (\code{CoveringSystems.erdos_minimum_modulus_le_13224}) is unconditionally machine-checked locally in pure core Lean~4.34.0 (zero Mathlib, $12{,}392$ modules, $1{,}117{,}546$ declarations, strictly standard axioms) and independently replayed by \code{leanchecker} (exit~$0$ in $19{,}867.802\text{ s}$); the companion v1 C++20 directed-integer certificate and oracle suites also pass locally. The manuscript has not yet undergone formal journal peer review or an exhaustive priority check beyond the November~2026 preprint~\cite{DLLY26}.
 
 \paragraph{Limitations.}
-Theorem~\ref{thm:main} reduces the general minimum-modulus upper bound to $13{,}224$, improving Remark~1.4 of~\cite{DLLY26} by $54$, while the largest known minimum modulus of an explicit distinct covering system remains far smaller. The schedule search (\code{R4\_REPORT.md}) does not establish global optimality of the frozen schedule, the $23$-smooth core boundary, or the stopping cut; extending the smooth core to $29$ or enlarging the forward/backward tables may yield further improvements.
+Theorem~\ref{thm:main} lowers the general minimum-modulus upper bound to $13{,}224$, improving Remark~1.4 of~\cite{DLLY26} by $54$, while the largest known minimum modulus of an explicit distinct covering system remains far smaller. Neither the schedule search (\code{R4_REPORT.md}) nor the Round~5 Lean compression establishes global optimality of the frozen schedule, the $23$-smooth core boundary, or the stopping cut; extending the smooth core to $29$ or enlarging the forward/backward tables may yield further improvements. Full independent kernel replay of the $12{,}392$ Lean modules currently requires roughly $5.5$ wall-clock hours on $18$ threads.
 
-\paragraph{Provenance.}
-The distortion-sieve method and directionally convex scalar/joint comparison principles build on Balister, Bollob\'as, Morris, Sahasrabudhe, and Tiba~\cite{BBMST22} and Dai, Li, Li, and Yi~\cite{DLLY26}. The multi-tier backward saving recurrences, conditional stopping inequality, directed-integer C++20 certification engine, schedule witness, and exact oracle test suites were developed in December~2026 with AI coding agents operated by Ali Uyar.
+\paragraph{Provenance and revision history.}
+The distortion-sieve method and directionally convex scalar/joint comparison principles build on Balister, Bollob\'as, Morris, Sahasrabudhe, and Tiba~\cite{BBMST22} and Dai, Li, Li, and Yi~\cite{DLLY26}. The multi-tier backward saving recurrences, conditional stopping inequality, directed-integer C++20 engine, certificate compression reductions, and pure core Lean~4.34.0 formalization were developed in December~2026 with AI coding agents directed and audited by Ali Uyar; no Lean code was adapted from external projects. Version~1 (5~December 2026, Zenodo~\code{10.5281/zenodo.24852171}, concept DOI~\code{10.5281/zenodo.24852170}) proved $m_1 \le 13{,}224$ via the directed-integer C++20 certificate and written mathematical arguments; Version~2.0 (6~December 2026) adds the unconditional pure core Lean~4.34.0 and \code{leanchecker} proof of \code{CoveringSystems.erdos_minimum_modulus_le_13224} together with the GitHub Release shard archive (\code{v2026.12-covering-13224-lean4}) and \code{LEAN_AUDIT.md}.
 
 \begin{thebibliography}{9}
 \bibitem{BBMST22}

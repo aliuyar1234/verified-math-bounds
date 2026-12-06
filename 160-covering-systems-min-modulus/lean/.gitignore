@@ -1,0 +1,31 @@
+.lake/
+.covering13224-*
+
+# Certificate shard directories fetched via scripts/fetch_certificates.sh
+# from GitHub Release v2026.12-covering-13224-lean4:
+CoveringSystems/BandCounts/
+CoveringSystems/BandSieve/
+CoveringSystems/CensusRough/
+CoveringSystems/CensusRough1/
+CoveringSystems/CensusRough16/
+CoveringSystems/CensusRough28/
+CoveringSystems/CensusRough4/
+CoveringSystems/CensusRough6/
+CoveringSystems/CensusRows/
+CoveringSystems/CountBlocks/
+CoveringSystems/InitialBank/
+CoveringSystems/LateGrid/
+CoveringSystems/MiddleBank/
+CoveringSystems/PrimeBlocks/
+CoveringSystems/Round5/
+CoveringSystems/SavingCases/
+CoveringSystems/SavingFamilies/
+CoveringSystems/SavingFarRows/
+CoveringSystems/SavingLaw/
+CoveringSystems/SavingLawExtra/
+CoveringSystems/SavingLawMass/
+CoveringSystems/SavingRows/
+CoveringSystems/SavingSmoothRows/
+CoveringSystems/SavingTransfers/
+CoveringSystems/SecantMoments/
+CoveringSystems/StrikeRows/
