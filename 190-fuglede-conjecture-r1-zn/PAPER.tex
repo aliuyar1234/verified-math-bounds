@@ -1,0 +1,514 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype,xcolor,fancyvrb}
+\usepackage{fontspec}
+\newcommand{\leanfont}{\ttfamily}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+\hypersetup{pdftitle={Fuglede's Conjecture on Cyclic Groups of Orders p^n m and p^n q^a m},pdfauthor={Ali Uyar}}
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\DefineVerbatimEnvironment{leancode}{Verbatim}{formatcom=\leanfont\fontsize{8.6}{10.5}\selectfont,frame=single,rulecolor=\color{black!20},framesep=5pt,xleftmargin=5pt,xrightmargin=5pt}
+\emergencystretch=2em
+\raggedbottom
+\clubpenalty=10000
+\widowpenalty=10000
+\title{\textbf{Fuglede's Conjecture on Cyclic Groups\\of Orders \(p^n m\) and \(p^n q^a m\)}\\[5pt]
+\large A proof in Lean 4}
+\author{Ali Uyar\\
+\small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Let \(m\) be square-free and coprime to a prime \(p\). For every \(n\ge1\), a nonempty subset of \(\mathbb Z_{p^n m}\) admits an orthogonal basis of characters exactly when its translates tile the group. We construct a tiling complement from the spectrum alone. At prescribed cardinality \(p^v s\) in \(\mathbb Z_{p^n st}\), we also prove a projection theorem under coprimality hypotheses and \(2^{v_2(t)}<p\).
+
+For distinct primes \(p,q\) with \(p\) odd, \(n,a\ge1\) and \(\gcd(pq,m)=1\), the equivalence extends to \(\mathbb Z_{p^n q^a m}\) if \(p>\gcd(2,m)q^{a-1}\) for odd \(q\), or \(p>2^a\) for \(q=2\). Every tile in this second family is spectral without either inequality or the oddness assumption on \(p\). Lean~4.34.0 checks the three results and the explicit complements under the stated hypotheses.
+\end{abstract}
+\section{Results}
+
+Tan and Zhang~\cite{TZ} proved the spectral--tiling equivalence for cyclic groups of square-free order. Their elimination of an unused odd prime is the starting point for Lemma~1. Theorem~A allows one prime in the order to have arbitrary multiplicity. For square-free orders greater than one, take any prime divisor and set \(n=1\). The trivial group is immediate. Theorem~B instead fixes the cardinality, while Theorem~C allows two prime powers subject to an inequality in one direction.
+
+Write \(C_m=\mathbb Z/m\mathbb Z\), with \(C_1\) trivial, and \(\operatorname{ord}_m(x)=m/\gcd(x,m)\) for additive order. Write \(v_p(k)\) for the largest \(a\ge0\) with \(p^a\mid k\), for positive \(k\). All sets in a tiling or spectral pair are nonempty. A tile \(A\) admits a set \(D\) with \(A\oplus D=G\), meaning that each element of \(G\) has exactly one representation as a sum. A spectral pair \(A,B\) consists of sets of the same size \(k\) for which the matrix of characters from \(B\) on \(A\) has mutually orthogonal columns. We call \(B\) a spectrum of \(A\). All columns have squared norm \(k\). The matrix is square, so the rows also have Gram matrix \(kI\).
+
+\par\medskip\noindent\textbf{Theorem A (one repeated prime).} For every prime \(p\), \(n\ge1\) and square-free \(m\) coprime to \(p\), a subset of \(C_{p^n m}\) is spectral if and only if it tiles. Every spectral size divides the order. The complement for the spectral-to-tile direction can be chosen from the spectrum alone, with the factorization fixed.
+
+\par\medskip\noindent\textbf{Theorem B (prescribed size).} Let \(p\) be prime, \(0\le v\le n\) integers, and \(s,t\) positive integers with \(\gcd(s,t)=\gcd(p,st)=1\). In \(C_{p^n st}\) at size \(p^v s\) the same equivalence and common-complement conclusion hold whenever the largest power of \(2\) dividing \(t\) is less than \(p\). Neither \(s\) nor \(t\) has to be square-free. In particular this covers every odd size of index \(2p^\ell\) for odd prime \(p\), including \(\ell=0\). For every spectral pair in Theorem B the projections of both members past the whole \(C_t\) coordinate are injective and form a spectral pair in \(C_{p^n s}\). This also applies to the \(s,t\) of Theorem A.
+
+Here is the common complement in both theorems. For a fixed digit position the complement either allows all \(p\) digits or only zero. The test for which positions are free uses only character sums of the spectrum. In Theorem A set \(s=\gcd(k,m)\), \(t=m/s\), \(v=v_p(k)\). In the coordinates \(C_{p^n}\times C_s\times C_t\), let \(J=J_p(B)\) be the set of exponents of the pure \(p\)-power zeros of the spectrum, defined below. Then \(|J|=v\) and the complement is
+\[
+  C_J\times\{0\}\times C_t,\qquad
+  C_J=\left\{\sum_{\substack{1\le j\le n\\j\notin J}} c_j p^{n-j}
+                        \ \middle|\ 0\le c_j<p\right\}.                 \tag{1}
+\]
+In particular a complementary set of a different shape is never necessary. The common choice need not be the only complement.
+
+\par\medskip\noindent\textbf{Theorem C (a second repeated prime).} Let \(p,q\) be distinct primes with \(p\) odd, \(n,a\ge1\), and \(m\) square-free and prime to \(pq\). Fuglede's equivalence and the common-complement conclusion hold for \(C_{p^n q^a m}\) under the following sufficient conditions.
+\begin{itemize}
+\item For odd \(q\), require \(p>\gcd(2,m)\,q^{a-1}\).
+\item For \(q=2\), require \(p>2^a\).
+
+\end{itemize}
+
+For example, this includes every odd \(p^n q^2 m\) with \(p>q\) and the indicated square-free cofactor. The tile-to-spectral implication in Theorem C needs neither inequality. Under the stated inequalities the spectral-to-tile complement has the form (1) with a digit factor for each of \(p,q\), as proved at the end of Section 6.
+
+\paragraph{Scope.} The unrestricted spectral-to-tile implication for arbitrary pairs of repeated primes and the general case of three or more repeated primes remain outside these results. The question on the real line remains open here.
+
+\paragraph{Proof strategy.} A cut through the character matrix gives a rank identity and a norm bound. Together they force the two lists of zero orders to match in reverse. At a matched digit one can retain a single child of each prefix, choosing independently on the two sides. Erasing that digit preserves spectrality. The key quantifier in Proposition~7 is that the column choices are fixed before the two rows in a possible collision are known. This makes the resulting complement depend only on the spectrum. Section~6 constructs spectra from tilings separately.
+
+\section{Elementary tools}
+
+\subsection{Pairing and cyclotomic facts}
+
+Write \(\zeta_b=\exp(2\pi i/b)\). In a coprime product with moduli \(b\) and total order \(N\), use reduction modulo \(b\) on the space side and \((N/b)^{-1}\lambda\bmod b\) on the dual side for each \(b>1\). The Chinese remainder idempotents \((N/b)(N/b)^{-1}\), with inverse taken modulo \(b\), sum to \(1\bmod N\). Hence the product of the coordinate pairings is \(\zeta_N^{z\lambda}\). Trivial factors contribute 1. Once in product coordinates, the pairing is symmetric. Regrouping factors can introduce a unit on a dual coordinate, which preserves orders and all pure zero tests. In a cyclic group a character of exact order \(d\) takes a generator to a primitive \(d\)-th root.
+
+For clarity, we recall the polynomial argument behind all zero tests. Define \(\Phi_d\) as the product of \(X-\xi\) over primitive \(d\)-th roots. The factorization \(X^h-1=\prod_{d\mid h}\Phi_d\) and monic division inductively give integer coefficients. Here is the irreducibility argument. Monic rational factors of a monic integer polynomial are integral by the primitive polynomial lemma. Indeed a product of primitive integer polynomials is primitive, since reduction at any prime gives a product of two nonzero polynomials. Clearing denominators and comparing contents and leading coefficients gives the assertion for monic factors. Let \(f\) be a monic irreducible rational factor of \(\Phi_d\), with root \(\xi\). For a prime \(r\nmid d\), if \(\xi^r\) belonged to a different factor \(g\), then \(f\mid g(X^r)\) over the integers. Modulo \(r\) this would give \(\bar f\mid \bar g^r\), so the reductions of \(f,g\) share a nonconstant factor. Their product divides \(X^d-1\), square-free modulo \(r\) by the derivative test. This contradiction proves closure under powering by every such prime. Factoring any positive representative coprime to \(d\) into primes reaches all primitive roots, proving irreducibility. The case \(d=1\) is linear.
+
+Consequently any integral mask vanishing at a character of exact order \(d\) vanishes at all characters of that order. This includes signed masks and multiplicities. For \(\gcd(b,p)=1\) the minimal polynomial of any primitive \(p^j\)-th root over \(\mathbb Q(\zeta_b)\) is
+\[
+    \Phi_{p^j}=\sum_{t=0}^{p-1} X^{t p^{j-1}} .
+\]
+Indeed the two roots generate \(\mathbb Q(\zeta_{bp^j})\) by coprimality, and the degree ratio is \(\varphi(bp^j)/\varphi(b)=\varphi(p^j)\) by counting units in the coprime product. This includes \(b=1\). The identical degree argument gives irreducibility of \(\Phi_d\) over \(\mathbb Q(\zeta_b)\) for any \(d\) coprime to \(b\).
+
+In \(C_{p^n}\times C_b\) use the matrix
+\[
+ H_{(z,x),(w,y)}=\zeta_{p^n}^{zw}\zeta_b^{xy}.                       \tag{2}
+\]
+Coordinates use the least nonnegative representatives. A prefix of length \(h\) in the first factor means a residue modulo \(p^h\), starting with the low digits. The prefix of length zero is unique. For a set \(B\), write \(B_\beta\) for its subset at a specified prefix, with the length understood. We include empty prefixes.
+
+\par\medskip\noindent\textbf{Weighted child test.} Assign arbitrary weights in \(\mathbb Q(\zeta_b)\) to the elements of \(B\). Their sum against a primitive \(p^j\)-th root raised to \(w\) vanishes exactly when, at every prefix \(\beta\bmod p^{j-1}\), the weight sums on the \(p\) children \(\beta+t p^{j-1}\bmod p^j\) are equal. Fold the polynomial to degree below \(p^j\) by adding weights in each residue. A multiple of \(\Phi_{p^j}\) of that degree has quotient of degree below \(p^{j-1}\), or is zero. Comparing its disjoint blocks proves both directions. Each parent then gives zero separately, so restriction to any fixed shorter prefix still gives zero.
+
+For two distinct rows whose first-coordinate difference has order \(p^j\), orthogonality gives this test with weights \(\zeta_b^{(x-x')y}\). Interchanging the roles of the rows and columns gives the test on \(A\) with weights \(\zeta_b^{(y-y')x}\) when the column difference has first-coordinate order \(p^j\).
+
+\subsection{Pure levels and digits}
+
+Let \(J_p(B)\subseteq[1,n]\) consist of all \(j\) for which the test holds with weights 1. This is precisely vanishing at pure order \(p^j\). Project to the \(p\)-coordinate counting multiplicities. The distinct irreducible factors \(\Phi_{p^j}\) for \(j\in J_p(B)\) divide that polynomial jointly, by coprimality over the rationals and monic division. At 1 each factor has value \(p\), so
+\[
+                          |J_p(B)|\le v_p(k).                       \tag{3}
+\]
+For two distinct elements of \(C_{p^n}\), a first differing digit at place \(n-j\), numbered from zero, means their difference has order \(p^j\). This only uses divisibility by \(p^{n-j}\) and failure of divisibility by \(p^{n-j+1}\), which are unchanged by wraparound.
+
+If a set of first coordinates has all distinct-point difference orders indexed by \(J\), recording the digits at \(n-j\) for \(j\in J\) is injective. Its size is at most \(p^{|J|}\). At equality it tiles with \(C_J\) in (1), since the nonzero difference orders of \(C_J\) are disjoint from the allowed orders and the sizes multiply to \(p^n\). In a spectral pair this bound applies to \(A\) at each fixed \(x\), using \(J=J_p(B)\). Inside a prefix of length \(h\) it gives at most \(p^{|J\cap[1,n-h]|}\) points at that \(x\). The column bound uses \(J_p(A)\) at each fixed \(y\). These statements allow empty and full \(J\), \(p=2\), and an interval with no levels.
+
+We will repeatedly use two elementary tiling facts. If a quotient is injective on a set and its image tiles, the full inverse image of the image complement works. The projected sum determines the original first summand by injectivity and subtraction then gives the second. Also two sets of product size \(|G|\) tile together exactly when they have no common nonzero difference. This follows by rewriting equality of two sums as equality of two differences.
+
+\subsection{Removing an unused odd prime power}
+
+\par\medskip\noindent\textbf{Lemma 1.} If \(n\ge1\), \(p\) is an odd prime and \(p\nmid bk\), a spectral pair of size \(k\) in (2) projects injectively on both sides to a spectral pair in \(C_b\).
+
+Put \(h=p^{n-1}\), and write a column coordinate \(w=g+ht\) with \(0\le g<h\), \(0\le t<p\). Fix \(g\). For each \(t\) strip the first-coordinate phase from its group of columns. This is a unitary row scaling within that group. The resulting matrix \(W_t\) has entries \(\zeta_b^{xy}\) and \(W_t^*W_t=kI\). Thus \(Q_t=W_tW_t^*\) satisfies \(Q_t^2=kQ_t\), also for an empty group. Block the rows by \(z\bmod p\). On different blocks the difference has order \(p^n\) in the first coordinate, so the weighted child test makes every off-block entry of \(Q_t\) independent of \(t\). Write \(Q_t=D_t+E\) with \(D_t\) block diagonal and \(E\) zero on the diagonal blocks.
+
+Put \(S=\sum_tD_t\). The columns at this \(g\), with their common row phase \(\zeta_{p^n}^{zg}\) removed, have row Gram \(S\). Within blocks the residual twists cancel in the inner product. Between blocks the common entry of \(E\) is multiplied in the sum by \(\sum_t\zeta_p^{(z-z')t}=0\). Hence \(S^2=kS\). If a vector \(u\) is in \(\ker S\) and supported in one block, then \(\sum_t\|W_t^*u\|^2=u^*Su=0\). Each \(Q_tu=0\), and its component outside that block gives \(Eu=0\). Such vectors span the kernel. Since \(S/k\) is the orthogonal projection onto its range and \(E=E^*\), this gives \(ES=SE=kE\).
+
+Summing \(Q_t^2=kQ_t\) and taking off-block entries now yields
+\[
+       p(E^2)_{uv}=k(p-2)E_{uv} \quad\text{for different blocks}.     \tag{4}
+\]
+In \(R=\mathbb Z[\zeta_b]\), if the entries of \(E\) lie in \(p^l R\), the left side belongs to \(p^{2l+1}R\). Since \(\gcd(k(p-2),p)=1\), integer Bézout with \(p^{2l+1}\) puts every entry of \(E\) in that latter ideal. Starting at \(l=0\) gives unbounded exponents. The powers \(1,\zeta_b,\ldots,\zeta_b^{\varphi(b)-1}\) are a free integral basis of this ring as an abelian group by monic reduction and independence, so the intersection is zero. Hence \(E=0\).
+
+Now replace \(z\) by \(\lfloor z/p\rfloor\) and \(w\) by \(g\), using modulus \(h\). For rows in the same old block the old first-coordinate difference is \(p\) times the new one and the inner product is unchanged. For rows in different blocks every partial sum over a fixed \(g,t\) is zero by \(E=0\), and the new phase is constant within that group. The new square matrix has row Gram \(kI\). It has no repeated rows or columns, so the maps on the two sets are injective. Iteration deletes the first coordinate. Only the final deletion needs to be a quotient map. \(\square\)
+
+\section{Matching the two lists of levels}
+
+Throughout Sections 3 and 4 assume that \(n\ge0\), \(p\) is an odd prime, \(\gcd(b,p)=1\), and (2) is a spectral pair with
+\[
+           k=p^v c,\qquad p\nmid c,\qquad b<pc.                    \tag{5}
+\]
+No divisibility of \(b\) by \(c\) is assumed. Write \(I=J_p(A)\) and \(J=J_p(B)\). By (3) and the bounds on the \(b\) fibers on each side,
+\[
+           p^v c\le b p^{|J|},\qquad p^v c\le b p^{|I|}.
+\]
+Thus \(|I|=|J|=v\le n\). In the parity case \(b=2s,\ c=s\), (5) holds even at \(p=3\).
+
+\par\medskip\noindent\textbf{Lemma 2 (complementary cuts).} At a row prefix \(\alpha\) of length \(h\) and a column prefix \(\beta\) of length \(n-h\), the submatrix \(H_{\alpha\beta}\) has row Gram squaring to \(k\) times itself and
+\[
+         \operatorname{rank} H_{\alpha\beta}
+                      = |A_\alpha|\,|B_\beta|/k.                   \tag{6}
+\]
+If both classes are nonempty its squared operator norm is \(k\).
+
+Indeed rows in different length-\(h\) classes have first-coordinate difference of order \(p^j\) with \(j\ge n-h+1\). Their inner product restricted to \(B_\beta\) is zero by the last assertion of the weighted child test. Thus the row Gram of all columns in \(B_\beta\) is block diagonal in \(\alpha\). Its square is \(k\) times itself by column orthogonality. Each diagonal block inherits that identity. The trace of the block is \(|A_\alpha||B_\beta|\), proving (6) and the norm assertion. For \(h=0\) the block decomposition has one block. For \(h=n\) it uses all columns. \(\square\)
+
+\par\medskip\noindent\textbf{Lemma 3 (reflection).} One has
+\[
+       i\in I\quad\Longleftrightarrow\quad n+1-i\in J.               \tag{7}
+\]
+
+Set \(a_h=|I\cap[1,h]|\) and \(d_h=|J\cap[1,n-h]|\). The minimum of the \(p\)-valuations of the nonempty row prefix sizes at length \(h\) is \(v-a_h\). In fact it starts at \(v\), never increases because each parent size is a sum of its child sizes, and decreases by exactly one at each level in \(I\) by the equal-child test. There are \(v\) such levels and the minimum cannot become negative. Applying this same argument to the column counts from length 0 through \(n-h\) gives minimum \(v-d_h\) at that length. Choose a row class and a column class realizing the two minima independently. Equation (6) is integral, so
+\[
+                    v\le(v-a_h)+(v-d_h),\qquad a_h+d_h\le v.        \tag{8}
+\]
+
+For the other inequality note that on this rectangle
+\(zw\equiv z\beta+\alpha w-\alpha\beta\bmod p^n\).
+Up to unitary row and column scalings the rectangle is just the matrix \((\zeta_b^{xy})\) with repetitions of rows and columns. If the respective largest multiplicities of any \(x,y\) are \(M_A,M_B\), the squared norm is at most \(b M_A M_B\). Indeed the full Fourier matrix on \(C_b\) has squared norm \(b\) by the geometric series, and a coordinate selection with repetitions has squared norm its largest multiplicity by summing squared entries of the selected vector. The adjoint selection on the column side has the same norm. The prefix digit bounds give \(M_A\le p^{d_h}\) and \(M_B\le p^{a_h}\). For a nonempty rectangle,
+\[
+                 p^v c=k\le b p^{a_h+d_h}.
+\]
+By (5) this forces \(a_h+d_h\ge v\). Equality holds in (8) at every \(h\). Taking consecutive differences proves (7). \(\square\)
+
+\section{Erasing a matched digit}
+
+\subsection{A local matrix identity}
+
+\par\medskip\noindent\textbf{Lemma 4.} Let \(p\ge3\), \(k>0\). Suppose \(Q_t=D_t+E\), \(0\le t<p\), are Hermitian matrices with \(Q_t^2=kQ_t\), where \(D_t\) is block diagonal and \(E\) is common to all \(t\) and zero on the diagonal blocks. If
+\[
+        \sum_t D_t\le kI,\qquad \|D_t\|<k\ \text{for all }t,         \tag{9}
+\]
+then all \(Q_t\) coincide. The matrix inequality means the difference is positive semidefinite.
+
+Each \(Q_t\) is positive semidefinite, as are its diagonal blocks. In the block diagonal part of the quadratic identity,
+\[
+                kD_t-D_t^2=\operatorname{blockdiag}(E^2)=Z.          \tag{10}
+\]
+In particular every \(D_t\) commutes with the common \(Z\). Suppose \(D_t u=\lambda u\) for a unit vector and \(k/2\le\lambda<k\). Then \(Zu=\lambda(k-\lambda)u\). On that eigenspace of \(Z\), each \(D_{t'}\) is Hermitian with eigenvalues in \(\{\lambda,k-\lambda\}\) by (10). It follows that
+\[
+  \left\langle u,\sum_{t'}D_{t'}u\right\rangle
+         \ge \lambda+(p-1)(k-\lambda)=k+(p-2)(k-\lambda)>k,
+\]
+contradicting (9). Hence all eigenvalues of each \(D_t\) lie in \([0,k/2)\). On that interval the function \(x\mapsto kx-x^2\) is strictly increasing, so on each eigenspace of \(Z\) all \(D_t\) are the same scalar. This proves the claim without any initial assumption that the \(D_t\) commute with each other. \(\square\)
+
+\subsection{Applying the strict norm bound}
+
+Fix \(j\in J\), \(i=n+1-j\in I\), and prefixes \(\alpha,\beta\) of lengths \(i-1,j-1\). Write their children as \(\alpha_u=\alpha+up^{i-1}\), \(\beta_t=\beta+tp^{j-1}\), at lengths \(i,j\). Put
+\[
+       W_t=(\zeta_b^{xy})_{(z,x)\in A_\alpha,\,(w,y)\in B_{\beta_t}},
+       \qquad Q_t=W_tW_t^* .
+\]
+
+\par\medskip\noindent\textbf{Lemma 5.} The \(Q_t\) are identical, including their entries within each \(A_{\alpha_u}\).
+
+The lengths \(i-1,j\) add to \(n\), so the row and column phase separation of Lemma 3 and the Gram statement of Lemma 2 give \(Q_t^2=kQ_t\). In different row children the first-coordinate difference has order precisely \(p^j\). The weighted child test gives common off-block entries in \(Q_t\). Write \(Q_t=D_t+E\) as in Lemma 4.
+
+For any \(u\), restrict to \(A_{\alpha_u}\) and take all columns of \(B_\beta\). The lengths \(i,j-1\) also add to \(n\), so after stripping phases this matrix has squared norm at most \(k\). Its row Gram is exactly the \(u\)-block of \(\sum_tD_t\). This proves the first inequality of (9) with a single choice of row scaling for the union of the children.
+
+For a fixed \(u,t\) the stripped matrix on \(A_{\alpha_u}\times B_{\beta_t}\) has multiplicities bounded by \(p^{d_i}\) and \(p^{a_{i-1}}\). Here \(d_i=d_{i-1}-1\) because \(j\in J\). By Lemma 3 their product is at most \(p^{v-1}\). The Fourier norm estimate now gives
+\[
+             \|D_t\|\le b p^{v-1}<p^v c=k.                         \tag{11}
+\]
+For an explicit phase check on the child pair, \(zw\equiv z\beta+\alpha w-\alpha\beta+p^{n-1}ut\bmod p^n\). The last term contributes a constant on this pair. In particular (11) concerns the stripped matrix itself. Lemma 4 proves the assertion. \(\square\)
+
+\subsection{Independent choices of children}
+
+\par\medskip\noindent\textbf{Lemma 6 (erasure).} Choose one child of every row prefix of length \(i-1\) and one child of every column prefix of length \(j-1\). The choices can vary by prefix and the two families of choices are independent. Retain all the points of the chosen children. Erase digit \(i-1\) of each retained row and digit \(j-1\) of each retained column, leaving the \(C_b\)-coordinates unchanged. The result is a spectral pair of size \(k/p\) in \(C_{p^{n-1}}\times C_b\). Its column zero levels are
+\[
+                     J'=(J\cap[1,j-1])\ \cup\
+                                 \{d-1:d\in J,\ d>j\}.             \tag{12}
+\]
+The row levels obey the formula with \(I,i\).
+
+For place \(l\) the erasing map is
+\[
+         e_l(z)=(z\bmod p^l)+p^l\lfloor z/p^{l+1}\rfloor .
+\]
+On retained points it is injective because the prefix determines the erased digit. Pure zeros \(i\in I,j\in J\) give equal child counts at every parent, so both new cardinalities are \(k/p\).
+
+Take two distinct retained rows. If their prefixes \(\alpha\) agree, both have the same chosen next digit. Their original first-coordinate difference \(\delta\) is divisible by \(p^i\), and their new difference is \(\delta/p\). Its character on the new first coordinate agrees with the old one on corresponding columns since both depend only on \(w\bmod p^{j-1}\), left unchanged by column erasure. In each \(\beta\) the old first-coordinate phase is constant, and Lemma 5 makes the other-coordinate sums equal for all \(t\). Explicitly the contribution of the chosen child to the new inner product is
+\[
+  \zeta_{p^n}^{\delta\beta} (Q_t)_{(z,x),(z',x')}
+   =\frac{1}{p}\sum_{a=0}^{p-1}
+         \zeta_{p^n}^{\delta\beta}(Q_a)_{(z,x),(z',x')}.
+\] Keeping one child therefore divides the whole inner product by \(p\), giving zero. This includes \(\delta=0\).
+
+If their prefixes differ, the old first-coordinate order was \(p^d\) with \(d>j\). The first differing place survives unchanged and the new order is \(p^{d-1}\). The old weighted child test at level \(d\) used weights \(\zeta_b^{(x-x')y}\). Any new column prefix of length \(d-2\) uniquely reconstructs an old prefix of length \(d-1\) by inserting the prescribed digit at place \(j-1\). This is possible even for \(d=j+1\), when the new prefix has length exactly \(j-1\). Its \(p\) new children receive precisely the weights on the corresponding \(p\) old children, since all points in that reconstructed prefix were retained. Thus the child test holds at level \(d-1\). It gives zero for every primitive root of that order, including the actual new row character. This argument needs no equality between the old and new primitive roots.
+
+This proves row orthogonality and hence spectrality. For a pure zero below the erased level, every relevant count is divided by \(p\), since it is a sum over complete parents of the erased digit. For a pure zero above it the prefix insertion argument preserves the child equalities one level lower. These give \(v-1\) distinct levels on each side, all possible by (3). This proves (12) and the asserted row formula. \(\square\)
+
+\subsection{Keeping both points of a possible collision}
+
+\par\medskip\noindent\textbf{Proposition 7 (transfer of a common complement).} Under (5), fix the column choices once and for all, for example always choosing child 0 and erasing levels in decreasing order of the current column level. After \(v\) erasures and deleting the residual \(p\)-power by Lemma 1, the resulting spectrum \(B_0\subseteq C_b\) has size \(c\) and depends only on \(B\). If a set \(D\) complements every set with spectrum \(B_0\) in \(C_b\), then \(C_J\times D\) complements every \(A\) with spectrum \(B\).
+
+At each step \(b,c\) are unchanged, so (5) persists. If \(n-v=0\) there is no residual factor to delete. Otherwise Lemma 1 applies since \(p\nmid bc\). When \(v=0\) only this last step is needed.
+
+Now suppose two distinct rows have equal first coordinates or a first-coordinate difference of order \(p^d\) with \(d\notin J\). At an erased row digit the two points either have different parents, in which case both required children can be chosen independently, or they have the same parent and the same digit. Different digits at the same parent would give exactly the excluded matched order \(p^j\) with \(j\in J\). After erasure, equality of first coordinates persists, an order below \(j\) is unchanged and an order above \(j\) decreases one level. By (12) a forbidden level remains forbidden. Thus both points can be kept through every step, for the fixed column choices. They project to distinct elements of one set with spectrum \(B_0\) by injectivity at the last step. Their \(C_b\)-difference therefore cannot belong to \(D-D\).
+
+A collision with \(C_J\times D\) would have exactly the first-coordinate property just considered and a second-coordinate difference in \(D-D\). This is impossible. The complementary product size is \(p^{n-v} b/c\), giving unique sums. The choices of row children can depend on the pair of points under consideration, because the spectrum \(B_0\) and \(D\) remain fixed. \(\square\)
+
+\section{Spectral sets in the stated families}
+
+\subsection{Size and the common digit complement}
+
+For Theorem A put \(s=\gcd(k,m),\ t=m/s,\ v=v_p(k)\). Since \(m\) is square-free, no prime of \(t\) divides \(k\). Remove its odd primes by Lemma 1, applied with each such prime in place of \(p\). The spectral pair now lies in
+\[
+           C_{p^n}\times C_s\times C_\epsilon,\qquad
+           \epsilon=\gcd(2,t).
+\]
+Pure \(p\)-order zeros are unchanged because the deleted factors were ignored and the projection was injective. Since \(s\mid k\) and \(p\nmid s\), the fiber bound and (3) give
+\[
+                sp^v\mid k,\qquad k\le\epsilon s p^{\min(n,v)}.
+\]
+If \(v>n\), then \(p^{v-n}\le\epsilon\), impossible since \(\epsilon=1\) or else \(p\) is odd and \(\epsilon=2\). Thus \(k/(sp^v)\le\epsilon\). In the case \(\epsilon=2\) the quotient is odd. It follows that \(k=sp^v\mid p^n m\), even if divisibility was initially unknown.
+
+For Theorem B the size is given. Every full odd primary factor of \(t\) can be removed in full by Lemma 1. The remaining group has the same displayed form with \(\epsilon=2^{v_2(t)}<p\).
+
+If \(\epsilon=1\), the \(s\) fibers have upper bounds \(p^{|J|}\le p^v\) and total \(sp^v\). Thus \(|J|=v\), every fiber attains its bound, and Section 2.2 gives the complement \(C_J\times\{0\}\). This handles \(p=2\).
+
+If \(\epsilon>1\), apply Proposition 7 with \(b=s\epsilon,\ c=s\), so \(p\) is odd and \(b<pc\). In the final group \(C_s\times C_\epsilon\) every spectral set of size \(s\) projects injectively onto \(C_s\). Two distinct points over the same \(s\)-coordinate would force a pure zero of order a positive power of 2 in a spectrum of odd size, contrary to (3) at the prime 2. Each image fills \(C_s\), giving the common complement \(\{0\}\times C_\epsilon\). Proposition 7 therefore supplies the desired product. Lifting through the removed odd factors gives (1) in both theorems.
+
+In particular, at every \(x\in C_s\) the projected first coordinates are distinct for the points over \(x\) and their distinct-point orders are indexed by \(J\). For \(\epsilon>1\) this follows directly from the two-point argument in Proposition 7, since the final projection to \(C_s\) was injective. For \(\epsilon=1\) it was the original fiber bound. Summing over \(x\) shows that each such fiber has exactly \(p^v\) points. These statements also hold for the columns, interchanging \(A,B\) in the spectral pair.
+
+\par\medskip\noindent\textbf{Common versus unique.} In \(C_{27}\times C_s\times C_2\) take \(s=5\) or \(35\) and
+\[
+  B=\{(w,y,0):0\le w<3,\ y\in C_s\},\qquad
+  A_f=\{(9u+f(x),x,0):0\le u<3,\ x\in C_s\}.
+\]
+For every function \(f:C_s\to C_{27}\), \(B\) is a spectrum of \(A_f\). Different \(x\)'s give cancellation over \(y\), and equal \(x\)'s on distinct rows give cancellation over \(w\). All these sets tile with (1), here \(\{0,\ldots,8\}\times\{0\}\times C_2\). The additional set \(D=\{(c,-c,e):0\le c<9,\ e\in C_2\}\) complements \(A_0\), because the first coordinate modulo 9 fixes \(c\), and then all summands are determined. For \(f(0)=1,\ f(x)=0\) elsewhere, it fails. Indeed \((1,0,0)+(0,0,0)=(0,1,0)+(1,-1,0)\) gives two representations in \(A_f+D\).
+
+\subsection{Spectrality survives projection past the unused factors}
+
+Delete the full odd primary factors of \(t\) by Lemma 1. If \(\epsilon=1\) this proves the projection assertion. Otherwise write each row as \((z,x,e)\), with \(x\in C_s\), \(e\in C_\epsilon\), and columns as \((w,y,f)\). Here \(\epsilon\) is a power of 2 with \(2\le\epsilon<p\), and \(s,p,k\) are odd. Projection past \(C_\epsilon\) is injective on both sides by the pure 2-power test. We prove projected orthogonality first by induction on \(n\) for \(v=0\), then by induction on \(v\) for all \(n\ge v\).
+
+We work in the product coordinates throughout. If both original integer labels are instead reduced modulo \(p^n s\), the quotient's dual coordinates of a column are the retained dual coordinates multiplied by the unit \(t\). Multiplication of the dual label by this unit applies the same cyclotomic automorphism to each term, preserving zero sums.
+
+When \(v=0\), both members project bijectively to \(C_s\) by Section 5.1. For \(n=0\) the projected matrix is the full Fourier matrix on \(C_s\). Otherwise write \(z=z(x)\) for the row coordinate, and let
+\[
+        L=\{u\in C_s:z(x+u)\equiv z(x)\pmod p
+                                  \text{ for every } x\in C_s\}.
+\]
+It is a subgroup. For \(u\notin L\) choose a pair above \(x+u,x\) with different low digits. In the first step of Lemma 1, \(E=0\) for every \(g\). Hence for \emph{each} fixed full column label \(w\), the sum over columns at \(w\) of \(\zeta_s^{uy}\zeta_\epsilon^{(e-e')f}\) is zero, where \(e,e'\) are the chosen row coordinates in \(C_\epsilon\).
+
+Let \(U_w(X)\) have coefficient 1 at each \(y\) with that column label and 0 elsewhere. For each \(u\notin L\) the version with weights \(\zeta_\epsilon^{(e-e')f}\) vanishes at \(\zeta_s^u\). If its order is \(d\), irreducibility over \(\mathbb Q(\zeta_\epsilon)\) and monic division give divisibility by \(\Phi_d\) in \(\mathbb Z[\zeta_\epsilon][X]\). The map to \(\mathbb F_2\) sending \(\zeta_\epsilon\) to 1 is well defined since \(\Phi_\epsilon(1)=2\). It sends every such weighted mask to the same binary mask. Hence the reduction of \(U_w\) is divisible by the reduced \(\Phi_d\) for every \(d\mid s\) with \(d\nmid |L|\), since a cyclic subgroup of size \(|L|\) contains exactly the elements whose orders divide \(|L|\). The polynomial \(X^s-1\) is square-free in characteristic 2 because \(s\) is odd. Consequently the factors divide jointly and their product is
+\[
+                 \frac{X^s-1}{X^{|L|}-1}.
+\]
+The quotient of the mask by this product has degree below \(|L|\) or is zero. Its copies in the successive blocks agree modulo 2, hence over the integers because \(U_w\) is binary. Thus the \emph{unsigned} sum at each \(u\notin L\) is also zero, separately at every \(w\). This handles all rows in different low-digit blocks. For rows in the same block erase one digit as in Lemma 1. The resulting pair is spectral with \(v=0\) and exponent \(n-1\). Its projected inner product is zero by induction, and agrees with the old projected inner product within the old block. This proves the base for all \(n\).
+
+Let \(v>0\). In each projected column fiber over \(y\) there are \(p^v\) points, and the allowed first differing places are \(j-1\) for \(j\in J\) by (7) and Section 5.1. All patterns there occur exactly once by the digit bound. Two points agreeing in the earlier recorded digits agree in the whole earlier prefix, since a first discrepancy at any other place is forbidden. Hence at every \(j\in J\) its \(p\) children have equal counts in that fiber. This gives the projected row orthogonality immediately if the row first-coordinate difference has order indexed by \(J\), by the child test separately at every \(y\).
+
+For any other row pair choose \(j\in J\) and retain both rows as in Proposition 7. Lemma 6 permits every column choice, and induction gives projected orthogonality for each compressed pair. If the first-coordinate difference is zero or its order is \(p^d\) with \(d<j\), the first-coordinate phases agree on corresponding columns before and after erasure. Sum the \(p\) compressed inner products obtained by choosing the same \(t\) at all column parents, once for each \(t\). This counts every original column exactly once and gives zero. If \(d>j\), fix any old column prefix of length \(d-1\) and choose \(t\) so it survives. The compressed weighted child test at \(d-1\), now with unsigned weights \(\zeta_s^{(x-x')y}\), gives equal child sums at that old prefix by insertion. Doing this for every such prefix proves the original unsigned child test at \(d\). This concludes the induction.
+
+In particular, when \(\epsilon=2\) the off-block \(E\) of the parity pencil vanishes here. Indeed the original cross-parity inner product is the difference of the two bit-group contributions, whereas the projected one is their sum, and both are zero.
+
+\subsection{Two repeated primes}
+
+For Theorem C, if \(p\nmid k\), delete \(p^n\) by Lemma 1 and use Theorem A for \(q^a m\), lifting its common complement. If \(q\) is odd and \(q\nmid k\), delete \(q^a\) and use Theorem A for \(p^n m\). In all remaining cases put \(s=\gcd(k,m)\). Delete all odd primes of \(m/s\) by Lemma 1 and let \(\epsilon=\gcd(2,m/s)\). Now
+\[
+       b=q^a s\epsilon,\qquad c=k/p^{v_p(k)},\qquad s\mid c .
+\]
+For \(q\) odd we have \(qs\mid c\), and \(b/c\le q^{a-1}\gcd(2,m)<p\). For \(q=2\) the cofactor \(m\) is odd, so \(b/c\le 2^a<p\) even if \(k\) is odd. Proposition 7 reduces to a genuine spectral pair of size \(c\) in \(C_b\), to which Theorem A applies because \(s\epsilon\) is square-free and prime to \(q\). Its common complement passes back through Proposition 7 and the initial quotient lifts. This proves the forward implication without guessing the prime factors of \(k\).
+
+\section{Every tile in the three statements is spectral}
+
+\par\medskip\noindent\textbf{Dilation.} If \(U\oplus V=C_N\) and a prime \(r\) does not divide \(|U|\), then \(rU\oplus V=C_N\), with dilation injective on \(U\). Write \(U(X),V(X)\) for their indicator polynomials and \(T=1+\cdots+X^{N-1}\) in the group ring with \(X^N=1\). Modulo \(r\),
+\[
+ U(X^r)V(X)=U(X)^r V(X)=U(X)^{r-1}T=|U|^{r-1}T=T .
+\]
+The last equality follows from multiplication by a unit permuting the nonzero classes modulo \(r\). Before reduction the coefficients are nonnegative integers of sum \(N\), each congruent to 1, so all are 1. This also excludes repeated dilated points. Iteration permits every unit modulo \(N\), since the size divides \(N\) and a positive unit representative factors into primes coprime to \(N\).
+
+For a tiling, the two masks multiply to zero at each nontrivial character by summing over the whole group. On a prime-power factor \(r^l\) the pure levels of the two sets therefore partition \([1,l]\). Indeed (3) bounds the two counts by the two valuations of their sizes, which sum to \(l\), so every level is covered exactly once and both upper bounds are attained.
+
+\par\medskip\noindent\textbf{A group with at most two distinct prime factors.} We prove an additional fact for \(G=C_{p^n}\times C_{q^a}\) with distinct primes, allowing either exponent to be zero. In any tiling \(F\oplus H=G\), the mask of \(F\) vanishes at every nontrivial character whose nontrivial component orders all belong to its own lists of pure zeros.
+
+Proceed by induction on the sum of the exponents. The trivial group has nothing to check. The two sets cannot both have a difference of full order. A unit sends any one generator to any other and dilating the first set by that unit would break unique sums. Thus one set has no generator difference. With one prime present all its elements agree modulo that prime. With two present reduce modulo \(p\) and \(q\). Every two points share a first or a second residue. If two first residues differ, those points have the same second residue, and any point with a different second residue would have to agree with both first residues. Hence one residue is constant throughout the set.
+
+Call the corresponding prime \(r\), and translate that set so its \(r\)-coordinate is a multiple of \(r\). Translations preserve zeros and the tiling property. Removing the fixed low digit identifies it with a set in the smaller group having one fewer \(r\)-digit. For each low residue of the opposite set, removing that residue and dividing its remaining \(r\)-coordinate by \(r\) gives a fiber tiling this smaller group with the fixed set. This follows by fixing the low residue of the target sum. All fibers are nonempty and of equal size.
+
+If the fixed set is \(F\), it has no pure zero at level 1 of \(r\). Its zeros above level 1 descend one level on division, and the other prime's levels are unchanged, directly by evaluating characters. Any character in the claimed list therefore restricts to a nontrivial one covered by induction on the smaller \(F\).
+
+If the fixed set is \(H\), its descended pure zeros obey the same shift just proved for a fixed set. The partition of pure levels then implies that each smaller fiber of \(F\) has all of \(F\)'s other-prime levels and the \(r\)-levels of \(F\) above 1 shifted down by one. For a character in the claimed list, restriction to the smaller group either remains nontrivial, in which case every fiber sum is zero by induction up to its scalar phase, or becomes trivial. The latter case is a pure order \(r\) character and its sum vanishes by the equal fiber sizes. This proves the assertion.
+
+It follows that a spectrum for \(F\) is the product over the present primes \(r\) of the digit sets
+\[
+       \left\{\sum_{j\in J_r(F)} b_j r^{l-j}:0\le b_j<r\right\},
+       \quad r^l\text{ the corresponding factor}.                  \tag{13}
+\]
+Its size is \(|F|\) by the partition counts. Every nonzero difference has the required component orders by the first differing digits. For a fixed tiling partner \(H\) the spectrum is common to all such \(F\), because the partition specifies their lists.
+
+\par\medskip\noindent\textbf{Returning to the given orders.} Write the group as \(G\times C_s\times C_t\), with \(G\) a one- or two-prime group as above, all three orders pairwise coprime. For Theorems A and C assign each prime of the square-free remaining factor to \(s\) or \(t\) according as it divides \(|A|\) or its tiling partner's size. For Theorem B take the prescribed \(s,t\). If \(A\oplus D\) is the group then \(|A|=fs,\ |D|=ht,\ fh=|G|\). Dilate \(A\) by \(t\) and \(D\) by \(s\), applying the dilation argument once for each prime factor with multiplicity. These operations are by units on \(G\), and by units on the retained side coordinates. The dilated \(A\) has zero last coordinate, the dilated \(D\) zero middle coordinate. The original projection of \(A\) to \(G\times C_s\) is injective because its dilation is.
+
+For every \(x\in C_s,y\in C_t\) the respective \(G\)-fibers \(F_x,H_y\) of the dilated sets tile \(G\) together, by unique sums with these two coordinates fixed. None is empty. Fix \(y=0\) to see all \(|F_x|\) equal, hence equal to \(f\), and then all \(|H_y|=h\). Formula (13) provides a common spectrum \(\Lambda\) for all \(F_x\) from \(H_0\). Undoing the unit scalings on \(G\) preserves the component orders and the zero conditions, and multiplication by \(t\) on \(C_s\) just permutes the fibers. Thus in product dual coordinates
+\[
+                       \Lambda\times C_s\times\{0\}
+\]
+is a spectrum for the original \(A\). A difference nonzero on \(G\) gives zero within each fiber. A difference only on \(C_s\) gives zero by equal sizes and the geometric series. The cardinality is \(fs\). This also covers \(s=1,\ t=1\) and trivial digit sets. It completes all three equivalences. \(\square\)
+
+\subsection{Explicit form for Theorem C}
+
+Write \(s=\gcd(k,m),\ t=m/s\) in Theorem C. For \(r=p,q\) use \(C_{J_r(B)}\) as in (1), with the corresponding prime and exponent. The common complement is
+\[
+               C_{J_p(B)}\times C_{J_q(B)}\times\{0\}\times C_t.    \tag{14}
+\]
+If one repeated factor was deleted in full by Lemma 1, its prime is absent from the size, so its zero list is empty by (3). Its digit factor is the whole deleted group. Theorem A gives the other digit factor.
+
+In the reduction of Section 5.3 that uses Proposition 7, fix the choices on both sides, producing a pair \(A_0,B_0\) in \(C_b\). Write \(D_{\rm fwd}\) for the complement of \(A_0\) obtained from its spectrum \(B_0\). This complement uses \(J_q(B_0)\) for the \(q\)-digit factor. To see that this is precisely \(J_q(B)\), take the reverse complement \(D_0\) from Theorem A for all sets with spectrum \(A_0\). In particular \(B_0\oplus D_0=C_b\). Apply Proposition 7 with roles interchanged, now fixing the choices leading to \(A_0\). It gives a tiling of the set on the \(B\) side with \(C_{J_p(A)}\times D_0\) before lifting through the initially deleted odd factors. The pure \(q\)-levels of this product complement, also after lifting, are exactly those of \(D_0\), since the extra factors just multiply the \(q\)-mask by positive integers. The pure-level partition for the two tilings forces \(J_q(B)=J_q(B_0)\). This proves (14).
+
+The reverse proof also gives a check on the structure of the original tiles in all three theorems. All prime-power levels belonging to \(s\) occur, none belonging to \(t\) occur, and for each prime of the core \(G\) the pure levels of the whole tile are those of any one dilated fiber. Indeed equal sizes give all nontrivial zeros on \(C_s\), and the common pure zeros on \(G\) already attain the valuation bounds. Every nontrivial product of these allowed component orders gives a zero on the whole tile by the same fiber summation as in (13). This mixed-zero conclusion was derived only after proving the tilings.
+
+\section{Formal verification and scope of the checks}
+The Lean development starts with finite sets of residues and the complex exponential. The character identity in \code{Pairing.lean} identifies the exponential with the standard additive character. Row and column orthogonality are equivalent by the scaled Gram identity. The projection in Theorem~B reduces the original labels on both sides modulo \(p^n s\). In product coordinates the dual convention of Section~2.1 can multiply a frequency by a unit. Such a simultaneous unit change preserves orthogonality by the order criterion. The file \code{Verify.lean} checks the projection with the canonical quotient homomorphism.
+
+\paragraph{Comparison of proofs.} The formal proof in \code{LocalMatrix.lean} uses a trace identity for differences of diagonal blocks and positivity of a third block. It suffices to select at the largest remaining column level. The implementation retains the original labels of the selected submatrix and inducts on the size exponent at fixed ambient modulus. The exposition in Section~4 compresses the digits explicitly. Both constructions keep the spectrum choices independent of the two rows. The formal reverse direction uses the finite group algebra and induction on the two-prime order.
+
+\paragraph{Audit.} The archive comprises 64 Lean files (5,213 lines), including 61 proof modules, the top-level import, the verification file and the declaration audit. The recorded \code{lake build} against Mathlib v4.34.0 finished in 414 seconds with exit code 0 and zero warnings. All 315 named declarations use at most the standard axioms. The nine public results each report exactly \code{[propext, Classical.choice, Quot.sound]}. The source scan found zero uses of \code{sorry} and zero uses of \code{native_decide}. The recorded \code{leanchecker} run exited 0 after replaying the five modules containing the nine results in their imported environments. The source hashes, build logs and replay log are in \code{lean/evidence/}.
+
+\paragraph{Finite checks.} Separately, \code{python3 -B verify_r2.py} checks finite examples by exact integer arithmetic, cyclotomic reduction and finite-field ranks. The normalized search through order 18 covers 262,143 nonempty subsets, with 1,159 tiles and 2,465 ordered spectral pairs. Larger selection families are sampled. The general theorems are independent of these computations.
+
+\paragraph{Provenance.} AI coding agents operated by Ali Uyar assisted with the proofs, formalization, computations, internal audit and manuscript. This preprint awaits independent human peer review. The \href{https://github.com/aliuyar1234/verified-math-bounds/tree/main/190-fuglede-conjecture-r1-zn}{source archive} includes the proof, verifier and reproduction commands.
+
+\begin{thebibliography}{9}
+\bibitem{TZ} H. Tan and Y. Zhang, \emph{Fuglede's conjecture for cyclic groups of square-free order}, preprint (2026), \href{https://arxiv.org/abs/2610.02218}{arXiv:2610.02218}.
+\end{thebibliography}
+\clearpage
+\appendix
+\catcode`∀=13 \def∀{\ensuremath{\forall}}
+\catcode`≤=13 \def≤{\ensuremath{\le}}
+\catcode`ℂ=13 \defℂ{\ensuremath{\mathbb{C}}}
+\catcode`×=13 \def×{\ensuremath{\times}}
+\catcode`∑=13 \def∑{\ensuremath{\sum}}
+\catcode`∧=13 \def∧{\ensuremath{\wedge}}
+\catcode`∃=13 \def∃{\ensuremath{\exists}}
+\catcode`↑=13 \def↑{\ensuremath{\uparrow}}
+\catcode`∈=13 \def∈{\ensuremath{\in}}
+\catcode`ℕ=13 \defℕ{\ensuremath{\mathbb{N}}}
+\catcode`∣=13 \def∣{\ensuremath{\mid}}
+\catcode`₂=13 \def₂{\ensuremath{_2}}
+\catcode`↔=13 \def↔{\ensuremath{\leftrightarrow}}
+\catcode`≠=13 \def≠{\ensuremath{\ne}}
+\catcode`₁=13 \def₁{\ensuremath{_1}}
+\catcode`→=13 \def→{\ensuremath{\to}}
+\section{Definitions in Lean}
+The following definitions are from \code{FugledeCyclic/Defs.lean} in the namespace \code{FugledeCyclic}. Positions are counted from the units digit. For a pure zero at level \(j\), the corresponding complement digit at position \(n-j\) is fixed to zero.
+
+\begin{leancode}
+def charPair (N : ℕ) (x y : ZMod N) : ℂ :=
+  Complex.exp (2 * Real.pi * Complex.I * ((x * y).val : ℂ) / (N : ℂ))
+
+def IsSpectralPair (N : ℕ) [NeZero N] (A B : Finset (ZMod N)) : Prop :=
+  A.Nonempty ∧ A.card = B.card ∧
+  ∀ b₁ ∈ B, ∀ b₂ ∈ B, b₁ ≠ b₂ → ∑ a ∈ A, charPair N a (b₁ - b₂) = 0
+
+def IsSpectral (N : ℕ) [NeZero N] (A : Finset (ZMod N)) : Prop :=
+  ∃ B, IsSpectralPair N A B
+
+def TilesWith (N : ℕ) (A D : Finset (ZMod N)) : Prop :=
+  A.Nonempty ∧ D.Nonempty ∧
+  ∀ g : ZMod N, ∃! z : ZMod N × ZMod N, z.1 ∈ A ∧ z.2 ∈ D ∧ z.1 + z.2 = g
+
+def Tiles (N : ℕ) (A : Finset (ZMod N)) : Prop := ∃ D, TilesWith N A D
+\end{leancode}
+
+\begin{leancode}
+open scoped Classical in
+def pureZeroLevels (N p n : ℕ) (B : Finset (ZMod N)) : Finset ℕ :=
+  (Finset.Icc 1 n).filter fun j => ∑ b ∈ B, charPair N b (↑(N / p ^ j)) = 0
+
+def digitSet (p n : ℕ) (J : Finset ℕ) : Finset ℕ :=
+  (Finset.range (p ^ n)).filter fun z =>
+    ∀ j ∈ J, z / p ^ (n - j) % p = 0
+
+def commonComplementB (p n s t : ℕ) [NeZero (p ^ n * s * t)]
+    (B : Finset (ZMod (p ^ n * s * t))) : Finset (ZMod (p ^ n * s * t)) :=
+  Finset.univ.filter fun z =>
+    z.val % p ^ n ∈ digitSet p n (pureZeroLevels (p ^ n * s * t) p n B) ∧ s ∣ z.val
+
+def commonComplementA (p n m : ℕ) [NeZero (p ^ n * m)]
+    (B : Finset (ZMod (p ^ n * m))) : Finset (ZMod (p ^ n * m)) :=
+  Finset.univ.filter fun z =>
+    z.val % p ^ n ∈ digitSet p n (pureZeroLevels (p ^ n * m) p n B) ∧
+    Nat.gcd B.card m ∣ z.val
+
+def commonComplementC (p n q a m : ℕ) [NeZero (p ^ n * q ^ a * m)]
+    (B : Finset (ZMod (p ^ n * q ^ a * m))) : Finset (ZMod (p ^ n * q ^ a * m)) :=
+  Finset.univ.filter fun z =>
+    z.val % p ^ n ∈ digitSet p n (pureZeroLevels (p ^ n * q ^ a * m) p n B) ∧
+    z.val % q ^ a ∈ digitSet q a (pureZeroLevels (p ^ n * q ^ a * m) q a B) ∧
+    Nat.gcd B.card m ∣ z.val
+\end{leancode}
+\noindent The quotient definitions in \code{Reduction.lean} have ambient modulus \(N\) with \code{[NeZero N]}.
+\begin{leancode}
+def red (M : ℕ) (x : ZMod N) : ZMod M := x.val
+
+def Projects (M : ℕ) [NeZero M] (A B : Finset (ZMod N)) : Prop :=
+  Set.InjOn (red (N := N) M) ↑A ∧ Set.InjOn (red (N := N) M) ↑B ∧
+  IsSpectralPair M (A.image (red M)) (B.image (red M))
+\end{leancode}
+\clearpage
+\section{Checked signatures}
+The signatures below reproduce the output of \code{lake env lean Verify.lean}, with line breaks adjusted. The parameters of each declaration are local to it.
+
+\noindent\textbf{Theorem A}
+
+\begin{leancode}
+FugledeCyclic.theoremA {p n m : ℕ} (hp : Nat.Prime p) (hn : 1 ≤ n) (hm : Squarefree m)
+    (hcop : p.Coprime m)
+  [NeZero (p ^ n * m)] (A : Finset (ZMod (p ^ n * m))) (_ha : A.Nonempty) :
+  IsSpectral (p ^ n * m) A ↔ Tiles (p ^ n * m) A
+
+FugledeCyclic.theoremA_size_dvd {p n m : ℕ} (hp : Nat.Prime p) (_hn : 1 ≤ n) (hm :
+    Squarefree m) (hcop : p.Coprime m)
+  [NeZero (p ^ n * m)] (A : Finset (ZMod (p ^ n * m))) (h : IsSpectral (p ^ n * m) A) :
+    A.card ∣ p ^ n * m
+
+FugledeCyclic.theoremA_common_complement {p n m : ℕ} (hp : Nat.Prime p) (_hn : 1 ≤ n)
+    (hm : Squarefree m)
+  (hcop : p.Coprime m) [NeZero (p ^ n * m)] (B A : Finset (ZMod (p ^ n * m))) (h :
+    IsSpectralPair (p ^ n * m) A B) :
+  TilesWith (p ^ n * m) A (commonComplementA p n m B)
+\end{leancode}
+
+\noindent\textbf{Theorem B}
+
+\begin{leancode}
+FugledeCyclic.theoremB {p n v s t : ℕ} (hp : Nat.Prime p) (hv : v ≤ n) (_hs : 1 ≤ s)
+    (_ht : 1 ≤ t) (hst : s.Coprime t)
+  (hm : p.Coprime (s * t)) (hlt : 2 ^ padicValNat 2 t < p) [NeZero (p ^ n * s * t)] (A
+    : Finset (ZMod (p ^ n * s * t)))
+  (_ha : A.Nonempty) (hk : A.card = p ^ v * s) : IsSpectral (p ^ n * s * t) A ↔ Tiles
+    (p ^ n * s * t) A
+
+FugledeCyclic.theoremB_common_complement {p n v s t : ℕ} (hp : Nat.Prime p) (hm :
+    p.Coprime (s * t)) (hst : s.Coprime t)
+  (hlt : 2 ^ padicValNat 2 t < p) [NeZero (p ^ n * s * t)] {A B : Finset (ZMod (p ^ n *
+    s * t))}
+  (hk : A.card = p ^ v * s) (h : IsSpectralPair (p ^ n * s * t) A B) :
+  TilesWith (p ^ n * s * t) A (commonComplementB p n s t B)
+
+FugledeCyclic.theoremB_projection {s p n v t : ℕ} (hp : Nat.Prime p) (_hv : v ≤ n) (hs
+    : 1 ≤ s) (ht : 1 ≤ t)
+  (hst : s.Coprime t) (hm : p.Coprime (s * t)) (hlt : 2 ^ padicValNat 2 t < p) [NeZero
+    (p ^ n * s * t)]
+  [NeZero (p ^ n * s)] {A B : Finset (ZMod (p ^ n * s * t))} (hk : A.card = p ^ v * s)
+  (h : IsSpectralPair (p ^ n * s * t) A B) : Projects (p ^ n * s) A B
+\end{leancode}
+
+\clearpage\noindent\textbf{Theorem C}
+
+\begin{leancode}
+FugledeCyclic.theoremC {p n q a m : ℕ} (hp : Nat.Prime p) (hq : Nat.Prime q) (hpq : p ≠
+    q) (hpodd : Odd p) (hn : 1 ≤ n)
+  (ha : 1 ≤ a) (hm : Squarefree m) (hcop : (p * q).Coprime m) (hodd : q ≠ 2 → Nat.gcd 2
+    m * q ^ (a - 1) < p)
+  (htwo : q = 2 → 2 ^ a < p) [NeZero (p ^ n * q ^ a * m)] (A : Finset (ZMod (p ^ n * q
+    ^ a * m))) (_ha : A.Nonempty) :
+  IsSpectral (p ^ n * q ^ a * m) A ↔ Tiles (p ^ n * q ^ a * m) A
+
+FugledeCyclic.theoremC_tile_to_spectral {m p q n a : ℕ} (hp : Nat.Prime p) (hq :
+    Nat.Prime q) (hpq : p ≠ q)
+  (hm : Squarefree m) (hcop : (p * q).Coprime m) [NeZero (p ^ n * q ^ a * m)] {A :
+    Finset (ZMod (p ^ n * q ^ a * m))}
+  (h : Tiles (p ^ n * q ^ a * m) A) : IsSpectral (p ^ n * q ^ a * m) A
+
+FugledeCyclic.theoremC_common_complement {p n q a m : ℕ} (hp : Nat.Prime p) (hq :
+    Nat.Prime q) (hpq : p ≠ q)
+  (hpodd : Odd p) (_hn : 1 ≤ n) (ha : 1 ≤ a) (hm : Squarefree m) (hcop : (p *
+    q).Coprime m)
+  (hodd : q ≠ 2 → Nat.gcd 2 m * q ^ (a - 1) < p) (htwo : q = 2 → 2 ^ a < p) [NeZero (p
+    ^ n * q ^ a * m)]
+  (B A : Finset (ZMod (p ^ n * q ^ a * m))) (h : IsSpectralPair (p ^ n * q ^ a * m) A
+    B) :
+  TilesWith (p ^ n * q ^ a * m) A (commonComplementC p n q a m B)
+\end{leancode}
+
+\paragraph{Reading the hypotheses.} The parameters \code{hodd} and \code{htwo} are implications. Only the one whose antecedent holds imposes a bound. In particular, when \(q=2\) the required strict inequality is \(2^a<p\). The middle declaration above needs neither implication and has no \code{Odd p} argument. The final declaration constructs a complement from \(B\) for every \(A\) admitting that spectrum.
+
+\paragraph{Audit commands.} From the \code{lean/} directory with the pinned toolchain and dependencies, the following commands reproduce the source checksums, build, signature checks, declaration audit and kernel replay.
+\begin{leancode}
+shasum -a 256 -c evidence/sources.sha256
+lake exe cache get
+lake build
+lake env lean Verify.lean
+lake env lean evidence/AuditAll.lean
+LEAN_NUM_THREADS=2 lake env leanchecker -v \
+  FugledeCyclic.TheoremsAB FugledeCyclic.Projection FugledeCyclic.Size \
+  FugledeCyclic.ForwardC FugledeCyclic.TheoremC
+\end{leancode}
+\end{document}

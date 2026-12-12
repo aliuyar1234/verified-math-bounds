@@ -1,0 +1,51 @@
+FugledeCyclic.theoremA {p n m : ℕ} (hp : Nat.Prime p) (hn : 1 ≤ n) (hm : Squarefree m) (hcop : p.Coprime m)
+  [NeZero (p ^ n * m)] (A : Finset (ZMod (p ^ n * m))) (_ha : A.Nonempty) :
+  IsSpectral (p ^ n * m) A ↔ Tiles (p ^ n * m) A
+FugledeCyclic.theoremA_size_dvd {p n m : ℕ} (hp : Nat.Prime p) (_hn : 1 ≤ n) (hm : Squarefree m) (hcop : p.Coprime m)
+  [NeZero (p ^ n * m)] (A : Finset (ZMod (p ^ n * m))) (h : IsSpectral (p ^ n * m) A) : A.card ∣ p ^ n * m
+FugledeCyclic.theoremA_common_complement {p n m : ℕ} (hp : Nat.Prime p) (_hn : 1 ≤ n) (hm : Squarefree m)
+  (hcop : p.Coprime m) [NeZero (p ^ n * m)] (B A : Finset (ZMod (p ^ n * m))) (h : IsSpectralPair (p ^ n * m) A B) :
+  TilesWith (p ^ n * m) A (commonComplementA p n m B)
+FugledeCyclic.theoremB {p n v s t : ℕ} (hp : Nat.Prime p) (hv : v ≤ n) (_hs : 1 ≤ s) (_ht : 1 ≤ t) (hst : s.Coprime t)
+  (hm : p.Coprime (s * t)) (hlt : 2 ^ padicValNat 2 t < p) [NeZero (p ^ n * s * t)] (A : Finset (ZMod (p ^ n * s * t)))
+  (_ha : A.Nonempty) (hk : A.card = p ^ v * s) : IsSpectral (p ^ n * s * t) A ↔ Tiles (p ^ n * s * t) A
+FugledeCyclic.theoremB_common_complement {p n v s t : ℕ} (hp : Nat.Prime p) (hm : p.Coprime (s * t)) (hst : s.Coprime t)
+  (hlt : 2 ^ padicValNat 2 t < p) [NeZero (p ^ n * s * t)] {A B : Finset (ZMod (p ^ n * s * t))}
+  (hk : A.card = p ^ v * s) (h : IsSpectralPair (p ^ n * s * t) A B) :
+  TilesWith (p ^ n * s * t) A (commonComplementB p n s t B)
+FugledeCyclic.theoremB_projection {s p n v t : ℕ} (hp : Nat.Prime p) (_hv : v ≤ n) (hs : 1 ≤ s) (ht : 1 ≤ t)
+  (hst : s.Coprime t) (hm : p.Coprime (s * t)) (hlt : 2 ^ padicValNat 2 t < p) [NeZero (p ^ n * s * t)]
+  [NeZero (p ^ n * s)] {A B : Finset (ZMod (p ^ n * s * t))} (hk : A.card = p ^ v * s)
+  (h : IsSpectralPair (p ^ n * s * t) A B) : Projects (p ^ n * s) A B
+FugledeCyclic.theoremC {p n q a m : ℕ} (hp : Nat.Prime p) (hq : Nat.Prime q) (hpq : p ≠ q) (hpodd : Odd p) (hn : 1 ≤ n)
+  (ha : 1 ≤ a) (hm : Squarefree m) (hcop : (p * q).Coprime m) (hodd : q ≠ 2 → Nat.gcd 2 m * q ^ (a - 1) < p)
+  (htwo : q = 2 → 2 ^ a < p) [NeZero (p ^ n * q ^ a * m)] (A : Finset (ZMod (p ^ n * q ^ a * m))) (_ha : A.Nonempty) :
+  IsSpectral (p ^ n * q ^ a * m) A ↔ Tiles (p ^ n * q ^ a * m) A
+FugledeCyclic.theoremC_tile_to_spectral {m p q n a : ℕ} (hp : Nat.Prime p) (hq : Nat.Prime q) (hpq : p ≠ q)
+  (hm : Squarefree m) (hcop : (p * q).Coprime m) [NeZero (p ^ n * q ^ a * m)] {A : Finset (ZMod (p ^ n * q ^ a * m))}
+  (h : Tiles (p ^ n * q ^ a * m) A) : IsSpectral (p ^ n * q ^ a * m) A
+FugledeCyclic.theoremC_common_complement {p n q a m : ℕ} (hp : Nat.Prime p) (hq : Nat.Prime q) (hpq : p ≠ q)
+  (hpodd : Odd p) (_hn : 1 ≤ n) (ha : 1 ≤ a) (hm : Squarefree m) (hcop : (p * q).Coprime m)
+  (hodd : q ≠ 2 → Nat.gcd 2 m * q ^ (a - 1) < p) (htwo : q = 2 → 2 ^ a < p) [NeZero (p ^ n * q ^ a * m)]
+  (B A : Finset (ZMod (p ^ n * q ^ a * m))) (h : IsSpectralPair (p ^ n * q ^ a * m) A B) :
+  TilesWith (p ^ n * q ^ a * m) A (commonComplementC p n q a m B)
+'FugledeCyclic.theoremA' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FugledeCyclic.theoremA_size_dvd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FugledeCyclic.theoremA_common_complement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FugledeCyclic.theoremB' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FugledeCyclic.theoremB_common_complement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FugledeCyclic.theoremB_projection' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FugledeCyclic.theoremC' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FugledeCyclic.theoremC_tile_to_spectral' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FugledeCyclic.theoremC_common_complement' depends on axioms: [propext, Classical.choice, Quot.sound]
+FugledeCyclic.charPair_std {N : ℕ} [NeZero N] (x y : ZMod N) : charPair N x y = ZMod.stdAddChar (x * y)
+FugledeCyclic.charPair_sum {N : ℕ} [NeZero N] (y : ZMod N) (hy : y ≠ 0) : ∑ x, charPair N x y = 0
+FugledeCyclic.gram_comm.{u_1, u_2} {ι : Type u_1} {κ : Type u_2} [Fintype ι] [Fintype κ] [DecidableEq ι] [DecidableEq κ]
+  (H : Matrix ι κ ℂ) (hc : Fintype.card ι = Fintype.card κ) {k : ℂ} (hk : k ≠ 0) :
+  H.conjTranspose * H = k • 1 ↔ H * H.conjTranspose = k • 1
+FugledeCyclic.isSpectralPair_comm {N : ℕ} [NeZero N] {A B : Finset (ZMod N)} :
+  IsSpectralPair N A B ↔ IsSpectralPair N B A
+'FugledeCyclic.charPair_std' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FugledeCyclic.charPair_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FugledeCyclic.gram_comm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FugledeCyclic.isSpectralPair_comm' depends on axioms: [propext, Classical.choice, Quot.sound]

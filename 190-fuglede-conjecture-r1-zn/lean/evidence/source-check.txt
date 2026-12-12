@@ -1,0 +1,6 @@
+61 modules reachable through FugledeCyclic.lean
+315 unique named declarations (268 theorems, 46 definitions, 1 abbreviation)
+All nine main declarations have signature and axiom checks.
+All named declarations are included in AuditAll.lean.
+Forbidden source-pattern matches across 64 Lean files: 0
+Source patterns checked: \b(sorry|admit|axiom|unsafe|implemented_by|native_decide|sorryAx|opaque|extern|run_tac|set_option)\b

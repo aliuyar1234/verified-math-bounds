@@ -1,0 +1,115 @@
+✔ [3427/3491] Built FugledeCyclic.LocalMatrix (18s)
+✔ [3428/3491] Built FugledeCyclic.Defs (19s)
+✔ [3429/3491] Built FugledeCyclic.Tiling (16s)
+✔ [3430/3491] Built FugledeCyclic.Pairing (16s)
+✔ [3431/3491] Built FugledeCyclic.Digits (16s)
+✔ [3432/3491] Built FugledeCyclic.Cyclotomic (13s)
+✔ [3433/3491] Built FugledeCyclic.FourierBound (14s)
+✔ [3434/3491] Built FugledeCyclic.Partition (14s)
+✔ [3435/3491] Built FugledeCyclic.Orders (16s)
+✔ [3436/3491] Built FugledeCyclic.Descent (19s)
+✔ [3437/3491] Built FugledeCyclic.Dilation (31s)
+✔ [3438/3491] Built FugledeCyclic.Reduction (31s)
+✔ [3439/3491] Built FugledeCyclic.Frequencies (32s)
+✔ [3440/3491] Built FugledeCyclic.Complement (33s)
+✔ [3441/3491] Built FugledeCyclic.NestedGram (31s)
+✔ [3442/3491] Built FugledeCyclic.GramElimination (31s)
+✔ [3443/3491] Built FugledeCyclic.Binary (32s)
+✔ [3444/3491] Built FugledeCyclic.PrimeCut (21s)
+✔ [3445/3491] Built FugledeCyclic.Weighted (22s)
+✔ [3446/3491] Built FugledeCyclic.TileToSpec (22s)
+✔ [3447/3491] Built FugledeCyclic.Saturation (22s)
+✔ [3448/3491] Built FugledeCyclic.PrimeProjection (15s)
+✔ [3449/3491] Built FugledeCyclic.Cuts (15s)
+✔ [3450/3491] Built FugledeCyclic.Subgroup (15s)
+✔ [3451/3491] Built FugledeCyclic.Squarefree (14s)
+✔ [3452/3491] Built FugledeCyclic.LowerTiles (15s)
+✔ [3453/3491] Built FugledeCyclic.Children (15s)
+✔ [3454/3491] Built FugledeCyclic.Size (19s)
+✔ [3455/3491] Built FugledeCyclic.PureTransfer (19s)
+✔ [3456/3491] Built FugledeCyclic.OddProjection (19s)
+✔ [3457/3491] Built FugledeCyclic.TwoPrimeStructure (20s)
+✔ [3458/3491] Built FugledeCyclic.ForwardAB (16s)
+✔ [3459/3491] Built FugledeCyclic.MixedZeros (16s)
+✔ [3460/3491] Built FugledeCyclic.Odd (17s)
+✔ [3461/3491] Built FugledeCyclic.CoreSpectrum (18s)
+✔ [3462/3491] Built FugledeCyclic.Parity (12s)
+✔ [3463/3491] Built FugledeCyclic.LiftSpectrum (12s)
+✔ [3464/3491] Built FugledeCyclic.Endpoints (13s)
+✔ [3465/3491] Built FugledeCyclic.Balance (13s)
+✔ [3466/3491] Built FugledeCyclic.TheoremC (13s)
+✔ [3467/3491] Built FugledeCyclic.Layers (11s)
+✔ [3468/3491] Built FugledeCyclic.CutRank (11s)
+✔ [3469/3491] Built FugledeCyclic.Unsigned (12s)
+✔ [3470/3491] Built FugledeCyclic.Reflection (12s)
+✔ [3471/3491] Built FugledeCyclic.LayerSteps (12s)
+✔ [3472/3491] Built FugledeCyclic.UnsignedBase (11s)
+✔ [3473/3491] Built FugledeCyclic.BlockIdentity (11s)
+✔ [3474/3491] Built FugledeCyclic.Matched (10s)
+✔ [3475/3491] Built FugledeCyclic.PieceRatio (10s)
+✔ [3476/3491] Built FugledeCyclic.Erasure (11s)
+✔ [3477/3491] Built FugledeCyclic.Transfer (12s)
+✔ [3478/3491] Built FugledeCyclic.OtherLevels (13s)
+✔ [3479/3491] Built FugledeCyclic.TheoremsAB (10s)
+✔ [3480/3491] Built FugledeCyclic.ProductComplement (12s)
+✔ [3481/3491] Built FugledeCyclic.Uniform (14s)
+✔ [3482/3491] Built FugledeCyclic.ShapeBase (14s)
+✔ [3483/3491] Built FugledeCyclic.ProjectionSum (14s)
+✔ [3484/3491] Built FugledeCyclic.ShapeSmall (14s)
+✔ [3485/3491] Built FugledeCyclic.ProjectionInduction (14s)
+✔ [3486/3491] Built FugledeCyclic.ForwardC (14s)
+✔ [3487/3491] Built FugledeCyclic.Projection (17s)
+✔ [3488/3491] Built FugledeCyclic (11s)
+ℹ [3490/3491] Built Verify (11s)
+info: Verify.lean:5:0: FugledeCyclic.theoremA {p n m : ℕ} (hp : Nat.Prime p) (hn : 1 ≤ n) (hm : Squarefree m) (hcop : p.Coprime m)
+  [NeZero (p ^ n * m)] (A : Finset (ZMod (p ^ n * m))) (_ha : A.Nonempty) :
+  IsSpectral (p ^ n * m) A ↔ Tiles (p ^ n * m) A
+info: Verify.lean:6:0: FugledeCyclic.theoremA_size_dvd {p n m : ℕ} (hp : Nat.Prime p) (_hn : 1 ≤ n) (hm : Squarefree m) (hcop : p.Coprime m)
+  [NeZero (p ^ n * m)] (A : Finset (ZMod (p ^ n * m))) (h : IsSpectral (p ^ n * m) A) : A.card ∣ p ^ n * m
+info: Verify.lean:7:0: FugledeCyclic.theoremA_common_complement {p n m : ℕ} (hp : Nat.Prime p) (_hn : 1 ≤ n) (hm : Squarefree m)
+  (hcop : p.Coprime m) [NeZero (p ^ n * m)] (B A : Finset (ZMod (p ^ n * m))) (h : IsSpectralPair (p ^ n * m) A B) :
+  TilesWith (p ^ n * m) A (commonComplementA p n m B)
+info: Verify.lean:8:0: FugledeCyclic.theoremB {p n v s t : ℕ} (hp : Nat.Prime p) (hv : v ≤ n) (_hs : 1 ≤ s) (_ht : 1 ≤ t) (hst : s.Coprime t)
+  (hm : p.Coprime (s * t)) (hlt : 2 ^ padicValNat 2 t < p) [NeZero (p ^ n * s * t)] (A : Finset (ZMod (p ^ n * s * t)))
+  (_ha : A.Nonempty) (hk : A.card = p ^ v * s) : IsSpectral (p ^ n * s * t) A ↔ Tiles (p ^ n * s * t) A
+info: Verify.lean:9:0: FugledeCyclic.theoremB_common_complement {p n v s t : ℕ} (hp : Nat.Prime p) (hm : p.Coprime (s * t)) (hst : s.Coprime t)
+  (hlt : 2 ^ padicValNat 2 t < p) [NeZero (p ^ n * s * t)] {A B : Finset (ZMod (p ^ n * s * t))}
+  (hk : A.card = p ^ v * s) (h : IsSpectralPair (p ^ n * s * t) A B) :
+  TilesWith (p ^ n * s * t) A (commonComplementB p n s t B)
+info: Verify.lean:10:0: FugledeCyclic.theoremB_projection {s p n v t : ℕ} (hp : Nat.Prime p) (_hv : v ≤ n) (hs : 1 ≤ s) (ht : 1 ≤ t)
+  (hst : s.Coprime t) (hm : p.Coprime (s * t)) (hlt : 2 ^ padicValNat 2 t < p) [NeZero (p ^ n * s * t)]
+  [NeZero (p ^ n * s)] {A B : Finset (ZMod (p ^ n * s * t))} (hk : A.card = p ^ v * s)
+  (h : IsSpectralPair (p ^ n * s * t) A B) : Projects (p ^ n * s) A B
+info: Verify.lean:11:0: FugledeCyclic.theoremC {p n q a m : ℕ} (hp : Nat.Prime p) (hq : Nat.Prime q) (hpq : p ≠ q) (hpodd : Odd p) (hn : 1 ≤ n)
+  (ha : 1 ≤ a) (hm : Squarefree m) (hcop : (p * q).Coprime m) (hodd : q ≠ 2 → Nat.gcd 2 m * q ^ (a - 1) < p)
+  (htwo : q = 2 → 2 ^ a < p) [NeZero (p ^ n * q ^ a * m)] (A : Finset (ZMod (p ^ n * q ^ a * m))) (_ha : A.Nonempty) :
+  IsSpectral (p ^ n * q ^ a * m) A ↔ Tiles (p ^ n * q ^ a * m) A
+info: Verify.lean:12:0: FugledeCyclic.theoremC_tile_to_spectral {m p q n a : ℕ} (hp : Nat.Prime p) (hq : Nat.Prime q) (hpq : p ≠ q)
+  (hm : Squarefree m) (hcop : (p * q).Coprime m) [NeZero (p ^ n * q ^ a * m)] {A : Finset (ZMod (p ^ n * q ^ a * m))}
+  (h : Tiles (p ^ n * q ^ a * m) A) : IsSpectral (p ^ n * q ^ a * m) A
+info: Verify.lean:13:0: FugledeCyclic.theoremC_common_complement {p n q a m : ℕ} (hp : Nat.Prime p) (hq : Nat.Prime q) (hpq : p ≠ q)
+  (hpodd : Odd p) (_hn : 1 ≤ n) (ha : 1 ≤ a) (hm : Squarefree m) (hcop : (p * q).Coprime m)
+  (hodd : q ≠ 2 → Nat.gcd 2 m * q ^ (a - 1) < p) (htwo : q = 2 → 2 ^ a < p) [NeZero (p ^ n * q ^ a * m)]
+  (B A : Finset (ZMod (p ^ n * q ^ a * m))) (h : IsSpectralPair (p ^ n * q ^ a * m) A B) :
+  TilesWith (p ^ n * q ^ a * m) A (commonComplementC p n q a m B)
+info: Verify.lean:15:0: 'FugledeCyclic.theoremA' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:16:0: 'FugledeCyclic.theoremA_size_dvd' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:17:0: 'FugledeCyclic.theoremA_common_complement' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:18:0: 'FugledeCyclic.theoremB' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:19:0: 'FugledeCyclic.theoremB_common_complement' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:20:0: 'FugledeCyclic.theoremB_projection' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:21:0: 'FugledeCyclic.theoremC' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:22:0: 'FugledeCyclic.theoremC_tile_to_spectral' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:23:0: 'FugledeCyclic.theoremC_common_complement' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:25:0: FugledeCyclic.charPair_std {N : ℕ} [NeZero N] (x y : ZMod N) : charPair N x y = ZMod.stdAddChar (x * y)
+info: Verify.lean:26:0: FugledeCyclic.charPair_sum {N : ℕ} [NeZero N] (y : ZMod N) (hy : y ≠ 0) : ∑ x, charPair N x y = 0
+info: Verify.lean:27:0: FugledeCyclic.gram_comm.{u_1, u_2} {ι : Type u_1} {κ : Type u_2} [Fintype ι] [Fintype κ] [DecidableEq ι] [DecidableEq κ]
+  (H : Matrix ι κ ℂ) (hc : Fintype.card ι = Fintype.card κ) {k : ℂ} (hk : k ≠ 0) :
+  H.conjTranspose * H = k • 1 ↔ H * H.conjTranspose = k • 1
+info: Verify.lean:28:0: FugledeCyclic.isSpectralPair_comm {N : ℕ} [NeZero N] {A B : Finset (ZMod N)} :
+  IsSpectralPair N A B ↔ IsSpectralPair N B A
+info: Verify.lean:29:0: 'FugledeCyclic.charPair_std' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:30:0: 'FugledeCyclic.charPair_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:31:0: 'FugledeCyclic.gram_comm' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:32:0: 'FugledeCyclic.isSpectralPair_comm' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully (3491 jobs).
