@@ -1,0 +1,579 @@
+{
+  "toolchain": "leanprover/lean4:v4.35.0",
+  "LEAN_NUM_THREADS": 3,
+  "runs": [
+    {
+      "command": [
+        "lake",
+        "build"
+      ],
+      "exit": 0,
+      "wall": 245.923,
+      "warnings": 0
+    },
+    {
+      "command": [
+        "lake",
+        "env",
+        "lean",
+        "Verify.lean"
+      ],
+      "exit": 0,
+      "wall": 70.776,
+      "warnings": 0
+    },
+    {
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "-v",
+        "Rota.Sparse",
+        "Rota.Selection",
+        "Rota.Transversals",
+        "Rota.Outside",
+        "Rota.Initialize",
+        "Rota.FiniteLists",
+        "Rota.Fifteen",
+        "Rota.FifteenMatroid",
+        "Rota.TwoGates",
+        "Rota.TwoImporter",
+        "Rota.TwoRules",
+        "Rota.TwoCounts",
+        "Rota.TwoSpecial",
+        "Rota.DefectChoice",
+        "Rota.DefectNormalize",
+        "Rota.Redistribute",
+        "Rota.TwoDefects"
+      ],
+      "exit": 0,
+      "wall": 273.187,
+      "warnings": 0
+    },
+    {
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "-v",
+        "Rota.Repair.Rules",
+        "Rota.Repair.Importer",
+        "Rota.Repair.FiveGates",
+        "Rota.Repair.FiveSpecial",
+        "Rota.Repair.FiveRules"
+      ],
+      "exit": 0,
+      "wall": 310.499,
+      "warnings": 0
+    },
+    {
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "-v",
+        "Rota.ParallelPair",
+        "Rota.Repair.Crossing",
+        "Rota.Repair.Order",
+        "Rota.Repair.Donors",
+        "Rota.Repair.Five",
+        "Rota.Progress",
+        "Verify"
+      ],
+      "exit": 0,
+      "wall": 194.366,
+      "warnings": 0
+    },
+    {
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "-v",
+        "Rota.Repair.Guards",
+        "Rota.Repair.MiddleImporter",
+        "Rota.Repair.IsolatedThreeGates",
+        "Rota.Repair.IsolatedThreeRules",
+        "Rota.Repair.IsolatedFourGates",
+        "Rota.Repair.IsolatedFourRules",
+        "Rota.Repair.ThreeGates",
+        "Rota.Repair.ThreeRules",
+        "Rota.Repair.FourGates",
+        "Rota.Repair.FourRules"
+      ],
+      "exit": 0,
+      "wall": 173.368,
+      "warnings": 0
+    },
+    {
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "-v",
+        "Rota.Repair.Gain",
+        "Rota.Repair.Shape",
+        "Rota.Repair.Exposure",
+        "Rota.Repair.Arrange",
+        "Rota.Repair.IsoCounts",
+        "Rota.Repair.Isolated",
+        "Rota.Repair.TenCounts",
+        "Rota.Repair.ThreeCounts",
+        "Rota.Repair.FourCounts",
+        "Rota.Repair.FourChoice",
+        "Rota.Repair.PairBound",
+        "Rota.Repair.ThreeDonors",
+        "Rota.Repair.ThreeChoice",
+        "Rota.Progress",
+        "Verify"
+      ],
+      "exit": 0,
+      "wall": 260.091,
+      "warnings": 0
+    },
+    {
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "-v",
+        "Rota.SparseLift",
+        "Verify"
+      ],
+      "exit": 0,
+      "wall": 36.664,
+      "warnings": 0
+    },
+    {
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "-v",
+        "Rota.Mix.Cases",
+        "Rota.Mix.Model",
+        "Rota.Mix.Rules",
+        "Rota.Mix.Importer",
+        "Rota.Mix.Residual127",
+        "Rota.Mix.Residual133",
+        "Rota.Mix.Residual134",
+        "Rota.Mix.Residual137",
+        "Rota.Mix.Residual140",
+        "Rota.Mix.Residual164",
+        "Rota.Mix.Residual227",
+        "Rota.Mix.Residual231",
+        "Rota.Mix.Residual261",
+        "Rota.Mix.Complete",
+        "Rota.EndReduction",
+        "Verify"
+      ],
+      "exit": 0,
+      "wall": 625.354,
+      "warnings": 0
+    },
+    {
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "-v",
+        "Rota.Ends.Schedule",
+        "Rota.Ends.Importer",
+        "Rota.Ends.Twelve",
+        "Rota.Ends.Reindex",
+        "Rota.Ends.ScheduleChoice",
+        "Rota.Ends.ScheduleExistence",
+        "Rota.Ends.Flexible"
+      ],
+      "exit": 0,
+      "wall": 244.393,
+      "warnings": 0
+    },
+    {
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "-v",
+        "Rota.Ends.Flexible",
+        "Rota.Ends.Geometry",
+        "Rota.Ends.Orient",
+        "Rota.Ends.Choose",
+        "Rota.Ends.Contribution",
+        "Rota.Ends.Transport",
+        "Rota.Ends.Apply",
+        "Rota.Ends.Parts",
+        "Rota.Ends.Join",
+        "Rota.Ends.Shared",
+        "Rota.Ends.Split",
+        "Rota.RankFive",
+        "Verify"
+      ],
+      "exit": 0,
+      "wall": 154.065,
+      "warnings": 0
+    }
+  ],
+  "source_scan": {
+    "exit": 1,
+    "matches": 0,
+    "command_in": "../LEAN_STATUS.md"
+  },
+  "refutations": [
+    {
+      "name": "RankThree",
+      "original": 4255,
+      "cited": 664,
+      "derived": 244,
+      "binary_resolutions": 2168,
+      "semantic_proof": true,
+      "main": true
+    },
+    {
+      "name": "Repeat",
+      "original": 23315,
+      "cited": 3407,
+      "derived": 1493,
+      "binary_resolutions": 15736,
+      "semantic_proof": false,
+      "main": false
+    },
+    {
+      "name": "GirthFour4",
+      "original": 423909,
+      "cited": 13170,
+      "derived": 2413,
+      "binary_resolutions": 50967,
+      "semantic_proof": false,
+      "main": false
+    },
+    {
+      "name": "ThreePlanes",
+      "original": 11240,
+      "cited": 7336,
+      "derived": 2988,
+      "binary_resolutions": 70963,
+      "semantic_proof": true,
+      "main": true
+    },
+    {
+      "name": "GirthFour5",
+      "original": 404251,
+      "cited": 32538,
+      "derived": 10746,
+      "binary_resolutions": 132482,
+      "semantic_proof": false,
+      "main": false
+    },
+    {
+      "name": "Cyclic",
+      "original": 43571,
+      "cited": 17236,
+      "derived": 13847,
+      "binary_resolutions": 327360,
+      "semantic_proof": false,
+      "main": false
+    },
+    {
+      "name": "ScheduleChoice",
+      "original": 242082,
+      "cited": 31810,
+      "derived": 12591,
+      "binary_resolutions": 299398,
+      "semantic_proof": true,
+      "main": true
+    },
+    {
+      "name": "Residual231",
+      "original": 36193,
+      "cited": 13724,
+      "derived": 17981,
+      "binary_resolutions": 369194,
+      "semantic_proof": true,
+      "main": true
+    },
+    {
+      "name": "Residual227",
+      "original": 39630,
+      "cited": 14738,
+      "derived": 21114,
+      "binary_resolutions": 439401,
+      "semantic_proof": true,
+      "main": true
+    },
+    {
+      "name": "Residual261",
+      "original": 35302,
+      "cited": 16736,
+      "derived": 22716,
+      "binary_resolutions": 495193,
+      "semantic_proof": true,
+      "main": true
+    },
+    {
+      "name": "Linked",
+      "original": 43229,
+      "cited": 16882,
+      "derived": 18372,
+      "binary_resolutions": 647869,
+      "semantic_proof": false,
+      "main": false
+    },
+    {
+      "name": "Residual133",
+      "original": 36339,
+      "cited": 17799,
+      "derived": 28945,
+      "binary_resolutions": 601432,
+      "semantic_proof": true,
+      "main": true
+    },
+    {
+      "name": "IsolatedThree",
+      "original": 430235,
+      "cited": 67818,
+      "derived": 29727,
+      "binary_resolutions": 468839,
+      "semantic_proof": true,
+      "main": true
+    },
+    {
+      "name": "IsolatedFour",
+      "original": 428740,
+      "cited": 86286,
+      "derived": 39219,
+      "binary_resolutions": 686436,
+      "semantic_proof": true,
+      "main": true
+    },
+    {
+      "name": "Residual164",
+      "original": 36739,
+      "cited": 21263,
+      "derived": 42327,
+      "binary_resolutions": 1011646,
+      "semantic_proof": true,
+      "main": true
+    },
+    {
+      "name": "Residual127",
+      "original": 34603,
+      "cited": 20827,
+      "derived": 48221,
+      "binary_resolutions": 1354830,
+      "semantic_proof": true,
+      "main": true
+    },
+    {
+      "name": "Residual140",
+      "original": 34450,
+      "cited": 24389,
+      "derived": 66804,
+      "binary_resolutions": 2058093,
+      "semantic_proof": true,
+      "main": true
+    },
+    {
+      "name": "TwoDefects",
+      "original": 446064,
+      "cited": 159623,
+      "derived": 37115,
+      "binary_resolutions": 1924998,
+      "semantic_proof": true,
+      "main": true
+    },
+    {
+      "name": "Residual137",
+      "original": 34593,
+      "cited": 25429,
+      "derived": 77086,
+      "binary_resolutions": 2500361,
+      "semantic_proof": true,
+      "main": true
+    },
+    {
+      "name": "Residual134",
+      "original": 34585,
+      "cited": 25508,
+      "derived": 85249,
+      "binary_resolutions": 2621289,
+      "semantic_proof": true,
+      "main": true
+    },
+    {
+      "name": "ScheduleExistence",
+      "original": 144187,
+      "cited": 56449,
+      "derived": 67063,
+      "binary_resolutions": 2225720,
+      "semantic_proof": true,
+      "main": true
+    },
+    {
+      "name": "RepairThree",
+      "original": 569587,
+      "cited": 167907,
+      "derived": 77006,
+      "binary_resolutions": 2867880,
+      "semantic_proof": true,
+      "main": true
+    },
+    {
+      "name": "RepairFive",
+      "original": 434547,
+      "cited": 331696,
+      "derived": 154131,
+      "binary_resolutions": 10837100,
+      "semantic_proof": true,
+      "main": true
+    },
+    {
+      "name": "RepairFour",
+      "original": 468118,
+      "cited": 340960,
+      "derived": 180092,
+      "binary_resolutions": 13727197,
+      "semantic_proof": true,
+      "main": true
+    }
+  ],
+  "lean_files": 144,
+  "lean_lines": 19503,
+  "generated_files": 63,
+  "generated_bytes": 234043810,
+  "source_module_count": 144,
+  "unreplayed": [],
+  "superseded_modules_in_initial_log": [
+    "Rota.Resolution"
+  ],
+  "latest_replayed": [
+    "Rota.DefectChoice",
+    "Rota.DefectNormalize",
+    "Rota.EndReduction",
+    "Rota.Ends.Apply",
+    "Rota.Ends.Choose",
+    "Rota.Ends.Contribution",
+    "Rota.Ends.Flexible",
+    "Rota.Ends.Geometry",
+    "Rota.Ends.Importer",
+    "Rota.Ends.Join",
+    "Rota.Ends.Orient",
+    "Rota.Ends.Parts",
+    "Rota.Ends.Reindex",
+    "Rota.Ends.Schedule",
+    "Rota.Ends.ScheduleChoice",
+    "Rota.Ends.ScheduleExistence",
+    "Rota.Ends.Shared",
+    "Rota.Ends.Split",
+    "Rota.Ends.Transport",
+    "Rota.Ends.Twelve",
+    "Rota.Fifteen",
+    "Rota.FifteenMatroid",
+    "Rota.FiniteLists",
+    "Rota.Initialize",
+    "Rota.Mix.Cases",
+    "Rota.Mix.Complete",
+    "Rota.Mix.Importer",
+    "Rota.Mix.Model",
+    "Rota.Mix.Residual127",
+    "Rota.Mix.Residual133",
+    "Rota.Mix.Residual134",
+    "Rota.Mix.Residual137",
+    "Rota.Mix.Residual140",
+    "Rota.Mix.Residual164",
+    "Rota.Mix.Residual227",
+    "Rota.Mix.Residual231",
+    "Rota.Mix.Residual261",
+    "Rota.Mix.Rules",
+    "Rota.Outside",
+    "Rota.ParallelPair",
+    "Rota.Progress",
+    "Rota.RankFive",
+    "Rota.Redistribute",
+    "Rota.Repair.Arrange",
+    "Rota.Repair.Crossing",
+    "Rota.Repair.Donors",
+    "Rota.Repair.Exposure",
+    "Rota.Repair.Five",
+    "Rota.Repair.FiveGates",
+    "Rota.Repair.FiveRules",
+    "Rota.Repair.FiveSpecial",
+    "Rota.Repair.FourChoice",
+    "Rota.Repair.FourCounts",
+    "Rota.Repair.FourGates",
+    "Rota.Repair.FourRules",
+    "Rota.Repair.Gain",
+    "Rota.Repair.Guards",
+    "Rota.Repair.Importer",
+    "Rota.Repair.IsoCounts",
+    "Rota.Repair.Isolated",
+    "Rota.Repair.IsolatedFourGates",
+    "Rota.Repair.IsolatedFourRules",
+    "Rota.Repair.IsolatedThreeGates",
+    "Rota.Repair.IsolatedThreeRules",
+    "Rota.Repair.MiddleImporter",
+    "Rota.Repair.Order",
+    "Rota.Repair.PairBound",
+    "Rota.Repair.Rules",
+    "Rota.Repair.Shape",
+    "Rota.Repair.TenCounts",
+    "Rota.Repair.ThreeChoice",
+    "Rota.Repair.ThreeCounts",
+    "Rota.Repair.ThreeDonors",
+    "Rota.Repair.ThreeGates",
+    "Rota.Repair.ThreeRules",
+    "Rota.Selection",
+    "Rota.Sparse",
+    "Rota.SparseLift",
+    "Rota.Transversals",
+    "Rota.TwoCounts",
+    "Rota.TwoDefects",
+    "Rota.TwoGates",
+    "Rota.TwoImporter",
+    "Rota.TwoRules",
+    "Rota.TwoSpecial",
+    "Verify"
+  ],
+  "build_note": "Incremental Lake build reusing the certificate objects. Rota.lean has only a comment change since the baseline replay.",
+  "previous_replays": [
+    {
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "-v",
+        "Rota",
+        "RotaGen",
+        "Verify"
+      ],
+      "exit": 0,
+      "wall": 641.73,
+      "warnings": 0
+    },
+    {
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "-v",
+        "Rota.Reduction",
+        "Rota.RankSums",
+        "Rota.Residual",
+        "Rota.Prefix",
+        "Rota.Initial",
+        "Verify"
+      ],
+      "exit": 0,
+      "wall": 80.225,
+      "warnings": 0
+    }
+  ],
+  "regeneration": "The original certificate files were preserved. All 25 new rule, gate, normalization and counter files were separately reproduced.",
+  "final_theorem": "Rota.rank_five (\u03b1 : Type*) : Rota.Square 5 \u03b1",
+  "final_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "audit": "Checked 1348689 declarations including 1057490 derived clauses and 24 refutations"
+}

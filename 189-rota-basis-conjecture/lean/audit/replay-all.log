@@ -1,0 +1,73 @@
+replaying Verify
+replaying RotaGen
+replaying RotaGen.Resolution
+replaying Rota
+replaying Rota.Join
+replaying Rota.Pivot
+replaying Rota.Nine
+replaying Rota.Common
+replaying Rota.Doubled
+replaying Rota.ThreePlanesRules
+replaying Rota.Pairs
+replaying Rota.Capacity
+replaying Rota.Certificates.RepairFour
+replaying Rota.Certificates.Residual231
+replaying Rota.Certificates.RepairFiveTo119848
+replaying Rota.Certificates.Residual134
+replaying Rota.Certificates.RepairFourTo144744
+replaying Rota.Certificates.ScheduleChoice
+replaying Rota.Certificates.Residual133
+replaying Rota.Certificates.TwoDefects
+replaying Rota.Certificates.RepairThreeTo64708
+replaying Rota.Certificates.RepairFourTo96528
+replaying Rota.Certificates.RepairFourTo70606
+replaying Rota.Certificates.RepairFiveTo53697
+replaying Rota.Certificates.ScheduleExistence
+replaying Rota.Certificates.Residual137
+replaying Rota.Certificates.RepairFiveTo93398
+replaying Rota.Certificates.RepairFourTo166704
+replaying Rota.Certificates.IsolatedFour
+replaying Rota.Certificates.RepairThree
+replaying Rota.Certificates.RepairFiveTo149054
+replaying Rota.Certificates.GirthFour5
+replaying Rota.Certificates.Cyclic
+replaying Rota.Certificates.Linked
+replaying Rota.Certificates.Residual227
+replaying Rota.Certificates.Repeat
+replaying Rota.Certificates.RankThree
+replaying Rota.Certificates.RepairFourTo45960
+replaying Rota.Certificates.ThreePlanes
+replaying Rota.Certificates.Residual164
+replaying Rota.Certificates.IsolatedThree
+replaying Rota.Certificates.GirthFour4
+replaying Rota.Certificates.Residual140
+replaying Rota.Certificates.Residual261
+replaying Rota.Certificates.RepairFive
+replaying Rota.Certificates.Residual127
+replaying Rota.Certificates.RepairFourTo123199
+replaying Rota.Certificates.RepairFiveTo28424
+replaying Rota.Partition
+replaying Rota.Masks
+replaying Rota.RankThreeRules
+replaying Rota.Resolution
+replaying Rota.Occurrence
+replaying Rota.RuleImporter
+replaying Rota.Three
+      641.73 real      2379.09 user       155.16 sys
+         34228092928  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             4383408  page reclaims
+              739215  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+               16249  voluntary context switches
+             8035102  involuntary context switches
+          4736673943  instructions retired
+          2790981916  cycles elapsed
+           133998016  peak memory footprint

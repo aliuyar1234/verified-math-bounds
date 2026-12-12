@@ -1,0 +1,15 @@
+replaying Verify
+replaying Rota.Progress
+replaying Rota.Repair.ThreeChoice
+replaying Rota.Repair.ThreeDonors
+replaying Rota.Repair.PairBound
+replaying Rota.Repair.FourChoice
+replaying Rota.Repair.FourCounts
+replaying Rota.Repair.ThreeCounts
+replaying Rota.Repair.TenCounts
+replaying Rota.Repair.Isolated
+replaying Rota.Repair.IsoCounts
+replaying Rota.Repair.Arrange
+replaying Rota.Repair.Exposure
+replaying Rota.Repair.Shape
+replaying Rota.Repair.Gain

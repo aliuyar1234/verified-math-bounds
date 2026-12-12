@@ -1,0 +1,17 @@
+replaying Rota.TwoDefects
+replaying Rota.Redistribute
+replaying Rota.DefectNormalize
+replaying Rota.DefectChoice
+replaying Rota.TwoSpecial
+replaying Rota.TwoCounts
+replaying Rota.TwoRules
+replaying Rota.TwoImporter
+replaying Rota.TwoGates
+replaying Rota.FifteenMatroid
+replaying Rota.Fifteen
+replaying Rota.FiniteLists
+replaying Rota.Initialize
+replaying Rota.Outside
+replaying Rota.Transversals
+replaying Rota.Selection
+replaying Rota.Sparse

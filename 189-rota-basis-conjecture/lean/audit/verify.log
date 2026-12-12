@@ -1,0 +1,170 @@
+@Ends.rank_four_schedule : ∀ {N : Matroid Ends.Grid},
+  (∀ (i : Ends.Row), N.IsBase (Ends.band i)) → Ends.Apart N → ∃ p, Ends.Flexible (Ends.rank (N.comap (Ends.move p)))
+'Rota.Ends.rank_four_schedule' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Ends.choose_order : ∀ {M : Reduction.Board} {K T A B : Ends.Part} {v : Ends.Tip → Initial.Point},
+  Ends.Interval M K T A B →
+    (∀ (i : Ends.Tip), v i ∈ T) → (∀ (z : Ends.Order), Ends.Admissible M K T v z) → ∃ o, Ends.Safe M K T A B v o
+'Rota.Ends.choose_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Ends.contribution : ∀ {M : Reduction.Board} {K T U V A B : Ends.Part} {v : Ends.Tip → Initial.Point} {o : Ends.Order},
+  Ends.Interval M K T A B →
+    (∀ (i : Ends.Tip), v i ∈ T) →
+      A = Matroid.closure M (K ∪ U) →
+        B = Matroid.closure M (K ∪ V) →
+          Ends.Admissible M K T v o → Ends.Safe M K T A B v o → Ends.Contribution M K T (Ends.blocks U V v o)
+'Rota.Ends.contribution' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Ends.layout : ∀ {M : Reduction.Board} {K T : Ends.Part} {f : Ends.Grid → Initial.Point},
+  Ends.Window M K T f →
+    (∀ (i : Ends.Row), (Ends.minor M K f).IsBase (Ends.band i)) →
+      Ends.Apart (Ends.minor M K f) →
+        ∃ a, (∀ (i : Ends.Row), Set.range (a i) = f '' Ends.band i) ∧ Ends.Contribution M K T (Ends.groups a)
+'Rota.Ends.layout' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Ends.point_case : ∀ {M : Reduction.Board} {H : Ends.Part} {e : Equiv.Perm Initial.Color},
+  Residual.FiniteCompletion →
+    Reduction.Input M →
+      ¬Reduction.Shares M 2 3 → Matroid.eRk M H = 1 → (∀ i < 3, Matroid.IsBasis M (row (e i) ∩ H) H) → ∃ p, Solves M p
+'Rota.Ends.point_case' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Ends.hyper_case : ∀ {M : Reduction.Board} {H : Ends.Part} {e : Equiv.Perm Initial.Color},
+  Residual.FiniteCompletion →
+    Reduction.Input M →
+      ¬Reduction.Shares M 2 3 →
+        ¬Reduction.Shares M 1 1 → Matroid.eRk M H = 4 → (∀ i < 3, Matroid.IsBasis M (row (e i) ∩ H) H) → ∃ p, Solves M p
+'Rota.Ends.hyper_case' depends on axioms: [propext, Classical.choice, Quot.sound]
+Ends.end_split_of_completion : Residual.FiniteCompletion → Reduction.EndSplit
+'Rota.Ends.end_split_of_completion' depends on axioms: [propext, Classical.choice, Quot.sound]
+Reduction.end_split : Reduction.EndSplit
+'Rota.Reduction.end_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+rank_five : ∀ (α : Type u_1), Square 5 α
+'Rota.rank_five' depends on axioms: [propext, Classical.choice, Quot.sound]
+rank_five_reduction : (∀ (α : Type), Square 5 α) ↔ OccurrenceProblem 5
+'Rota.rank_five_reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+@rank_five_sparse : ∀ {α : Type u_1} {M : Matroid α},
+  M.eRank = 5 →
+    ∀ (A : Fin 5 → Set α),
+      (∀ (i : Fin 5), M.IsBase (A i)) →
+        NoSharedTriple M A →
+          ∃ b, (∀ (i : Fin 5), Set.BijOn (b i) Set.univ (A i)) ∧ ∀ (j : Fin 5), M.IsBase (Set.range fun i => b i j)
+'Rota.rank_five_sparse' depends on axioms: [propext, Classical.choice, Quot.sound]
+@rank_five_common : ∀ {α : Type u_1} {M : Matroid α} {H : Set α},
+  M.eRank = 5 →
+    ∀ (A : Fin 5 → Set α),
+      (∀ (i : Fin 5), M.IsBase (A i)) →
+        M.eRk H = 2 ∨ M.eRk H = 3 →
+          (∀ (i : Fin 5), M.IsBasis (A i ∩ H) H) →
+            ∃ b, (∀ (i : Fin 5), Set.BijOn (b i) Set.univ (A i)) ∧ ∀ (j : Fin 5), M.IsBase (Set.range fun i => b i j)
+'Rota.rank_five_common' depends on axioms: [propext, Classical.choice, Quot.sound]
+rank_three : ∀ (α : Type u_1), Square 3 α
+'Rota.rank_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Nine.three_planes : ∀ {M : Matroid Nine.Grid},
+  (∀ (i : Fin 3), M.Indep (row i)) →
+    Nine.Distinct (Nine.rank M) → ∃ p, Solves M p ∧ ∀ (i j : Fin 3), i ≠ j → 4 ≤ M.eRk (column p i ∪ column p j)
+'Rota.Nine.three_planes' depends on axioms: [propext, Classical.choice, Quot.sound]
+@RankFn.partition : ∀ {α : Type u_1} {ι : Type u_2} [inst : DecidableEq α] [inst_1 : DecidableEq ι] [inst_2 : Fintype ι]
+  (q : ι → RankFn α) [Nonempty ι] (V : Finset α), RankFn.Capacity q V → ∃ f, RankFn.Fits q V f
+'Rota.RankFn.partition' depends on axioms: [propext, Classical.choice, Quot.sound]
+@RankFn.normalized : ∀ {n : ℕ} [NeZero n] (q : Fin n → RankFn (Fin n)),
+  (∀ (j : Fin n) (X : Finset (Fin n)), (q j).r X ≤ 2) →
+    (∀ (X : Finset (Fin n)), 2 * X.card ≤ ∑ j, (q j).r X) → ∃ a p, ∀ (j : Fin n), p j ≠ j ∧ (q j).r {a j, a (p j)} = 2
+'Rota.RankFn.normalized' depends on axioms: [propext, Classical.choice, Quot.sound]
+@normalize_row : ∀ {α : Type u_1} {M : Matroid α} {Q : Fin 5 → Matroid α},
+  Capacity M Q →
+    (∀ (j : Fin 5), (Q j).eRank ≤ 2) →
+      ∀ (b : Fin 5 → α),
+        Function.Injective b →
+          M.Indep (Set.range b) → ∃ a p, ∀ (j : Fin 5), p j ≠ j ∧ (Q j).Indep {b (a j), b (a (p j))}
+'Rota.normalize_row' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Prefix.common_prefix : ∀ {α : Type u_1} {M : Matroid α} {H : Set α},
+  M.eRank = 5 →
+    ∀ (A : Fin 3 → Set α),
+      (∀ (i : Fin 3), M.IsBase (A i)) →
+        M.eRk H = 2 ∨ M.eRk H = 3 → (∀ (i : Fin 3), M.IsBasis (A i ∩ H) H) → ∃ D, Prefix.Ready M A D
+'Rota.Prefix.common_prefix' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Initial.second : ∀ {M : Matroid Initial.Point},
+  M.eRank = 5 →
+    (∀ (i : Fin 5), M.Indep (row i)) →
+      Initial.Unsaturated M →
+        ∀ {T : Set Initial.Point}, M.IsBase T → Initial.Rainbow T → ∃ U, M.IsBase U ∧ Initial.Rainbow U ∧ Disjoint T U
+'Rota.Initial.second' depends on axioms: [propext, Classical.choice, Quot.sound]
+common_three_of_completion : Residual.FiniteCompletion →
+  ∀ {α : Type u_1} {M : Matroid α} {H : Set α},
+    M.eRank = 5 →
+      ∀ (A : Fin 5 → Set α),
+        (∀ (i : Fin 5), M.IsBase (A i)) →
+          M.eRk H = 2 ∨ M.eRk H = 3 →
+            (∀ i < 3, M.IsBasis (A i ∩ H) H) →
+              ∃ b, (∀ (i : Fin 5), Set.BijOn (b i) Set.univ (A i)) ∧ ∀ (j : Fin 5), M.IsBase (Set.range fun i => b i j)
+'Rota.common_three_of_completion' depends on axioms: [propext, Classical.choice, Quot.sound]
+Reduction.rank_five_of_steps : Residual.FiniteCompletion →
+  Reduction.EndSplit → Reduction.Initialize → Reduction.TwoDefects → Reduction.LastColumn → ∀ (α : Type u_1), Square 5 α
+'Rota.Reduction.rank_five_of_steps' depends on axioms: [propext, Classical.choice, Quot.sound]
+Reduction.initialization : Reduction.Initialize
+'Rota.Reduction.initialization' depends on axioms: [propext, Classical.choice, Quot.sound]
+Reduction.two_defects : Reduction.TwoDefects
+'Rota.Reduction.two_defects' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Reduction.parallel_pair : ∀ {M : Reduction.Board} {p : Layout 5},
+  Reduction.Input M →
+    Reduction.Sparse M → Reduction.Stage M p 4 → ∃ p', Reduction.Stage M p' 4 ∧ Reduction.Quality M p' 3
+'Rota.Reduction.parallel_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Reduction.repair_five : ∀ {M : Reduction.Board} {p : Layout 5},
+  Reduction.Input M →
+    Reduction.Sparse M →
+      Reduction.Stage M p 4 → Reduction.Quality M p 5 → ∃ p', Reduction.Stage M p' 4 ∧ Reduction.Quality M p' 6
+'Rota.Reduction.repair_five' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Reduction.sparse_near : ∀ {M : Reduction.Board},
+  Reduction.Input M → Reduction.Sparse M → ∃ p, Reduction.Stage M p 4 ∧ Reduction.Quality M p 3
+'Rota.Reduction.sparse_near' depends on axioms: [propext, Classical.choice, Quot.sound]
+Reduction.last_of_repair : Reduction.MiddleRepair → Reduction.LastColumn
+'Rota.Reduction.last_of_repair' depends on axioms: [propext, Classical.choice, Quot.sound]
+Reduction.rank_five_of_three_steps : Residual.FiniteCompletion →
+  Reduction.EndSplit → Reduction.MiddleRepair → ∀ (α : Type u_1), Square 5 α
+'Rota.Reduction.rank_five_of_three_steps' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Fifteen.Repair.repair_three : ∀ {M : Reduction.Board} {p : Layout 5},
+  Reduction.Input M →
+    Reduction.Sparse M →
+      Reduction.Stage M p 4 → Reduction.Quality M p 3 → ∃ p', Reduction.Stage M p' 4 ∧ Reduction.Quality M p' 4
+'Rota.Fifteen.Repair.repair_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Fifteen.Repair.repair_four : ∀ {M : Reduction.Board} {p : Layout 5},
+  Reduction.Input M →
+    Reduction.Sparse M →
+      Reduction.Stage M p 4 → Reduction.Quality M p 4 → ∃ p', Reduction.Stage M p' 4 ∧ Reduction.Quality M p' 5
+'Rota.Fifteen.Repair.repair_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+Reduction.middle_repair : Reduction.MiddleRepair
+'Rota.Reduction.middle_repair' depends on axioms: [propext, Classical.choice, Quot.sound]
+Reduction.last_column : Reduction.LastColumn
+'Rota.Reduction.last_column' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Reduction.sparse_square : ∀ {M : Reduction.Board}, Reduction.Input M → Reduction.Sparse M → ∃ p, Solves M p
+'Rota.Reduction.sparse_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+Reduction.rank_five_of_two_steps : Residual.FiniteCompletion → Reduction.EndSplit → ∀ (α : Type u_1), Square 5 α
+'Rota.Reduction.rank_five_of_two_steps' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Residual.Mix.normalize_both : ∀ {Q : Residual.Mix.Table},
+  (∀ (t : Fin 2), Residual.Normal Q t) →
+    ∃ w ∈ Residual.Mix.representatives, ∃ l, Residual.Mix.Fits Q l (Residual.Mix.read w)
+'Rota.Residual.Mix.normalize_both' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Residual.Mix.minimize : ∀ {Q : Residual.Mix.Table},
+  (∀ (t : Fin 2), Residual.Normal Q t) → ∃ w l, Residual.Mix.Minimum Q w l
+'Rota.Residual.Mix.minimize' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Residual.Mix.finish : ∀ {Q : Residual.Mix.Table} {l : Residual.Mix.Labels} {s : ℕ},
+  Residual.Mix.Reached Q l 5 s → Residual.Mix.Complete Q
+'Rota.Residual.Mix.finish' depends on axioms: [propext, Classical.choice, Quot.sound]
+Residual.finite_completion : Residual.FiniteCompletion
+'Rota.Residual.finite_completion' depends on axioms: [propext, Classical.choice, Quot.sound]
+@rank_five_common_three : ∀ {α : Type u_1} {M : Matroid α} {H : Set α},
+  M.eRank = 5 →
+    ∀ (A : Fin 5 → Set α),
+      (∀ (i : Fin 5), M.IsBase (A i)) →
+        M.eRk H = 2 ∨ M.eRk H = 3 →
+          (∀ i < 3, M.IsBasis (A i ∩ H) H) →
+            ∃ b, (∀ (i : Fin 5), Set.BijOn (b i) Set.univ (A i)) ∧ ∀ (j : Fin 5), M.IsBase (Set.range fun i => b i j)
+'Rota.rank_five_common_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+Reduction.rank_five_of_end_split : Reduction.EndSplit → ∀ (α : Type u_1), Square 5 α
+'Rota.Reduction.rank_five_of_end_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rota.Resolution.resolve' depends on axioms: [propext, Quot.sound]
+'Rota.Certificates.RepairFour.refuted' depends on axioms: [propext, Quot.sound]
+Checked 4239 groups covering the IsolatedThree inputs
+Checked 5393 groups covering the IsolatedFour inputs
+Checked 10495 groups covering the Three inputs
+Checked 21310 groups covering the Four inputs
+Checked 11280 groups covering the nine two-row inputs
+Checked 5518 groups covering both schedule inputs
+Checked 20731 groups covering the size-five repair inputs
+Checked 9977 groups covering the two-defect inputs
+Checked 1348689 declarations including 1057490 derived clauses and 24 refutations

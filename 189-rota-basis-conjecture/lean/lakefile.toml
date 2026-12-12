@@ -1,0 +1,18 @@
+name = "Rota"
+version = "0.1.0"
+defaultTargets = ["Rota", "Verify"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.35.0"
+
+[[lean_lib]]
+name = "Rota"
+
+[[lean_lib]]
+name = "Verify"
+
+[[lean_lib]]
+name = "RotaGen"
+precompileModules = true

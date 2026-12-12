@@ -39,3 +39,8 @@ ref_*.pdf
 /183-erdos-szekeres-es7/lean/ES7/Data/
 /183-erdos-szekeres-es7/**/es7-72-*.tar*
 /183-erdos-szekeres-es7/*.rup.z
+
+# Track 189 release downloads and extracted builds.
+/189-rota-basis-conjecture/rota-rank5-lean4-complete*/
+/189-rota-basis-conjecture/*.tar.gz
+/189-rota-basis-conjecture/proofs_r2/*.z

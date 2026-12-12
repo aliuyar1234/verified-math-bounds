@@ -1,0 +1,13 @@
+replaying Verify
+replaying Rota.RankFive
+replaying Rota.Ends.Split
+replaying Rota.Ends.Shared
+replaying Rota.Ends.Join
+replaying Rota.Ends.Parts
+replaying Rota.Ends.Apply
+replaying Rota.Ends.Transport
+replaying Rota.Ends.Contribution
+replaying Rota.Ends.Choose
+replaying Rota.Ends.Orient
+replaying Rota.Ends.Geometry
+replaying Rota.Ends.Flexible

@@ -1,0 +1,10 @@
+/.lake/
+
+# Lean build inputs distributed with the complete version 2 source archive.
+/Rota/Certificates/
+/Rota/Ends/ScheduleChoice.lean
+/Rota/Ends/ScheduleExistence.lean
+/Rota/Mix/Residual[0-9]*.lean
+/Rota/Repair/?*Rules.lean
+/Rota/TwoRules.lean
+!/audit/*.log

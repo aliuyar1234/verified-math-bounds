@@ -1,0 +1,10 @@
+replaying Rota.Repair.FourRules
+replaying Rota.Repair.FourGates
+replaying Rota.Repair.ThreeRules
+replaying Rota.Repair.ThreeGates
+replaying Rota.Repair.IsolatedFourRules
+replaying Rota.Repair.IsolatedFourGates
+replaying Rota.Repair.IsolatedThreeRules
+replaying Rota.Repair.IsolatedThreeGates
+replaying Rota.Repair.MiddleImporter
+replaying Rota.Repair.Guards

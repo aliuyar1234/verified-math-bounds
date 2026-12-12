@@ -27,16 +27,16 @@ pdftitle={Rota's Basis Conjecture in Rank Five},pdfauthor={Ali Uyar}]{hyperref}
 \author{Ali Uyar\\
 \small Independent Researcher, Austria\\
 \small \href{https://orcid.org/0009-0005-7490-8446}{ORCID 0009-0005-7490-8446}}
-\date{12 December 2026}
+\date{Version 2, 12 December 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-Given five bases of a rank-five matroid, we prove that their occurrences can be partitioned into five bases, each meeting every input row once. The proof allows parallel elements, repeated bases and arbitrary circuits, and requires no representation. If three rows saturate a common proper flat of positive rank, we split along it and complete two rows by a capacity inequality. Otherwise we construct four bases and one column of rank at least four. A choice of two other columns permits a repair on fifteen labels. A strictly increasing score bounds the number of moves. The main proof uses 19 ordered unit-propagation certificates with 1,010,619 derived clauses. We also characterize placements of three rows accepting every pair of later bases in a fixed matroid. Over every field, the first three vector bases can be placed irrevocably on arrival if the last two are disclosed together. Two auxiliary projective points suffice to protect this placement in arbitrary rank-preserving matroid extensions, and the bound is sharp over infinite fields.
+Given five bases of a rank-five matroid, we prove that their occurrences can be partitioned into five bases, each meeting every input row once. The proof allows parallel elements, repeated bases and arbitrary circuits, and requires no representation. If three rows saturate a common proper flat of positive rank, we split along it and complete two rows by a capacity inequality. Otherwise we construct four bases and one column of rank at least four. A choice of two other columns permits a repair on fifteen labels. A strictly increasing score bounds the number of moves. The Lean 4.35.0 kernel checks the square theorem for arbitrary matroids, including the reductions and all 19 main resolution proofs. We also characterize placements of three rows accepting every pair of later bases in a fixed matroid. Over every field, the first three vector bases can be placed irrevocably on arrival if the last two are disclosed together. Two auxiliary projective points suffice to protect this placement in arbitrary rank-preserving matroid extensions, and the bound is sharp over infinite fields.
 \end{abstract}
 \noindent\small\textbf{MSC 2020.} 05B35. \quad
 \textbf{Keywords.} Matroids, transversal bases, certified computation.\par
-\noindent\textbf{Preprint and certificates.} \doi{10.5281/zenodo.25110577}.\par
-\medskip\noindent\textbf{Status.} Computer-assisted proof awaiting independent human peer review. The certificate checks cover the finite inferences. The reductions are mathematical arguments and have no Lean formalization. AI assistance is described in Section~\ref{sec:replay}.\par\normalsize
+\noindent\textbf{Preprint, Lean source and certificates.} \doi{10.5281/zenodo.25128724}.\par
+\medskip\noindent\textbf{Status.} Theorem~\ref{thm:main} is fully formalized in Lean. The online and extension theorems over fields are separate written proofs. Independent human peer review is pending. See Section~\ref{sec:replay} for verification and AI assistance.\par\normalsize
 \begingroup
 \makeatletter
 \renewcommand*\l@section{\@dottedtocline{1}{0pt}{1.8em}}
@@ -52,6 +52,12 @@ Let $A_0,\ldots,A_4$ be bases of a rank-five matroid $M$. Call the input rows co
 \begin{theorem}\label{thm:main}
 The 25 occurrences can be partitioned into five rainbow bases.
 \end{theorem}
+
+In Lean 4.35.0 the theorem has the following unconditional signature.
+\begin{center}
+\texttt{theorem Rota.rank\_five ($\alpha$ : Type*) : Rota.Square 5 $\alpha$}
+\end{center}
+Here $\alpha$ is any ground type. The definition of \texttt{Rota.Square} quantifies over Mathlib's \texttt{Matroid $\alpha$} with \texttt{M.eRank = 5} and five sets satisfying \texttt{M.IsBase}. The conclusion gives a bijection from the five column indices onto each row, with the range of each column again a basis. Thus equal elements in different rows cause no ambiguity. No finiteness assumption on the ground type is needed.
 
 The main idea is to look at the single dependence in an almost complete answer. A small problem involving just three columns can be impossible by itself. The other two columns restrict \emph{which} impossible problems can occur. We exploit this twice, first to select the columns, then to exclude an obstruction after a rearrangement.
 
@@ -483,7 +489,36 @@ The reservoir checks enumerate the layouts and verify the incidences, using a ta
 
 \section{Reproduction and verification boundaries}\label{sec:replay}
 
-Run the following command using Python 3.10 or later.
+\subsection{Lean verification of the square theorem}
+The proof starts in \texttt{Rota/Occurrence.lean} and concludes in \texttt{Rota/RankFive.lean}. A putative failure on the original matroid gives a failure on distinct row positions. The formal proof supplies all five steps of the reduction. These are completion of two rows, the split at a point or hyperplane, initialization in the absence of a shared flat, reduction from two deficient columns to one, and repair of the last column.
+
+For each of the 19 main refutations, Lean derives the cited input clauses from the corresponding mathematical case. The generator proposes resolution steps by reading the unit-propagation hints in reverse. The kernel checks each application of binary resolution and the derivation of the empty clause. Thus a mistake in the proposed pivot or in the translation cannot supply an unchecked hypothesis to Theorem~\ref{thm:main}.
+
+\begin{center}\small
+\begin{tabular}{lrrrr}\toprule
+Scope & Traces & Cited inputs & Derived clauses & Binary resolutions \\
+\midrule
+Square theorem & 19 & 1,430,962 & 1,010,619 & 44,562,138 \\
+Auxiliary refutations & 5 & 83,233 & 46,871 & 1,174,414 \\
+\midrule
+Total & 24 & 1,514,195 & 1,057,490 & 45,736,552 \\
+\bottomrule\end{tabular}\end{center}
+
+For the five auxiliary traces Lean proves only that the supplied Boolean clauses are inconsistent. The separate online and extension results over fields rely on the written arguments. The formal square theorem makes no claim about the running time or implementation of the construction below.
+
+The archive \texttt{rota-rank5-lean4-complete.tar.gz} at \doi{10.5281/zenodo.25128724} contains 144 Lean modules (19,503 lines), including the generated data and a pinned Mathlib revision. After extraction, run these commands from its \texttt{lean} directory with Lean 4.35.0 installed.
+\begin{verbatim}
+    shasum -a 256 -c audit/sources.sha256
+    export LEAN_NUM_THREADS=3
+    lake exe cache get
+    lake build
+    lake env lean Verify.lean
+    lake env leanchecker -v Rota RotaGen Verify
+\end{verbatim}
+The verifier checks both the named theorem and its expansion in Mathlib. The exact axiom list for \texttt{Rota.rank\_five} is \texttt{[propext, Classical.choice, Quot.sound]}. The archived logs record a warning-free build and independent kernel replay in batches covering all 144 modules. The Lean proof requires no SAT solver or external certificate files.
+
+\subsection{Standalone replay of the finite checks}
+Use the original artifacts ZIP retained with version 2. Run the following command using Python 3.10 or later.
 
 \begin{verbatim}
     python3 -B verify_r2.py
@@ -511,16 +546,16 @@ The checks of donor selection are separate from the refutations. Five further pr
 
 The driver regenerates every formula and checks its inventory. The certificates use the ordered reverse unit propagation (RUP) fragment of LRAT. The 94-line C++17 reader and an independent Python implementation check the same zlib-compressed traces. Each line contains a derived clause, zero, then positive ordered hint indices. Input clauses are numbered starting at one. Derived clauses are appended in order. A checker assumes all literals of the proposed clause false. Each cited clause must then be unit until the last one is entirely false. Assigning the unit true preserves every model of the earlier formula satisfying the assumptions. Thus the conflict proves the proposed clause. The final empty clause proves unsatisfiability. No negative RAT hints, unexplained preprocessing, unverified solver status, external symmetry generator or floating-point calculation enters the proof. CaDiCaL 2.1.3 was used in discovery. Both proof readers use the actual regenerated axioms. The driver also challenges the readers with invalid inferences, forward references, missing conflicts and extra proof data. It requires the expected number of steps and a final contradiction. A failure raises an error and exits nonzero.
 
-The 24 files contain 1,057,490 derived clauses in all. After extracting the complete archive from \doi{10.5281/zenodo.25110577}, verify the report, code and proofs from the directory containing the driver with
+The 24 files contain 1,057,490 derived clauses in all. After extracting the original artifacts ZIP from \doi{10.5281/zenodo.25128724}, verify the report, code and proofs from the directory containing the driver with
 
 \begin{verbatim}
     shasum -a 256 -c proofs_r2/SHA256SUMS
 \end{verbatim}
 
-The verifier checks the subtotal at the end of the main proof and the full total after the supplementary results. The finite checks establish the stated Boolean and arithmetic claims. The correspondence between an arbitrary matroid counterexample and the formulas is the mathematical argument above. This is a computer-assisted proof with explicit finite certificates. It has not been formalized in a proof assistant.
+The verifier checks the subtotal at the end of the main proof and the full total after the supplementary results. The finite checks establish the stated Boolean and arithmetic claims. For the square theorem, the Lean proof also verifies the passage from a matroid counterexample to the clauses used in each refutation.
 
 \subsection{Independent checks and disclosure}
-AI coding agents operated by Ali Uyar assisted with proof development, implementation, testing and preparation of the manuscript. A separate AI referee replayed both readers, reconstructed the contradictions by backward resolution with weakening, injected faults into a certificate and tested the encodings on actual matroids. Its recorded verdict was \emph{SOUND (NO ERRORS FOUND)}. The audit and its scripts are included in the archive. This is an automated adversarial review. Independent human peer review is pending.
+AI coding agents operated by Ali Uyar assisted with proof development, Lean formalization, implementation, testing and preparation of the manuscript. A separate AI referee replayed both readers, reconstructed the contradictions by backward resolution with weakening, injected faults into a certificate and tested the encodings on actual matroids. Its recorded verdict was \emph{SOUND (NO ERRORS FOUND)}. The audit and its scripts are included in the archive. This is an automated adversarial review. Independent human peer review is pending.
 
 The referee tested \texttt{arrange(rows, rank)} on 70 further inputs across seven families, including extensions of V\'amos, non-Pappus and non-Desargues examples, binary, graphic, uniform and parallel-class examples. All outputs preserved each input multiset and gave five bases. These samples test implementation behavior. The general conclusion rests on the reductions and certificates.
 
