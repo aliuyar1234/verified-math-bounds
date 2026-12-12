@@ -1,6 +1,6 @@
 # Verified Mathematical Bounds
 
-**38 original research manuscripts across harmonic analysis, functional analysis, spectral PDEs, convex & discrete geometry, number theory, additive combinatorics, matroid theory, and graph theory — with exact rational/integer certificates, persistent Zenodo DOIs, and 3,255,278 lines of Lean 4 across 24 projects and one auxiliary module (738,937 lines tracked directly in git plus 2,516,341 lines of Track 160 certificate shards on GitHub Releases).**
+**39 original research manuscripts across harmonic analysis, functional analysis, spectral PDEs, convex & discrete geometry, number theory, additive combinatorics, matroid theory, group theory, and graph theory — with exact rational/integer certificates, persistent Zenodo DOIs, and 3,255,278 lines of Lean 4 across 24 projects and one auxiliary module (738,937 lines tracked directly in git plus 2,516,341 lines of Track 160 certificate shards on GitHub Releases).**
 
 Author: **Ali Uyar** (Vienna, Austria · [aliuyar.dev/math](https://aliuyar.dev/math/) · [@aliuyar1234](https://github.com/aliuyar1234))
 
@@ -27,6 +27,7 @@ Companion archive to [verified-combinatorics](https://github.com/aliuyar1234/ver
 - **Spencer discrepancy $\le 2.833771\sqrt{n}$** ([`132-spencer-discrepancy`](./132-spencer-discrepancy), 336 Lean files), **Ring loading $C_{95} \le 5/4$** ([`133-ring-loading-constant`](./133-ring-loading-constant)), **Domination $\delta \ge 4, 5, 6$** ([`154-domination-min-degree`](./154-domination-min-degree), zero-hypothesis Lean 4), and **Triple acyclic edge-coloring proof-step refutation** ([`130-acyclic-chromatic-index`](./130-acyclic-chromatic-index)).
 
 ### Exact-Certificate Bounds (Outside Lean)
+- **[Herzog–Schönheim for five primes](./192-herzog-schonheim-conjecture)**. Every nontrivial coset partition of a finite group whose order has at most five distinct prime divisors repeats an index. The proof avoids classification and uses exact Python certificates. Human review is pending. [Preprint](./192-herzog-schonheim-conjecture/PAPER.pdf) · [`10.5281/zenodo.25122864`](https://doi.org/10.5281/zenodo.25122864).
 - **[Unit-distance avoidance in three-space](./175-chromatic-number-r3)**. An exact spectral certificate gives m₁(ℝ³) ≤ 0.1241, hence χₘ(ℝ³) ≥ 9. A separate geometric proof gives χₘ(ℝ³) ≥ 10 and, by transfer, χ(ℝ³) ≥ 10. Human review is pending. [Preprint](./175-chromatic-number-r3/PAPER.pdf) · [`10.5281/zenodo.25122461`](https://doi.org/10.5281/zenodo.25122461).
 - **[Hadamard’s maximal determinant at order 23](./179-hadamard-maximal-det-23)**. The 2003 construction is optimal, with g(23) = 2²² × 662,671,875. Exact column tests leave one Gram matrix among 432,385 candidates and 14 signed equivalence classes. The [archive](https://github.com/aliuyar1234/verified-math-bounds/releases/tag/hadamard-23-v1) supports a full replay of the column tests. Lean checks four auxiliary lemmas. [`10.5281/zenodo.25122096`](https://doi.org/10.5281/zenodo.25122096).
 - **[Erdős–Szekeres for convex heptagons](./183-erdos-szekeres-es7)**. Every 72 points in general position in the plane contain seven in convex position. This gives 33 ≤ ES(7) ≤ 72, nine below Schroeder’s upper bound. The main proof uses 21 [SAT certificates](https://github.com/aliuyar1234/verified-math-bounds/releases/tag/es7-72-v1). [Preprint](./183-erdos-szekeres-es7/PAPER.pdf) · [`10.5281/zenodo.25121552`](https://doi.org/10.5281/zenodo.25121552).
@@ -44,7 +45,7 @@ Companion archive to [verified-combinatorics](https://github.com/aliuyar1234/ver
 
 ---
 
-## Complete Project Index (38 Manuscripts)
+## Complete Project Index (39 Manuscripts)
 
 | # | Directory | Problem | Certified Result | Lean 4 (files / lines) | Paper & DOI |
 | :-: | :--- | :--- | :--- | ---: | :--- |
@@ -86,6 +87,7 @@ Companion archive to [verified-combinatorics](https://github.com/aliuyar1234/ver
 | 36 | [`183-erdos-szekeres-es7`](./183-erdos-szekeres-es7) | Erdős–Szekeres for convex heptagons | 33 ≤ ES(7) ≤ 72 | — | [PAPER.pdf](./183-erdos-szekeres-es7/PAPER.pdf) · [`10.5281/zenodo.25121552`](https://doi.org/10.5281/zenodo.25121552) |
 | 37 | [`179-hadamard-maximal-det-23`](./179-hadamard-maximal-det-23) | Hadamard’s maximal determinant at order 23 | g(23) = 2²² × 662,671,875 | 1 / 64 (auxiliary) | [PAPER.pdf](./179-hadamard-maximal-det-23/PAPER.pdf) · [`10.5281/zenodo.25122096`](https://doi.org/10.5281/zenodo.25122096) |
 | 38 | [`175-chromatic-number-r3`](./175-chromatic-number-r3) | Unit-distance avoidance in three-space | m₁(ℝ³) ≤ 0.1241 · χ(ℝ³) ≥ 10 | — | [PAPER.pdf](./175-chromatic-number-r3/PAPER.pdf) · [`10.5281/zenodo.25122461`](https://doi.org/10.5281/zenodo.25122461) |
+| 39 | [`192-herzog-schonheim-conjecture`](./192-herzog-schonheim-conjecture) | Herzog–Schönheim conjecture (Erdős #274) | At most five distinct prime divisors | — | [PAPER.pdf](./192-herzog-schonheim-conjecture/PAPER.pdf) · [`10.5281/zenodo.25122864`](https://doi.org/10.5281/zenodo.25122864) |
 
 ---
 
@@ -131,6 +133,7 @@ Third-party PDFs, `.lake/` caches and compiled binaries are excluded. Tracks 160
 36. **[`183-erdos-szekeres-es7`](./183-erdos-szekeres-es7#reproduce)** — Extract the [certificate archive](https://github.com/aliuyar1234/verified-math-bounds/releases/tag/es7-72-v1) in a new directory, then run `shasum -a 256 -c SHA256SUMS && python3 -B verify_r2.py --audit` there (Python 3.10+, C++17).
 37. **[`179-hadamard-maximal-det-23`](./179-hadamard-maximal-det-23#reproduce)** — Place the [candidate archive](https://github.com/aliuyar1234/verified-math-bounds/releases/tag/hadamard-23-v1) in the project directory. Run `cd 179-hadamard-maximal-det-23 && shasum -a 256 -c SHA256SUMS && python3 -B verify_leaves_r2.py --workers 4`. The [reproduction guide](./179-hadamard-maximal-det-23#reproduce) separates leaf verification from full generation.
 38. **[`175-chromatic-number-r3`](./175-chromatic-number-r3#reproduce)** — `cd 175-chromatic-number-r3 && shasum -a 256 -c SHA256SUMS && python3 -I verify.py && python3 -I independent.py && python3 -I audit.py && python3 -I bispectrum_replay.py && python3 -I -B weight9_check.py`.
+39. **[`192-herzog-schonheim-conjecture`](./192-herzog-schonheim-conjecture#reproduce)** — `cd 192-herzog-schonheim-conjecture && shasum -a 256 -c SHA256SUMS && python3 -B verify_r2.py && python3 -B verify.py && python3 -B check_binary.py`.
 
 ## Verification Standards & Provenance
 
