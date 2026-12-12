@@ -1,0 +1,33 @@
+U1  Exhaustive small directed phases, including empty graphs PASS 214042
+U2  Universal D+4 coloring, directed transfers and hard inputs PASS 582
+    fixed_edges=2139 original_conflicts=34104 final_blanks=33714
+    edges=222841 phases=8373 new_blanks=34127 roots=4540 active=5157 moves=4755 longest_move=83 joint=234 retired_roots=1270 released_overload=6 cuts=203 rings=614 parallel=536 doubles=10 cross=20 paired=10 moved_clean=4725 full=25981 protected=1064 protected_two=269
+U3  Exhaustive small option systems and activation equations PASS 34387
+U4  Interacting link paths and delayed orbit choices          PASS 60 links, 686 skipped candidates
+U5  Exhaustive final repairs and independent shape counts     PASS 4219 shapes, 24415 repairs
+U6  Direct constructor on every graph through order four      PASS 152
+01  Local lemmas, projected and positive tails, scope counts     PASS
+02  Groups, endpoint reservations, timetable and degree bounds  PASS
+03  Live cells, exact equalization, unused-column induction      PASS
+04  Light increments, infinite tails, vetoes and weighted tests PASS
+05  Repeat supply, same-step losses and residual sparse lists   PASS
+06  Exceptional columns and all ordinary permutation budgets   PASS
+07  Nonuniform projection, permutation and product enumerations PASS
+08  Equalized coin spaces, strict joint bias and reservations  PASS 120
+09  Paired rows, simultaneous group completions and edge targets PASS
+10  Extremal, cycle-power, disconnected and hybrid tests       PASS 18
+11  Random regular/irregular graphs and restrictions           PASS 88
+    batches=58 cells=5802 degree3=439 edges=20760 even=121 fans=2022 longest=37 loops=577 odd=114 paths=912 prefix=828 regularizations=26 second=582 shared=3461 vertices=5294 whole=84
+12  Timetable integrality and three-fresh-color obstruction    PASS
+13  Logarithmic parameter domain, mixing and sink selections  PASS
+14  Weighted reserve, matrix moment, timetable and hazards    PASS
+15  Veto transfer, residual columns and root re-entry         PASS
+16  Reserved repeats, marked columns and double rows          PASS
+17  Switching induction, all word lengths and final masks     PASS
+18  Alternating paths, roots, two-ticket replay and D+3 tests PASS 79
+    vertices=4055 edges=24386 components=8701 flipped=4388 max_path=87 sinks=2673 double_sinks=81 ordinary=862 extra=81 reserved=439 repair_length=4 retries=0
+19  Sink selection and first/extra ticket probabilities       PASS
+20  Exhaustive square masks and three-row reverse counts      PASS 38070 295200
+21  Reserve submatrices and exact fourth-moment enumeration    PASS 165 105
+22  Disjoint cells and all fixed-base K4/K8 permutations     PASS 40344
+PASS. All parts, exact inequalities and finite regressions. No formal proof.

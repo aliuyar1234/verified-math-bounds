@@ -1,6 +1,6 @@
 # Verified Mathematical Bounds
 
-**32 original research manuscripts across harmonic analysis, functional analysis, spectral PDEs, convex & discrete geometry, number theory, additive combinatorics, matroid theory, and graph theory — with exact rational/integer certificates, persistent Zenodo DOIs, and 3,255,214 lines of Lean 4 across 24 projects (738,873 lines tracked directly in git plus 2,516,341 lines of Track 160 certificate shards on GitHub Releases).**
+**33 original research manuscripts across harmonic analysis, functional analysis, spectral PDEs, convex & discrete geometry, number theory, additive combinatorics, matroid theory, and graph theory — with exact rational/integer certificates, persistent Zenodo DOIs, and 3,255,214 lines of Lean 4 across 24 projects (738,873 lines tracked directly in git plus 2,516,341 lines of Track 160 certificate shards on GitHub Releases).**
 
 Author: **Ali Uyar** (Vienna, Austria · [aliuyar.dev/math](https://aliuyar.dev/math/) · [@aliuyar1234](https://github.com/aliuyar1234))
 
@@ -12,6 +12,7 @@ Companion archive to [verified-combinatorics](https://github.com/aliuyar1234/ver
 
 ### End-to-End Lean 4 Machine-Checked Theorems (`leanchecker` exit 0, standard axioms only)
 - **Total coloring with Δ + 4 colors** ([`164-total-coloring-delta-plus-four`](./164-total-coloring-delta-plus-four)) proves χ″(G) ≤ χ′(G) + 3 ≤ Δ(G) + 4 for every finite simple graph, preserving any proper vertex coloring from the Δ + 4 palette. Lean 4.35.0 and Mathlib v4.35.0 check the extension, support bound and Vizing’s theorem (15 files, 2,417 lines). [DOI](https://doi.org/10.5281/zenodo.25112355)
+- **[Total coloring with Δ + 3 colors](./164-total-coloring-delta-plus-three)** for $\Delta\ge 2^{10^{12}}$. The edges needing repair form disjoint paths. This companion to the all-degree result has a written proof and exact Python checks of selected inequalities and finite examples. Independent human review is pending. [DOI](https://doi.org/10.5281/zenodo.25112476)
 - **Disproof of Haagerup's 1987 conjecture on the complex Grothendieck constant** ([`142-complex-grothendieck`](./142-complex-grothendieck)): unconditionally proves `Grothendieck.haagerup_conjecture_disproof` ($K_G^{\mathbb{C}} \le 140457/100000 = 1.404570 < \gamma_\dagger^{-1} \approx 1.404575935$, universal `IsGrothendieckBound`, zero extra hypotheses) end-to-end in Lean 4.34.0 + Mathlib (1,361 files, 30,562 lines, 369,448 audited declarations, `leanchecker` exit 0 across all 1,361 modules in 2 h 57 m), paired with exact integer/rational arithmetic certificates outside Lean (Python + C++17/GMP) establishing the sharper two-sided enclosure $1.40095 < K_G^{\mathbb{C}} < 1.404502384$ (margin $> 7.355 \times 10^{-5}$ below $\gamma_\dagger^{-1}$).
 - **Fuglede’s conjecture for cyclic groups** ([`190-fuglede-conjecture-r1-zn`](./190-fuglede-conjecture-r1-zn)) holds for $\mathbb Z_{p^n m}$ when $m$ is square-free and coprime to $p$. For $\mathbb Z_{p^n q^a m}$ with distinct primes and square-free $m$ coprime to $pq$, every tile is spectral. The converse holds for odd $p$ with $p>\gcd(2,m)q^{a-1}$ for odd $q$, or $p>2^a$ for $q=2$. Lean also checks the prescribed-size projection theorem and three explicit common complements. [`10.5281/zenodo.25109611`](https://doi.org/10.5281/zenodo.25109611)
 - **Marton's / PFR covering exponent below $5$** ([`131-marton-pfr-exponent`](./131-marton-pfr-exponent)): proves $C_{18} \le 312380397/62500000 = 4.998086352 < 5$ (`marton_covering_below_five`, `marton_covering_strict_exponent`) and universal KL $c_{\mathrm{KL}} \le 249880397/62500000 = 3.998086352 < 4$ (`marton_kl_below_four`) over $\mathbb{F}_2^n$ unconditionally end-to-end in Lean 4.34.0 + Mathlib (1,562 files, 282,394 lines, 62,024 audited declarations, 133 retained certificate matrices / 43,741 positive-weight rows; improving GGMT $12$, Liao $9$, Song–Yue $5.2868$), alongside exact rational certificates outside Lean (`r5_cert.py`, remaining 49 of 182 identities) for companion $c_{\mathrm{ent}} < 5.2156652$ and $c_{\mathrm{sym}} < 2.4347052$.
@@ -38,7 +39,7 @@ Companion archive to [verified-combinatorics](https://github.com/aliuyar1234/ver
 
 ---
 
-## Complete Project Index (32 Manuscripts)
+## Complete Project Index (33 Manuscripts)
 
 | # | Directory | Problem | Certified Result | Lean 4 (files / lines) | Paper & DOI |
 | :-: | :--- | :--- | :--- | ---: | :--- |
@@ -74,6 +75,7 @@ Companion archive to [verified-combinatorics](https://github.com/aliuyar1234/ver
 | 30 | [`185-hadwiger-k7-minor`](./185-hadwiger-k7-minor) | Seven-Colorability of $K_7$-Minor-Free Graphs | χ(G) ≤ 7 conditional on the cited results, including Dvořák (2609.13818v1). Six colors remain open. | — | [PAPER.pdf](./185-hadwiger-k7-minor/PAPER.pdf) · [`10.5281/zenodo.25109654`](https://doi.org/10.5281/zenodo.25109654) |
 | 31 | [`189-rota-basis-conjecture`](./189-rota-basis-conjecture) | Rota’s basis conjecture in rank five | Five disjoint transversal bases for every rank-five matroid | — | [PAPER.pdf](./189-rota-basis-conjecture/PAPER.pdf) · [`10.5281/zenodo.25110577`](https://doi.org/10.5281/zenodo.25110577) |
 | 32 | [`164-total-coloring-delta-plus-four`](./164-total-coloring-delta-plus-four) | Total coloring of finite simple graphs | χ″(G) ≤ χ′(G) + 3 ≤ Δ(G) + 4, preserving prescribed vertex colors | 15 / 2,417 | [PAPER.pdf](./164-total-coloring-delta-plus-four/PAPER.pdf) · [`10.5281/zenodo.25112355`](https://doi.org/10.5281/zenodo.25112355) |
+| 33 | [`164-total-coloring-delta-plus-three`](./164-total-coloring-delta-plus-three) | Total coloring for large maximum degree | $\chi''(G)\le\Delta+3$ for $\Delta\ge 2^{10^{12}}$ | — | [PAPER.pdf](./164-total-coloring-delta-plus-three/PAPER.pdf) · [`10.5281/zenodo.25112476`](https://doi.org/10.5281/zenodo.25112476) |
 
 ---
 
@@ -113,6 +115,7 @@ Third-party PDFs, `.lake/` caches and compiled binaries are excluded. Tracks 160
 30. **[`185-hadwiger-k7-minor`](./185-hadwiger-k7-minor#reproduce)** — `cd 185-hadwiger-k7-minor && python3 -B verify_r2.py`
 31. **[`189-rota-basis-conjecture`](./189-rota-basis-conjecture#reproduce)** — `cd 189-rota-basis-conjecture && curl -fL https://github.com/aliuyar1234/verified-math-bounds/releases/download/rota-rank5-v1/rota-basis-conjecture-rank-5-proofs-r2.tar.gz -o rota-basis-conjecture-rank-5-proofs-r2.tar.gz && printf '%s  %s\n' 6b632c6b5e954f3b6cdb7297e828ab4ec68694fa33c4ff92a822f61995d5155c rota-basis-conjecture-rank-5-proofs-r2.tar.gz | shasum -a 256 -c - && tar -xzf rota-basis-conjecture-rank-5-proofs-r2.tar.gz --exclude='*/SHA256SUMS' --exclude='*/check_ordered.cpp' && shasum -a 256 -c proofs_r2/SHA256SUMS && python3 -B verify_r2.py`
 32. **[`164-total-coloring-delta-plus-four`](./164-total-coloring-delta-plus-four#reproduce)** — `cd 164-total-coloring-delta-plus-four && python3 -IB verify_u.py && cd lean && lake build && lake env leanchecker -v Solution && lake env leanchecker -v TotalColoring Challenge`
+33. **[`164-total-coloring-delta-plus-three`](./164-total-coloring-delta-plus-three#reproduce)** — `cd 164-total-coloring-delta-plus-three && python3 -B verify_r2.py` (written proof, exact Python checks, no Lean formalization)
 
 ## Verification Standards & Provenance
 
