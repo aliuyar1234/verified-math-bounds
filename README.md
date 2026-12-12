@@ -1,6 +1,6 @@
 # Verified Mathematical Bounds
 
-**27 original research manuscripts across functional analysis, spectral PDEs, convex geometry, number theory, additive combinatorics, and graph theory — with exact rational/integer certificates, persistent Zenodo DOIs, and 3,247,584 lines of Lean 4.34.0 across 22 projects (731,243 lines tracked directly in git plus 2,516,341 lines of Track 160 certificate shards on GitHub Releases).**
+**28 original research manuscripts across functional analysis, spectral PDEs, convex & discrete geometry, number theory, additive combinatorics, and graph theory — with exact rational/integer certificates, persistent Zenodo DOIs, and 3,247,584 lines of Lean 4.34.0 across 22 projects (731,243 lines tracked directly in git plus 2,516,341 lines of Track 160 certificate shards on GitHub Releases).**
 
 Author: **Ali Uyar** (Vienna, Austria · [aliuyar.dev/math](https://aliuyar.dev/math/) · [@aliuyar1234](https://github.com/aliuyar1234))
 
@@ -26,6 +26,7 @@ Companion archive to [verified-combinatorics](https://github.com/aliuyar1234/ver
 ### Exact-Certificate Bounds (Outside Lean)
 - **Tuza's conjecture below $2.70 \nu$** ([`122-tuza-universal`](./122-tuza-universal)): proves $4047556046005029645126619 \tau(G) \le 10928244366737908115816011 \nu(G)$ ($\tau(G)/\nu(G) \le 2.69996123 < 2.70$) for every finite simple graph via an exact integer Farkas certificate and written graph-exchange proofs (improving Haxell $66/23$ and Hughes $81/29$).
 - **Vizing's conjecture at $0.6985$ (and $0.70$ under packing thresholds)** ([`119-vizing-domination`](./119-vizing-domination)): proves $\gamma(G \square H) \ge \frac{1397}{2000} \gamma(G)\gamma(H)$ unconditionally (`+191/6000` over Aliabadi–Krop 2026 $2/3$), plus $\ge 7/10$ whenever either packing ratio is $\ge 1/6$ or both are $\ge 3/20$ (exact rational Farkas certificate).
+- **Dudeney's no-three-in-line density $C_{98} \ge 1.56308$** ([`176-no-three-in-line`](./176-no-three-in-line)): proves $C_{98} = \liminf_{n \to \infty} D(n)/n \ge 276992615/177209344 = 1.56308131810476\ldots$ (hence $D(n) \ge \lceil 1.56308\,n \rceil$ for all sufficiently large $n$), exceeding Hall–Jackson–Sudbery–Wild's $3/2$ (1975) and the unrefereed Dec. 8, 2026 `FYS2026` entry ($1.551630293365$) in Tao's catalogue `98a` by $+0.0114510247\ldots$, via a changing-ellipse sweep ($52 \times 52$ symmetric density, 29-knot wavefront), dual family ceiling $1.56493701734$ (gap $< 0.00186$), and an exact integer/rational Python+C99 cover of 354,783 accepted boxes (`verify_r2.py` exit 0; independent adversarial AI referee audit `ACCEPTED_NO_GAPS`).
 
 ### Hybrid Lean 4 + Exact-Certificate / Parametric Programs
 - **Pólya Dirichlet & Biharmonic/Buckling eigenvalues** ([`140-polya-eigenvalue-bounds`](./140-polya-eigenvalue-bounds), [`144-biharmonic-polya-bounds`](./144-biharmonic-polya-bounds)): 45 new spectral records in $n = 2\dots 10$ (`0.72532285` Dirichlet 2D; `0.760115` clamped plate; `0.910806` buckling); finite-program/moment certificates checked in 532 Lean 4 modules, with PDE-to-program bridges proved analytically on paper.
@@ -33,7 +34,7 @@ Companion archive to [verified-combinatorics](https://github.com/aliuyar1234/ver
 
 ---
 
-## Complete Project Index (27 Manuscripts)
+## Complete Project Index (28 Manuscripts)
 
 | # | Directory | Problem | Certified Result | Lean 4 (files / lines) | Paper & DOI |
 | :-: | :--- | :--- | :--- | ---: | :--- |
@@ -64,6 +65,7 @@ Companion archive to [verified-combinatorics](https://github.com/aliuyar1234/ver
 | 25 | [`156-hypergraph-transversal-5`](./156-hypergraph-transversal-5) | 5- and 6-uniform hypergraph transversals & total domination | τ/n ≤ 6983/18525 vs 2453/6500 (k=5); 56452/168777 vs 946/2821 (k=6); elementary 109/285 vs 17/44 | 63 / 5,164 | [PAPER.pdf](./156-hypergraph-transversal-5/PAPER.pdf) · [`10.5281/zenodo.24852167`](https://doi.org/10.5281/zenodo.24852167) |
 | 26 | [`150-shortest-cycle-cover`](./150-shortest-cycle-cover) | Shortest three-cycle covers of bridgeless graphs | δ≥3: 2347/1467m < 8/5m; cyc. 4-conn. cubic: 3877/2475m < 47/30m; general: 5m/3 − (log₂ m + 6)/13 | 94 / 11,241 | [PAPER.pdf](./150-shortest-cycle-cover/PAPER.pdf) · [`10.5281/zenodo.24852155`](https://doi.org/10.5281/zenodo.24852155) |
 | 27 | [`130-acyclic-chromatic-index`](./130-acyclic-chromatic-index) | Acyclic edge coloring: triple proof-step refutation & codegree bound | 4 Lean-checked proof counterexamples; χ′ₐ(G) ≤ ⌈(1481/420)(Δ−1)⌉ for 5m ≤ Δ−1 (4(Δ−1) general) | 29 / 2,613 | [PAPER.pdf](./130-acyclic-chromatic-index/PAPER.pdf) · [`10.5281/zenodo.24852121`](https://doi.org/10.5281/zenodo.24852121) |
+| 28 | [`176-no-three-in-line`](./176-no-three-in-line) | Dudeney's no-three-in-line grid density $C_{98}$ (1917) | C₉₈ ≥ 276992615/177209344 = 1.563081318… (+0.011451 over Dec. 8, 2026 FYS2026 1.551630 in Tao 98a; HJSW 1975 3/2); dual family ceiling 1.564937 | — | [PAPER.pdf](./176-no-three-in-line/PAPER.pdf) · [`10.5281/zenodo.25109236`](https://doi.org/10.5281/zenodo.25109236) |
 
 ---
 
@@ -98,6 +100,7 @@ Every directory is self-contained (all third-party PDFs, `.lake/` caches, and co
 25. **`156-hypergraph-transversal-5`:** `cd 156-hypergraph-transversal-5 && python3 -B verify_r1.py` (Lean: `cd lean && lake build && lake env lean Verify.lean && lake env leanchecker HypergraphTransversal`)
 26. **`150-shortest-cycle-cover`:** `cd 150-shortest-cycle-cover && python3 -B verify_r2.py` (Lean: `cd lean && lake build && lake env lean Verify.lean && lake env leanchecker ShortestCycleCover`)
 27. **`130-acyclic-chromatic-index`:** `cd 130-acyclic-chromatic-index && python3 -B r1_cert.py && python3 -B r2_cert.py` (Lean: `cd lean && lake build && lake env lean AcyclicIndex/Verify.lean && lake env leanchecker AcyclicIndex`)
+28. **`176-no-three-in-line`:** `cd 176-no-three-in-line && python3 -B verify_r2.py` (Clang UB-trapped stress replay: `R2_TRAP=1 R2_STRESS=1 R2_THREADS=1 python3 -B verify_r2.py`)
 
 ## Verification Standards & Provenance
 

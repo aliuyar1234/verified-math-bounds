@@ -1,0 +1,1197 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage{xcolor}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\urlstyle{tt}
+\def\UrlBreaks{\do\.\do\_\do\/\do\-\do\,\do\ }
+\emergencystretch=1.5em
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\E}{\mathbb{E}}
+\title{\textbf{A Changing-Ellipse Sweep for Dudeney's\\ No-Three-in-Line Problem}}
+\author{Ali Uyar\\
+\small Vienna, Austria $\cdot$ \href{https://aliuyar.dev}{aliuyar.dev} $\cdot$ \href{https://github.com/aliuyar1234}{github.com/aliuyar1234}}
+\date{December 2026}
+\hypersetup{pdftitle={A Changing-Ellipse Sweep for Dudeney's No-Three-in-Line Problem},pdfauthor={Ali Uyar}}
+\newtheorem*{mainresult}{Main theorem}
+\newtheorem*{familyresult}{Restricted upper bound}
+\widowpenalty=10000
+\clubpenalty=10000
+\raggedbottom
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $D(n)$ be the largest number of points one can select from an $n\times n$ square grid with no three on a Euclidean line. I prove the computer-assisted lower bound
+\[
+ C_{98}=\liminf_{n\to\infty}\frac{D(n)}n
+ \ \ge\ \frac{276992615}{177209344}=1.56308131810476\ldots .
+\]
+Thus $D(n)\ge\lceil 1.56308\,n\rceil$ for every sufficiently large integer $n$.
+Hall, Jackson, Sudbery and Wild obtained $3/2$ in 1975. The gain over $310326058673/200000000000=1.551630293365$ in Tao's catalogue (98a, FYS2026, 8 December 2026, unrefereed) is $0.0114510247\ldots$.
+The construction orders a symmetric $52\times52$ density by nested ellipses whose aspect ratio varies with the level. This permits rational bounds on the earlier part of every chord. I give both a continuous-time selection argument and a finite-trial proof. An exact integer computation covers all pivots and slopes. A separate dual certificate bounds the mass achievable with this partition, clock and set of constraints by $1.56493701734$.
+\end{abstract}
+
+\section*{Introduction}
+
+A row contains at most two selected points, so $D(n)\le 2n$. To obtain a lower bound, assign small target probabilities to the sites and visit them in a prescribed order. Once two earlier selections lie on a line, every later point of that line becomes unavailable. The order can change this loss substantially even when the target probabilities stay fixed.
+
+Write $V=\{0,\ldots,n-1\}^2$. A line means the intersection with $V$ of a Euclidean line determined by two sites. Write $L(i,j)$ for the line through distinct sites $i,j$. A pair always has distinct endpoints. All logarithms are natural.
+
+\begin{mainresult}
+For every $\varepsilon>0$, all sufficiently large $n$ admit a selection of at least $(c-\varepsilon)n$ sites with at most two on each line, where
+\[
+ c=\frac{276992615}{52^2\cdot65536}=\frac{276992615}{177209344}.
+\]
+\end{mainresult}
+
+Since $c-1.56308=729939/553779200000>0$, integrality gives the ceiling in the abstract. The argument supplies neither a practical starting size nor an eventual ceiling at $c$ itself.
+
+\paragraph{Comparison.}
+The construction of Hall, Jackson, Sudbery and Wild~\cite{HJSW} gives $(3/2-o(1))n$ points. For a more recent comparison, the entry FYS2026 dated 8 December 2026 in Tao's catalogue~\cite{Catalogue} gives the mass
+\[
+ c_{\rm FYS}=\frac{310326058673}{200000000000}=1.551630293365,\qquad
+ c-c_{\rm FYS}=\frac{99083426868203}{8652800000000000}.
+\]
+The catalogue marks that entry as unrefereed. This comparison uses its stated mass and makes no claim about priority or the latest record.
+
+\paragraph{Construction.}
+At $(x,y)$ put $S=x+y$ and $D=x-y$. The equation $r=S^2+B(r)D^2$ assigns each point a level. The sweep visits larger levels first. Varying $B$ changes the relative lengths of the two axes while keeping each level quadratic in space. The other root of the chord equation, counted with multiplicity, determines both earlier tails. A density concentrated on those tails increases the risk that two earlier selections block the pivot. This leads to a squared chord integral, in addition to the linear capacity constraint on each line.
+
+The compensated weights, protected directions and corrected products build on agolkjaoi~\cite{Ag}. DualverseAI~\cite{Dual} used a quadratic wavefront. The ordered theorem and the omitted-line argument in Appendix~A are due to Prellberg~\cite{Pre}. The contribution here is the changing shape, the accompanying density, a uniform enclosure of its chord integrals and a dual bound for the fixed family. Both lifting arguments are included so that no probabilistic lifting theorem is needed as an external hypothesis.
+
+\paragraph{Proof guide.}
+For the shortest route, use the direction count in Section~\ref{sec:lift}, the incidence estimates~\eqref{eq:5}, Appendix~A and Sections~9--12. Give each site $p$ mass $w(p/n)/n$ and use the exact order. For the continuous route, Sections~1--8 establish the bounded-schedule theorem, and Section~10 constructs a fixed finite schedule. The two routes share the same arithmetic certificate. Appendix~B concerns a separate optimization problem. Appendix~C prints all input integers.
+
+\paragraph{Verification boundary.}
+The mathematical deductions are written proofs. The Python and C99 verifier checks the finite inequalities in integer and rational arithmetic. A separate adversarial AI audit examined both parts. This preprint awaits independent human peer review.
+
+\section{Lifting a Bounded Schedule}\label{sec:lift}
+
+\begin{theorem}[Bounded schedules]\label{thm:lift}
+On a deterministic partition of $[0,T]$ into at most $J$ intervals, choose deterministic rates $f_i\in[0,1]$ constant within each interval. The constants $T,J$ are independent of $n$. Locations, types, masks, durations and their order can otherwise depend on $n$. Finitely many values at endpoints are immaterial. Put $F_i(t)=\int_0^t f_i(s)\,ds$. Let $\tau_i$ be the end of the last interval of positive rate, zero for unused sites. Write
+\[
+ A_L=\frac1n\sum_{i\in L}F_i(T),\qquad
+ B_p(u)=\frac1{n^2}\sum_{L\ni p}
+  \sum_{\{q,z\}\subseteq L\setminus\{p\}}F_q(u)F_z(u).
+\]
+Suppose for all sufficiently large $n$ that
+\[
+ A_L\le K_0<2\quad\text{for every line},\qquad
+ B_p(\tau_p)\le r\log n\quad\text{for every used site},\qquad 0\le r<1,
+\]
+with fixed margins. Then
+\[
+ \frac{D(n)}n\ \ge\ \frac1{n^2}\sum_i F_i(T)-o(1).
+ \tag{1}\label{eq:1}
+\]
+\end{theorem}
+Each phase has a mask, the vector of its rates. The theorem permits arbitrary phase permutations, any fixed partition size and any fixed residue system. No independence, symmetry or regularity of the spatial masks is assumed. The cases $T=0$ and no used sites are immediate, so in the proof take $T>0$ with at least one used site. We keep the phase count fixed in the continuous argument. Section~8 explains a reduction for multiple deposits and a separate criterion for arbitrary site orders.
+
+\paragraph{Direction count.}
+A direction is a primitive integer vector up to sign. Its height $h$ is the maximum absolute coordinate. There are $4\varphi(h)\le4h$ directions at height $h$ (four at $h=1$). For $h>1$ choose the major coordinate, the sign of the minor coordinate and its coprime magnitude in $[1,h-1]$. A line contains at most $1+\lfloor(n-1)/h\rfloor=\lceil n/h\rceil\le 2n/h$ sites for $1\le h\le n$. In particular $\sum_{L\ni p}|L|^2=O(n^2\log n)$ uniformly in $p$.
+
+\section{The Compensated Selection Process}\label{sec:37}
+
+Fix $r<b<d<1$, $0<\alpha<1-d$, $K_0<K<2$ with $K>0$, and $0<\delta<1$. Put $B=n^d$ and take $n\ge2$. Designate all directions of height at most $H$, where $2T/H<\delta/2$, and write $g$ for their number. All remaining lines are ordinary, with $A_L<\delta/2$. These parameters are fixed as $n$ grows. Section~7 specifies the order of choices.
+
+Initially sites are active with weights $w_i=1$. Select an active site $q$ with intensity $\lambda_q=f_q w_q/n$ and remove it from activity with weight zero. Set $\lambda_q=0$ at inactive sites. Let $N_L$ count selections on a line and $\Lambda_L=\sum_{q\in L}\lambda_q$. On a second selection on any line kill every remaining active site there, giving it weight zero. On a first selection on a designated line halve each remaining active weight there. On a first selection on an ordinary line leave the other weights unchanged. For active $i$, denote the resulting multiplier on selection at $q$ by $J_i(q)$, with $J_i(i)=0$. For $q\ne i$ of positive rate it depends just on $L(i,q)$ and its pre-selection occupancy. Terms with inactive causes are zero and need no multiplier. An active site cannot be on a full line. These rules guarantee legality path by path.
+
+Between selections and retirements evolve active weights, designated clocks $k_L$ (initially zero) and ordinary credits $r_L$ (initially one) by
+\[
+ \dot w_i=w_i\sum_q\lambda_q(1-J_i(q)),\qquad
+ a_L=\frac{2-N_L}{2-k_L},\quad \dot k_L=\Lambda_L/a_L,\qquad
+ \dot r_L=-\mathbf{1}_{N_L=1} r_L\Lambda_L .
+\]
+Use $a_L$ only for $N_L<2$. Freeze clocks and credits on lines with no active site. For each unordered pair start $\eta_{ij}=1$ and evolve
+\[
+ -\frac d{dt}\log\eta_{ij}=\kappa_{ij}
+ =\sum_{q\notin L(i,j)}\lambda_q\mathbf{1}_{J_i(q)<1,\ J_j(q)<1}
+\]
+while both endpoints are active. Otherwise $\kappa_{ij}=0$ forever. Neither clocks, credits nor $\eta$ jump at selections.
+
+A positive retirement saves the current weight and removes the site permanently. Retire active sites at their deadlines, at $w_i=B$, and on each incident line reaching $k_L=K$ or $r_L=1-\delta$. A line threshold retires only that line's active sites. The first $\eta_{ij}=1-n^{-\alpha}$ retires all remaining active sites. All applicable retirements at a time are taken together. Unused sites retire at zero. Death and selection are permanent and save nothing.
+
+\paragraph{Construction and observation.} Use independent marked Poisson processes per site with intensity $(B/n)\,dt\,du$, $0\le u\le1$, and their completed right-continuous natural filtration. Accept a proposal at $q$ if active and $u<f_q w_q/B$ using pre-event data. Use a predictable version of the deterministic masks. Between events the mode is fixed and the ODE is locally Lipschitz on a neighborhood of its permitted region, with $2-k_L\ge2-K$ and $2-N_L\ge1$ wherever used. All variables remain bounded up to the first boundary, so continuation is possible until then. Advance to the next proposal, phase endpoint or first deterministic boundary of the current flow, whichever comes first. Ignore thresholds on already inactive sites, lines with no active site and frozen pairs. Every effective retirement removes a site. There are finitely many proposals almost surely, finitely many endpoints and at most $n^2$ removals. This constructs a unique process up to null events, with no accumulation of changes. Conditional on the current history the next proposal has a continuous waiting-time law, so ties with a scheduled boundary or deterministic flow hit have probability zero. Simultaneous hits by the flow need no such assertion.
+
+Take the state after all updates as the right-continuous state with left limits. At an event use the geometrical update first, then positive retirements. The \emph{intermediate observation} is just after geometry and before the simultaneous positive retirements at that time, retaining all earlier removals. At time zero it is the all-active initial state. It is measurable at that time. A first hit in a continuous flow segment, with the endpoint tested before retirement, is a stopping time. Indeed the planned first hit on that segment and its scheduled end are determined at its start, and one tests against the next proposal as it arrives, restarting on each intervening event. Tests of the intermediate state at an event use only information through that event. This also constructs a first hit capped by an exit time. No marks after the observation are exposed.
+
+\section{Saved Weights and the Pivot Law}\label{sec:62}
+
+Let $Z_i$ equal the active weight, continued forever at the saved weight on positive retirement and at zero on death or selection. At an active site the continuous derivative of $Z_i$ plus
+$\sum_q\lambda_q w_i(J_i(q)-1)$ vanishes identically. Positive retirement has zero jump in $Z_i$. Thus $Z_i$ is one plus a compensated Poisson integral, a true martingale bounded between zero and $B$. Here and below the compensation formula follows first for predictable step integrands by independent increments and then for bounded predictable integrands by approximation in mean square. All intensities and jump sizes are bounded for fixed $n$. The optional sampling identity for bounded stopping times follows also by approximation from above on finite meshes and right continuity.
+
+Define $d\mathbb{P}_p=Z_p(T)\,d\mathbb{P}$. Its density on $\mathcal F_\theta$ is $Z_p(\theta)$ for every stopping time $\theta\le T$. This includes hits involving $p$ itself and its incident lines. The value of $Z_p$ is the same at the intermediate observation and after the positive retirements. Under $\mathbb{P}_p$ a path on which $p$ is killed or selected has measure zero. Such paths are still counted under the original probability.
+
+Let $E_p$ denote positive retirement at time $\sigma_p<\tau_p$, and set $\sigma_p=\tau_p$ off $E_p$ for the following formula. With $S$ the selected set, compensation and integration give
+\[
+ \mathbb{E}|S|=
+ \frac1n\sum_p\int_0^T f_p(t)\,\mathbb{E}[w_p(t)\mathbf{1}_{p\text{ active}}]dt
+ =\frac1n\sum_p\Big(F_p(T)-
+ \mathbb{E}_p[\mathbf{1}_{E_p}(F_p(T)-F_p(\sigma_p))]\Big).
+ \tag{2}\label{eq:2}
+\]
+Indeed $\mathbb{E} Z_p(t)=1$ at every deterministic time. After death or selection $Z_p=0$. After positive retirement the excess of $Z_p$ over the active contribution is precisely the saved $Z_p(T)$. Integrating that excess charges exactly the remaining deterministic intensity, even for a site used in several disjoint intervals. Endpoint values have zero time measure. In particular (2) is at least $n^{-1}\sum_p F_p(T)(1-\mathbb{P}_p(E_p))$. No independence between a hitting time and a saved weight is used.
+
+For an active pivot set
+\[
+ H_p=\sum_{q\ne p}\lambda_q\mathbf{1}_{L(p,q)\text{ ordinary},\ N_{L(p,q)}=1},
+\]
+zero after exit. For each designated incident line put $b_L=1/(2-N_L)$. During a flow $\dot a_L/a_L=\dot k_L/(2-k_L)=b_L\Lambda_L$. At a surviving first selection on that line $a_L$ halves, just as $w_p$ does. A second selection there leaves no active pivot. Every other site lies on exactly one line through $p$, but $p$ itself is in every incident $\Lambda_L$. Consequently until positive retirement, including the intermediate value there,
+\[
+ \log w_p(t)=\int_0^t H_p(s)\,ds+
+ \sum_{L\ni p\text{ designated}}\log a_L(t)+
+ \int_0^t\lambda_p(s)\left(1-\sum_{L\ni p\text{ designated}} b_L(s)\right)ds.
+ \tag{3}\label{eq:3}
+\]
+The sum of absolute logarithms is at most $g\max(\log 2,\log(2/(2-K)))$ since $1/2\le a_L\le2/(2-K)$. The last term has absolute value at most $(1+g)TB/n=o(1)$. Weight retirement thus requires $\int_0^{\tau_p}H_p\ge b\log n$ for large $n$.
+
+\section{A Stopped Product Inequality}\label{sec:92}
+
+\begin{lemma}[Corrected product]\label{lem:prod}
+For disjoint, fixed sets of labels $C,D$ require all of $C$ active and all of $D$ already selected. On this event put $s_L=|C\cap L|$, $v_L=1/a_L$ on designated lines containing an active root and $v_L=r_L$ on ordinary lines. Define
+\[
+ Y_{C,D}=\prod_{i\in C}w_i
+  \prod_{L:s_L\ge2}v_L^{s_L-1}
+  \prod_{\{i,j\}\subseteq C\cup D}\eta_{ij},
+\]
+zero if any requirement fails. Factors on full lines are never evaluated when the requirements fail. For deterministic $t\le T$ and any common stopping time $\theta\le t$, for the intermediate or post-retirement observation,
+\[
+ \mathbb{E} Y_{C,D}(\theta)\le\prod_{q\in D}\frac{c F_q(t)}n,
+ \qquad c=\max(1,(2-K)^{-1})^g.
+ \tag{4}\label{eq:4}
+\]
+Take $c=1$ whenever no two of $C\cup D$ share a designated line. When $D$ is nonempty, $Y_{C,D}$ by itself generally fails to be a supermartingale. It starts at zero and can acquire a positive value on the birth of the last witness. The supermartingale used to prove (4) is the common sum $M$ below.
+\end{lemma}
+
+\begin{proof}
+\emph{Drift with requirements met.} Allocate continuous derivatives by cause $q$ in units of $\lambda_q$ using the pre-event state. A cause of positive rate cannot be an already selected label. First let $q\notin C$. Group roots on each line through $q$ meeting $C$. A group of size $s\ge1$ has individual relative compensations $d_L=1-J_i(q)$ for each member. The log derivative of $v_L^{s-1}$ from this cause is $-(s-1)d_L$. Thus the net continuous contribution is $d_L$. The full list of group effects before any positive retirements is
+
+\begin{center}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Line before selection & $d_L$ & Group multiplier including $v_L^{s-1}$\\
+\midrule
+Ordinary, empty & $0$ & $1$\\
+Ordinary, occupied once & $1$ & $0$\\
+Designated, empty & $1/2$ & $2^{-s}2^{s-1}=1/2$\\
+Designated, occupied once & $1$ & $0$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+An external cause leaves relative drift $\sum d_L-1+\prod(1-d_L)$ before the pair factors. This is at most $\sum_{L<M}d_Ld_M$ by the two-term inclusion-exclusion bound applied to independent events of probabilities $d_L$. For two groups with positive losses choose one root in each. Both multipliers are strictly below one, including the designated half-loss. Their joining line misses $q$, since the groups are different lines through $q$. Different group pairs give different unordered root pairs. The corresponding active $\eta$ factors each contribute $-1$ in the same units. All other pair derivatives are nonpositive.
+
+If $q\in C$, each group of $s-1$ \emph{other} roots on a line through $q$ contributes $(s-1)d_L$ exactly cancelled by the shared factor of exponent $s-1$ on that line. This includes singleton groups with no other root. Self-compensation is $1$. The product jumps to zero on selection of $q$ whatever happens to the other roots, contributing $-1$ exactly once. Pair derivatives again cannot increase the drift.
+
+\paragraph{Drift with requirements unmet.} An inactive required root can never be restored. With roots active, a positive source is possible only when the last missing witness $q\in D$ is selected, and only if $q$ is active. The intensity times the new product is bounded by
+\[
+ (cf_q/n)Y_{C\cup\{q\},D\setminus\{q\}}
+\]
+evaluated immediately before the jump. Indeed $w_q$ comes from the intensity. If a line through $q$ contains $s\ge1$ other required roots and was occupied once, the new product is zero. On a shared empty ordinary line the credit is one because occupancy never decreases. On a shared empty designated line set $a_j=(2-j)/(2-k_L)$. The ratio of the updated group to the source group after removing $w_q$ is
+\[
+ 2^{-s}a_0^s/a_1^{s-1}=a_1\le (2-K)^{-1}.
+\]
+If $s=0$, the source has only $q$ there and the target has no root there. Both correction exponents are zero even when the line becomes full. At most $g$ lines contribute a nontrivial ratio. In both products the pair set is the same $\binom{C\cup D}{2}$. An already selected endpoint has frozen its factors. A newly selected endpoint freezes them without a jump. These factors cancel exactly, irrespective of past values. The unshared-label condition gives $c=1$ for every division of the same label set into roots and witnesses.
+
+\paragraph{Integration and stopping.} For $0\le u\le t$ sum
+\[
+ M(u)=\sum_{U\subseteq D}Y_{C\cup(D\setminus U),U}(u)
+ \prod_{q\in D\setminus U}\frac{c(F_q(t)-F_q(u))}{n}.
+\]
+For each $q\in U$ the possible source into term $U$ is paid by differentiating the $q$ factor in term $U\setminus\{q\}$. This works at zero factors too by the product rule without division. All remaining continuous plus compensated jump drift is nonpositive almost everywhere. At a positive retirement each term either stays unchanged or drops to zero. This applies when a label outside $C$ is an auxiliary required root in a different term.
+
+More explicitly, from the all-active state at zero, $M$ equals its initial value plus a compensated Poisson martingale, a nonpositive integrated drift, and the sum of nonpositive jumps from positive retirements. The Poisson part uses the geometrical jump alone. For fixed $n$ the products, deterministic coefficients and integrands are bounded, so the martingale has mean zero at $\theta$. To evaluate \emph{all} terms at the intermediate observation at $\theta$, include the Poisson martingale and the drift through $\theta$ and just the retirement jumps at times strictly less than $\theta$. The same pathwise decomposition holds, omitting only the last nonpositive retirement jump if present. Its expectation is at most the initial value, without any optional sampling assertion for a left limit chosen using future information. For the post-retirement version include the last jump too. Initially only $U=\varnothing$ can contribute, and all initial corrections are one. The term $U=D$ is dominated by the sum. This proves (4).
+\end{proof}
+
+For a fixed label count $k$, removing $\eta$ costs at most $(1-n^{-\alpha})^{-\binom{k}{2}}=1+o(1)$. Removing the other corrections costs at most $\max((1-\delta)^{-1},2/(2-K))^{\binom{|C|}{2}}$, because $s_L-1\le\binom{s_L}{2}$ for $s_L\ge2$ and each root pair determines exactly one line. Repeated active weights satisfy $w_i^a\le B^{a-1}w_i$. All bounds are uniform over the chosen labels and observation times.
+
+\section{Incidences and the Global Pair Guard}\label{sec:142}
+
+\subsection{Two incidence estimates}
+For distinct $i,q$ write $l_{iq}=|L(i,q)|$. We use two estimates uniform in the indicated sites and lines, namely
+\[
+ \sum_{q\notin L(i,j)}l_{iq}l_{jq}\le n^{2+o(1)},\qquad
+ \sum_{q\in L}l_{iq}\le n^{1+o(1)}\quad (i\notin L). \tag{5}\label{eq:5}
+\]
+Here $n^{o(1)}$ permits a constant times $n^\epsilon$ for each fixed $\epsilon>0$. An integer between $1$ and $2n^2$ has $n^{o(1)}$ divisors. For large primes use $a+1\le2^a\le p^{\epsilon a}$, and for each of the finitely many smaller primes the ratios $(a+1)/p^{\epsilon a}$ are bounded. Take $\epsilon$ arbitrarily small.
+
+Write $q-i=e u$, $q-j=f v$ with positive integer multipliers and signed primitive vectors. In dyadic bands $U\le\|u\|_\infty<2U$, $V\le\|v\|_\infty<2V$, take $U\le V$ by exchanging roots if needed. There are $O(U^2)$ choices of $u$. Then $f$ divides the nonzero determinant $\det(u,j-i)$, so has $n^{o(1)}$ choices. Primitivity fixes $e$ modulo $f$ from $eu\equiv j-i\pmod f$ by Bézout. A coordinate of $u$ of magnitude at least $U$ bounds $e/f$ to an interval of length at most $4V/U$ by $eu-(j-i)=fv$. This gives $O(V/U)$ choices for $e$. Each candidate contributes at most $4n^2/(UV)$. Summing the dyadic bands proves the first estimate.
+
+For the second, parameterize $L$ by $a+t v$ for primitive $v$, $t\in\Z$. The coordinate gcd $e$ of $q-i$ divides $|\det(v,i-a)|\ne0$. At maximum-norm distance at most $R$ each $e\le R$ permits at most $1+2R/e$ values of $t$, since $t$ is fixed modulo $e$ and lies in an interval of length at most $2R$. The sum of gcds is at most $3R n^{o(1)}$. In the shell $(R/2,R]$ we have $l_{iq}\le 4ne/R$. Adding shells gives (5).
+
+\subsection{Bounding common causes}
+For fixed $i,j$, deterministic time $t$ and fixed integer $s\ge1$ we claim
+\[
+ \mathbb{E}\kappa_{ij}(t)^s\le n^{-s+o(1)}B^{s-1}. \tag{6}\label{eq:6}
+\]
+Work only with both roots active. Each factor specifies an active cause $q$ off $L(i,j)$. Each of its two lines to $i,j$ is either designated or requires a selected witness. A designated line needs no witness in the upper bound. An ordinary witness cannot be either root or any active cause, and witnesses for the two sides of the same cause are distinct because the lines meet only at $q$. Fix the choices of sides, types of lines, and the complete equality pattern among cause and witness positions. There are boundedly many patterns for fixed $s$. Inconsistent patterns contribute zero. Repetitions of a cause impose the same two lines and, on an ordinary side, the same unique witness.
+
+If there are $j'$ distinct witnesses, there are at most $n^{j'+o(1)}$ geometric assignments. Here are details accounting also for witnesses reused on opposite sides.
+
+\begin{itemize}
+\item Make a vertex per witness and an edge per distinct cause with two ordinary sides. Record at the ends the roots to which the witnesses are joined. A cause with one ordinary side marks a vertex. A double-designated cause has at most $g^2$ choices from two intersecting lines. Coincident lines would put the cause on the excluded baseline.
+\item Start a component containing an edge by choosing that edge, its cause and witnesses at cost at most the first sum in (5). For an isolated vertex use a mark. Choose the designated line through one root, missing the other, and sum over its causes and ordinary witnesses at cost at most $g n^{1+o(1)}$ by the second sum.
+\item Along a spanning tree, a known witness and its specified root fix a line missing the opposite root. Summing over the cause on that line and a new witness on the other line costs at most $n^{1+o(1)}$. Once both witnesses are known their specified lines fix the cause uniquely if feasible. Further marks cost at most $g$ each. These statements also cover parallel edges, cycles and opposite-side reuse. Any duplicate positions forbidden by the pattern can be discarded.
+\end{itemize}
+
+For $k\ge1$ distinct causes the rate product is at most $n^{-s} B^{s-k}$ times their distinct active weights. After specifying the geometric tuple, drop the requirement that the original two roots are active and all other restrictions except active causes and selected witnesses. Apply (4) at time $t$ with the causes as roots and the witnesses as $D$, removing corrections at bounded cost. This gives $O_s(n^{-j'})$ since $F_z(t)\le T$. There is no conditioning on how the tuple arose. Summing proves (6), including $j'=0$.
+
+If the pair guard trips, some integrated $\kappa_{ij}$ is at least $-\log(1-n^{-\alpha})\ge n^{-\alpha}$. By Hölder, (6), Markov, and at most $n^4$ pairs, the probability is at most
+\[
+ n^{4+\alpha s-s+d(s-1)+o(1)}
+ =n^{4-d-s(1-d-\alpha)+o(1)}.
+\]
+Under every $\mathbb{P}_p$ the cost is at most $B$, hence the exponent becomes $4-s(1-d-\alpha)+o(1)$. Choose a fixed $s>4/(1-d-\alpha)$. The global stop now has probability $o(1)$ uniformly in the pivot law.
+
+\section{Local Line Stops}\label{sec:176}
+
+Fix a used pivot $p$, an incident line $L$ of length $l$, and \emph{one fixed mask} $f$ from the schedule. Throughout the run up to the pivot's exit test
+\[
+ X_L=v_L\sum_{q\in L\setminus\{p\}\text{ active}} f_q w_q,
+ \qquad D_L=\sum_{q\in L\setminus\{p\}} f_q .
+\]
+Use the intermediate value at a positive retirement, then delete retiring leaves if the pivot continues. Set the test value to zero on geometric loss of the pivot, without evaluating $v_L$ on a full line. There is no upward jump. An off-line selection can only lower weights, a first designated selection on the line doubles $v_L$ and halves the surviving weights, and an ordinary first selection leaves $v_L$ unchanged. The selected leaf disappears. A second selection there leaves no active pivot. Positive retirements delete terms. Changes of phase do not change the test mask. Thus we start at $D_L$ and only continuous motion can reach $D_L+en$, for fixed $e>0$.
+
+Take the first such hit capped at exit of $p$ (including a global stop), testing for a hit before simultaneous positive retirements. This is a stopping time by \S~2. Write $X$ for the intermediate observation there, zero on geometric loss of $p$. At a hit the pivot is still active in that observation, with $Z_p(\theta)=w_p(\theta)$ even if it is simultaneously saved. By \S~3 and (4), for each fixed integer $s\ge1$,
+\[
+ \mathbb{E}_p X^s\le(1+o(1))\left(D_L^s+C_s\sum_{a=1}^{s-1}(2B)^{s-a}l^a\right). \tag{7}\label{eq:7}
+\]
+Indeed expand into ordered tuples of leaves. With $a$ distinct active leaves the pivot supplies another root via the density. All $a+1$ roots lie on $L$, so the \emph{only} shared correction other than $\eta$ is $v_L^a$. Each surplus $v_Lw_q$ costs at most $2B$, since $v_L=(2-k_L)/(2-N_L)\le2$ on an active designated line and $v_L=r_L\le1$ otherwise. For distinct leaves sum their mask products to at most $D_L^s$, and for repeated leaves bound masks by one and count at most $C_s l^a$ tuples. Earlier positive retirements already contribute zero. This uses a common stopping time for every term, with all simultaneous retirements postponed in the observation.
+
+By Markov divide (7) by $(D_L+en)^s$. Uniformly for each mask, the leading terms summed over incident lines have limsup at most
+\[
+ \sum_{h\ge1}4h\left(\frac2{2+eh}\right)^s
+\]
+since $D_L\le l\le2n/h$. This tends to zero as $s$ increases, by domination from $s=3$. For each $a<s$ the other terms sum to at most a fixed multiple of
+$(B/n)^{s-a}\sum_{h\le n}h^{1-a}$. The sum is bounded for $a\ge3$, logarithmic for $a=2$, and at most $n$ for $a=1$. Take $(1-d)(s-1)>1$. The repeated terms then vanish for fixed $s$. Take the limsup in $n$ first and then let $s$ grow. There are at most $J$ masks, so any hit has probability $o(1)$ under $\mathbb{P}_p$, uniformly in $p$. Changing this moment order does not change the process.
+
+\paragraph{Integrating the line test.} Before exit with no hit, for the mask actually running at each time,
+\[
+ v_L\Lambda_L=X_L/n+v_L\lambda_p\le D_L/n+e+2B/n.
+\]
+Integrating across all phases up to the exit bounds each designated clock increase by $A_L+Te+2TB/n$. On an ordinary line the \emph{linear} decrease is
+\[
+ 1-r_L(u)=\int_0^u\mathbf{1}_{N_L=1} r_L\Lambda_L\,dt
+ \le A_L+Te+2TB/n .
+\]
+No division by $r_L$ is used. Integration is valid through the exit endpoint by continuity of clocks and credits. Choose $Te<\min(K-K_0,\delta/2)/2$. For large $n$ both bounds are strictly below the respective thresholds $K,\delta$. Thus incident line retirement, including at a simultaneous weight or global stop, requires a hit.
+
+\section{Weight Retirement}\label{sec:209}
+
+Sum over ordered pairs $q,z$ of distinct sites other than $p$ on ordinary lines through $p$. Put
+\[
+ D_p(t)=n^{-2}\sum_{(q,z)}f_q(t)F_z(t).
+\]
+It is $O(\log n)$ uniformly by \S~1. For a fixed integer $m\ge1$ we show
+\[
+ \mathbb{E}_p H_p(t)^m\le
+ (1+o(1))(1-\delta)^{-\binom{m+1}2}D_p(t)^m
+ +o((\log n)^m). \tag{8}\label{eq:8}
+\]
+Use the post-event state at a deterministic time. In the expansion, $p$ supplies its weight by the density while active, $q$ supplies $f_q w_q/n$ while active and $z$ is the unique selected witness on the occupied line. For an active pivot every incident line has occupancy at most one. A selected witness cannot be a cause or the pivot. Different radial lines intersect only at $p$.
+
+\begin{itemize}
+\item Suppose there are $j<m$ distinct radial lines and $a$ distinct causes, $j\le a\le m$. There are exactly $j$ distinct witnesses. For each fixed pattern choose the first cause and witness per line at cost $O(n^2\log n)$ per line by \S~1, and each additional distinct cause at cost at most $n$. Apply (4) to the pivot, the $a$ distinct causes and the $j$ witnesses. Drop corrections at bounded cost. Repetitions cost $B^{m-a}$. The contribution is at most
+\[
+ O_m(n^{-m-j}(n^2\log n)^j n^{a-j}B^{m-a})
+ =O_m((B/n)^{m-a}(\log n)^j).
+\]
+\item With $m$ distinct radial lines all $2m$ nonpivot labels are distinct. A shared designated line must join two labels from different factors. Fix their positions and the first factor. The designated line through the first label misses $p$ because its radial line was ordinary. By (5), the second label on it and that label's partner cost at most $g n^{1+o(1)}$ choices in place of $O(n^2\log n)$. The total using (4) is at most $O_m(n^{-2m}(n^2\log n)^{m-1}g n^{1+o(1)})$, including all further shared designated lines.
+\item Otherwise use $c=1$ in (4), with $m+1$ roots and $m$ witnesses. All shared root corrections are ordinary. Their exponent sum is at most $\binom{m+1}2$, and removing $\eta$ costs $1+o(1)$. The remaining product has exact deterministic factors $f_q(t)F_z(t)/n^2$. Enlarge the sum to all deterministic tuples to obtain $D_p(t)^m$.
+\end{itemize}
+
+This proves (8) with absolute errors uniform in $p,t$ for fixed parameters. Taking $m$th roots using subadditivity of the $1/m$ power, then Minkowski for the time integral, gives
+\[
+ \left\|\int_0^{\tau_p} H_p\,dt\right\|_{L^m(\mathbb{P}_p)}
+ \le (1-\delta)^{-(m+1)/2}\int_0^{\tau_p}D_p\,dt+o(\log n)
+ \le (1-\delta)^{-(m+1)/2} B_p(\tau_p)+o(\log n).
+\]
+The last inequality follows by integrating $f_q F_z+f_z F_q=(F_q F_z)'$ for each unordered ordinary pair. The two factors are evaluated at the same deadline. No lower bound on $D_p(t)$ is needed.
+
+Combining (3), \S\S~5--6 and Markov gives
+\[
+ \limsup_n\sup_{p\text{ used}}\mathbb{P}_p(E_p)
+ \le (1-\delta)^{-\binom{m+1}2}(r/b)^m.
+\]
+Given an error tolerance, first take a large fixed $m$ with $\delta=(m+1)^{-3}$. The credit factor tends to one and $r/b<1$. Then choose $H$, then $e$ and the auxiliary moment orders as above, and let $n$ grow. Constants depending on $m,H,J,T$ need no uniformity as the tolerance shrinks. By (2), $D(n)/n$ is at least the normalized mass minus at most $T\sup_p\mathbb{P}_p(E_p)$. The deterministic maximum dominates each of these processes, so the limsup of the deficit is zero or smaller. This proves (1).
+
+\section{Splitting Intensity and Arbitrary Arrivals}\label{sec:246}
+
+Equation (2) already credits every deposit made before retirement. The proof of (8) and the tail bound apply with any earlier deterministic horizon $u\le\tau_p$ in place of $\tau_p$ when bounding retirement strictly before $u$. With the same line-load constraint, any initial portion having $B_p(u)\le r\log n$ is therefore protected. The function $B_p$ is continuous and nondecreasing. All times covered by this test form an initial interval. Late unprotected mass need not be paid for in the lower bound.
+
+There is an exact simplification for the resulting \emph{deterministic sufficient condition}. Discard all uncredited deposits. For each site move its entire retained mass to its last retained phase. At every phase end the cumulative mass at every site can only decrease or stay equal. Full line loads cannot increase, and every retained site's tested risk can only decrease. Stretch each new phase to length $T$ if necessary and use constant rates at most one. This preserves credited mass. If a safe cutoff lies inside a phase one may first refine the time mesh and round cutoffs down, losing at most the mesh width per site. For a fixed desired error this is a bounded number of phases. Thus splitting gives no advantage for this test with freely chosen bounded durations. This does not rule out a different theorem crediting mass beyond the test.
+
+For an arbitrary total order of individual sites, even one changing with $n$, there is also a direct route through Prellberg~\cite[Theorem~2]{Pre}. Set $m_i=F_i(T)/n$, omit unused sites and order by last phase, breaking ties arbitrarily. Its line sum is $A_L$, its earlier-pair sum is at most $B_p(\tau_p)$, and $\max m_i\le T/n$. Any $0<\varepsilon<\min(1/4,2-K_0,(1-r)/2)$ suffices. For an order given directly one can instead test its actual earlier pairs. This alternate route is independent of the number of phases. Appendix~A gives the short finite-space proof, so even this route can be checked here. Section~10 gives the two corresponding geometric reductions.
+
+\section{Residue Classes and the Continuum Test}\label{sec:254}
+
+\subsection{Mass and line loads}
+Let $Q$ be any fixed positive integer and $G=(\Z/Q)^2$. Write
+\[
+ U_Q=\{u\in G:\gcd(u_1,u_2,Q)=1\},\qquad
+ |U_Q|=Q^2\prod_{\ell\mid Q,\ \ell\text{ prime}}(1-\ell^{-2}).
+\]
+For $Q=1$ the unique vector has order one. Each $u\in U_Q$ has order $Q$ by Bézout. For an array of nonnegative bounded spatial fields $W=(W_a)_{a\in G}$ define
+\[
+ W_{a,u}(X)=Q^{-1}\sum_{j=0}^{Q-1}W_{a+ju}(X).
+\]
+At each phase end let the cumulative fields be constant on the open cells of a common fixed finite rectangular partition and zero on its boundaries. They increase pointwise to $W$. Apply the field of type $p\bmod Q$ at $p/n$. Nonnegative increments can be implemented with bounded rates by stretching phases. The normalized mass tends to $Q^{-2}\sum_a\int W_a$ by rectangle counting in each residue class.
+
+For a primitive integer direction $v$ of height $h$, set $u=v\bmod Q$. Measure a chord integral $C(P,e;W)$ through $P$ in direction $e$ of maximum norm one by
+\[
+ C(P,e;W)=\int_{\R} W(P+t e)\,dt,
+\]
+extending by zero off the square. For each phase end with fields $W'$ the site sum on a grid line through $p$ of type $a$ is
+\[
+ (n/h) C(p/n,v/h;W'_{a,u})+O(1). \tag{9}\label{eq:9}
+\]
+Within each open rectangle, split the progression $p+\Z v$ by its step index modulo $Q$. Each subsequence has projected spacing $Qh/n$ and one fixed type. Counting an interval differs from length over spacing by at most a constant even for very short intervals. Lines on subdivision boundaries contribute zero there. This is uniform in $p,v,n$, with constants allowed to depend on the fixed partition and $Q$. Thus for the load test take the supremum of $C(P,v/h;W_{a,u})/h$ over all $P,a,v$, requiring it strictly below two. If every density is at most $M$, heights $h>H_0$ cost at most $M/(H_0+1)$.
+
+\subsection{The coefficient of the logarithmic risk}
+For the blocking test take the cumulative fields $W'$ through the pivot's last phase. For each of the four charts $e(s)=(1,\pm s),(\pm s,1)$, $0<s<1$, use
+\[
+ \mathcal R_a(P;W')=
+ \frac{1}{2\zeta(2)|U_Q|}\sum_{u\in U_Q}\sum_e
+ \int_0^1 C(P,e(s);W'_{a,u})^2\,ds. \tag{10}\label{eq:10}
+\]
+A uniform upper bound strictly below one at used pivots suffices. \emph{Square after averaging along the progression, then average the squares over directions.} In particular modulo two the three nonzero vectors give exactly the three averages $(W_a+W_{a+u})/2$. For composite moduli the primitive vectors need not give different subgroups. Equal subgroups have equal multiplicity $\varphi(Q)$, so they may be grouped with equal weight. No primality assumption is used.
+
+For a concrete family of staggered schedules, partition the types into the stripe $a_1+a_2=0\pmod Q$ and its complement. At the time of a tested pivot let $C_1$ be the earlier chord of the stripe and $C_0$ that of the complement. For $t=a_1+a_2$ and $g=\gcd(u_1+u_2,Q)$, the progression sees a stripe fraction $v=g/Q$ if $g\mid t$ and zero otherwise. This follows by counting solutions $j\bmod Q$ of $t+j(u_1+u_2)=0\pmod Q$. Hence its line formula uses $(1-v)C_0+v C_1$. Averaging the square gives coefficients $1-2\bar v+\overline{v^2},2(\bar v-\overline{v^2}),\overline{v^2}$ on $C_0^2,C_0 C_1,C_1^2$. The numerical generator uses this expression for the distinct choices of $t$. For example modulo two the complement pivot sees $C_0^2/3+2((C_0+C_1)/2)^2/3$ and the stripe pivot sees the same expression with $C_0^2$ replaced by $C_1^2$. The two tests use their respective arrival times. For line loads one must also use the actual direction. For this parity partition the axes see the average and the diagonals each see just one group.
+
+To prove (10), bound each unordered-pair sum by half the squared full line sum including the pivot. Squaring (9) and dividing by $n^2$ costs $O(1/(nh)+1/n^2)$ per direction, hence $O(1)$ overall. Include also any missing short chords in the nonnegative main sum up to height $n$. The axes and diagonals cost $O(1)$. For the other directions, for each fixed $a,u,P,W'$ and chart the function $g(s)=C(P,e(s);W'_{a,u})^2$ has uniformly bounded variation. After reflection and exchange of coordinates, clipping to a rectangle gives a length determined by constants and affine functions of $1/s$. Between slopes to corners, maxima and minima have fixed branches, with zero used for empty intersections. The bounded sum is piecewise monotone with a bounded number of pieces. Squaring preserves monotonicity on each piece. Endpoints or constant-coordinate degeneracies add at most bounded jumps.
+
+For fixed primitive residue pair $(a_0,b_0)$ the sum with $(h,k)\equiv(a_0,b_0)\pmod Q$ satisfies
+\[
+ \sum_{h\le n}\frac1{h^2}
+ \sum_{\substack{0<k<h,\ (k,h)=1\\ (h,k)\equiv(a_0,b_0)\bmod Q}}g(k/h)
+ =\frac{\log n}{\zeta(2)|U_Q|}\int_0^1g(s)\,ds+O(1). \tag{11}\label{eq:11}
+\]
+Indeed expand coprimality by Möbius inversion with $h=dA,k=dB$. Necessarily $(d,Q)=1$, so $A,B$ are each in one specified residue class modulo $Q$ after multiplication by $d^{-1}$. The inner sum over $0<B<A$ is $(A/Q)\int g+O(\|g\|_\infty+\operatorname{Var}g)$ by the mesh $Q/A$. The harmonic sum over $A\le n/d$ in its class is $Q^{-1}\log(n/d)+O_Q(1)$, also in the zero class. The weights $\mu(d)/d^2$ make all error sums bounded since $\sum_d(1+\log d)/d^2<\infty$. The main coefficient is $Q^{-2}\sum_{(d,Q)=1}\mu(d)/d^2=1/(\zeta(2)|U_Q|)$ by absolute convergence. Changing signs and swapping coordinates permute $U_Q$. This proves (11) in every chart and gives $B_p(\tau_p)\le\mathcal R_a(P;W')\log n+O(1)$ uniformly. The measure $ds$ uses projected lengths already. In Euclidean angular coordinates the factors $1+s^2$ from squared arclength and $1/(1+s^2)$ from the angular derivative cancel.
+
+A continuous ordering can be used via sufficiently fine \emph{fixed} rectangular and time subdivisions whenever the extra contribution of time ties admits a uniform vanishing bound. A useful sufficient condition is a clock whose restriction to each chord is quadratic with a uniformly nonzero quadratic coefficient. More generally the time-slab mass squared integrated over slopes can be used. The order of limits is to fix the positive risk and load margins, choose the finite subdivision preserving them, then take $n$ to infinity. The next section gives the specific bounds for the certificate.
+
+A third comparison is possible directly with the finite input conditions of agolkjaoi~\cite[Theorem~1.1]{Ag}. Use identical parity fields. Take $D_*=607928/10^6$ and the odd primes through 56891. The checker rounds the running sieve product upwards at every factor. Then $D_*/2=303964/10^6$ is exactly the risk multiplier used below. Designate heights through 19. With $L_*$ the certified maximum line bound choose $K=(2+L_*)/2$, $\kappa_H=(2-L_*)/2$. Undesignated loads are at most $8/20$ so use $\lambda=9/20,\kappa_L=1/20,\rho=1/2$. Choose $(r_*,d,\gamma)=(399996,399998,399999)/400000$, $\xi=\zeta=10^{-7}$. These comparisons are supplementary. Neither Sections~2--7 nor Appendix~A relies on that manuscript's conclusion.
+
+\section{A Sweep by Changing Ellipses}\label{sec:301}
+
+\subsection{The density and its clock}
+Use $n_c=52$ and $m=14$. Write $f_{ij}$ for the density integers in Appendix~C, with indices starting at zero. Thus $w=f_{ij}/R$ on $(i/n_c,(i+1)/n_c)\times(j/n_c,(j+1)/n_c)$. In this section $n_c$ is the number of cells per side, unrelated to the eventual grid size $n$. Density $w$ is constant on each open cell, zero on boundaries and off the square. Entries are in units $1/R$, $R=65536$. Every residue type uses this same field and order. The type average in (10) is then the identical scalar expression for every modulus. The verifier checks the mass, symmetry, nonnegativity and $w<8$.
+
+For $P=(x,y)$ put $S=x+y$, $D=x-y$ in the rest of the geometric argument. Let $B(r)$ interpolate the supplied integers divided by $V=262144$ linearly at $r=(j/m)^2$, $0\le j\le2m$, and extend it constantly to the right. This $B$ is a shape parameter, distinct from the stochastic cap in \S~2. The checker verifies
+\[
+ 1/16\le B<8,\qquad B(4)\le1,\qquad B'\le3/4,\qquad 1\le m\le16.
+\]
+In particular $|B'|\le 8m^2\le2048$ on the affine pieces. Define the clock $r(P)$ by
+\[
+ r=S^2+B(r)D^2. \tag{12}\label{eq:12}
+\]
+The right side minus $r$ decreases at rate at least $1/4$, is nonnegative at zero and nonpositive at four since $S^2+D^2\le4$. Hence there is a unique solution. \emph{Larger $r$ goes first.} The earlier portion of each chord through $P$ lies outside the ellipse $S_X^2+B(r(P))D_X^2=r(P)$. This uses the strict decrease just proved. Equality adds at most two points along the chord.
+
+The line sweep in the checker uses cell coordinates, exchanging axes by symmetry and reflecting the second coordinate for negative slopes. For major step $h$, minor magnitude $k>0$, the line $h y-k x=c$ cuts cell $(i,j)$ in projected length equal to the overlap of $[ki+c,k(i+1)+c]$ with $[hj,h(j+1)]$ divided by $k n_c$. After division by $h$, these are the terms in the load condition. This piecewise linear function of $c$ changes formula only at integers. The tested parallel families include both signs through height four, with axes handled by row sums. From height five use $\max w/5$. This proves the continuous load bound for all offsets, including grid edges. A line exactly on a subdivision boundary has zero density there.
+
+On the chart $(1,\sigma s)$ with $0<s\le1$, $\sigma\in\{1,-1\}$, let $p=1+\sigma s$ and $q=1-\sigma s$. The other intersection is at major coordinate $z=x+u$ where
+\[
+ u=-2(Sp+B Dq)/(p^2+Bq^2), \tag{13}\label{eq:13}
+\]
+using $B=B(r(P))$. The earlier part consists of the two outer tails relative to $x,z$, in either order. The formula includes tangency $u=0$ and intersections outside the square. For the other two charts exchange $x,y$. To trace a negative slope, after computing (13) in original coordinates reflect the second coordinate and reverse the density rows in that coordinate. All four integrals below use projected length.
+
+\subsection{Direct bridge for the ordered proof}
+
+The finite-trial proof in Appendix~A can use (12) \emph{without any time binning}. Give a site $p$ mass $w(p/n)/n$ and process the positive masses in decreasing order of $r(p/n)$, breaking ties by any fixed rule. The full line estimate (9) is unchanged. For a pivot $P=p/n$, intersect each open cell on each line with the two exterior tails in (13). This leaves at most two intervals per cell, so (9) applies with uniform $O(1)$ error to the sum of earlier density values. Ties add at most two sites to this error since the quadratic on the line has positive leading coefficient.
+
+The same bounded-variation argument used for (11) applies uniformly in $P$. Indeed, in a reflected chart the event positions are the constants $i/n_c$, $x$, the functions $x+(j/n_c-y)/s$, and $x+u(s)$ from (13). Clearing the positive denominators, equality of a pair is a polynomial equation of degree at most three. Identical functions can be kept tied. Thus there are boundedly many intervals of fixed order, independently of $P$. On each, the earlier chord is a linear combination of these same positions, with common denominator $s(p^2+Bq^2)$ and numerator of degree at most three in $s$. Its derivative has a bounded number of zeros unless identically zero. The chord lies in $[0,8]$ even as $s$ tends to zero. This proves uniform bounded variation of its square and gives the earlier-pair bound $R_p\le(49999/50000)\log n+O(1)$ from (11) and the verifier. Appendix~A applies with any slightly larger coefficient below one. This shorter route uses only the original $52\times52$ cells and works with the exact clock order on each finite board.
+
+\subsection{From the continuous test to finite phases}
+
+Here are explicit loose margins to avoid taking any moving-partition limit with $n$. The checker proves the continuous risk with coefficient $303964/10^6$ is at most $49999/50000$. The coefficient exceeds $1/(2\zeta(2))$ by the rational partial sum through 2048 plus the lower integral tail $1/2049$ for $\zeta(2)$.
+
+The clock is $160$-Lipschitz in the maximum norm. Indeed for fixed $r$ the spatial variation in the right side of (12) is at most $(8+4\cdot8)\|P-P'\|_\infty$, and the inverse slope costs at most four. Subdivide each density cell into $10^{27}$ equal parts per axis. Use its small open subrectangles, zero on all subdivision lines. Order their centres by decreasing clock binned into intervals of width $10^{-25}$ on $[0,4]$, with any consistent half-open endpoint convention. Use one phase of duration eight per bin, setting each scheduled rate to $w/8$. The cumulative field through a used pivot's phase can add to strict predecessors only where $r(P)-10^{-24}\le r(X)\le r(P)$. This follows by the Lipschitz bound at both centres and the bin width.
+
+The extra part of a chord is contained where $S_X^2+B(r(P))D_X^2-r(P)$ lies between $-2049\cdot10^{-24}$ and zero. The quadratic coefficient on every chart is at least $1/8$ since $p^2+q^2\ge2$. Completing the square gives total additional length at most $2\sqrt{8\cdot2049\cdot10^{-24}}<10^{-9}$, including tangencies. Both full and earlier masses are at most eight. Hence the risk increases by at most $4(303964/10^6)16\cdot8\cdot10^{-9}$ and remains below $99999/100000$. Loads can only decrease and the integral mass is unchanged. Choose fixed $r$ strictly between this last bound and one in \S~1, and $K_0$ strictly between the certified load and two. The uniform $O(1)$ remainder in \S~9 is then absorbed for sufficiently large $n$. In particular the finite prescription proves (1) with the full exact mass in the liminf. No practical value of the sufficiently large threshold is implied.
+
+\section{Uniform Enclosure over Pivots and Slopes}\label{sec:337}
+
+Here is the enclosure used by the checker. A box lies in the closure of a single density cell. For each chart we interpolate the four spatial corners and two angular endpoints. There are two separate errors. The conjugate endpoint $z$ is nonlinear. The pattern of cell crossings can also change. The first is controlled by a rational interpolation remainder. The second is bounded by the changes in derivative at swaps in the order of line events. No regularity of the density across an edge is assumed.
+
+\subsection{Spatial interpolation of the shape}
+
+In Sections~11--12 and Appendix~B, $Q$ denotes the board width and $P$ the angular denominator. The shape scale $V=262144$ replaces the earlier grid notation. Use $W=65536$ ticks per density cell and $Q=n_c W$ ticks per side. Thus $x,y,S,D,d,u,z$ in the remainder of this section are lengths in ticks, $d$ being the box side. Now $r Q^2=S^2+B(r)D^2$. Write $b=VB(r)$, $b_j$ for integer knots and $\Delta=b_{j+1}-b_j$. The segment index is the largest $j$ such that
+\[
+ V(m^2 S^2-j^2Q^2)+b_j m^2 D^2\ge0 .
+\]
+Beyond the last knot use the last value. On a segment, solving (12) gives
+\[
+ b=\frac{V[b_j(2j+1)Q^2+\Delta(m^2S^2-j^2Q^2)]}
+          {V(2j+1)Q^2-\Delta m^2 D^2}.
+ \tag{14}\label{eq:14}
+\]
+Denominators are positive by the verified slope constraint. The code floors this expression. The solution $r$ increases with either $S^2$ or $D^2$ separately, by the strictly decreasing equation. To bound $b$ on the box with lower corner $(x_0,y_0)$ let $D_0=|x_0-y_0|$. Use $S$ endpoints $x_0+y_0,x_0+y_0+2d$ and $|D|$ endpoints $\max(0,D_0-d),D_0+d$. Take the extreme floors from (14) and all intervening knots, adding one to the upper bound. Call these $b_-,b_+$. The constant extension covers artificial endpoints beyond $r=4$.
+
+Write $E$ for the convex average over the four corners using the usual independent linear interpolation weights in $x,y$. At the point in the box we need $|b-E\hat b_i|\le e_b$, where $\hat b_i$ are the floored corner values. Always take at most $b_+-b_-$. If the enclosing interval stays on a single nonconstant segment, a second bound is
+\[
+ 1+\left\lceil
+ \frac{|\Delta|m^2[(V+b_+)d^2+2(b_+-b_-)(D_0+d)d]}
+ {2[V(2j+1)Q^2-\Delta m^2 a^2]}
+ \right\rceil,
+ \quad a=\begin{cases}D_0+d&\Delta>0,\\ \max(0,D_0-d)&\Delta\le0.\end{cases}
+ \tag{15}\label{eq:15}
+\]
+Indeed, let $b_i$ denote the unrounded values, $A=V(2j+1)Q^2$ and $t=\Delta m^2$. Subtracting the affine equations gives
+\[
+ (A-tD^2)(Eb_i-b)=t\{V\operatorname{Var}S_i+(Eb_i)\operatorname{Var}D_i+
+ \operatorname{Cov}(b_i,D_i^2)\}.
+\] The two variance terms have $\operatorname{Var}S_i=\operatorname{Var}D_i\le d^2/2$ by independence. The covariance of $b_i$ and $D_i^2$ has absolute value at most $(b_+-b_-)(D_0+d)d$ because each covariance is bounded by a quarter of the product of ranges, by Cauchy--Schwarz and the variance bound for an interval. Rounding the corner values costs at most one. For a constant segment the same formulas apply with zero slope.
+
+\subsection{Interpolation of the second intersection}
+
+Divide the slope interval into $N$ bins with endpoints $k^2/P$, $P=N^2$. For the first bin $[0,1/P]$ just use the uniform bound described below. At a positive endpoint $k/P$ here and in the code $k$ denotes the \emph{squared} numerator. Set $p=P+\sigma k$, $q=P-\sigma k$, $A(b)=Vp^2+b q^2$. Truncate
+\[
+ \hat u_i=\operatorname{trunc}\left(\frac{-2P(VS_i p+\hat b_i D_i q)}{A(\hat b_i)}\right),
+ \qquad v_i=q^2\hat u_i+2PqD_i .
+\]
+The true endpoint step $u$ differs from $E\hat u_i$ by at most
+\[
+ e_k=\left\lceil\frac{4A(b_+)+(b_+-b_-)\operatorname{range}(v_i)+4e_b\max|v_i|}{4A(b_-)}\right\rceil.
+ \tag{16}\label{eq:16}
+\]
+To see this multiply $u-E\hat u_i$ by $A(b)$. Substitute the truncated equations. The rounding error is at most $A(b_+)$, and the remaining difference is $\operatorname{Cov}(\hat b_i,v_i)+(E\hat b_i-b)E v_i$. Apply (15) or the enclosing range, and the same covariance bound.
+
+For an angular bin $[l/P,h/P]$ with $l=k^2,h=(k+1)^2$, $k\ge1$, let $s=(l+\lambda(h-l))/P$, $0\le\lambda\le1$. Use weights $1-\theta,\theta$ on the two endpoint lists, where
+\[
+ \theta=\lambda h/(l+\lambda(h-l)).
+\]
+These interpolate $1/s$ exactly. Combined with the spatial weights they reproduce every vertical grid event $iW$, every horizontal event $c_j=x+(jW-y)/s$ in reflected coordinates, and the pivot coordinate $x$. Only $z$ needs an error bound.
+
+To derive the angular remainder in \code{rtError}, fix an actual pivot and write
+\[
+ \begin{aligned} A(s)&=V(1+\sigma s)^2+b(1-\sigma s)^2, & R(s)&=s u(s)=T(s)/A(s),\\
+ T(s)&=-2s[VS(1+\sigma s)+bD(1-\sigma s)].\end{aligned}
+\]
+For this paragraph let bars denote ordinary endpoint interpolation with weights $1-\lambda,\lambda$ and $\Delta s=(h-l)/P$. Subtract $A(s)\overline R$ from $T(s)$. Since $T,A$ are quadratic, the result is
+\[
+ \lambda(1-\lambda)\left[(A_h-A_l)(R_h-R_l)+
+ ((V+b)\overline R+2\sigma(VS-bD))(\Delta s)^2\right].
+\]
+Divide by $sA(s)$. This bounds the difference between $u(s)$ and interpolation of its true endpoint values with the $\theta$ weights. Use
+$\lambda(1-\lambda)(\Delta s)^2/s\le(\sqrt{h/P}-\sqrt{l/P})^2=1/P$,
+which follows by expanding a square. Let $p_a=P+\sigma a$, $q_a=P-\sigma a$ for $a=l,h$. Define
+\[
+ \begin{aligned}
+ A_* &= V\min(p_l,p_h)^2+b_-\min(q_l,q_h)^2,\\
+ L &= \max_{b'\in\{b_-,b_+\}}|V(p_l+p_h)-b'(q_l+q_h)|,\\
+ E_* &= l e_l+h e_h,\qquad
+ M=\max_i\max_{a\in\{l,h\}} |a\hat u_{i,a}|,\\
+ J &= \max_i|h\hat u_{i,h}-l\hat u_{i,l}|.
+ \end{aligned}
+\]
+Here $i$ ranges over all four corners in $M$ and $J$. Then $A(s)\ge A_*/P^2$, $|A_h-A_l|/\Delta s\le L/P$, $|\overline R|\le (M+E_*)/P$ and $|R_h-R_l|/\Delta s\le(J+E_*)/(h-l)$. The last bound uses the \emph{same} spatial weights at both slopes. Consequently a uniform error in $z$ is
+\[
+ e=\max(e_l,e_h)+\left\lceil
+ \frac{2P(VS_{\max}+b_+|D|_{\max})+(V+b_+)(M+E_*)+L(J+E_*)/(h-l)}
+ {A_*}\right\rceil .
+ \tag{17}\label{eq:17}
+\]
+If either endpoint error or this error is at least $Q$, the implementation permits the full uniform cap.
+
+\subsection{Changing orders of events}
+
+Consider the vector of positions along the major coordinate consisting of all vertical edges $iW$, horizontal edges $c_j$, the pivot $x$ and the other endpoint $z$. The vertical and horizontal lists are separately sorted. For a vector of positions define $F$ to be the integral, in density integers times ticks, of the indicated cell values on the two outer tails. The value outside the board is zero. At fixed ordering, $F$ is affine in the positions, by summing consecutive gaps times their cell values. It is continuous at exchanges of order. Take the convex hull of the eight corner lists with the truncated roots. On this hull the pivot stays in the closure of the designated cell since the relevant event inequalities are linear.
+
+For two events with separation $v$ varying through zero, adding $c\max(v,0)$ makes up a downward bend of size at most $c$ in the derivative with respect to the separation. Equivalently, if the values on the outer two gaps at a swap are $f_0,f_{12}$ and the two possible intermediate values are $f_1,f_2$, a sufficient coefficient is $(f_0+f_{12}-f_1-f_2)_+$. This follows by differentiating lengths on the two sides. The choice of sign of $v$ is immaterial, since reversing it changes the added term by an affine function. A list of sufficient nonnegative coefficients follows. Use the reflected table for negative slopes and extend by zero.
+
+\begin{itemize}
+\item For vertical edge $i$ and horizontal edge $j$, the coefficient is
+$(f_{ij}-f_{i-1,j}-f_{i,j-1}+f_{i-1,j-1})_+$.
+When the meeting is in the omitted middle the actual bend is zero. The code skips edges guaranteed strictly between $x$ and $z$.
+\item For $z$ and a vertical or horizontal edge use the density jump $\Delta f$ in the increasing coordinate across that edge at the meeting. To the left of $x$ the coefficient is $(-\Delta f)_+$ and to the right it is $(\Delta f)_+$. Take the maximum over possible rows or columns and possible sides. This includes the jumps at the board edges.
+\item For $z$ and $x$ use twice the pivot cell density. In the relative interior of the hull the pivot is inside that cell. The pivot itself never exchanges order with a grid edge. No two vertical edges, or two horizontal edges, exchange order.
+\end{itemize}
+
+With these coefficients $F$ plus the sum of the hinges is convex on the hull. Indeed restrict to a line segment in its relative interior and follow event order. At simultaneous meetings sort the tied group from its incoming order to its outgoing order by adjacent swaps of inverted pairs. Each reversed pair occurs once. Its contribution to the change in directional derivative is its bend times the absolute difference of velocities. The stated coefficients allow either adjacent row or column at a tie. Permanent ties can be ordered consistently and equal velocities cost zero. Thus the total derivative change after adding the hinges is nonnegative. Extend to boundary segments by continuity. In particular there is no generic-position assumption.
+
+For a separation confined to $[l',h']$ the interpolation gap of its positive part is at most
+\[
+ G(l',h')=\begin{cases}
+ (-l')h'/(h'-l') & l'<0<h',\\0&\text{otherwise}.
+ \end{cases}
+\]
+This is the maximum vertical distance from the graph to the secant joining its endpoints. The code rounds up, or uses $\min(-l',h')$ on a very wide straddling interval. Convexity bounds $F$ at any convex combination by the same combination of the corner integrals plus the sum of the interpolation gaps of the chosen hinges, times their coefficients. For swaps involving $z$ the code uses $G$ uniformly. For vertical--horizontal swaps it uses the following sharper affine bound. For either chosen sign of $v$,
+\[
+ E[(v_i)_+]-(Ev_i)_+\le E[(v_i)_+] ,
+\]
+where $E$ now includes both spatial and angular interpolation. Charge the nonnegative hinge itself at each of the eight vertices. This retains the dependence on the corner, and is valid for any choice of sign common to these eight vertices. No factor depending on the number of event permutations is needed.
+
+For clarity, these are the interval tests in the implementation.
+
+\begin{enumerate}
+\item With $x,y$ now the lower corner after any reflection, a horizontal event $j$ has bounds $L,H$ from $x+(jW-y-d)/s$ and $x+d+(jW-y)/s$, taking the smaller and larger respectively over the two endpoint slopes and rounding outwards. A meeting inside the board requires $yP-(x+d)h\le jWP\le(y+d)P+(Q-x)h$. These bounds include the convex hull because each position is a convex combination. Use $[L-iW,H-iW]$ for edge swaps. A strict straddle is necessary for a nonzero hinge gap. If $iW-L<H-iW$ choose the hinge $(iW-c_j)_+$, otherwise choose $(c_j-iW)_+$. At each vertex round the positive part \emph{up}, multiplying by the positive mixed difference. In the first case the left spatial corner has the larger charge, and in the second case the right does. The other charge is obtained by subtracting $d$ before taking the positive part. Reflection exchanges the two minor-coordinate corners. This explains the corner indexing in the C loop. To see the skip rule explicitly, write $E=iW$. The test $\min(x+d,z_+)<E<\max(x,z_-)$ is equivalent to $x+d<E<z_-$ or $z_+<E<x$. Both put the edge strictly between the two cuts throughout the hull.
+\item Take extrema $z_-,z_+$ and $u_-,u_+$ of the eight surrogate roots and steps. For a root swap use $[z_--iW,z_+-iW]$, $[z_--H,z_+-L]$, or $[u_-,u_+]$. For its possible columns include the range $[z_--e,z_++e]$. For rows include $[y,y+d]+[l/P,h/P][u_--e,u_++e]$, using interval multiplication. This row range covers even nonphysical convex combinations. At a surrogate meeting, the effective minor coordinate is a weighted average of $y_i+s_i u_i$ with weights proportional to the convex weights divided by $s_i$, by solving for the row index in $z=c_j$. Bounds are enlarged by a tick at cell ties. Outside-board values contribute zero. Indeed, for convex weights $\rho_i$ the equality at an effective row coordinate $Y$ gives
+\[
+ \sum_i\rho_i(x_i+u_i)=\sum_i\rho_i(x_i+(Y-y_i)/s_i),\qquad
+ Y=\frac{\sum_i(\rho_i/s_i)(y_i+s_i u_i)}{\sum_i\rho_i/s_i}.
+\]
+\item Changing only the surrogate $z$ to the true $z$ changes the retained set by at most the interval between these two positions. Its length is at most (17). The same row and column ranges contain this interval along the actual ray. Charge $e$ times the maximum density there. Sum this with the hinge losses, retaining eight separate totals. If \emph{any} total reaches $Q\max f$, the entire bin can use the trivial full chord bound. The implementation then sets all eight errors to $Q\max f$, forcing the common cap decision below or an equally large bound.
+\end{enumerate}
+
+\subsection{Integrating and covering}
+
+The Python reference sorts the events at each corner explicitly. The C loop merges the two sorted edge lists inside the board and intersects each gap with the two exterior tails. Both multiply positions by the positive squared angular numerator to make them integral. The resulting chord and the error are separately rounded up in units $1/R$ after normalizing lengths. Add the corresponding vertex error to each corner chord. By nonnegativity and convexity of the square, the actual square is bounded by the same weighted interpolation of their squares.
+
+For the two corrected squares $a,c$ of a fixed spatial corner, the mean in the angular bin is bounded by
+\[
+ (a+c)/2 + (c-a)_+ (h-l)/(6l).
+\]
+Indeed $0\le\theta-\lambda=\lambda(1-\lambda)(h-l)/(l+\lambda(h-l))$. Integrating $\lambda(1-\lambda)$ gives $1/6$, and the denominator is at least $l$. Round both contributions upwards. In any bin one may replace the entire vector of four such bounds by a \emph{common} cap. For $s\le 1/n_c$ at most one internal row boundary is crossed up to endpoints, so a full chord is bounded by a prefix of one row plus the suffix of its neighbor. The maximum over crossing abscissae occurs at column edges. Include both reflections, the outside zero row and unsplit rows. This gives the cap used also for the first bin. Elsewhere use the global peak density. The choice to substitute the cap is common to all four corners. Clipping spatial corners independently before interpolation could give an invalid upper bound.
+
+Multiply the bin means by $h-l$ and sum over all bins and charts, undoing the corner permutation under transposition. The spatial weights are identical throughout the sum. Taking the largest of the four totals and dividing by $PR^2$ proves a bound for the full integrated square on the closed box. Multiply by the rational coefficient. Every comparison uses integer arithmetic. The cover starts from all density cells up to transposition. Unresolved squares alone are split into four equal children, retaining one copy of transposed pairs. Diagonal boxes count once, all others twice. The sum of areas must equal $Q^2$ ticks squared, and any unresolved box at unit side fails. Symmetry holds because (12) and the table are symmetric. Boundary fields zero can only lower chord masses. Inductively each child is contained in its parent, with disjoint interiors and no missing region after restoring transposes.
+
+\section{Arithmetic Bounds and Verification}\label{sec:461}
+
+The Python reference uses unbounded integers, including for the final comparisons and the line sweep. A batch has at most 64 boxes and hence at most 256 distinct corners. The compiled loop caches each chart at those exact coordinates and reads only entries 1 through $N$ of each length-$N+1$ buffer. Each batch owns its buffers. A failed allocation yields an invalid negative result. The C accelerator uses signed 64-bit integers and explicitly promoted signed 128-bit intermediates. Positive denominators are guaranteed by the input checks and (12)--(17). C integer division truncates toward zero. It is used in that form only for nonnegative ratios or the signed root step whose whole tick error was included. The functions implementing floor and ceiling adjust the remainder sign. The following bounds hold throughout the allowed input range.
+
+\begin{itemize}
+\item $Q\le2^{22}$, $P\le2^{22}$, $W=R=2^{16}$, $V=2^{18}$, $m\le16$, $b_+\le 2^{21}$, $\max f<2^{19}$. The 64-bit intermediates $m^2 S^2,j^2Q^2$ in (14) are at most $2^{54}$, the explicitly widened numerator is below $2^{96}$ in absolute value. The denominator is at least $V(2j+1)Q^2/4$. Similarly (15) has widened numerator below $2^{94}$ using $d\le2^{16}$, $D_0+d\le Q$, and denominator at least $V(2j+1)Q^2/2$ with the factor two included. For an explicit bound before clipping, $d\le Q$ bounds the bracket in (15) by $25VQ^2$. Thus the quotient is at most $50\cdot 8V\cdot 16^2<2^{35}$, and after clipping the error is at most $8V$.
+\item At each angular endpoint $p,q\le2P$. Cauchy--Schwarz in (13) gives $|u|\le 2\sqrt{12}Q/\sqrt{1/8}<20Q$ even with a floored shape, since $b_-/V\ge1/16$. The numerator before division is below $2^{94}$. In (16) $|v_i|\le84P^2Q$, $A(b_-)\ge VP^2/8$ and $A(b_+)\le36 VP^2$. The widened numerator is below $2^{104}$ and the rounded quotient below $2^{16}Q$. The code returns a trivial bound if either endpoint error reaches $Q$ before using (17). Otherwise $E_*\le2PQ$, $M\le20PQ$, $J\le40PQ$, $L\le36VP$, $h-l\le4095$, and $A_*\ge VP^2/16$ because one of $p,q$ is at least $P$ throughout a bin. The widened numerator in (17) after multiplication by $h-l$ is below $2^{104}$, the quotient below $2^{18}Q$. The ceiling additions also fit.
+\item The event scan after scaling by angular numerator has coordinate magnitudes at most $22PQ$. Its weighted lengths are nonnegative and sum to at most $PQ\max f<2^{63}$. Intermediate partial sums have this same bound. In the hinge loop $|c_j|\le (P+1)Q$ before rounding. The box is inside one cell, so at any given row boundary the two numerators $jW-y-d$ and $jW-y$ have the same weak sign. Thus either the lower crossing bound is at least zero or the upper is at most $Q$. For any straddling gap the smaller distance to zero is at most $44Q$, including comparisons to the surrogate root. The product in the exact gap formula is used only for width at most $2^{30}$, otherwise the smaller distance is used. Even charging $(65^2+2\cdot65+2)$ terms of size $44Q\cdot 2\max f$ is below $2^{63}$. The eight totals are jointly capped as described in \S~11. Each chosen one-sided grid hinge is at most $Q$ ticks because the shorter excursion is used. Bounds outside the board are never used as array indices. Padding by one zero on each side handles boundary jumps.
+\item Each corrected corner integer is at most $2\max f<2^{20}$. The extra numerator in angular integration is below $2^{52}$. Each accepted bin mean after the common cap decision is at most $(\max f)^2$. Hence the complete weighted total for any one spatial corner is at most $4P(\max f)^2<2^{62}$. The Python caller verifies this output range and checks all mesh limits before each batch.
+\end{itemize}
+
+The verifier's \code{arithmetic_limits} evaluates these worst-case estimates, including space for ceiling additions, before starting the compiled work. The estimates use the maximum board size, density cap, knot count and angular mesh accepted by the code. Their derivations above are part of the proof.
+
+The independent Python loop sorts both lists of grid events and the two cuts, identifies cells by midpoints of consecutive gaps and scans all potential knots. The compiled loop walks incident cells and uses restricted integer ranges. They agree on the sampled closed boxes, including corners, reflection, unit ticks and knot changes. The compiler is optional for correctness. To rule out an optimizer-dependent acceptance, the data are embedded directly and no optimization software is imported. A numerical optimizer may choose any table subject to these checks.
+
+\paragraph{Lower checks for negative controls.} The two risk rejection tests also have a lower check. At the origin, the two positive charts are fully earlier except at the origin. On a slope bin $[k/N,(k+1)/N]$, $k>0$, keep just the portion of a column in row $j$ for \emph{all} slopes, intersecting with $[jWN/k,(j+1)WN/(k+1)]$ rounded inwards. Ignore the first bin. Summing squared lower masses and dividing by an upper bound for $\zeta(2)$ from the partial sum and integral tail proves a true violation. It persists at nearby used pivots by dominated convergence, since almost every ray avoids seams except at finitely many positions and the two endpoint roots vary continuously.
+
+\subsection{Certificate replay and proof of the main theorem}
+
+The data in Appendix~C are embedded in \code{verify_r2.py}. The upper triangle has $1{,}378$ integers. Reflection gives $2{,}704$ entries, of which $165$ vanish. The sum is $276992615$, and the largest entry is $401731$. The $29$ shape integers range from $51106$ to $2044697$, with last value $71231$. The greatest slope of $B$ is $76867/163840$. These checks give the required mass and nesting. The exact line sweep gives
+\[
+ \max_{h\le4}\mathrm{load}=\frac{6815577}{3407872}<2,\qquad
+ \sup_{h\ge5}\mathrm{load}\le\frac{401731}{327680}<2 .
+\]
+
+\begin{center}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+Depth & Bins per chart & Boxes tested & Boxes accepted\\
+\midrule
+0 & 24 & 1,378 & 110\\
+1 & 48 & 5,030 & 382\\
+2 & 80 & 18,514 & 828\\
+3 & 144 & 70,604 & 7,137\\
+4 & 288 & 253,617 & 226,298\\
+5 & 384 & 109,234 & 105,864\\
+6 & 512 & 13,471 & 13,240\\
+7 & 704 & 924 & 924\\
+\midrule
+Total & & 472,772 & 354,783\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Each rejected parent is replaced by its four children up to transposition. Thus coverage follows inductively, including common boundaries. As a check the weighted area is $11613591568384=(52W)^2$ ticks squared, or one in board units. The last boxes have side $512$ ticks. The maximum accepted upper estimate satisfies
+\[
+ \frac{89058659397035657453}{89060441849856000000}
+ < \frac{49999}{50000}<1 .
+\]
+This is a bound on all spatial pivots, including points where $w=0$. The finite test compares the integer score against the floor of $(49999/50000)(RN)^2/(303964/10^6)$.
+
+\begin{proof}[Conclusion of the main theorem]
+For the exact order, the mass sum divided by $n$ tends to $\int w=c$ by rectangle counting. Section~10 gives line masses at most $6815577/3407872+O(n^{-1})$ and earlier-pair sums at most $(49999/50000)\log n+O(1)$ uniformly. For large $n$ the margins absorb the remainders. Apply Appendix~A with $M=8$. Alternatively, the fixed phases of Section~10 preserve the integral and have risk below $99999/100000$. Equations~\eqref{eq:9}--\eqref{eq:11} give the two hypotheses of Theorem~\ref{thm:lift}, so \eqref{eq:1} yields the same liminf.
+\end{proof}
+
+\subsection{Reproducibility and independent checks}
+
+From a writable directory containing the verifier, run
+\begin{verbatim}
+python3 -B verify_r2.py
+\end{verbatim}
+Python 3.10 or later suffices. The default uses eight workers and compiles the embedded C99 code in a temporary directory with \code{cc} supporting signed \code{__int128}. The pure Python reference is available via \code{R2_PURE=1}. The acceptance path needs no network, floating-point optimization or external table.
+
+\begin{samepage}\noindent SHA-256 of \code{verify_r2.py}\par\nopagebreak
+\noindent{\small\ttfamily
+4cd17a6f93c318e1da9f44ec9c6f82802e68b3daad870d82043ff90850bd7b9d}\par\end{samepage}
+
+The default run checks $80$ rational rays, compares C and Python on $30$ boxes and four dual rows, and rejects all seven negative controls. These change a density to a negative value, alter the mass, violate nesting, saturate a line, impose a constant density of $3/2$, inflate the table by one percent with integer truncation, or misalign a box. The two risk controls have the separate lower checks above.
+
+\paragraph{Adversarial audit.}
+The independent AI referee report \code{REFEREE_AUDIT.md} records \code{ACCEPTED_NO_GAPS} for the lower bound. It examines the intermediate stopping convention, repeated labels and omitted-line products, the uniform lattice error, event ties, common caps and signed integer ranges. In a separate test, $8{,}523$ of $20{,}000$ convex mixtures exceeded the uncorrected interpolant. The corrections covered every observed excess. These tests are diagnostic. The uniform inequality follows from Section~11.
+
+The report records a full serial replay with Python 3.14.9 and Apple Clang 21.0.0 on Darwin arm64. It set \code{R2_TRAP=1 R2_STRESS=1 R2_THREADS=1} and replaced the executor with inline dispatch as printed in the report. With undefined-behavior traps enabled, both C kernels completed with exit status zero in $21$ minutes $57.83$ seconds. The stress run checked $2{,}800$ exact rays on the witness and $2{,}400$ on irregular test instances, and rejected all seven controls. The audit used Python for the cross-checks and C for the full cover and dual rows. It did not repeat the entire cover in pure Python.
+
+\paragraph{Discovery and credits.}
+For a fixed clock each sampled risk is a convex quadratic in the density. The numerical search uses supporting planes for its square root, penalizes large changes and adds near-critical pivots on finer meshes. The final density fit in \code{search_r2.py} starts at the constant $1.4$ and takes $20$ updates with the retained clock. Its floating-point output is only a candidate. The construction, searches, proof, verifier, manuscript and separate adversarial audit were prepared with AI coding agents operated by Ali Uyar (December 2026). The audit is distinct from independent human peer review, which remains pending.
+
+\begin{thebibliography}{9}
+
+\bibitem{Ag}
+agolkjaoi,
+\emph{A rescaling of the 715-phase schedule gives a coefficient of 1.51206},
+December~2026, revision \code{99df04b}.
+See also the \href{https://github.com/agolkjaoi/no-three-in-line-lean/tree/99df04bcec54c1990710e7a7329bef9d997f5b95/docs/paper/481-phase/sections}{underlying manuscript}, Theorem~1.1 and Sections~3--4d.
+
+\bibitem{Dual}
+DualverseAI,
+\emph{A quadratic-wavefront lower bound for the no-three-in-line problem},
+December~2026. See also \href{https://rstation.ai/problems/no_three_in_line/papers/135}{rStation paper~135, version~2}.
+
+\bibitem{HJSW}
+R.~R.~Hall, T.~H.~Jackson, A.~Sudbery and K.~Wild,
+\emph{Some advances in the no-three-in-line problem},
+J. Combin. Theory Ser.~A \textbf{18} (1975), 336--341,
+\href{https://doi.org/10.1016/0097-3165(75)90043-6}{doi:10.1016/0097-3165(75)90043-6}.
+
+\bibitem{Pre}
+T.~Prellberg,
+\emph{A discrete wavefront construction for the no-three-in-line problem},
+7 December~2026, \href{https://arxiv.org/abs/2612.12629}{arXiv:2612.12629}.
+
+\bibitem{Catalogue}
+T.~Tao and contributors,
+\emph{Asymptotic lower density in the no-three-in-line problem},
+\href{https://teorth.github.io/optimizationproblems/constants/98a.html}{Optimization Problems, entry 98a}.
+See FYS2026, factory-yang-song, \emph{A density change on 83 late cells for the coefficient 1.55163}, 8 December~2026.
+
+\end{thebibliography}
+
+\clearpage
+\appendix
+\section{Finite Trials in an Arbitrary Order}\label{sec:476}
+
+This appendix gives a finite proof of the ordered version. It follows the discrete sweep and omitted-line product idea of Prellberg~\cite[Sections~2--3]{Pre}, using (5) for its mixed incidence estimate.
+
+\begin{theorem}[Ordered lifting, after Prellberg]\label{thm:ordered}
+Take any deterministic order of distinct sites and masses $0<m_i\le M/n$, possibly depending on $n$, with $M$ fixed. Assume $A_L=\sum_{i\in L}m_i\le K_0<2$ and
+\[
+ R_v=\sum_{j<i<v,\ j,i,v\text{ collinear}}m_i m_j\le r\log n,\qquad r<1 .
+\]
+Then there is a legal set of size at least $\sum_i m_i-o(n)$.
+\end{theorem}
+ The ordered theorem also proves (1) with no bound on the number of phases if the full site integrals are uniformly bounded. Use $m_i=F_i(T)/n$ and order by last use as in \S~8.
+
+\begin{proof}
+Choose $r<b<d<1$, $0<\alpha<1-d$, $\beta=Mn^{d-1}$, $a=1/\log n$ and a fixed height cutoff $H$ large enough that $2M/H<1/2$. Sites start active with weights one. At an active site's turn $i$, try an independent uniform mark with success probability $p_i=m_i w_i$ using pre-trial weight. Denote the success indicator by $X_i$. End that site's activity. For each later active $v$ multiply its weight by
+\[
+ (1-b_{vi}X_i)/(1-b_{vi}p_i)
+\]
+where $b_{vi}$ is one on a line already occupied once, $1/2$ on an empty designated line and zero otherwise. The designated lines have height at most $H$. Kill zero weights and retire weights at least $n^d$. At skipped turns set $p_i=X_i=0$. There is no third success on a line. Each multiplier has conditional mean one and is at most $(1-\beta)^{-1}$. Thus $p_i\le\beta$ and a frozen weight $Z_v$ at retirement, death, global cancellation or just \emph{before} its own trial, whichever applies first, has mean one and lies in $[0,2n^d]$ for large $n$. This follows by iterating conditional expectations over the finite sequence of trials.
+
+\paragraph{Guards.} For each line $L$ track $F_L$, the product of its trial multipliers starting at one, only until saturation. Before a trial $i\in L$ on a nonsaturated line write $F_L(i)$ for the current factor. Track the sums
+\[
+ S_L=\sum_{i\in L\text{ tried}}\frac{p_i}{F_L(i)},\qquad
+ Q_{vw}=\sum_{\substack{i\text{ tried off }L(v,w)\\ v,w\text{ active before turn }i}}p_i\mathbf{1}_{b_{vi} b_{wi}>0}.
+\]
+Cancel all future trials immediately after the first turn with any $S_L>A_L+a$ or $Q_{vw}>n^{-\alpha}$. A skipped summand is zero even if a denominator would be undefined. On an unsaturated designated line $F_L=(2-N_L)/(2-S_L)$ by induction, since updating $N_L$ by $X_i$ and $S_L$ by $p_i/F_L(i)$ gives exactly the multiplier. Indeed, with $C'=2-N_L$, $D'=2-S_L$ and $F=C'/D'$, the new factor divided by the old one is
+\[
+ \frac{(C'-X_i)/(D'-p_i/F)}{C'/D'}=\frac{1-X_i/C'}{1-p_i/C'} .
+\]
+An ordinary factor is one through its first success, after which each failure decreases its reciprocal by $p_i/F_L(i)$. Thus $F_L\ge1/2$ until saturation and the last guard increment is at most $2\beta$. These assertions are inductive. Before each trial the guard and the already established identities imply the lower bound. After the trial $S_L\le A_L+a+2\beta$, strictly below two, and below one for ordinary lines. Hence the identities remain valid wherever needed. In particular $F_L\le C=\max\{4/(2-K_0),4\}$ before use for large $n$, independently of larger admissible $H$. Including any cancelling trial,
+\[
+ \sum_{i\in L}p_i\le C(2M/h(L)+a+2\beta),\qquad Q_{vw}\le n^{-\alpha}+\beta .
+ \tag{18}\label{eq:18}
+\]
+
+\paragraph{Product estimate.} Write $h_{vw}$ for the height of $L(v,w)$. At each of finitely many distinct predetermined labels choose one of
+$Z_i, p_i/m_i, X_i/m_i, p_i/(m_i F_L(i))$ with $L\ni i$. The last three vanish on a skipped turn. The last choice omits the multiplier of $L$. Until its turn a factor uses the active weight, excluding the indicated line product if appropriate. On earlier removal freeze $Z_i$ at the saved weight or zero, and set all other choices to zero. This includes removal from an omitted line. At its turn freeze the chosen factor. For a fixed collection, just before a trial let $k$ count the still varying later factors with nonzero $b$ whose update is not omitted. If $k\le1$ the conditional product growth is at most one. For $k\ge2$ an upper bound is
+$(1-p_i)^{-k}\le\exp(4p_i\binom{k}{2})$
+for $p_i\le1/2$, since $-k\log(1-p_i)\le 2kp_i\le4p_i\binom{k}{2}$. If the current factor is $X_i/m_i$, only a success contributes, all later multipliers then are at most one and $\mathbb{E}[X_i/m_i\mid\text{past}]=w_i$. Extra zeroing can only decrease the product. Multiplying by the exponential of the negative cumulative charge therefore gives a nonnegative supermartingale starting at one. By (18) the expected product is at most
+\[
+ \exp\left(4\sum_{v<w}\left[n^{-\alpha}+\beta+
+ C(2M/h_{vw}+a+2\beta)\mathbf{1}_{\text{neither omits }L(v,w)}\right]\right). \tag{19}\label{eq:19}
+\]
+The sum in (19) uses pairs of the chosen labels only. The charge is predictable since each omission and the set of still varying factors are known before the trial. This holds also for growing label counts. The off-line charges are covered by $Q_{vw}$ and the on-line charges by (18). No probability estimate for cancellation was assumed.
+
+\paragraph{Cancellation.} For $k=\lceil(\log n)^3\rceil$, expand $S_L^k$. Each new label after taking expectations is priced at $m_i$ by (19) with $L$ omitted. Each repeated occurrence costs at most $2\beta$. Thus the moment is at most
+$\exp(4\binom k2(n^{-\alpha}+\beta))(A_L+2k\beta)^k$.
+To justify such pricing, fix a complete deterministic tuple first, bound repeated factors pathwise, then apply (19) to the retained distinct labels. Sum the resulting deterministic weights in tuple order. The ratio $(A_L+2k\beta)/(A_L+a)$ is at most $1-a/6$ for large $n$, uniformly even when $A_L=0$. This beats every polynomial after Markov.
+
+For the other guard, fix $v,w$ and a large \emph{fixed} $s$. Bound a contributing trial $i$ by $p_i$ times a witness sum on each ordinary side to $v,w$. A witness is a selected $j<i$ on that side. Since $v,w$ must still be active and $i$ is off their common line, $i<v,w$. Thus neither protected root can be a trial or witness in the expansion. A designated side costs one. Expand the $s$th power in groups consisting of a trial followed by its witnesses. As above retain a factor at the first occurrence of each label, even if it later has a different role. Repeated trials cost $\beta$, repeated success indicators at most one. A new retained label costs $m_i$ after applying (19) to the complete tuple, up to a single bounded factor depending on $s$. The following prices are for summing the resulting deterministic products with a fixed prefix.
+
+\begin{itemize}
+\item An old trial has $O_s(1)$ choices and each side has bounded witness cost from old labels and the line mass. Its total price is $O_s(\beta)$.
+\item For a new trial call the lines through each root that are designated or pass through an old label exceptional. There are boundedly many. On a nonexceptional side the witness price is at most $M l_{vi}/n$ or $M l_{wi}/n$. On an exceptional side it is bounded. The two witness lists are disjoint, since they meet only at the trial and witnesses strictly precede it. With neither side exceptional, (5) gives total price at most $M^3 n^{-3}n^{2+o(1)}$. With one side exceptional the second estimate of (5) gives $O_s(n^{-2}n^{1+o(1)})$ per such line. With both exceptional at most boundedly many intersections cost $O_s(1/n)$. A baseline line is excluded.
+\end{itemize}
+
+Consequently $\mathbb{E} Q_{vw}^s\le O_s((\beta+n^{-1+o(1)})^s)$. Markov at $n^{-\alpha}$ and a union bound over at most $n^4$ pairs and $n^4$ lines make cancellation probability $O(n^{-A})$ for any prescribed fixed $A$, choosing $s$ large enough.
+
+\paragraph{Retirement.} While $v$ survives, its weight is the product of its line factors. Designated lines contribute a bounded amount to its log weight for fixed $H$. Each positive ordinary log increment requires a previous success on the same line and is at most $(1+O(\beta))p_i$. Thus early weight retirement implies
+\[
+ I_v=\sum_{j<i<v,\ j,i,v\text{ collinear}}X_jp_i\ge b\log n
+\]
+for large $n$. Under the probability density $Z_v$ we bound the $k$th moment of $I_v$ for fixed $k$. Apply (19) as before, now with the extra label $v$. Call a pair exceptional if either endpoint is old, or if either new endpoint forms a designated line with $v$, its partner or an earlier endpoint. Each exceptional pair costs $O_{k,H}(1)$ after summation. An old endpoint has boundedly many choices and fixes the line of its partner through $v$. For two new endpoints a short joining line to an earlier label or $v$ restricts one to boundedly many lines of bounded mass, then its partner to the line through $v$. A short line of the two new endpoints itself passes through $v$. Ordinary choices cost at most $R_v$. Thus all tuples with at least one exception contribute $O_{k,H}((1+\log n)^{k-1})$. On tuples without exceptions all labels are distinct and all joining heights exceed $H$, so the leading term is at most
+\[
+ \exp\left(4\binom{2k+1}{2}[n^{-\alpha}+\beta+C(2M/H+a+2\beta)]\right)R_v^k.
+\]
+Under the law with density $Z_v$ the limiting upper probability of early retirement is at most $\exp(O(k^2/H))(r/b)^k$. Cancellation costs at most $2n^d$ times its original probability. Choose $k$ large, then $H$ large, then let $n$ grow. Finally, $p_v=m_vZ_v$ at a live trial. Consequently
+\[
+ m_v-\mathbb{E} X_v=m_v-\mathbb{E} p_v
+ =m_v\mathbb{E}[Z_v\mathbf{1}_{\{v\text{ skipped}\}}].
+\]
+Death freezes zero. Only cancellation and early retirement can contribute to this loss. Summing and using $\sum m_i\le Mn$ proves the assertion. The expected size is attained or exceeded by some legal realization, for every fixed choice of tie order.
+\end{proof}
+
+\clearpage
+\section{An Upper Certificate for the Fixed Family}\label{sec:534}
+
+\paragraph{Scope.} Fix the displayed grid of density cells and the displayed clock, allow arbitrary nonnegative real cell entries, require full line loads at most two and impose (10) with threshold one at \emph{every} spatial pivot, using its strict predecessors. This upper certificate concerns only that family. The unrestricted constant $C_{98}$ is outside its scope. In particular the discrete theorem needs risk only at used pivots. An empty cell need not pass the stronger test considered here.
+
+\begin{familyresult}
+With the partition, clock and all-pivot constraints above, the mass of every feasible density is at most
+\[
+ U=\frac{78246850867}{50000000000}=1.56493701734 .
+\]
+This holds also for common-clock residue fields tested everywhere.
+\end{familyresult}
+\begin{proof}
+There is no loss for this family in taking symmetric entries. Transposition preserves the problem, and averaging a field with its transpose preserves feasibility because loads are linear and the risk is convex in the entries. More generally, suppose all residue types use the same clock, the same partition and the risk test at every pivot of every type. The type average has no larger loads than the type maximum. For each primitive residue $u$, averaging the coset mean $W_{a,u}$ over $a$ gives exactly the type average. Average the squared chord inequalities over $a$ and apply Jensen's inequality for each $u$ separately. This proves feasibility of the type average with the same mass. It gives no such conclusion for staggered clocks or for omitted pivot tests.
+
+The numerical inputs are the prices, table and clock in Appendix~C. For each listed pivot, construct linear \emph{lower} bounds on the angular mean of the earlier chord on each slope bin. Work in the ticks of \S~11 with $N=2048$, $P=N^2$. The pivot is fixed. Let $b$ be its floored shape from (14), and for a positive endpoint $k/P$ put $p=P+\sigma k,q=P-\sigma k$. The surrogate step $\hat u$ uses $b$ as before. Its error is at most
+\[
+ 1+\left\lceil |q^2\hat u+2PqD|/(Vp^2+bq^2)\right\rceil .
+\]
+This follows from the same substitution as (16), now with no spatial averaging and $b\le VB(r)<b+1$. Apply (17) at this one pivot with $b_-=b,b_+=b+1$ to get the common angular error $e$. Discard the first bin and any bin where an error reaches $Q$. In each remaining bin the code visits only cells met by its midpoint ray, a legitimate restriction by nonnegativity. The Python check finds them column by column. The C check merges increasing edge events. A cell cannot occur twice in this walk.
+
+For a visited cell in a chart, write its left and right intersections with the (unclipped) ray at either endpoint as
+\[
+ a=\max(iW,c_j),\qquad b'=\min((i+1)W,c_{j+1}).
+\]
+Round $a$ up, $b'$ down. The code computes two \emph{signed} lengths
+\[
+ d^- = \min(b',x,x+\hat u-e)-a,\qquad
+ d^+ = b'-\max(a,x,x+\hat u+e).
+\]
+Each true tail length at an intermediate slope is at least the positive part of the corresponding interpolation of signed lengths with weights $1-\theta,\theta$. Indeed $c_j$ interpolates exactly, a minimum is concave, a maximum is convex, and the shifted roots move the cuts inwards by the guaranteed error. For endpoint values $d_0,d_1$, the bound on the mean of $\theta$ in Section~11 gives the following lower bound on mean length, in ticks.
+\[
+ \max\left(0,\left\lfloor(d_0+d_1)/2\right\rfloor
+ -\left\lceil (d_0-d_1)_+(h-l)/(6l)\right\rceil\right)
+\]
+Sum both tails to obtain $d_{Ij}$ for cell $j$ and chart-bin $I$. Each $d_{Ij}$ lies in $[0,W]$ since this also bounds the full cell chord. The cell index here is the original unreflected, unswapped index.
+
+Let $w_j$ be an arbitrary admissible cell density in real units. Put $q_I=h-l$ and $c_0=303963/10^6<1/(2\zeta(2))$, the last comparison verified by the integral upper tail for $\zeta(2)$. Jensen's inequality on each bin and the pivot test imply
+\[
+ \sum_I q_I\left(\sum_j d_{Ij}w_j\right)^2\le P Q^2/c_0 .
+\]
+Use as test vector the nonnegative integers $a_I=\lfloor\sum_j d_{Ij}f_j/Q\rfloor$ with $f_j$ the certificate table in density integers. This particular choice is for sharpness only. Set $D_j=\sum_I q_I a_I d_{Ij}$ and $L=\sum_I q_I a_I^2$. Cauchy--Schwarz gives the valid inequality
+\[
+ \sum_j(D_j/B)w_j\le1,\qquad B=1+\lfloor\sqrt{L P Q^2/c_0}\rfloor.
+\]
+The implementation uses $\lfloor\sqrt{x}\rfloor=\lfloor\sqrt{\lfloor x\rfloor}\rfloor$ for $x\ge0$. Adding one produces a strict upper bound even at a perfect square. The C accumulators satisfy $a_I<2^{19}$ since the mean lengths sum to at most $Q$, $L<4P2^{38}\le2^{62}$ and $D_j<4P2^{19}W\le2^{59}$. Signed endpoint lengths before clipping have magnitude at most $(P+24)Q$ and multiplication of their difference by $h-l$ fits in 64 bits. All products involving prices and all final divisions are in Python integers.
+
+The sum along each axis row divided by $2n_c$ gives another inequality with right side one. So does the sum of all cells with fixed $i+j=v$ divided by $2n_c$, by the line of slope minus one through their centres. Multiply these and the pivot inequalities by the nonnegative prices in the checker. For a row with coefficients $a_{ij}$ and price numerator $t$, add $\lfloor10^6 t a_{ij}\rfloor$ to an integer accumulator $P_{ij}$ initialized at zero. Thus $10^{-17}P_{ij}$ underestimates the corresponding weighted coefficient. The verifier checks
+\[
+ (P_{ij}+P_{ji})n_c^2\ge 2\cdot10^{17}\quad(0\le i\le j<n_c).
+\]
+On the diagonal this counts the same entry twice. Multiplying by $w_{ij}=w_{ji}\ge0$ and summing with half weight on the diagonal proves that the weighted left side dominates the mass functional. The price sum is therefore a rigorous upper bound on the stated program. The numerical search that suggested the prices is irrelevant to this deduction.
+
+More explicitly, the $27$ line numerators sum to $23269380330$ and the $1{,}105$ pivot numerators to $133224321404$, each with denominator $10^{11}$. Their sum after division gives $U$.
+\end{proof}
+
+The remaining gap is $U-c=16056994342677/8652800000000000<0.00186$. The certificate cannot exclude a larger mass with another clock or partition, with staggered types, or with constraints imposed only where the density is positive. The only upper bound used for $C_{98}$ itself is the elementary row count.
+
+
+
+
+\clearpage
+\section{Certificate Data}\label{app:data}
+\subsection*{Shape and density}
+These are the $29$ numerators of $B((j/14)^2)$, in increasing order of $j$, with denominator $262144$.
+
+{\fontsize{8.5}{10.4}\selectfont\begin{verbatim}
+2044647 2044682 2044697 1924257 1558667 1230989  983258  797843  656809  544892
+ 453676  370518  319261  272210  162526  116426  110695  117668  139630  133020
+  53698   51106   51503   54251   58568   63228   67195   69905   71231
+\end{verbatim}}
+
+For the density, read the upper triangle row by row, including the diagonal, starting at $(0,0)$. Each line begins with the zero-based offset into the flattened list, followed by thirteen entries. The entry for $i\le j$ has offset $52i-i(i-1)/2+j-i$. Reflect to fill the lower triangle and divide by $65536$.
+
+{\fontsize{8.3}{9.05}\selectfont\begin{verbatim}
+   0 |   7397  15864  21760  36282  56898  73823  84731  94565  99170 107179 111649 116077 120090
+  13 | 121161 126204 130407 131293 135198 138108 140194 145500 148495 150755 153958 156230 157183
+  26 | 157520 164633 167517 171469 176047 184215 191078 199837 209465 210982 211944 212123 212455
+  39 | 210203 195817 197097 197262 199735 194955 167366 107780  76143  19759      0      0      0
+  52 |  15678  22451  35739  55926  64133  68058  74077  80112  84577  87178  87227  91296  95759
+  65 |  98919  99542 101675 104841 109196 111330 108885 111936 115915 115690 119009 124388 128184
+  78 | 121487 128170 133854 138259 139878 145810 152028 159592 161922 164076 166103 163379 162474
+  91 | 163466 165593 172075 173872 173863 174193 174253 173697 140512  77843  18719      0  36339
+ 104 |  37198  43197  53499  60559  67799  74190  76476  80673  84699  88515  91487  92511  96024
+ 117 |  99306 101280 103717 105367 108108 111174 112778 115145 118154 120427 120744 122670 127801
+ 130 | 130995 133757 138807 143014 147913 152142 153162 154276 153213 154138 156058 148058 152719
+ 143 | 153402 151893 150447 142675 152779 166185 174575 152751  82594      0  47567  41024  44112
+ 156 |  56005  60069  62392  67144  70785  74567  76905  79915  82109  84902  87610  89188  91326
+ 169 |  93616  95706  98162 100584 102772 105174 106161 107880 111595 114207 117104 120583 124067
+ 182 | 127411 130716 133359 134719 134727 136163 136154 136128 135045 136971 136861 136690 136993
+ 195 | 135955 143999 157610 162994 178954 144153  32647  48661  39808  41600  51104  57466  59321
+ 208 |  62239  65817  68555  70985  73426  75789  78082  79944  82167  84317  86208  88576  90791
+ 221 |  92736  94220  96519  99331 101333 103953 106895 109401 112201 114452 116824 118873 119270
+ 234 | 120676 121904 123160 123079 123848 123476 123194 124316 125824 131169 138417 144172 149371
+ 247 | 171087 177491 103171  45891  36486  37189  43964  52531  56518  58424  61054  63487  66085
+ 260 |  68191  70398  72289  74265  76451  78386  80466  82357  84034  86158  88725  90676  92936
+ 273 |  95478  97651  99781 101676 103358 105273 106086 107746 109194 110481 111410 112221 111446
+ 286 | 112210 114300 116370 117730 123486 130152 135748 148139 165315 176595 155666  38340  35823
+ 299 |  36766  39597  46783  52248  54852  57216  59422  61671  63734  65775  67865  69718  71519
+ 312 |  73485  75256  77242  79530  81591  83593  85875  87534  89336  90879  92351  93631  95261
+ 325 |  96694  97639  99115 100682 102123 101637 102390 103758 105888 110507 113647 118540 123489
+ 338 | 129163 144077 160969 192220 218464  36417  34459  33121  38066  42244  47854  51557  53773
+ 351 |  56371  58112  60120  62268  63988  65876  67721  69439  71550  73522  75396  77333  79098
+ 364 |  80462  81738  82919  83954  85257  86946  87818  89108  90479  91476  93158  93459  95424
+ 377 |  98484 101484 103761 107344 112835 119139 128806 141519 157219 197223 257483  31930  32487
+ 390 |  33742  34935  38621  44072  47559  50978  53002  55164  57130  58835  60819  62618  64415
+ 403 |  66274  68094  69627  71080  72747  73765  74789  75916  77069  78748  77681  80148  81440
+ 416 |  82423  84404  86781  88181  90301  92939  97783 100342 104819 110045 116103 127328 141769
+ 429 | 162673 198191 266430  32418  31313  31504  35197  36586  40330  44854  47266  49864  52327
+ 442 |  53982  56150  57857  59470  61516  62610  63846  66090  66852  67808  68717  69782  70904
+ 455 |  70471  72344  72791  74070  76094  78249  81118  83369  86964  90137  93185  96674 101789
+ 468 | 107717 115984 126579 139546 163655 206960 265981  29802  30277  31474  32764  35099  38455
+ 481 |  41281  44833  46869  49034  51758  53092  54696  56345  57491  58933  60664  61492  62211
+ 494 |  63381  63901  64567  65881  65274  66400  68312  70720  76333  77689  80344  82867  87721
+ 507 |  90828  95271 100392 106643 115668 128023 143129 164723 213066 278943  30293  29797  29270
+ 520 |  32523  33477  35793  39820  41620  43915  46680  48195  49706  51468  52502  53751  55822
+ 533 |  56225  57118  58285  59273  60115  55182  59607  61625  64207  68788  71791  74793  76820
+ 546 |  81006  85248  89047  93521 100563 107630 116660 127116 141690 169043 210706 288212  27788
+ 559 |  29476  30008  30400  32328  34453  36451  39087  41172  42829  44744  46142  47524  49927
+ 572 |  51125  51670  52470  52937  52576  52285  53793  54872  57847  61331  68388  69928  71432
+ 585 |  75494  81995  83900  88723  94223  99830 107533 117139 127060 142644 177460 212058 299689
+ 598 |  29073  28061  28276  30428  31269  32496  35844  36999  38541  40899  41912  43278  46078
+ 611 |  46445  47114  48180  48679  50258  48388  49812  51721  54996  60749  64183  66351  70062
+ 624 |  75789  79711  83854  88346  94526 100836 107996 116146 126836 147892 182325 212937 319162
+ 637 |  27159  28482  28330  28613  30451  31748  33068  34799  36329  37732  39969  42216  42901
+\end{verbatim}}
+\clearpage
+\subsection*{Density, continued}
+The first column is the offset. The final entry has offset $1377$.
+
+{\fontsize{8.3}{10.1}\selectfont\begin{verbatim}
+ 650 |  43390  44426  44955  44172  41585  45785  49292  53751  61285  63058  65739  70355  76338
+ 663 |  79535  83888  90204  94751 100998 108935 116182 129757 153378 185133 221665 339036  27704
+ 676 |  26678  27380  28929  29430  30103  32363  33268  34725  38153  38623  39268  40960  41284
+ 689 |  42196  39282  41713  43349  47268  55034  59027  61680  65810  73963  76118  79848  84801
+ 702 |  89740  95219 101222 108276 117274 131870 159729 189579 234494 330901  26673  27623  26962
+ 715 |  27358  28894  29652  30869  33471  35493  36297  37063  37999  38370  39395  33047  38071
+ 728 |  41861  47856  56631  58695  62078  68769  73265  76107  80458  86067  90759  95438 103088
+ 741 | 109223 120059 137809 164871 196993 244725 325647  26205  25944  26656  27307  28070  29443
+ 754 |  33013  33452  34087  35694  36200  36917  30023  34351  36732  42099  54305  54507  58735
+ 767 |  64009  70865  73178  77036  82866  85824  90654  97914 102808 110692 120508 143523 169270
+ 780 | 203849 250953 321885  25980  26176  26444  27064  30655  31098  31871  33263  33730  33880
+ 793 |  32473  30967  32535  37274  47751  53366  56354  60299  69535  70670  73972  78553  82708
+ 806 |  87009  92654  98620 104289 110975 127584 148669 173893 208647 253666 321068  25932  26119
+ 819 |  28447  29715  30432  31253  32438  32584  33915  23490  31036  34103  42896  52341  54028
+ 832 |  57557  66552  68594  71227  75110  79929  83909  87983  94900  99620 105666 112130 133472
+ 845 | 154073 177610 213751 259570 330573  27708  29023  29088  29904  31319  31531  32200  26338
+ 858 |  28766  34505  39786  52397  53347  55408  62918  66885  69346  72232  78412  80327  84471
+ 871 |  92241  95426 100650 103196 118305 139207 157903 184233 219978 270812 328814  28878  29176
+ 884 |  30507  30945  31500  29203  28496  33821  35851  43326  52233  55478  59763  66365  67140
+ 897 |  69923  75924  77059  82053  87984  92405  97103  98225 110784 124663 145531 164400 192921
+ 910 | 230352 284559 321298  30023  30756  31312  32127  25170  31366  33313  36071  41505  52724
+ 923 |  60269  65771  65736  68480  73099  76247  79674  84602  90144  94176  97013 100019 114173
+ 936 | 130411 149617 176128 206822 253094 302448 300779  31160  31888  25440  27632  30438  31631
+ 949 |  34895  41561  54607  65951  64891  66944  70898  74735  77650  81409  88309  91563  95031
+ 962 |  93548 106584 119183 132013 161938 189434 228836 284196 300500 242209  26098  29460  29527
+ 975 |  29057  31252  35061  43646  61500  65097  65546  69238  73044  76154  79548  86992  88385
+ 988 |  92761  88769  99836 110488 122159 143204 172899 203759 262145 299547 268474 192377  29905
+1001 |  27882  29189  31912  36406  50591  63271  65349  67756  72505  75022  78080  84184  86550
+1014 |  90710  88692  94683 104171 116421 124060 157942 185209 233791 292108 280310 234073 160766
+1027 |  28898  30733  33866  43360  55504  64428  66590  71541  73701  76816  82101  85665  88449
+1040 |  88744  89645  99787 109739 114352 140513 169341 211875 273678 285738 251080 207350 143906
+1053 |  33135  40745  50908  61446  66386  70995  73012  75956  80592  84410  86567  89507  84645
+1066 |  95383 104565 106187 128669 155675 194512 254506 278847 264472 225750 189584 134076  49831
+1079 |  59734  66320  70954  72367  75486  79451  83352  85498  88571  81892  91283 100934 102157
+1092 | 117285 145154 179374 234496 266239 265712 241743 207028 177297 125703  66227  70468  72044
+1105 |  75039  78561  82952  84321  87510  82253  89920  97827 100400 106922 134176 166754 217276
+1118 | 251047 263074 250181 223954 192342 164935 112970  72046  74843  78058  82325  83769  86606
+1131 |  80848  87567  95078  98862  99608 125408 156417 201493 234780 256309 257609 239901 215631
+1144 | 188965 167398 128578  77907  82545  83275  86145  80743  86478  92991  97889  94245 118292
+1157 | 147121 188037 218840 244747 257719 253813 236606 218039 197656 181704 105378  82945  85815
+1170 |  80035  86170  91545  99171  92077 111020 138786 173678 203694 232420 253782 261963 257412
+1183 | 244536 233014 220130 163995  56213  81702  84832  91105  97805  87890 108179 132012 165263
+1196 | 192309 223467 250355 267445 274452 272461 264203 258223 204127 112478   7548  91123  97079
+1209 |  87870 107555 126244 158694 191053 225618 258669 283099 297023 302883 302677 295709 245383
+1222 | 154106  60635      0  84910 108847 121562 151306 195280 241092 281222 313543 335429 347783
+1235 | 352507 349922 293028 198830  95652  21349      0 119300 146181 200510 256145 303132 339244
+1248 | 364862 380843 388008 387873 329643 221847 110407  29291      0      0 196914 257200 305413
+1261 | 342135 369449 385991 394065 392076 333119 220944  97523  16707      0      0      0 308190
+1274 | 342173 369252 387238 395987 393768 333205 219205  92289   8224      0      0      0      0
+1287 | 367910 388410 398436 397480 335193 219960  92197   5921      0      0      0      0      0
+1300 | 401731 401719 339474 223975  94617   7397      0      0      0      0      0      0 341972
+1313 | 226237  96858   8649      0      0      0      0      0      0      0  97289   8654      0
+1326 |      0      0      0      0      0      0      0      0      0      0      0      0      0
+1339 |      0      0      0      0      0      0      0      0      0      0      0      0      0
+1352 |      0      0      0      0      0      0      0      0      0      0      0      0      0
+1365 |      0      0      0      0      0      0      0      0      0      0      0      0      0
+\end{verbatim}}
+\clearpage
+\subsection*{Dual prices (1 of 4)}
+Read triples across each line. A triple $(\mathrm{a},v,t)$ denotes row $j=v$ and $(\mathrm{d},v,t)$ denotes the diagonal $i+j=v$. A numerical triple $(x,y,t)$ denotes the pivot $(x/104,y/104)$ on the unit square. Each price is $t/10^{11}$. Unlisted prices are zero. The first $27$ triples are lines, followed by $1{,}105$ pivots.
+
+{\fontsize{8.1}{10.2}\selectfont\begin{verbatim}
+  d  81   18371388      d  80   36633601      d  79   46290641      d  78   52011963      d  77   54751305
+  d  76   52648370      d  75   44722249      d  74   29370426      d  73    4124535      a  51 2874722472
+  a  50 2680435639      a  49 2492305143      a  48 2299024172      a  47 2099168105      a  46 1895502929
+  a  45 1691455720      a  44 1492371841      a  43 1293653136      a  42 1098253819      a  41  907698620
+  a  40  722663186      a  39  545431204      a  38  371991037      a  37  205600880      a  36   68741896
+  a  35    7351074      a   0  184084979      0   0 1828575002      0   2  162889466      0  16  120344831
+  0  18  193904045      0  20  252482165      0  22  200160726      0  26  847188826      0  28  261628924
+  0  30  255411690      0  32  359938133      0  34  394487869      0  38  801538247      0  40  279438607
+  0  42  281231673      0  44  324607538      0  46  315128765      0  48  355300921      0  50  160529656
+  0  53  290307533      0  54  661583706      0  56  285542261      0  58  327248579      0  60  330207617
+  0  62  311901386      0  64  312718986      0  66  311274255      0  68  311694309      0  71  257102002
+  0  73  238237077      0  74  152207971      0  77  329175341      0  79  255617892      0  81  219821337
+  0  82  291143616      0  84   10345290      0  85   28436539      0  86    4405804      1   2 3988777502
+  1   4 2525188870      1   6 2757286058      1   8 2213202742      1  10 1956814721      1  12 1821859256
+  1  14 1781792076      1  16 1598797054      1  18 1429215730      1  20 1270484250      1  22 1266534960
+  1  24 1140236817      1  25  466307393      1  26  392221514      1  28  921679008      1  30  988635196
+  1  32  861167887      1  34  752838483      1  36  761606714      1  37  537179576      1  38  179996719
+  1  40  715999769      1  42  757156812      1  44  695979404      1  46  689014355      1  48  626710295
+  1  50  524882637      1  51  374775118      1  52  266552127      1  53  581824317      1  54   22844144
+  1  56  563477972      1  58  529140554      1  60  505001536      1  62  502360027      1  64  468264907
+  1  66  460887324      1  68  409289792      1  70  554739097      1  72  465736643      1  75  526995292
+  1  77  225980746      1  79  193921574      1  81   81556682      1  84  273873653      1  86   79182716
+  1  87  133288697      1  89  101347341      2   4 1160906446      2   6  553590237      2   8    3552867
+  2  91    4457132      2  93   39987731      3  90  211610972      3  92   92557007      3  93   22130257
+  3  95   57401526      4   5  715011295      4   6  777386554      4  92   53820597      4  95    1334184
+  5   8  161136890      5  10  333389293      5  12  193687988      5  14  191685959      5  16  149279670
+  5  18  120951541      5  20  101342709      5  22  147835416      5  24  112080538      5  26  108361909
+  5  28  130808573      5  30  113678249      5  32  100759073      5  34   99866966      5  36  126321490
+  5  38   57775924      5  40   83785813      5  42   83399363      5  44   71573552      5  46   69646595
+  5  48   58446755      5  50   74946549      5  52   73775006      5  56   32792084      5  58   30990096
+  5  60   29150627      5  62   25966719      5  64   14056300      5  66   18152696      5  68   24729214
+  5  70   61653750      5  72   42189764      5  74   60932834      5  77    9524747      5  85   49835741
+  5  87   67064052      5  89   32071360      5  94   71506570      6   6  639605219      6   8  523490384
+  6   9  115726929      6  12  351941959      6  13   78287286      6  14  280971800      6  15   31658227
+  6  16  289041916      6  18  255914729      6  20  217664760      6  89   50953510      6  96   32132251
+  6  97   22468301      7  10  386729713      7  22  171198158      7  24  160855216      7  26  148235425
+  7  28  134466645      7  30   99493261      7  32   92738763      7  34   93017907      7  36   62113904
+  7  38   50542266      7  40   21331783      7  42   22968952      7  44   17476460      7  46   17118934
+  7  48   37509712      7  50   26530497      7  52   19898355      7  54   17596236      7  56   37092808
+  7  58   35170934      7  60   35504588      7  62   38732253      7  64   23895727      7  66   44242177
+  7  68   47007085      7  70   71760221      7  72   65458965      7  75   31144677      7  76   43622546
+  7  78   50982627      7  79     199457      7  80   49895965      7  83   47792739      7  85   20485082
+  7  86   93332635      7  91   20238555      7  96   84955091      8   9  506679731      8  10  668803789
+  8  38   97752718      8  40  108000166      8  42   94795014      8  44   93462452      8  46   90535183
+  8  50   83859273      8  52   72228764      8  99    2766609      9  12  380762450      9  14  294705520
+  9  16  229424671      9  18  195899411      9  20  200136701      9  22  133874609      9  24  124223424
+  9  26  119022112      9  28   92688069      9  30   99729416      9  32  101614521      9  34   95694532
+  9  36   92309135      9  48   69417695      9  54   45233631      9  56   52846629      9  58   49329566
+  9  60   54614794      9  62   45190261      9  64   47381422      9  66   61481223      9  68   69924980
+  9  71   94048379      9  72   77605733      9  74   61412305      9  76   73782382      9  79   75497361
+  9  81   70195863      9  83   82978111      9  84   60282878      9  86  130787001      9  89   77538711
+  9  90   54730980      9  92  142981037      9  97    2677323      9  98  202855922      9  99    6680937
+ 10  11  265891824     10  12  730742669     10  94  159662843     10 101   32465820     11  14  341099671
+ 11  16  214628458     11  18  199324093     11  20  166950072     11  22  140941745     11  24  129246884
+\end{verbatim}}
+\clearpage
+\subsection*{Dual prices (2 of 4)}
+Each triple gives $(x,y,t)$ for the pivot $(x/104,y/104)$ at price $t/10^{11}$.
+
+{\fontsize{8.1}{10.2}\selectfont\begin{verbatim}
+ 11  26  114155863     11  28  111348152     11  30  109373881     11  32   99836148     11  34   94888082
+ 11  36   84199038     11  38  102242188     11  40  101318608     11  42   83480472     11  44   86280326
+ 11  46   86114820     11  48   64638653     11  50   81643286     11  52   73266657     11  54   56727844
+ 11  56   64732580     11  58   67788522     11  60   62574569     11  62   70980749     11  64   74194516
+ 11  66   68071408     11  68  113404820     11  71   96370051     11  72   90713950     11  74  106001304
+ 11  77   78783782     11  79  113657490     11  81   50221975     11  82  103839622     11  84   64359870
+ 11  87  116562105     11  89   43599840     11  91   25770395     11  92   13191557     11  95    1794487
+ 11 100  148877924     11 101   13647596     12  14  513842114     12  16  299536985     12  95   48829361
+ 13  13  230443322     13  18  168276770     13  20  228348991     13  22  155997136     13  24  152217550
+ 13  26  127633825     13  28  120085009     13  30  113707537     13  32  106434712     13  34   99495707
+ 13  36   96284313     13  38   98136273     13  40   95466474     13  42   87115555     13  44   84797299
+ 13  46   77979297     13  48   72567458     13  50   76932373     13  52   76494181     13  54   74325659
+ 13  56   81148966     13  58   71897724     13  60   76873151     13  62   95945103     13  64   91978195
+ 13  66   88336917     13  68  130261292     13  70  110884016     13  72  103168230     13  74  117283026
+ 13  76  146849305     13  79   62652080     13  80  127749355     13  82   63214794     13  84  153281485
+ 13  87   40921332     13  88   77549315     13  90  156803682     13  94   38818492     13  95   55031167
+ 13  97   28374423     14  15  123647069     14  16  551100376     14  18  412409606     14  89   27614133
+ 14  92  136298913     14  97   18204612     14 101   40021311     15  20  211187017     15  22  246893460
+ 15  24  209630103     15  26  154857356     15  28  144080588     15  30  125814573     15  32  107118289
+ 15  34  106930163     15  36   33730090     15  38   28095670     15  40   18018656     15  42   80864619
+ 15  44   85515751     15  46   91278159     15  48   87896889     15  50   91937275     15  52   91531960
+ 15  54   79464441     15  56   85324028     15  58   87789213     15  60  105894447     15  63   91189588
+ 15  64  144404226     15  66   77729693     15  68  129984913     15  70  142380341     15  72   95582068
+ 15  74   72552689     15  75   61126795     15  77  153132187     15  78   87404807     15  81  135802160
+ 15  83   74226196     15  85  103606876     15  86   82882061     15  92   24706858     15  96  113712694
+ 16  17  166873124     16  18  240829394     16  20  333198766     16  36  160136488     16  38  159430210
+ 16  40  169935431     16  86  100506594     16  88  110295551     16  92   50857218     16  98    8673300
+ 16  99   55847792     16 101   27217278     17  22  152683351     17  24   26221872     17  26  167194293
+ 17  28  169814428     17  30  152016436     17  32  129285747     17  34  116606294     17  42   99800226
+ 17  44  100167684     17  46   34744206     17  48   18411824     17  50   93522586     17  52  103454168
+ 17  54   86269671     17  56   95635604     17  58  111111734     17  61  122077365     17  62   95497879
+ 17  65  159035164     17  66   76729032     17  68  149989393     17  71  109606926     17  72  174839601
+ 17  74  130192407     17  76   93505308     17  78  175137302     17  81   54102072     17  82   80910723
+ 17  83   39609948     17  85    5169251     17  90   75321187     17  93   57030938     17  95   32812556
+ 17  97   87076976     17 101   86065933     17 103  108011085     18  18  255739423     18  21  418961559
+ 18  22  270761463     18  24  483906695     18  46  154863650     18  48  159487054     18  95   55690528
+ 18  99   78829176     18 102   79453825     18 103   63457964     19  26  121090697     19  28  196203393
+ 19  30  191842522     19  32  162559825     19  34  148171160     19  36  125883183     19  38  134062204
+ 19  40  133339664     19  42   98921082     19  44   95573358     19  50  100113031     19  52  128524298
+ 19  54   89668122     19  56  108357263     19  58  129392225     19  60  137159648     19  62  112978545
+ 19  65  124385556     19  66  121852850     19  69  130163323     19  70  124641307     19  72  126246763
+ 19  74  178405149     19  76   75487799     19  79  107800446     19  80  115985178     19  82   90790258
+ 19  84  107534239     19  87   51607627     19  88  146090278     19  91   45236006     19  92  133046177
+ 20  26  306293940     20  82   42879069     20  84  127544111     20  91   16153635     20  93   12059327
+ 20  94    7517207     20  96   98404004     20 101    1244904     20 103  113053569     21  21  135661034
+ 21  22  221763231     21  25  226757338     21  28   88403861     21  30   75348334     21  32  159487311
+ 21  34  185155252     21  36  126200156     21  38  126927908     21  40  123886121     21  42  115055368
+ 21  44  110148735     21  46  137537857     21  48  118777018     21  50  105890717     21  53  124923795
+ 21  54  103798002     21  56  117231563     21  58  116956033     21  60  131119516     21  62  162212797
+ 21  65   90413230     21  67  143627080     21  68  110690172     21  70  129131972     21  72  122516810
+ 21  75  145306463     21  76  117224298     21  78   89298349     21  86   34742246     21  88   87427286
+ 21  92   13848685     21  98   57442910     21  99   34098035     21 101   57832820     22  24   59941555
+ 22  28  306730663     22  30  254436680     22  80  149927456     22  81   18544501     22  92   79858191
+ 22  93   32089075     22  95    9846258     22  96   19438414     22  98   25512391     22 100   35729795
+ 22 101    2474057     22 103  133620226     23  23  134520811     23  24  123914903     23  26   45660398
+ 23  32  193365668     23  35  200459514     23  36  129525879     23  38  125974491     23  40  143284967
+ 23  42  141670351     23  44  122560531     23  46  111863297     23  48  125377735     23  50  126565660
+ 23  52  114519494     23  54  105969178     23  56  137007928     23  58   96696471     23  61  124623072
+\end{verbatim}}
+\clearpage
+\subsection*{Dual prices (3 of 4)}
+Each triple gives $(x,y,t)$ for the pivot $(x/104,y/104)$ at price $t/10^{11}$.
+
+{\fontsize{8.1}{10.2}\selectfont\begin{verbatim}
+ 23  63  198337955     23  64   45101450     23  66  108935490     23  68  105693565     23  70  131865061
+ 23  72  207914071     23  75   16754146     23  76  104377166     23  78   65684230     23  83   41041286
+ 23  84  121666009     23  87     377574     23  88  116112561     23  98   68699327     24  26  357028123
+ 24  64  137180583     24  82    6449370     24  88    7501435     24  89   24078880     24  91   37014009
+ 24  94   58649487     24  99   21045566     24 101    9860649     24 103   33328235     24 104   83501251
+ 25  29  228868815     25  30  149614411     25  32  206846451     25  34  131814435     25  36  146138958
+ 25  38  197819512     25  40    8015663     25  42  137450257     25  44  163272918     25  46   98229859
+ 25  48  118364446     25  50  158049791     25  52   85227237     25  54  123156301     25  57  130523371
+ 25  58  136320615     25  60  125921853     25  63   97713741     25  66  121579373     25  68  116721570
+ 25  70   75994520     25  73  147390046     25  74  123816113     25  76   63863251     25  78   36210429
+ 25  81  118827767     25  84   80199470     25  86   40666438     25  94   39673260     25  95    7036076
+ 26  29  116320470     26  40  219021741     26  70   47714339     26  76   59351813     26  78  141517010
+ 26  88   30417705     26  89   38108130     26  95   14651817     26  97   12652304     26  98    1200210
+ 26 103   13294806     26 104   39670374     27  27  168872040     27  31   19296818     27  33  182344604
+ 27  34  149152308     27  36    8378871     27  39  146875145     27  42    7940477     27  45  153514206
+ 27  46  113109108     27  48  117283640     27  51  142624693     27  52  109081898     27  54  136231220
+ 27  56  109983160     27  58   98949954     27  60  184657394     27  64  132611220     27  66   80166739
+ 27  68   99340162     27  70  141217380     27  72   38509605     27  75    7996900     27  80   13708469
+ 27  82   40295752     27  84   50531960     27  91   48873242     27  94   28090248     28  30  303089247
+ 28  36  296767376     28  42  261373490     28  62  138287450     28  72   91906439     28  74  149140288
+ 28  80   48230855     28  84   13974253     28  86   80544712     28  90   28052831     28  92    7700745
+ 28  94   17188546     28  97    4858083     28 103   21516745     29  31    7541380     29  32  130939405
+ 29  34   81214747     29  38   61223922     29  40   27844457     29  44  100825836     29  46   41391605
+ 29  48  162947634     29  50   77499556     29  52  109242830     29  54  116454766     29  56  111334917
+ 29  58   93371608     29  61  120207717     29  62   11669668     29  64   68555704     29  66  113354609
+ 29  71   91357245     29  76   18271741     29  79   56755238     29  80   33799307     29  91     537344
+ 29  97    2839038     29 103   10483668     30  38  129253404     30  40  181607779     30  46  149597200
+ 30  61   26364987     30  68  169476977     30  73   55850697     30  76  139006888     30  82   80103097
+ 30  84   12776416     30  85    6928621     30  88   55692576     30  89    5819018     30  91   24317818
+ 30  94   20726868     30  95    1056244     30 103   20923333     31  31   84030668     31  33   81381198
+ 31  34  153558246     31  37  146682903     31  43  160561833     31  44   66031717     31  49  133337468
+ 31  50  107688706     31  52   90197151     31  54  110237520     31  56  122750295     31  58  149452505
+ 31  63  110139813     31  64   23752605     31  66   34045642     31  70   74016281     31  72    1940777
+ 31  80    3314832     31  86    3584187     31 103   44186507     31 104   43608745     32  32   57314056
+ 32  60  103375423     32  64   82942496     32  69   19272181     32  70   63486246     32  72  118044140
+ 32  74   53983305     32  78   50405160     32  79   10530043     32  80   44881605     32  84   44300741
+ 32  86   33058671     32  89   14117914     32  91   19306020     32  94    5452083     32 100    5847508
+ 32 104    8583980     33  35  193720677     33  37   82163354     33  38   53932628     33  40  159887702
+ 33  42   40175826     33  44   84608924     33  46  158131359     33  51  101512289     33  52   90208353
+ 33  54   54993996     33  56    5997862     33  59  118538714     33  60    5262694     33  62   11564705
+ 33  66   83996754     33  74   34576164     33 103   23050363     34  39  141267242     34  42   18122391
+ 34  43  101623724     34  44   10225493     34  48  160076011     34  52   16348741     34  54   93320486
+ 34  56  175374311     34  61   83139798     34  62   54350141     34  64   29323752     34  68   77932603
+ 34  70   10785211     34  73   56442639     34  75   10699258     34  76   86321102     34  78    2628531
+ 34  82   46291801     34  86    6794051     34  87    9922971     34  88   17204849     34  90    5740142
+ 34  92   12869406     34 103    2520935     34 104   49468827     35  35   26030148     35  36   44104419
+ 35  42   27815668     35  47    7366145     35  48   20492179     35  50   14725810     35  67   48967881
+ 35  70  112685085     35  81   33444537     35  84    4341926     36  36   84997332     36  40  147586646
+ 36  44  109153402     36  46  103491194     36  50  120199930     36  52   92218897     36  53   31113510
+ 36  54    4570678     36  58   98198323     36  62   41672797     36  64   72390433     36  72   40180417
+ 36  74   60916673     36  78   85363194     36  84   37772115     36  87    5295536     36  89    6566005
+ 36 104   43827080     37  39   36591221     37  48    2889073     37  57   71719368     37  60   20921043
+ 37  66   37443106     37  68   53422104     37  73   63193761     37 104   11832149     38  38   74608578
+ 38  42  160856970     38  45   83294351     38  48  106462361     38  54  127160054     38  59   11123347
+ 38  60   44733038     38  63   24664001     38  65    3302319     38  70  130746098     38  72     438604
+ 38  73    4556870     38  76   45516932     38  81   31778337     38  82   16251107     38  84    1232101
+ 38  90    5141098     39  46   22432454     39  50   28258817     39  53   16913850     39  56   32738511
+ 39  64   16826361     39  66   25139592     39  74   73769199     39  76    6966717     39  78   10526705
+\end{verbatim}}
+\clearpage
+\subsection*{Dual prices (4 of 4)}
+Each triple gives $(x,y,t)$ for the pivot $(x/104,y/104)$ at price $t/10^{11}$.
+
+{\fontsize{8.1}{10.2}\selectfont\begin{verbatim}
+ 39  85   12954849     39  87    9430185     39  90    2468560     39 104   24128346     40  40   71490429
+ 40  46   60695663     40  48   15246522     40  50   92628239     40  52   22898839     40  53   54134705
+ 40  57    1269348     40  58   18283137     40  60    3667305     40  64     173343     40  66   38878928
+ 40  69   32992960     40  72   72668697     40  74    6000997     40  75    5211019     40  78   69102538
+ 40  81    4160709     40  87    5014982     41  43   75845168     41  44   40968357     41  56   28729188
+ 41  63    7995593     41  68   23833841     41  72   43678159     41  83   25721838     41  85   10891239
+ 41  87    2773606     41  88    1735928     41  90    2943454     41 103    3429135     42  43    8974389
+ 42  44   50721338     42  46   56703120     42  48   67524363     42  54   21059391     42  64    6710997
+ 42  66   25348684     42  67    5168538     42  70   62998183     42  71   27611222     42  74   68489321
+ 42  76   42146432     42  80   37404598     42  90    7195034     42  91     436437     43  50   51026728
+ 43  53   41254848     43  61    3060657     43  70      52807     43  81   14264127     43  83    3291452
+ 43  84   19229498     44  47   24112153     44  52    5485543     44  65    6279192     44  68   63960519
+ 44  72   76473402     44  74   37630435     44  76   24459591     44  77    4197350     44  78   25818587
+ 44  83    8060747     44  86   33421666     44  88    1715358     44  89   10829844     44  91    6259770
+ 44 101   48094913     45  45   38021677     45  48   36795044     45  51   42307789     45  53    3662099
+ 45  54    1887414     45  59    1030468     45  67    1169068     45  73    6972719     45  78   19862658
+ 45  81    5189279     45  83    8378837     45  90    6336887     46  46   19521829     46  49    7594234
+ 46  53    6130486     46  54     705675     46  59     311602     46  60    1040501     46  66   24763813
+ 46  70   87233471     46  71    1823444     46  73   49886407     46  80   45967326     46  82    4096681
+ 46  87   19212323     47  49   42492007     47  65   10049773     47  75   52829291     47  76    3936850
+ 47  83   18458993     47  84   20018350     47  89   14386971     47  91   15182574     47  92    7556963
+ 47  99   32578525     48  51    4433362     48  52    1761883     48  58    2763889     48  59     560255
+ 48  64    3767897     48  66   13513482     48  69   41367791     48  71   25152716     48  76   43282425
+ 48  83    9711784     48  85   11193361     48  92    2276865     48  93    9006008     49  63    4685518
+ 49  66   13017106     49  72   89539297     49  79   17608757     49  80   33198884     49  87   23191602
+ 49  89    9719731     49  90    3919512     49  94    5599579     50  50    2041306     50  62    4486131
+ 50  66   34950854     50  70   12951202     50  74   15298734     50  78    5277255     50  84   32415637
+ 50  87    9884585     50  89   10007073     50  91   16981376     50  94   13117210     51  55     747614
+ 51  56    1641714     51  61    2451581     51  69   37761952     51  71   25576528     51  73   44202560
+ 51  75   21720431     51  76   44640340     51  81    7370287     51  86     713154     51  95    4840090
+ 52  57     472009     52  60     136299     52  63    1600430     52  64   17209415     52  70   32545658
+ 52  80   31406002     52  83    8926791     52  85   13718372     52  87    5161336     52  89   15161066
+ 52  92   19455701     53  54    2532386     53  59    1735049     53  64    5071359     53  67   23577909
+ 53  69   16907355     53  73   50644738     53  74   23065914     53  79    9732469     53  91    5806517
+ 53  94   23761810     54  55     439837     54  61    2582890     54  62   10881948     54  66   27167343
+ 54  70   81457483     54  71    7124602     54  73   46102287     54  75    8874361     54  76   49086258
+ 54  78   12832485     54  81   20595500     54  83   17398077     54  86   24186089     54  90   21562895
+ 54  92     182721     55  65   15467246     55  78    8833890     56  60    6897879     56  71   45778533
+ 56  79   11209141     56  85    4720171     56  86    8309318     56  90    5946198     56  91    8548978
+ 57  57     199461     57  60    3509292     57  63   23439992     57  64    8824028     57  66    8813023
+ 57  68   48260770     57  73   46591176     57  74   34586161     57  76   29488015     57  81   20398399
+ 57  83   13052571     57  87   14535174     58  58    4982494     58  62     223411     58  64   12627548
+ 58  66   29410268     58  69   13868626     58  70   52855849     58  73   58345754     58  75   19633346
+ 58  78   30117154     58  80    3973817     58  82   19560948     58  85   13159129     58  88    4431298
+ 58  89    5320854     59  61   24528420     59  81     401997     60  62   14844159     60  65   30028808
+ 60  70   88134703     60  76   21691108     60  83   14244176     60  86   11356421     60  87    4099985
+ 61  66   21859929     61  72   35369798     61  74   22157201     61  78   14781602     61  80   15026417
+ 62  62   25537483     62  66   26101460     62  68   32236553     62  69   11420839     62  72   63277192
+ 62  74   40376202     62  77   10919352     62  79    1988588     62  81    8053008     62  84   14091397
+ 62  85    2334061     63  65   19585401     63  68   17296445     64  65   11835630     64  70   82817781
+ 64  75   27989779     64  79    5304731     64  82    9462168     64  83     467015     65  66   31609951
+ 65  72   37188168     65  76    9186878     66  68   49428463     66  70   14453118     66  72   84228570
+ 66  75   35865694     66  77    2468735     66  78    2539875     66  80    9670933     67  70    3771755
+ 68  68   27911409     68  70   29183949     68  71   32051616     68  73   57975291     68  76   23157120
+ 68  77    4730573     68  78    8376886     69  70   24498517     70  71   56563668     70  73   82850145
+ 70  74   32713077     70  75   34416335     71  76   25566374     72  76   10558369     73  73   44328796
+ 73  74   14768994     74  74   12541893
+\end{verbatim}}
+
+\end{document}
