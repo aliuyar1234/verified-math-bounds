@@ -1,0 +1,17 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "TotalColoring.Results.lemmaU",
+    "TotalColoring.Results.vizing_edge_coloring",
+    "TotalColoring.Results.theoremU_extension_support",
+    "TotalColoring.Results.theoremU_extension",
+    "TotalColoring.Results.total_coloring_le_maxDegree_add_four"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

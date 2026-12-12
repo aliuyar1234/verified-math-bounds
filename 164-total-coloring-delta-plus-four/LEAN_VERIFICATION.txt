@@ -1,0 +1,219 @@
+Total coloring by moving uncolored edges — Part U
+Lean 4.35.0 / Mathlib v4.35.0 • 2026-12-12 UTC
+
+The original Solution and its library were checked first. Challenge was then
+made self-contained, retaining the same public definitions and five targets.
+The independent Challenge build and the final comparison follow below.
+The comparator ran locally on macOS, where Linux bubblewrap is unavailable.
+This log records local checks, with no claim of registry acceptance.
+The local toolchain was selected with ELAN_HOME=$PWD/.lake/elan.
+
+$ $HOME/.elan/bin/lake --version
+Lake version 5.0.0-src+eb6cafb (Lean version 4.35.0)
+$ $HOME/.elan/bin/lake env lean --version
+Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
+Mathlib revision from lake-manifest.json
+v4.35.0 56a005855ea17e0b0958f73ec801ae140b0a1679
+$ $HOME/.elan/bin/lake build
+Build completed successfully (1026 jobs).
+lake build exit code 0
+$ $HOME/.elan/bin/lake env lean .lake/StatementAudit.lean
+module
+import Challenge
+#check TotalColoring.Results.lemmaU
+#check TotalColoring.Results.vizing_edge_coloring
+#check TotalColoring.Results.theoremU_extension_support
+#check TotalColoring.Results.theoremU_extension
+#check TotalColoring.Results.total_coloring_le_maxDegree_add_four
+TotalColoring.Results.lemmaU.{u_1} {V : Type u_1} [Fintype V] (m : V → V) (hm : Function.Involutive m) (X : Set V)
+  (Y : V → Set V) (two : ∀ a ∈ X, ∃ l r, l ∈ Y a ∧ r ∈ Y a ∧ l ≠ r)
+  (uniq : ∀ ⦃a b y : V⦄, a ∈ X → b ∈ X → y ∈ Y a → y ∈ Y b → a = b) (avoid : ∀ a ∈ X, ∀ y ∈ Y a, y ≠ a ∧ m y ≠ a) :
+  ∃ f, ∃ A ⊆ X, (∀ a ∈ X, f a ∈ Y a ∧ f a ≠ a ∧ m (f a) ≠ a) ∧ ∀ x ∈ X, x ∈ A ↔ x ∉ f '' A ∧ (m x = x ∨ m x ∈ f '' A)
+TotalColoring.Results.vizing_edge_coloring.{u_1} {V : Type u_1} [Fintype V] [DecidableEq V] (G : SimpleGraph V) :
+  ∃ ψ, TotalColoring.IsProperEdgeColoring G ψ
+TotalColoring.Results.theoremU_extension_support.{u_1} {V : Type u_1} [Fintype V] (G : SimpleGraph V) {q : ℕ}
+  (_hq : 1 ≤ q) (ψ : ↑G.edgeSet → Fin q) (φ : V → Fin (q + 3)) (hψ : TotalColoring.IsProperEdgeColoring G ψ)
+  (hφ : TotalColoring.IsProperVertexColoring G φ) :
+  ∃ ψ',
+    TotalColoring.IsProperTotalColoring G φ ψ' ∧
+      let Z := TotalColoring.conflictVertices G ψ φ;
+      let extra := {e | q ≤ ↑(ψ' e)};
+      (∀ (e : ↑G.edgeSet), (∀ v ∈ ↑e, v ∉ Z) → ψ' e = Fin.castAdd 3 (ψ e)) ∧
+        (∃ charge, ∀ (e : ↥extra), ↑(charge e) ∈ ↑↑e) ∧ extra.card ≤ Z.card
+TotalColoring.Results.theoremU_extension.{u_1} {V : Type u_1} [Fintype V] (G : SimpleGraph V) {q : ℕ} (hq : 1 ≤ q)
+  (ψ : ↑G.edgeSet → Fin q) (φ : V → Fin (q + 3)) (hψ : TotalColoring.IsProperEdgeColoring G ψ)
+  (hφ : TotalColoring.IsProperVertexColoring G φ) : ∃ ψ', TotalColoring.IsProperTotalColoring G φ ψ'
+TotalColoring.Results.total_coloring_le_maxDegree_add_four.{u_1} {V : Type u_1} [Fintype V] [DecidableEq V]
+  (G : SimpleGraph V) : ∃ φ ψ, TotalColoring.IsProperTotalColoring G φ ψ
+statement check exit code 0
+$ $HOME/.elan/bin/lake env lean .lake/AxiomAudit.lean
+module
+import Solution
+#print axioms TotalColoring.Results.lemmaU
+#print axioms TotalColoring.Results.vizing_edge_coloring
+#print axioms TotalColoring.Results.theoremU_extension_support
+#print axioms TotalColoring.Results.theoremU_extension
+#print axioms TotalColoring.Results.total_coloring_le_maxDegree_add_four
+'TotalColoring.Results.lemmaU' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TotalColoring.Results.vizing_edge_coloring' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TotalColoring.Results.theoremU_extension_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TotalColoring.Results.theoremU_extension' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TotalColoring.Results.total_coloring_le_maxDegree_add_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+axiom report exit code 0
+$ $HOME/.elan/bin/lake env leanchecker -v Solution
+replaying Solution
+leanchecker -v Solution exit code 0
+$ $HOME/.elan/bin/lake env leanchecker -v TotalColoring Challenge
+replaying Challenge
+replaying TotalColoring
+replaying TotalColoring.Process
+replaying TotalColoring.Defs
+replaying TotalColoring.Repair
+replaying TotalColoring.Kempe
+replaying TotalColoring.OptionForest
+replaying TotalColoring.LemmaU
+replaying TotalColoring.Links
+replaying TotalColoring.Edges
+replaying TotalColoring.Phase
+replaying TotalColoring.Fan
+replaying TotalColoring.Main
+replaying TotalColoring.Vizing
+leanchecker -v TotalColoring Challenge exit code 0
+
+Final independent Challenge verification after removing the local proof import
+Standalone challenge, LEAN_PATH contains only pinned packages and Lean
+/Users/user/Developer/math/164-total-coloring-constant/lean_theorem_u/.lake/packages/Cli/.lake/build/lib/lean:/Users/user/Developer/math/164-total-coloring-constant/lean_theorem_u/.lake/packages/batteries/.lake/build/lib/lean:/Users/user/Developer/math/164-total-coloring-constant/lean_theorem_u/.lake/packages/Qq/.lake/build/lib/lean:/Users/user/Developer/math/164-total-coloring-constant/lean_theorem_u/.lake/packages/aesop/.lake/build/lib/lean:/Users/user/Developer/math/164-total-coloring-constant/lean_theorem_u/.lake/packages/proofwidgets/.lake/build/lib/lean:/Users/user/Developer/math/164-total-coloring-constant/lean_theorem_u/.lake/packages/importGraph/.lake/build/lib/lean:/Users/user/Developer/math/164-total-coloring-constant/lean_theorem_u/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/Users/user/Developer/math/164-total-coloring-constant/lean_theorem_u/.lake/packages/plausible/.lake/build/lib/lean:/Users/user/Developer/math/164-total-coloring-constant/lean_theorem_u/.lake/packages/mathlib/.lake/build/lib/lean:/Users/user/Developer/math/164-total-coloring-constant/lean_theorem_u/.lake/elan/toolchains/leanprover--lean4---v4.35.0/lib/lean
+Isolated challenge exit code 0
+$ $HOME/.elan/bin/lake build
+✔ [1025/1026] Built Challenge (12s)
+Build completed successfully (1026 jobs).
+lake build exit code 0
+$ $HOME/.elan/bin/lake env lean .lake/ChallengeAudit.lean
+module
+import Challenge
+#print axioms TotalColoring.Results.lemmaU
+#print axioms TotalColoring.Results.vizing_edge_coloring
+#print axioms TotalColoring.Results.theoremU_extension_support
+#print axioms TotalColoring.Results.theoremU_extension
+#print axioms TotalColoring.Results.total_coloring_le_maxDegree_add_four
+'TotalColoring.Results.lemmaU' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TotalColoring.Results.vizing_edge_coloring' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TotalColoring.Results.theoremU_extension_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TotalColoring.Results.theoremU_extension' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TotalColoring.Results.total_coloring_le_maxDegree_add_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+Challenge axiom report exit code 0
+$ $HOME/.elan/bin/lake env leanchecker -v Challenge
+replaying Challenge
+leanchecker -v Challenge exit code 0
+
+$ $HOME/.elan/bin/lake comparator --paranoid --inadvisably-no-sandbox
+WARNING: Sandbox disabled, this run is not trustworthy.
+Resolving dependencies
+Building Challenge
+Build completed successfully (1010 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, TotalColoring.Results.lemmaU, TotalColoring.Results.vizing_edge_coloring, TotalColoring.Results.theoremU_extension_support, TotalColoring.Results.theoremU_extension, TotalColoring.Results.total_coloring_le_maxDegree_add_four, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from Challenge
+Building Solution
+Build completed successfully (1023 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, TotalColoring.Results.lemmaU, TotalColoring.Results.vizing_edge_coloring, TotalColoring.Results.theoremU_extension_support, TotalColoring.Results.theoremU_extension, TotalColoring.Results.total_coloring_le_maxDegree_add_four, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from Solution
+Running Lean paranoid kernel on solution
+Lean paranoid kernel accepts the solution
+Running lean4lean kernel on solution
+checked 7794 declarations
+lean4lean kernel accepts the solution
+Running nanoda kernel on solution
+nanoda kernel accepts the solution
+Running con-leche kernel on solution
+con-leche: 2 declarations hoisted ahead of the pinned Nat operations they ground: Nat.mul._f, Nat.mul
+con-leche: accepted 7797 declarations (--verified)
+con-leche kernel accepts the solution
+Running con-ron kernel on solution
+con-ron: 2 declarations hoisted ahead of the pinned Nat operations they ground: Nat.mul._f, Nat.mul
+con-ron: accepted 7797 declarations (--verified)
+con-ron kernel accepts the solution
+Running Lean default kernel on solution
+Lean default kernel accepts the solution
+Your solution is okay!
+lake comparator exit code 0
+
+Metadata checks
+formalization.yaml v0.4 JSON Schema validated
+Palomar submission_contract.load_formalization_metadata passed locally
+ORCID 0009-0005-7490-8446 validated with the public registry at 2026-12-12T04:23:09Z
+All five theorem names and permitted axiom lists agree between the metadata and comparator.json.
+
+Lean source inventory, physical lines and SHA-256
+ 321  23df90d16e487358fcbe38583db708fd2de3f4cf28d7b00bc5784e51dec16deb  Challenge.lean
+  72  e7c5079ec17093b4e1cf442e6d95754468debe82b2c6b617037263e933f214a7  Solution.lean
+   6  3201e14e3c6ffce13981af961a753d47d4756e941465ef7aa723d88170e5277c  TotalColoring.lean
+  33  45ea4ac10d2ce7a2a9f27841d604d1e6a2b66f8f388f01a18cef0329bcc42278  TotalColoring/Defs.lean
+ 106  ccd9be41633cca5064d630fd5606d5465a240f8fd6afba0d3ca17b4b358876bb  TotalColoring/Edges.lean
+ 180  a46e6d3a887289d9b198dba3b891447833d63649d6dcdb3c58cedeae4bf61616  TotalColoring/Fan.lean
+ 177  43956859a0eabb1493d6abed9bb44ad2e55445681207320f47db62278d90f975  TotalColoring/Kempe.lean
+ 122  eeeaaa94856736cf7e16c50a93d6238da9a3e1f8759e4c50bacd6094db737508  TotalColoring/LemmaU.lean
+ 245  39efe2f2e4d5f0ddc0ce6ff7acfc94dd4ac367f70fc3a1917b59ce3f570d3c6d  TotalColoring/Links.lean
+ 129  1c7f88486f4c9d8f7388778845122c19f9e5205a602f47a47274f49671fcb397  TotalColoring/Main.lean
+  99  16beb57df84dc8fcf92d5c31cafe59e52042e108be23bf00720243ff7ca78513  TotalColoring/OptionForest.lean
+ 377  444d3cba0ea7fe52942733f48590552cda14dc550feff9ab3f3977d73819ec47  TotalColoring/Phase.lean
+ 132  2e03a83a10fd505c0620290ae6c36dd291ed74113afc8361792902d6a8199a06  TotalColoring/Process.lean
+ 255  9eb055e5c8d38345bc8031f068a732fa7981c445d08af071abff071b54b90727  TotalColoring/Repair.lean
+ 163  cbc0ec40bca2bdafd0924e29d0b5773fcf72408d6da8faf0ea992fe6f08e2768  TotalColoring/Vizing.lean
+15 Lean files, 2417 lines
+All sources start with module. No proof placeholders, extra axioms, unsafe declarations or native_decide calls.
+The definitions in Challenge and TotalColoring/Defs.lean and the five Results declarations in Challenge and Solution match exactly.
+
+Public Challenge definitions and complete theorem signatures
+
+noncomputable section
+namespace TotalColoring
+open scoped Classical
+
+variable {V : Type*} {k q : ℕ}
+
+/-- The two vertices of every edge have different colors. -/
+def IsProperVertexColoring (G : SimpleGraph V) (φ : V → Fin k) : Prop :=
+  ∀ ⦃u v⦄, G.Adj u v → φ u ≠ φ v
+
+/-- Distinct edges sharing a vertex have different colors. -/
+def IsProperEdgeColoring (G : SimpleGraph V) (ψ : G.edgeSet → Fin k) : Prop :=
+  ∀ e f : G.edgeSet, e ≠ f → (∃ v, v ∈ e.val ∧ v ∈ f.val) → ψ e ≠ ψ f
+
+/-- Vertex and edge colorings are proper, and every edge differs from each endpoint. -/
+def IsProperTotalColoring (G : SimpleGraph V) (φ : V → Fin k) (ψ : G.edgeSet → Fin k) : Prop :=
+  IsProperVertexColoring G φ ∧ IsProperEdgeColoring G ψ ∧
+  ∀ e : G.edgeSet, ∀ v, v ∈ e.val → ψ e ≠ φ v
+
+/-- The vertices whose prescribed color occurs on an original incident edge. -/
+def conflictVertices [Fintype V] (G : SimpleGraph V) (ψ : G.edgeSet → Fin q)
+    (φ : V → Fin (q + 3)) : Finset V :=
+  Finset.univ.filter fun v => ∃ e : G.edgeSet, v ∈ e.val ∧ (ψ e).val = (φ v).val
+
+namespace Results
+
+theorem lemmaU [Fintype V] (m : V → V) (hm : Function.Involutive m) (X : Set V)
+    (Y : V → Set V) (two : ∀ a ∈ X, ∃ l r, l ∈ Y a ∧ r ∈ Y a ∧ l ≠ r)
+    (uniq : ∀ ⦃a b y⦄, a ∈ X → b ∈ X → y ∈ Y a → y ∈ Y b → a = b)
+    (avoid : ∀ a ∈ X, ∀ y ∈ Y a, y ≠ a ∧ m y ≠ a) :
+    ∃ (f : V → V) (A : Set V), A ⊆ X ∧ (∀ a ∈ X, f a ∈ Y a ∧ f a ≠ a ∧ m (f a) ≠ a) ∧
+      ∀ x ∈ X, x ∈ A ↔ x ∉ f '' A ∧ (m x = x ∨ m x ∈ f '' A)
+
+theorem vizing_edge_coloring [Fintype V] [DecidableEq V] (G : SimpleGraph V) :
+    ∃ ψ : G.edgeSet → Fin (G.maxDegree + 1), IsProperEdgeColoring G ψ
+
+theorem theoremU_extension_support [Fintype V] (G : SimpleGraph V) {q : ℕ} (_hq : 1 ≤ q)
+    (ψ : G.edgeSet → Fin q) (φ : V → Fin (q + 3))
+    (hψ : IsProperEdgeColoring G ψ) (hφ : IsProperVertexColoring G φ) :
+    ∃ ψ' : G.edgeSet → Fin (q + 3), IsProperTotalColoring G φ ψ' ∧
+      let Z := conflictVertices G ψ φ
+      let extra := Finset.univ.filter fun e : G.edgeSet => q ≤ (ψ' e).val
+      (∀ e : G.edgeSet, (∀ v ∈ e.val, v ∉ Z) → ψ' e = (ψ e).castAdd 3) ∧
+      (∃ charge : ↥extra ↪ ↥Z, ∀ e, (charge e).val ∈ e.val.val) ∧ extra.card ≤ Z.card
+
+theorem theoremU_extension [Fintype V] (G : SimpleGraph V) {q : ℕ} (hq : 1 ≤ q)
+    (ψ : G.edgeSet → Fin q) (φ : V → Fin (q + 3))
+    (hψ : IsProperEdgeColoring G ψ) (hφ : IsProperVertexColoring G φ) :
+    ∃ ψ' : G.edgeSet → Fin (q + 3), IsProperTotalColoring G φ ψ'
+
+theorem total_coloring_le_maxDegree_add_four [Fintype V] [DecidableEq V] (G : SimpleGraph V) :
+    ∃ (φ : V → Fin (G.maxDegree + 4)) (ψ : G.edgeSet → Fin (G.maxDegree + 4)),
+      IsProperTotalColoring G φ ψ
+

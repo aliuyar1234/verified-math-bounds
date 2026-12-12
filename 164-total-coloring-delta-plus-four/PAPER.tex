@@ -1,0 +1,597 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype,xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\hypersetup{pdfauthor={Ali Uyar},pdftitle={Total Coloring with Δ + 4 Colors: An Elementary Deterministic Proof in Lean 4}}
+\emergencystretch=1.5em
+\raggedbottom
+\newtheorem*{main}{Theorem U}
+\newtheorem*{selection}{Lemma U}
+\newtheorem*{vizing}{Vizing's theorem}
+\newtheorem*{cor}{Corollary}
+\newtheorem*{phase}{Phase lemma}
+\newtheorem*{repair}{Repair lemma}
+\newtheorem*{obs}{Proposition}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\pal}{\mathcal P}
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\title{\textbf{Total Coloring with $\Delta+4$ Colors:\\
+An Elementary Deterministic Proof in Lean~4}}
+\author{Ali Uyar\\
+\small Independent Researcher, Austria\\
+\small \href{https://orcid.org/0009-0005-7490-8446}{ORCID 0009-0005-7490-8446}
+\quad $\cdot$ \quad \href{https://aliuyar.dev}{aliuyar.dev}}
+\date{12 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Let $G$ be a finite simple graph with a proper edge coloring from $q$ colors.
+We prove that every proper vertex coloring from the same palette enlarged
+by three colors extends to a total coloring. In particular,
+$\chi''(G)\leq\chi'(G)+3\leq\Delta(G)+4$.
+Only edges incident with an initial conflict need change, and the edges
+that receive new colors can be assigned distinct conflicting endpoints.
+The proof processes one color class at a time. A simultaneous selection
+lemma lets us move uncolored edges while keeping them in a graph of
+maximum degree three with at most one cycle per component. Three colors
+then suffice even when some vertices already use them.
+The selection lemma, extension with its support bound, and degree bound
+have been formalized in Lean~4, including the edge-coloring theorem of Vizing.
+\end{abstract}
+
+\section{Introduction}
+
+A total coloring of a graph assigns colors to its vertices and edges.
+Adjacent vertices differ, edges with a common endpoint differ, and each
+edge differs from both its endpoints. Write $\chi''(G)$ for the least
+number of colors in a total coloring and $\chi'(G)$ for the corresponding
+minimum for edges alone. All graphs to be colored are finite and simple.
+Write $\Delta=\Delta(G)$, taking $\Delta=0$ on the empty graph.
+
+A vertex of degree $\Delta$ and its incident edges require $\Delta+1$
+distinct colors. The Total Coloring Conjecture of Behzad (1965) and
+Vizing (1968) asks whether $\Delta+2$ always suffice
+\cite{behzad,vizing68,jt}. We prove a bound two colors above this target,
+with a prescription on \emph{every} vertex. The prescription may use
+the entire palette. Our theorem leaves the conjectured bound open.
+
+\paragraph{Background.}
+Kilakos and Reed \cite{kr} proved the fractional analogue of the
+$\Delta+2$ bound, in which weighted independent sets of the total graph
+cover its vertices. For ordinary total coloring, Hind, Molloy and
+Reed \cite{hmr} obtained $\Delta+8(\ln\Delta)^8$ for sufficiently large
+$\Delta$. Molloy and Reed \cite{mr} proved an absolute additive bound by
+a probabilistic argument using the Lov\'asz local lemma, giving
+$\Delta+10^{26}$ for sufficiently large $\Delta$.
+The construction here is deterministic and has no degree threshold.
+
+The list version allows each object its own set of available colors.
+In 2026 Noel \cite{noel} disproved equality of the list and ordinary total
+chromatic numbers with a cubic graph whose two numbers are five and four,
+respectively. Cames van Batenburg, Goedgebeur, Mazzuoccolo and Negrini
+\cite{cames} gave a broader construction. The distinction matters here.
+Once vertex colors are fixed, each edge loses exactly its two endpoint
+colors from a common palette. Our proof exploits this structure directly.
+It makes no assertion for arbitrary lists.
+
+\paragraph{The extension problem.}
+Write $[q]=\{1,\ldots,q\}$ and $\pal=\{q+1,q+2,q+3\}$.
+Call $\pal$ the repair palette. Given edge colors $\psi$ and vertex
+colors $\phi$, let
+\[
+ Z=\{v\in V(G):\text{some edge }e\text{ incident with }v
+                       \text{ satisfies }\psi(e)=\phi(v)\}.
+\]
+Each vertex of $Z$ witnesses exactly one conflict by properness of
+$\psi$, and each conflicting edge has just one such endpoint by
+properness of $\phi$.
+
+\begin{main}
+Let $q\geq1$. Given a proper edge coloring $\psi:E(G)\to[q]$ and a
+proper vertex coloring $\phi:V(G)\to[q+3]$, there exists an edge
+coloring $\psi':E(G)\to[q+3]$ such that $(\phi,\psi')$ is a total
+coloring. It can be chosen so that
+\begin{enumerate}
+\item $\psi'(uv)=\psi(uv)$ whenever $u,v\notin Z$,
+\item the set $E_* = \{e:\psi'(e)\in\pal\}$ admits an injection
+$c:E_*\to Z$ with $c(e)\in e$ for every $e\in E_*$.
+In particular, $|E_*|\leq |Z|$.
+\end{enumerate}
+\end{main}
+
+\begin{cor}
+Every finite simple graph satisfies
+\[
+ \boxed{\chi''(G)\leq\chi'(G)+3\leq\Delta(G)+4.}
+\]
+Every proper vertex coloring from $[\Delta+4]$ extends within that palette.
+\end{cor}
+\begin{proof}
+For a graph with edges, $\chi'(G)\geq\Delta$ by inspection at a
+maximum-degree vertex. Greedy vertex coloring in any order uses at most
+$\Delta+1$ colors, since each step excludes at most $\Delta$ colors.
+Thus we may apply Theorem~U with $q=\chi'(G)$. For the second inequality
+and the prescribed version use Vizing's theorem below and $q=\Delta+1$.
+If there are no edges, $\chi'(G)=0$ and at most one color is needed.
+In this case every prescribed coloring is already total.
+\end{proof}
+
+\paragraph{Why move conflicts?}
+Consider a star whose edges have distinct original colors. Give each
+leaf its edge color and give the center a repair color. Erasing all
+conflicting edges leaves all edges of the star uncolored, with only two repair
+colors available at the center. For degree at least three, this rules out
+a repair using just those colors on the erased edges. We will reuse
+original colors on some uncolored edges, sometimes erasing other edges
+in exchange.
+
+The proof of Lemma~1.1 of Chetwynd and H\"aggkvist \cite{ch} uses
+alternating paths to process prescriptions on an independent set.
+We likewise process colors in order. The difficulty here is that a
+vertex needing relief can itself be responsible for another uncolored
+edge. Section~\ref{sec:selection} resolves the resulting simultaneous
+choices. Section~\ref{sec:phase} applies them to one color, and
+Section~\ref{sec:repair} completes the proof.
+
+\section{The initial edge coloring}
+We include the edge-coloring argument \cite{vizing64} to make the
+degree bound self-contained.
+\begin{vizing}
+Every finite simple graph has a proper edge coloring from $[\Delta+1]$.
+\end{vizing}
+\begin{proof}
+Insert edges one by one. Suppose $uv_0$ is the new edge and all earlier
+edges have been properly colored. A color is \emph{missing} at a vertex
+if no colored edge there uses it. At $u$ build a sequence of distinct
+neighbors $v_0,\ldots,v_\ell$ as follows. Append a new neighbor $w$ if $uw$
+is already colored and its color is missing at the last vertex of the sequence. Stop
+when no unused neighbor qualifies.
+
+For $0\leq i\leq\ell$ we may shift the colors of $uv_1,\ldots,uv_i$
+to $uv_0,\ldots,uv_{i-1}$ in that order. This leaves $uv_i$ uncolored.
+The shifted colors remain distinct at $u$, and each is missing at its
+new opposite endpoint. It suffices to find a color missing at both
+$u$ and $v_i$ before the shift.
+
+Choose $\alpha$ missing at $u$ and $\beta$ missing at $v_\ell$.
+Both exist by the palette size. If $\beta$ is missing at $u$, shift the
+whole sequence and finish with $\beta$. Otherwise the edge of color
+$\beta$ at $u$ is $uv_j$ for $1\leq j<\ell$, by maximality and the
+choice of $\beta$. In particular $\beta$ is missing at $v_{j-1}$.
+
+The edges colored $\alpha$ or $\beta$ form a graph of maximum degree
+two in which $u$ has degree one. Its component is a path. Interchange
+the two colors on this path, freeing $\beta$ at $u$. Of $v_{j-1}$ and
+$v_\ell$ at most one lies on the path, since either would have to be
+its other endpoint. If $v_{j-1}$ is missed, shift up to $v_{j-1}$ and
+finish there with $\beta$. Otherwise $v_{j-1}$ now lacks $\alpha$,
+the new color of $uv_j$, and $v_\ell$ still lacks $\beta$. Shift the
+whole sequence and finish there with $\beta$. All shifted colors except
+possibly that of $uv_j$ lie outside the interchanged pair. Thus each
+shift used above is valid, completing the induction.
+\end{proof}
+
+\section{Simultaneous selection}\label{sec:selection}
+Let $V$ be a finite set and $m:V\to V$ an involution, possibly with
+fixed points. Each \emph{row} $x$ of a subset $X\subseteq V$ has a set
+$Y(x)\subseteq V$ of at least two options. The sets $Y(x)$ are pairwise
+disjoint and every $y\in Y(x)$ satisfies $y\ne x$ and $m(y)\ne x$.
+An option may itself be a row.
+
+\begin{selection}
+There is a choice $f(x)\in Y(x)$ for every $x\in X$ and a set of
+active rows $A\subseteq X$ such that, writing $B=f(A)$, we have
+\[
+ x\in A\quad\Longleftrightarrow\quad
+ x\notin B\ \text{ and }\ (m(x)=x\ \text{ or }\ m(x)\in B)
+ \qquad(x\in X). \tag{U1}
+\]
+In particular $A\cap B=\varnothing$, and every fixed point in $X$
+belongs to exactly one of $A$ and $B$.
+\end{selection}
+
+\begin{proof}
+Retain just two options per row. We first choose $f$ so that the
+equations for the active rows can be evaluated in a consistent order.
+
+\medskip\noindent\textit{Cutting the option graph.}
+On $X$ form a directed graph $D$ with an arrow $x\to m(y)$ for each
+option $y$ at $x$ with $m(y)\in X$. There are no loops. Each vertex
+receives at most one arrow, since $m$ is injective and all options
+are distinct. Write $C(x)$ for the component of $x$ after forgetting
+directions, keeping opposite arrows as parallel edges.
+
+In each component the number of edges is at most the number of vertices,
+by summing indegrees. A spanning tree therefore omits at most one edge.
+If there is such an edge, delete the option that supplied it. This
+also cuts a cycle of length two. The remaining graph $D_1$ is acyclic.
+In each original component at most one row now has only one option.
+
+\medskip\noindent\textit{Choosing representatives of orbits.}
+Construct a different graph, a bipartite multigraph. Its left vertices
+are the rows. Its right vertices are the orbits $\{y,m(y)\}$ that
+contain a surviving option. Each surviving option at a row gives an edge
+from that row to its orbit. Even if both options of a row lead to the
+same orbit we retain both edges, labeled by their respective options.
+
+Both sides have degrees one or two, since each orbit contains at most
+two options. On a cycle choose alternate edges, which works also for a
+parallel pair. On a path with an orbit endpoint choose one such endpoint
+and let each row choose its edge toward it. In either case every row
+chooses once and every orbit is chosen at most once.
+
+A path with two row endpoints has the form
+\[
+ x_0,e_1,x_1,e_2,\ldots,e_s,x_s \qquad(s\geq1),
+\]
+where the $e_i$ denote orbit vertices. There are more rows than orbits.
+For any $i$ we can make $e_i$ the only orbit chosen twice by having
+every row choose toward $e_i$. Then $x_{i-1}$ and $x_i$ choose distinct
+elements of that orbit, so it has size two. It remains to coordinate
+the choice of $i$ over these paths.
+
+\medskip\noindent\textit{Links between components.}
+Use the original components of $D$ as vertices of an auxiliary forest.
+For each path with row endpoints, provisionally link $C(x_0)$ to
+$C(x_s)$. Both endpoint rows have degree one. Since there is at most
+one such row per original component, the provisional links form a
+matching, without loops.
+
+Replace the provisional links one at a time. Removing the link of the
+current path separates its endpoints in the current forest. Along
+\[
+ C(x_0), C(x_1),\ldots,C(x_s)
+\]
+there must be consecutive terms in different components of the forest
+after removal. Link that pair, say $C(x_{i-1})$ and $C(x_i)$, and
+choose $e_i$ twice as above. The new link rejoins distinct components,
+so the graph stays a forest. In particular it has neither loops nor
+parallel pairs. At the end, each twice-chosen orbit corresponds to a
+unique link joining the components of its two selecting rows. This
+completes the choice of $f$.
+
+\medskip\noindent\textit{Dependencies of the active rows.}
+For a selected option $y$ let $p(y)$ be its unique selecting row.
+Use a Boolean variable $a_x$ for membership in $A$, and set $b_y$
+equal to $a_{p(y)}$ when $p(y)$ exists and to zero otherwise. Thus
+$b_y$ represents membership in $B$. Equation (U1) becomes
+\[
+ a_x=
+ \begin{cases}
+ 1-b_x & m(x)=x,\\
+ 0 & m(x)\ne x\text{ and }p(m(x))\text{ is undefined},\\
+ b_{m(x)}(1-b_x)&\text{otherwise}.
+ \end{cases} \tag{U2}
+\]
+Draw an arrow from each variable used on the right to the variable
+being defined. The middle case has no dependencies. In the first case
+the only possible arrow is $p(x)\to x$, which belongs to $D_1$.
+In the last case $p(m(x))\to x$ belongs to $D_1$. The only possible
+additional arrow is $p(x)\to x$ in this last case, when both elements
+of the orbit have been chosen. It crosses the link between $C(p(x))$
+and $C(p(m(x)))$, since the latter equals $C(x)$.
+
+Suppose there is a directed dependency cycle, taken simple. It must
+cross a link, since $D_1$ is acyclic. The links it uses form a nonempty
+subtree of the forest. Choose a leaf of that subtree. The cycle must
+enter and leave this component along the same link. Its orbit supplies
+at most one extra arrow in each direction. If the cycle enters at $x$
+along $p(x)\to x$, the only possible reverse crossing is
+$p(m(x))\to m(x)$. If that arrow exists, the portion inside the leaf
+is a directed path in $D_1$ from $x$ to $p(m(x))$. Together with
+$p(m(x))\to x$ this contradicts acyclicity of $D_1$. If it does not
+exist, there is no exit.
+
+We can now evaluate (U2) successively at rows with all predecessors
+already evaluated. Indeed every nonempty finite acyclic directed graph
+has a vertex with no incoming arrow, since repeatedly following
+predecessors would otherwise repeat a vertex. The resulting set
+$A=\{x:a_x=1\}$ satisfies (U1), as required.
+\end{proof}
+
+\section{Processing a single color}\label{sec:phase}
+
+An uncolored edge is called a \emph{blank}. Give every blank a direction
+and write $F$ for the resulting arrows. Its tail is responsible for it.
+The head is where it occupies one unit of incoming capacity. We process
+$1,\ldots,q$ in order, never processing a repair color.
+
+\paragraph{Invariants.}
+Immediately before phase $t$, call a vertex past if $\phi(v)<t$.
+We maintain the following conditions, also using $t=q+1$ for the final
+state.
+\begin{enumerate}
+\item The colored edges are properly colored from $[q]$. Each color
+less than $t$ avoids endpoints of that color. Each color at least $t$
+still occupies exactly its original matching.
+\item Every tail is past and belongs to $Z$. At each vertex $v$,
+\[
+ d_F^+(v)\leq1,\qquad d_F^-(v)\leq k(v),\qquad
+ k(v)=2+\ind_{\{\phi(v)<t,\ d_F^+(v)=0\}} .
+\]
+\end{enumerate}
+These hold initially with $F$ empty. The extra unit for a past vertex
+with no outgoing arrow is essential. Such a vertex will never again
+need to take responsibility for a blank.
+
+\begin{phase}
+For each $1\leq t\leq q$ the invariants can be advanced from $t$
+to $t+1$ by changing only old blanks and edges of color $t$, all
+incident with $Z$ whenever changed.
+\end{phase}
+\begin{proof}
+Call $v$ \emph{full} if $d_F^-(v)=k(v)$ at the start of the phase.
+Remove the color from every edge of color $t$ incident with a vertex
+of color $t$, orienting it from this unique endpoint. Denote these
+new arrows by $N$, their heads by $R$, and the remaining matching of
+color $t$ by $M$. The tails of $N$ lie in $Z$ by the untouched
+matching condition. The edges of $N$ and $M$ together form a matching.
+Let $m$ interchange the ends of each edge of $M$ and fix all other
+vertices.
+
+\medskip\noindent\textit{Rows and options.}
+Only vertices in $R$ or covered by $M$ might receive a new arrow.
+Set
+\[
+ X=\{x:x\text{ is full and }(x\in R\text{ or }m(x)\ne x)\}.
+\]
+No row has vertex color $t$. At each row take any two old incoming
+tails as options. There are at least two, and all options are distinct
+because old outdegrees are at most one. For an old arrow $y\to x$ we
+have $y\ne x$ by simplicity and $m(y)\ne x$ because the edge $yx$
+cannot also belong to $M$. Moreover $\phi(y)<t$. Lemma~U applies.
+
+\medskip\noindent\textit{Simultaneous transfer.}
+With $f,A,B$ as in (U1), color each old blank $f(x)\to x$ for $x\in A$
+with $t$. At the same time erase every edge of $M$ touching $A\cup B$.
+Each erased edge has an endpoint in $B$. Indeed, if an endpoint is in
+$A$, its mate is in $B$ by (U1), as the endpoint is not fixed.
+Orient each erased edge from an endpoint in $B$, choosing either if
+both qualify. Call these arrows $L$. Keep $N$ unchanged.
+
+The filled edges are a matching, since $f$ is injective on the rows
+and $A\cap B=\varnothing$. Their endpoints avoid color $t$, and no
+retained edge of $M$ meets them. This proves the color invariant.
+Each vertex in $B$ gives up its only outgoing arrow and can acquire
+at most one replacement in $L$. The tails in $N$ have vertex color
+$t$, so they were not old tails. Hence all new tails are past at
+the next phase and lie in $Z$. Every changed edge meets $Z$, since
+the filled blanks and the edges of $L$ meet $B\subseteq Z$.
+
+\medskip\noindent\textit{Incoming capacity.}
+For the updated orientation $F'$ we have, at every vertex $v$,
+\begin{align*}
+ d_{F'}^-(v)&=d_F^-(v)-\ind_{\{v\in A\}}+d_N^-(v)+d_L^-(v),\\
+ d_{F'}^+(v)&=d_F^+(v)-\ind_{\{v\in B\}}+d_N^+(v)+d_L^+(v).
+\end{align*}
+The two positive terms on either line sum to at most one, since $N$
+and $L$ come from a single matching. Capacity cannot decrease. A past
+vertex without an outgoing arrow belongs neither to $B$ nor to the
+tails of $N$. Thus a vertex that was not full has room. For a full
+vertex $x$ gaining an incoming arrow there are two cases.
+
+\begin{enumerate}
+\item If $x\in R$, then $m(x)=x$ and $x\in X$. By (U1) it is in
+$A$ or $B$. In $A$ it loses one old incoming arrow. In $B$ it loses
+its outgoing arrow without replacement, since it is a head of $N$
+and is missed by $M$. Its capacity rises from two to three.
+\item If $y\to x$ belongs to $L$, then $x\in X$ and $m(x)=y\in B$.
+If $x\notin B$, (U1) gives $x\in A$, so it loses one incoming arrow.
+If $x\in B$, its only possible replacement edge points toward it.
+It loses its outgoing arrow, again increasing its capacity by one.
+\end{enumerate}
+In each case the gain is absorbed. This proves the phase lemma.
+\end{proof}
+
+\section{Repair with three colors}\label{sec:repair}
+
+After the last phase, every colored edge avoids both endpoint colors.
+Only the blanks remain. A \emph{pseudoforest} is a graph in which
+each connected component contains at most one cycle.
+
+\begin{repair}
+The final blanks form a pseudoforest of maximum degree at most three.
+They admit a proper edge coloring from $\pal$ avoiding all prescribed
+endpoint colors.
+\end{repair}
+\begin{proof}
+A vertex of indegree three has outdegree zero, and every other vertex
+has indegree at most two and outdegree at most one. For each component
+$H$ of the blanks, summing outdegrees gives
+\[
+ |E(H)|=\sum_{v\in V(H)}d_F^+(v)\leq |V(H)|.
+\]
+A spanning tree uses $|V(H)|-1$ edges, leaving at most one edge,
+which can create only the cycle along its unique tree path.
+
+If $\phi(v)\in\pal$, the vertex $v$ is never past. It has outdegree
+zero and indegree at most two. Each such vertex decreases the
+outdegree upper bound on $|E(H)|$ by one. Connectivity therefore
+allows at most one such vertex in a component, and a component
+containing one is a tree.
+
+In a tree choose this special vertex as root if present, and otherwise
+choose any root. At a special root there are at most two child edges
+and two permitted colors. At an ordinary root all three colors are
+available. Proceed away from the root, using distinct colors on the
+child edges and excluding the parent edge color. There are at most
+two such edges at each nonroot vertex. Their opposite endpoints have
+no colored repair edge yet and no prescribed repair color.
+
+In a unicyclic component no vertex has a prescribed repair color.
+Alternate two colors on the cycle if its length is even. For an odd
+cycle alternate on all but the closing edge and use the third color
+there. Each cycle vertex has at most one remaining edge and one free
+color. Continue outward on the attached trees as before. No retained
+original edge uses a repair color.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~U]
+Starting with $\psi$, apply the phase lemma for $t=1,\ldots,q$, then
+the repair lemma. No step changes $\phi$. Every edge changed during
+a phase meets $Z$, and every repaired edge has its tail in $Z$.
+The edges that receive repair colors are exactly the final blanks.
+Assign each its tail just before repair. This is injective by the
+outdegree bound, proving both assertions.
+\end{proof}
+
+All arbitrary choices can be settled by a fixed ordering of the input.
+The construction takes polynomial time in the graph and palette sizes.
+For example, there are at most $2|V(G)|$ options in a phase. There
+are at most $|V(G)|$ link replacements, each requiring only a graph
+search and a path scan even if connectivity is recomputed from scratch.
+The dependency equations can then be evaluated in topological order.
+The initial edge coloring takes one fan construction and at most one
+two-color path interchange per edge.
+
+\section{Why two incoming slots are used}
+
+If each row has only one option, even the identity involution on three
+rows can be problematic. Give each row the next row cyclically as its
+only option. Equation (U1) requires consecutive activation bits to be
+complementary, which is impossible on a triangle. The following
+example also rules out a more flexible local change.
+
+\begin{obs}
+Replace the base capacity two by one, keeping the bonus for a past
+vertex with no outgoing arrow. There is a reachable eight-vertex state
+in which no choice of the current matching and no reorientation of
+the remaining blanks within the union of the old blanks and current
+matching can advance the modified invariants.
+\end{obs}
+\begin{proof}
+Write $uv$ for the edge with endpoints $u,v$. On vertices $0,\ldots,7$
+take the old arrows and current matching to be
+\[
+ 2\to1,\quad4\to3,\quad5\to4,\quad6\to5,\quad7\to6,
+ \qquad \{05,16,24,37\}.
+\]
+Vertex $0$ has the current color, vertices $1,3$ have a common later
+color and the five old tails are past. To reach this state, assign
+distinct colors $1,\ldots,5$ in the displayed order to the five old
+edges and their respective tails. Use color $6$ on the matching and
+vertex $0$, and color $7$ on vertices $1,3$. Both input colorings
+are proper. Simply blank the five conflicts in order. Each vertex
+receives at most one arrow.
+
+A replacement matching for color $6$ must miss $0$. The residual blank
+degree must be at most two everywhere and at most one at $1,3$.
+Thus the matching must cover $1,3,4,5,6$. Vertex $5$ leaves two cases.
+\begin{itemize}
+\item With $45$, vertex $3$ forces $37$, and vertex $6$ then forces
+$16$. The remaining blanks contain the path $1,2,4,3$.
+\item With $56$, vertex $1$ forces $12$, and vertex $4$ then forces
+$34$. The remaining blanks contain the path $1,6,7,3$.
+\end{itemize}
+In both cases the only two uncovered vertices are $0$ and one other
+vertex, so no further edge can be chosen. Both ends of the indicated
+path must be sinks, since their color is later. Its two internal
+vertices cannot supply three tails. This proves the obstruction.
+\end{proof}
+The example concerns this capacity rule and order of processing.
+It gives no lower bound for total coloring with unrestricted recoloring.
+
+\clearpage
+\section{Formal verification and reproducibility}
+
+The development uses Lean~4.35.0 and Mathlib v4.35.0. Its
+15 Lean files contain 2,417 lines, including the two entry points.
+The definitions use a finite vertex type, a Mathlib simple graph,
+its actual edge set, and zero-based finite color types. Properness
+is stated separately for vertices, edges sharing an endpoint, and
+edge--endpoint pairs. The five public results in
+\code{TotalColoring.Results} are as follows.
+\begin{enumerate}
+\item \code{lemmaU} proves simultaneous selection for disjoint sets
+of at least two options.
+\item \code{vizing_edge_coloring} supplies a proper edge coloring
+with $\Delta+1$ colors.
+\item \code{theoremU_extension_support} extends the prescribed
+vertex coloring, fixes the edges outside $Z$ and gives the endpoint
+injection and cardinality bound.
+\item \code{theoremU_extension} gives the extension alone for every
+$q\geq1$.
+\item \code{total_coloring_le_maxDegree_add_four} gives both
+colorings in a palette of size $\Delta+4$.
+\end{enumerate}
+The inequality in terms of $\chi'$ follows by taking a minimum edge
+palette as in the corollary. The formal statements use palette sizes
+directly. The complexity discussion and the eight-vertex example
+are separate from these five statements.
+
+\paragraph{Correspondence of proofs.}
+The formal proof of Lemma~U uses integer ranks. One can see why they
+exist from the forest above. Give the rows in each component increasing
+ranks along the arrows of $D_1$. Root each tree of links and translate
+the ranks of each child component by a constant so that the two rows
+selecting the linked orbit have equal rank. No earlier equality is
+disturbed. The extra dependency $p(x)\to x$ then increases rank because
+$p(m(x))\to x$ does. The formalization implements the link choices by
+suppressing two-option rows and reversing these steps. For repair it
+deletes pendant arrows and breaks residual cycles, then reinserts edges
+in reverse order.
+
+\paragraph{Replay.}
+The archive includes \code{LEAN_VERIFICATION.txt}, the sources,
+the pinned manifest and reproduction commands. Both
+\texttt{lake env leanchecker -v Solution} and
+\texttt{lake env leanchecker -v TotalColoring Challenge} exited with
+code zero. There are no \code{sorry} placeholders. The axiom report
+for each public result lists only \code{propext}, \code{Classical.choice}
+and \code{Quot.sound}. The separate \href{https://github.com/aliuyar1234/total-coloring-delta-plus-four-lean4}{standalone Lean repository}
+provides the challenge and solution for Palomar preflight.
+The local Palomar metadata check passed. The supplementary comparator
+run on macOS lacked a Linux sandbox. Neither check implies registry acceptance.
+The Python suite \code{verify_u.py} tests finite examples, including
+214,042 phase inputs and 24,415 repairs. No finite regression is used
+as a premise of the formal proofs.
+
+\paragraph{Disclosure.}
+AI coding agents operated by Ali Uyar assisted with proof discovery,
+Lean~4 formalization, verification and manuscript preparation.
+Lean~4.35.0 and \code{leanchecker} establish formal correctness of the
+stated Lean results. Independent human peer review and priority review
+remain pending.
+
+\paragraph{Archive.}
+\href{https://doi.org/10.5281/zenodo.25112355}{\nolinkurl{10.5281/zenodo.25112355}}.
+
+\clearpage
+\begin{thebibliography}{10}
+\bibitem{behzad}
+M. Behzad, \emph{Graphs and their chromatic numbers}, Ph.D. thesis,
+Michigan State University, 1965.
+\bibitem{cames}
+W. Cames van Batenburg, J. Goedgebeur, G. Mazzuoccolo and P. Negrini,
+Counterexamples to the List Total Colouring Conjecture from any regular
+graph, \href{https://arxiv.org/abs/2611.37707v1}{arXiv:2611.37707v1} (2026).
+\bibitem{ch}
+A. Chetwynd and R. H\"aggkvist,
+\href{https://doi.org/10.1017/S0963548300001899}{An improvement of Hind's upper bound on the total chromatic number},
+\emph{Combin. Probab. Comput.} \textbf{5} (1996), 99--104.
+\bibitem{hmr}
+H. Hind, M. Molloy and B. Reed,
+\href{https://doi.org/10.1137/S0097539795294578}{Total coloring with
+$\Delta+\operatorname{poly}(\log\Delta)$ colors},
+\emph{SIAM J. Comput.} \textbf{28} (1998), 816--821.
+\bibitem{jt}
+T. R. Jensen and B. Toft, \emph{Graph Coloring Problems},
+Wiley, New York, 1995.
+\bibitem{kr}
+K. Kilakos and B. Reed, Fractionally colouring total graphs,
+\emph{Combinatorica} \textbf{13} (1993), 363--376.
+\bibitem{mr}
+M. Molloy and B. Reed,
+\href{https://doi.org/10.1007/PL00009820}{A bound on the total chromatic number},
+\emph{Combinatorica} \textbf{18} (1998), 241--280.
+\bibitem{noel}
+J. A. Noel, The List Total Colouring Conjecture is false,
+\href{https://arxiv.org/abs/2609.38417v2}{arXiv:2609.38417v2} (2026).
+\bibitem{vizing64}
+V. G. Vizing, On an estimate of the chromatic class of a $p$-graph,
+\emph{Diskret. Analiz} \textbf{3} (1964), 25--30 (in Russian).
+\bibitem{vizing68}
+V. G. Vizing, Some unsolved problems in graph theory,
+\emph{Russian Math. Surveys} \textbf{23} (1968), no.~6, 125--141.
+\end{thebibliography}
+\end{document}
