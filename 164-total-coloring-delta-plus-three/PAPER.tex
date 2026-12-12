@@ -15,8 +15,8 @@
 \author{Ali Uyar\\
 \small Independent Researcher, Austria \(\cdot\)
 \href{https://orcid.org/0009-0005-7490-8446}{ORCID 0009-0005-7490-8446}}
-\date{12 December 2026\\[3pt]\small
-\href{https://doi.org/10.5281/zenodo.25112476}{doi:10.5281/zenodo.25112476}}
+\date{12 December 2026 (v2)\\[3pt]\small
+\href{https://doi.org/10.5281/zenodo.25112475}{Concept doi:10.5281/zenodo.25112475}}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -52,7 +52,16 @@ Theorem II uses no list coloring hypothesis.
 The companion paper~\cite{uyar} proves
 \(\chi''(G)\le\chi'(G)+3\le D+4\) for every degree, including zero,
 by a deterministic argument formalized in Lean~4.35.0.
-The present proof is separate. Its first part develops the probabilistic
+In an earlier preprint, Peng and Wu~\cite{pengwu} established the
+asymptotic bound \(\chi''(G)\le D+3\) for all finite simple graphs
+with maximum degree \(D\ge d_0\), for an unspecified absolute threshold
+\(d_0\). The present work gives an independent proof with an explicit
+degree threshold (\(D\ge 2^{10^{12}}\)), constructs a proper
+\((D+1)\)-edge coloring and \((D+1)\)-vertex coloring whose conflict
+edges form vertex-disjoint paths via alternating-path recoloring, and
+separately establishes a two-injection theorem (Theorem~I) for
+\emph{every} fixed proper \((D+1)\)-edge coloring of a \(D\)-regular
+graph when \(D\ge 10^{120000}\). Its first part develops the probabilistic
 estimates for an arbitrary starting edge coloring. The second part
 changes that coloring to control where paths can end. Section~22 shows
 why this freedom matters even on complete graphs.
@@ -1148,6 +1157,11 @@ H. Hind, M. Molloy and B. Reed,
 M. Molloy and B. Reed,
 \href{https://doi.org/10.1007/PL00009820}{A bound on the total chromatic number},
 \emph{Combinatorica} \textbf{18} (1998), 241--280.
+\bibitem{pengwu}
+Q. Peng and P. Wu,
+\emph{Total coloring with three extra colors in large maximum degree},
+Zenodo preprint, 11 December 2026.
+\href{https://doi.org/10.5281/zenodo.25076821}{doi:10.5281/zenodo.25076821}.
 \bibitem{uyar}
 A. Uyar, \emph{Total Coloring with \(\Delta+4\) Colors: An Elementary
 Deterministic Proof in Lean 4}, Zenodo preprint, 2026.

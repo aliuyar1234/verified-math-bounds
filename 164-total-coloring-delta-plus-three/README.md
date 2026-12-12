@@ -2,7 +2,7 @@
 
 Ali Uyar · [ORCID 0009-0005-7490-8446](https://orcid.org/0009-0005-7490-8446) · Graph Theory · 12 December 2026
 
-[Paper](PAPER.pdf) · [LaTeX](PAPER.tex) · [10.5281/zenodo.25112476](https://doi.org/10.5281/zenodo.25112476) · [Web](https://aliuyar.dev/math/total-coloring-delta-plus-three-large-degree/)
+[Paper](PAPER.pdf) · [LaTeX](PAPER.tex) · [10.5281/zenodo.25121977 (v2)](https://doi.org/10.5281/zenodo.25121977) · [Concept DOI 10.5281/zenodo.25112475](https://doi.org/10.5281/zenodo.25112475) · [Web](https://aliuyar.dev/math/total-coloring-delta-plus-three-large-degree/)
 
 **Theorem II.** Every finite simple graph of maximum degree $\Delta\ge 2^{10^{12}}$ satisfies $\chi''(G)\le\Delta+3$. After regularization, we choose a proper edge coloring and a proper vertex coloring from the same $\Delta+1$ colors. The edges whose color matches an endpoint form disjoint paths. Alternating two fresh colors along each path repairs every conflict.
 
