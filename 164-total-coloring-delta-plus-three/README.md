@@ -8,7 +8,7 @@ Ali Uyar · [ORCID 0009-0005-7490-8446](https://orcid.org/0009-0005-7490-8446) �
 
 **Theorem I.** For $\Delta\ge 10^{120000}$, fix any proper $(\Delta+1)$-edge coloring of a finite simple $\Delta$-regular graph. Count the missing color at each vertex as a formal loop. There is a proper vertex coloring from this palette for which sending each vertex along its chosen color gives two injections on a partition of the vertices. This weaker structure can require three repair colors.
 
-[Paper 1](https://aliuyar.dev/math/total-coloring-delta-plus-four-lean4/) ([10.5281/zenodo.25112355](https://doi.org/10.5281/zenodo.25112355)) proves $\chi''(G)\le\chi'(G)+3\le\Delta+4$ for all degrees in Lean 4.35.0. The present paper uses a separate probabilistic proof. The full Behzad–Vizing conjecture of $\Delta+2$ remains open.
+[Paper 1](https://aliuyar.dev/math/total-coloring-delta-plus-four-lean4/) ([10.5281/zenodo.25112355](https://doi.org/10.5281/zenodo.25112355)) proves $\chi''(G)\le\chi'(G)+3\le\Delta+4$ for all degrees in Lean 4.35.0. Peng and Wu obtained the same $\Delta+3$ bound for sufficiently large maximum degree in an earlier preprint ([10.5281/zenodo.25076821](https://doi.org/10.5281/zenodo.25076821), 11 December 2026). The present proof gives an explicit degree threshold, disjoint conflict paths, and a separate two-injection theorem for arbitrary fixed edge colorings of regular graphs. The full Behzad–Vizing conjecture of $\Delta+2$ remains open.
 
 ## Reproduce
 
@@ -34,7 +34,7 @@ The paper is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/
 | --- | --- |
 | [PAPER.pdf](PAPER.pdf) | `70e950f24e1b093741373f157476ed7e7d53ed00ee91ba6422a9707b5e276f82` |
 | [PAPER.tex](PAPER.tex) | `b1a9c64b1666acb5ccc83702823c0cf02b16924089fb8d9270f974b87327832b` |
-| [metadata.json](metadata.json) | `0095ff2c4ffebb9caae565ea258a2431b1df735778bed72d1f981dde4a0f3b88` |
+| [metadata.json](metadata.json) | `86090e7a38f9c83e61cadc372c7cff170d8a193aef3f070c2c6c979f4d4a4b40` |
 | [R2_REPORT.md](R2_REPORT.md) | `33a8557a2e7c235e36fa152b6f0f46acc7d215f5f235ddf956b24eba2eb199c0` |
 | [R2_THEOREM_II_AUDIT.md](R2_THEOREM_II_AUDIT.md) | `1ca3978f57309bda26a517470a9deb4d3e2ae08f1acae4ee648f646e53d0213f` |
 | [verify_r2.py](verify_r2.py) | `640d982b309d5fdec6c04edbfe242112ef68db1c9bffb1b68cb19794a96e28cf` |

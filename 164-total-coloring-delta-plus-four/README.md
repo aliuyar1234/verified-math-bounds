@@ -6,7 +6,7 @@
 
 **Theorem U.** Every finite simple graph satisfies $\chi''(G) \le \chi'(G)+3 \le \Delta(G)+4$. Given a proper edge coloring from $q \ge 1$ colors, any prescribed proper vertex coloring from the same palette enlarged by three colors extends unchanged. Only edges incident with an initial conflict need change. Each edge receiving an extra color can be assigned a distinct endpoint where the original vertex and edge colors conflicted.
 
-The Behzad–Vizing conjecture asks for $\Delta+2$. This paper proves the bound above for every degree, including zero.
+The Behzad–Vizing conjecture asks for $\Delta+2$. Peng and Wu obtained $\chi'(G)+3$ asymptotically for sufficiently large maximum degree ([10.5281/zenodo.25016115](https://doi.org/10.5281/zenodo.25016115), 9 December 2026); the present deterministic Lean 4.35.0 proof establishes $\chi''(G)\le\chi'(G)+3\le\Delta(G)+4$ for every degree, including zero, while preserving any prescribed proper vertex coloring.
 
 ## Reproduce
 
@@ -79,6 +79,6 @@ AI coding agents operated by Ali Uyar assisted with proof discovery, Lean 4 form
 | `lean/lean-toolchain` | `ca5f1f601d34c49079e38d7e7041eb0f2a9c227fbc1df0f404820069a052330c` |
 | `PAPER.tex` | `b16f4d56aa2608dbe514f00e2e416e5d50e499d2b5ca76f5eeefdd45cc657e7f` |
 | `PAPER.pdf` | `05743c948578b60bc4b01092673eb17958280dcb1223cf9a2d93668392cbf1ab` |
-| `metadata.json` | `af321ef364b66d24d45d1cbc8d21d232d9a1489d92288a2440626d29e2be51df` |
+| `metadata.json` | `6fdd704ba62377f2a5b256fb1331691df5238fd2d70432eba7ba0e83aabbc2a6` |
 | `verify_u.py` | `f598d2b55a3b6651687bb20563117d122b912eac73a8eb685beafc79fcc6c249` |
 | `LEAN_VERIFICATION.txt` | `20b5268fe1f842fba601f989a89009c359e4a15e7d504bd4e75988e3b7d7aa5d` |
