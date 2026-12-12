@@ -1,0 +1,8 @@
+#!/bin/zsh
+set -eu
+export LEAN_NUM_THREADS=3
+export PATH="$HOME/.elan/bin:$PATH"
+python3 -B scripts/inventory.py
+scripts/build-project
+lake env lean Verify.lean
+lake env leanchecker -v ES7 Verify

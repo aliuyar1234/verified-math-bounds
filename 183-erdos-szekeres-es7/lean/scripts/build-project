@@ -1,0 +1,15 @@
+#!/bin/zsh
+# Run from the project directory. Keep independent memory-intensive jobs in small batches.
+set -eu
+export LEAN_NUM_THREADS=3
+export PATH="$HOME/.elan/bin:$PATH"
+scripts/build-cases
+lake build ES7.ContactLogic ES7.Terminal ES7.Refutations
+lake build ES7.EncodeF3 ES7.EncodeJ1 ES7.Transfer
+lake build ES7.EncodeF4 ES7.EncodeJ2 ES7.EncodeJ3
+lake build ES7.EncodeF5 ES7.EncodeJ4 ES7.EncodeJ5
+lake build ES7.EncodeF9 ES7.EncodeF10 ES7.EncodeF8
+lake build ES7.EncodeF11 ES7.EncodeJ7 ES7.EncodeF7
+lake build ES7.EncodeJ6 ES7.EncodeJ8 ES7.EncodeF6
+lake build ES7.EncodeJ9
+lake build

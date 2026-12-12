@@ -34,3 +34,8 @@ refs/
 sota/
 sota_*.pdf
 ref_*.pdf
+
+# Track 183 proof inputs are distributed on Zenodo and GitHub Releases.
+/183-erdos-szekeres-es7/lean/ES7/Data/
+/183-erdos-szekeres-es7/**/es7-72-*.tar*
+/183-erdos-szekeres-es7/*.rup.z

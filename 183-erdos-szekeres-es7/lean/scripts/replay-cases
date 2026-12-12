@@ -1,0 +1,5 @@
+#!/bin/zsh
+set -eu
+export LEAN_NUM_THREADS=3
+export PATH="$HOME/.elan/bin:$PATH"
+lake env leanchecker -v ES7.Compiler ES7.T24 ES7.H12 ES7.K10 ES7.F{3..11} ES7.J{1..9}

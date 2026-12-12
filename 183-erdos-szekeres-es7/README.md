@@ -2,13 +2,33 @@
 
 [Ali Uyar](https://orcid.org/0009-0005-7490-8446) · Independent Researcher, Austria · 12 December 2026
 
-[Paper](PAPER.pdf) · [LaTeX](PAPER.tex) · [DOI 10.5281/zenodo.25121552](https://doi.org/10.5281/zenodo.25121552) · [Author page](https://aliuyar.dev/math/erdos-szekeres-es7-72/) · [Certificate release](https://github.com/aliuyar1234/verified-math-bounds/releases/tag/es7-72-v1)
+[Paper](PAPER.pdf) · [LaTeX](PAPER.tex) · [DOI 10.5281/zenodo.25128413](https://doi.org/10.5281/zenodo.25128413) · [Author page](https://aliuyar.dev/math/erdos-szekeres-es7-72/) · [Lean source](lean/) · [Proof plans](https://github.com/aliuyar1234/verified-math-bounds/releases/tag/es7-72-v2-lean4) · [Certificate release](https://github.com/aliuyar1234/verified-math-bounds/releases/tag/es7-72-v1)
 
 Every set of 72 points in the plane with no three collinear contains seven in convex position. The heptagon may contain other points. Together with the classical 32-point construction this gives **33 ≤ ES(7) ≤ 72**. The upper endpoint is nine below the 81 in [Michael Schroeder’s September 2026 preprint](https://doi.org/10.5281/zenodo.22842891). Whether 33 suffice remains open.
+
+[Lean 4.35.0 verifies the upper bound end to end](LEAN_STATUS.md). [`ES7.erdos_szekeres_seven`](lean/ES7/Encoded.lean#L68) assumes only the size and general position of the input set. It produces seven points satisfying Mathlib’s `ConvexIndependent ℝ`. The kernel checks the geometry, 1,179,825 retained clauses and 3,750,501 derived clauses in 21 refutations.
 
 Project from one hull vertex and process the remaining points from right to left, keeping each point unless it completes a six-cup. At most 46 points are kept. Five retained witnesses for every rejection limit the rejected class to 24. A set avoiding a convex heptagon therefore has at most 1 + 46 + 24 = 71 points. The separate bound D₇ ≤ 28 concerns residual sets without those witnesses.
 
 ## Reproduce
+
+### Lean proof of ES(7) ≤ 72
+
+Download the [proof plans](https://github.com/aliuyar1234/verified-math-bounds/releases/tag/es7-72-v2-lean4) or the [identical Zenodo archive](https://zenodo.org/records/25128413/files/es7-72-lean4-plans.tar.gz?download=1). From the `lean/` directory, verify the archive **before** extracting it. Then check each of the 63 files and run the proof.
+
+```sh
+curl -fL https://github.com/aliuyar1234/verified-math-bounds/releases/download/es7-72-v2-lean4/es7-72-lean4-plans.tar.gz -o es7-72-lean4-plans.tar.gz &&
+printf '%s  %s\n' 213f6b8c483ea361461946f63739e9d7583de9d527881086350547db3baa3ffb es7-72-lean4-plans.tar.gz | shasum -a 256 -c - &&
+tar -xzf es7-72-lean4-plans.tar.gz &&
+shasum -a 256 -c inputs.sha256 &&
+scripts/check
+```
+
+Use zsh, Python 3.10+ and Elan with Lean and Mathlib v4.35.0. If a ZIP extractor drops executable permissions, run `chmod +x scripts/build-cases scripts/build-project scripts/check scripts/replay-cases` first. Allow about 55 GiB for the compiled certificate modules alone, plus space for dependencies and the extracted plans.
+
+[Verification record](LEAN_STATUS.md) · [Proof structure and optional regeneration](lean/README.md). The build completed without warnings. `Verify.lean` audited 5,042,269 declarations. The theorem depends on exactly `propext`, `Classical.choice` and `Quot.sound`. Independent kernel replay passed all 233 modules (8,958 source lines) in 55 minutes 23 seconds.
+
+### Separate Python and C++ replay
 
 Use Python 3.10 or later, the standard library and a C++17 compiler named `c++`. From this Git directory, fetch the archive and extract only the proofs, leaving the tracked code and manifest in place.
 
@@ -20,7 +40,7 @@ shasum -a 256 -c SHA256SUMS &&
 python3 -B verify_r2.py
 ```
 
-Alternatively, extract the [same self-contained archive on Zenodo](https://zenodo.org/records/25121552/files/es7-72-certificates.tar?download=1) into a fresh writable directory. It contains the [manifest](SHA256SUMS), all 63 compressed proofs, the Python driver and generators, two C++ checkers, model data and code license. The separate [source ZIP](https://zenodo.org/records/25121552/files/erdos-szekeres-es7-72-artifacts.zip?download=1) contains the manuscript, reports, replay logs, manifest and code. To verify offline from the extracted certificate directory, run the following commands.
+Alternatively, extract the [same self-contained archive on Zenodo](https://zenodo.org/records/25128413/files/es7-72-certificates.tar?download=1) into a fresh writable directory. It contains the [manifest](SHA256SUMS), all 63 compressed proofs, the Python driver and generators, two C++ checkers, model data and code license. The separate [source ZIP](https://zenodo.org/records/25128413/files/erdos-szekeres-es7-72-artifacts.zip?download=1) contains the manuscript, reports, replay logs, manifest and code. To verify offline from the extracted certificate directory, run the following commands.
 
 ```sh
 shasum -a 256 -c SHA256SUMS
@@ -55,20 +75,21 @@ Schroeder writes $M_7(5,6)$ with the forbidden cap length first. We write $B_7=M
 
 ## Verification boundary
 
-AI coding agents operated by Ali Uyar assisted with proof development, testing, implementation and exposition. An independent AI audit reported MINOR_FIXABLE_GAP. Lemma 3.3 includes the missing slope argument. The audit records 1,510 rejected mutations of F3 and J1. Specifically, both checkers rejected every single source deletion and sign flip tested in those two streams. The audit also records a third checker accepting all 63 proofs. That implementation and the exhaustive mutation harness were separate experiments. The distributed `--audit` command runs its own tests.
+AI coding agents operated by Ali Uyar assisted with proof development, formalization, testing, implementation and exposition. An independent AI audit reported MINOR_FIXABLE_GAP. Lemma 3.3 includes the missing slope argument. The audit records 1,510 rejected mutations of F3 and J1. Specifically, both checkers rejected every single source deletion and sign flip tested in those two streams. The audit also records a third checker accepting all 63 proofs. That implementation and the exhaustive mutation harness were separate experiments. The distributed `--audit` command runs its own tests.
 
-The SAT certificates verify the finite inferences. The geometric reductions are written arguments. There is no Lean formalization. Independent human peer review is pending. No claim of priority is made.
+Lean verifies the upper bound. The classical lower bound lies outside this formalization. The other 42 streams support separate auxiliary claims checked by the Python driver and two C++ engines. The Lean proof does not depend on them. Independent human peer review is pending. No claim of priority is made.
 
-The preprint is available under CC BY 4.0. The checker and generator code is [MIT licensed](LICENSE). The compressed certificates are hosted on Zenodo and GitHub Releases and excluded from Git history.
+The preprint is available under CC BY 4.0. The checker and generator code is [MIT licensed](LICENSE). The proof plans and compressed certificates are hosted on Zenodo and GitHub Releases and excluded from Git history.
 
 ## SHA-256
 
 | File | SHA-256 |
 |---|---|
+| es7-72-lean4-plans.tar.gz | `213f6b8c483ea361461946f63739e9d7583de9d527881086350547db3baa3ffb` |
 | es7-72-certificates.tar | `f73e0c828ca295cfdfb1aec71c31ac5375a9fd96618d64d6ab47165bba3f77d7` |
-| PAPER.pdf | `c9cc1011f4e467f6214c735a5f533356666ce050421f447534fe17f419ffd5bf` |
-| PAPER.tex | `a53d840ac687141632ff989f562850be547992be5cce42bb2b487b8bdc904a2d` |
-| metadata.json | `5709f64608bb5f92fe99409a30ff0723a756377db902b022cdc99fea7894ffc5` |
+| PAPER.pdf | `aed3cfd65ca5f576eafeeae225ae99c912a110f4c58e27ee88debea13e6bf6b5` |
+| PAPER.tex | `c4016d5a931b3d2db7e44c0d2a6657257b5732a42e92a9394ad13f0a5f6e6905` |
+| metadata.json | `743316a9340089782c249e0ed5d2158f2cfdb31498ab8e62521c598833bf1afa` |
 | SHA256SUMS | `2b4a5a583a66a8f830a619aaf922b04347710d122b1c779cd7f56cf1f570220f` |
 | verify_r2.py | `cbddb542d7dab590bef3cec3d87708f1e448718f734c9678faec1b806da851df` |
 | r2_rup.cpp | `a5316de72a33ee0fe39104d04c2c3f3105dbd6b2c474f0046c8f149a62c6c528` |

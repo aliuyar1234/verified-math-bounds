@@ -26,17 +26,17 @@ pdftitle={Seventy-Two Points Force a Convex Heptagon},pdfauthor={Ali Uyar}]{hype
 \author{Ali Uyar\\
 \small Independent Researcher, Austria\\
 \small \href{https://orcid.org/0009-0005-7490-8446}{ORCID 0009-0005-7490-8446}}
-\date{12 December 2026}
+\date{12 December 2026 \quad Version 2}
 \begin{document}
 \maketitle
 \begin{abstract}
 Every set of 72 points in the real plane with no three collinear contains seven in convex position. This lowers the upper bound of 81 in Michael Schroeder's September 2026 preprint. The classical lower bound gives \(33\le\ES(7)\le72\).
-After projecting from a hull vertex, we retain points from right to left while avoiding six-cups. A sharp bound of 23 for a restricted set whose last point starts a five-cup bounds the retained class by 46. For each rejected point we keep track of five retained witnesses. Separation of these witnesses restricts the positions of six-cup endpoints and bounds the rejected class by 24. Without the retained witnesses we obtain the separate residual bound \(D_7\le28\). The main upper bound uses 21 reverse unit propagation certificates with \(3{,}750{,}501\) derived clauses.
+After projecting from a hull vertex, we retain points from right to left while avoiding six-cups. A sharp bound of 23 for a restricted set whose last point starts a five-cup bounds the retained class by 46. For each rejected point we keep track of five retained witnesses. Separation of these witnesses restricts the positions of six-cup endpoints and bounds the rejected class by 24. Without the retained witnesses we obtain the separate residual bound \(D_7\le28\). Lean 4.35.0 verifies the upper bound end to end, including the geometric reductions and 21 reverse unit propagation refutations with \(3{,}750{,}501\) derived clauses.
 \end{abstract}
 \noindent\small\textbf{MSC 2020.} 52C10, 05D10. \quad
 \textbf{Keywords.} Erd\H os--Szekeres problem, convex position, SAT.\par
-\noindent\textbf{Preprint and certificates.} \doi{10.5281/zenodo.25121552}.\par
-\medskip\noindent\textbf{Status.} Computer-assisted proof awaiting independent human peer review. The certificate checks cover the finite inferences. The geometric reductions have no Lean formalization. Section~\ref{replay} describes AI assistance and the audit.\par\normalsize
+\noindent\textbf{Version 2, source and proof plans.} \doi{10.5281/zenodo.25128413}.\par
+\medskip\noindent\textbf{Status.} The Lean kernel checks the upper bound. The classical lower bound and 42 auxiliary tests lie outside this formalization. Independent human peer review is pending. See Section~\ref{replay} for the audit and AI assistance.\par\normalsize
 \begingroup
 \makeatletter
 \renewcommand*\l@section{\@dottedtocline{1}{0pt}{1.8em}}
@@ -558,7 +558,24 @@ The 32-point example gives the lower bound for \(\ES(7)\). The projection remove
 \end{proof}
 
 \section{Certificate replay and scope of verification}\label{replay}
-\subsection{What is checked}
+\subsection{A kernel proof of the upper bound}
+The theorem \texttt{ES7.erdos\_szekeres\_seven} in
+\href{https://github.com/aliuyar1234/verified-math-bounds/blob/main/183-erdos-szekeres-es7/lean/ES7/Encoded.lean}{\texttt{ES7/Encoded.lean}}
+takes a finite set \(S\subseteq\mathbb R^2\) of size at least 72. Its only other hypothesis is that the determinant
+\[
+ (b_1-a_1)(c_2-a_2)-(b_2-a_2)(c_1-a_1)
+\]
+is nonzero for every three distinct members \(a,b,c\) of \(S\). It produces a subset \(T\subseteq S\) of size seven for which the inclusion \(T\hookrightarrow\mathbb R^2\) satisfies Mathlib's \texttt{ConvexIndependent} over \(\mathbb R\). Thus the conclusion concerns the original points. There is no assumption about the correctness of a solver, a certificate or an encoding.
+
+The proof bounds an avoiding set by \(1+46+24=71\). The module \texttt{Transfer} isolates the geometric implications needed for the endpoint cases. The proof of \texttt{ES7.encode} supplies them for F3--F11 and J1--J9. For F3 and J1, \texttt{Saturated} proves the last-point case directly. Together with T24, H12 and K10 these give the 21 refutations in the first four rows below.
+
+For each case, the geometric argument yields a valuation satisfying the conjunction of retained clauses. The propagation proof derives the empty clause from that same conjunction. The plans tell the Lean elaborator how to construct both proofs. The kernel checks the resulting terms for all 1,179,825 retained clauses and 3,750,501 derived clauses. This links each contradiction to its geometric hypotheses without trusting the programs that prepared the plans.
+
+The project uses Lean and Mathlib v4.35.0 and contains 233 Lean source files (8,958 lines). The build completed without warnings. The dependency audit in \texttt{Verify.lean} covered 5,042,269 declarations. The theorem depends on exactly \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. Independent kernel replay with \texttt{leanchecker} passed all 233 modules in 55 minutes 23 seconds.
+
+\subsection{Scope of the external checks}
+The Python driver and two C++ checkers also replay the 21 main streams and check 42 auxiliary streams. The latter support separate claims, including the residual bound, and play no role in the Lean theorem. The classical construction for the lower bound is also outside the formalization.
+
 For each formula the driver regenerates the source clauses in a fixed order. Only the rows needed in a refutation are retained. The source identifiers in a certificate specify which clauses to keep. They supply no literals. The following counts are sums over separate formulas.
 \begin{center}\small
 \begin{tabular}{@{}lrrrr@{}}
@@ -595,6 +612,16 @@ Within a group, unit consequences independent of temporary assumptions may be ke
 \textbf{Second proof engine.} Audit mode checks the full proof a second time with an independent C++ implementation. It represents the 64 goals of a group by 64 bits. In each bit it assumes the negation of the corresponding goal and makes available precisely the imported rows and the earlier goals in the same group. It rescans whole clauses. For each mask of still-open goals it counts which goals have zero or one nonfalse literal left in a row. Zero closes the corresponding goals by contradiction. One forces that literal, after which that row can be dropped for those goals. The assignments within a bit only grow. If a scan stops making progress while a goal is open, verification fails. All bits must close. There is no circular argument because each bit uses claims at strictly smaller indices. This engine has its own decoder and has no watches or backtracking. The only shared input is the regenerated source material and proof bytes.
 
 \subsection{Reproduction}
+\paragraph{Lean proof.}
+Unpack the source ZIP from the deposit and enter its \texttt{lean/} directory. Verify \texttt{es7-72-lean4-plans.tar.gz} against the published SHA-256 digest and extract it there. The
+\href{https://github.com/aliuyar1234/verified-math-bounds/releases/tag/es7-72-v2-lean4}{Lean release} mirrors the plans. With the pinned toolchain, run
+\begin{verbatim}
+shasum -a 256 -c inputs.sha256
+scripts/check
+\end{verbatim}
+This checks the inputs, builds the modules in batches, audits dependencies and runs \texttt{lake env leanchecker -v ES7 Verify}. Allow space for the dependencies and about 55 GiB of compiled certificate modules.
+
+\paragraph{External certificate replay.}
 Extract \texttt{es7-72-certificates.tar} from the accompanying deposit into a writable directory. Run the following commands there with Python 3.10 or later and a C++17 compiler named \texttt{c++}.
 \begin{verbatim}
 shasum -a 256 -c SHA256SUMS
@@ -606,9 +633,9 @@ The third command repeats the first replay with both proof engines, additional p
 \href{https://github.com/aliuyar1234/verified-math-bounds/releases/tag/es7-72-v1}{versioned release} mirrors the certificate archive.
 
 \paragraph{Assistance and review.}
-AI coding agents operated by Ali Uyar assisted with mathematical development, computation, testing and manuscript preparation. A separate adversarial AI audit of the source report returned \texttt{MINOR\_FIXABLE\_GAP}. Lemma~\ref{prefix} incorporates the repair. When \(w<V\), the nonextension of \(ABCw\) first puts \(t_1\) beyond \(V\), and the weighted mean argument supplies the missing turn at \(V\). Only the case \(w=V\) is used for the last-point bound in F3 and J1.
+AI coding agents operated by Ali Uyar assisted with mathematical development, formalization, computation, testing and manuscript preparation. A separate adversarial AI audit of the source report returned \texttt{MINOR\_FIXABLE\_GAP}. Lemma~\ref{prefix} incorporates the repair. When \(w<V\), the nonextension of \(ABCw\) first puts \(t_1\) beyond \(V\), and the weighted mean argument supplies the missing turn at \(V\). Only the case \(w=V\) is used for the last-point bound in F3 and J1.
 
-The audit records a third implementation accepting all 63 streams, and both distributed checkers rejecting all 1,510 individual source deletions and sign changes tested on F3 and J1. The third implementation and the exhaustive mutation harness were separate audit experiments. The distributed audit command runs its own controls. All replays depend on the geometric interpretation of the generated clauses, the checkers and the execution environment. There is no Lean formalization of this proof. Independent human peer review is pending. We make no claim of absolute priority.
+The audit records a third implementation accepting all 63 streams, and both distributed checkers rejecting all 1,510 individual source deletions and sign changes tested on F3 and J1. The third implementation and the exhaustive mutation harness were separate audit experiments. The distributed audit command runs its own controls. The external replays check finite inferences. The Lean proof of the upper bound also verifies their geometric interpretation. Independent human peer review is pending. We make no claim of absolute priority.
 
 \begin{thebibliography}{9}
 \bibitem{BB} J. Baek and M. Balko.

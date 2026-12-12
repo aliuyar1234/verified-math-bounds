@@ -1,0 +1,8 @@
+#!/bin/zsh
+set -eu
+export LEAN_NUM_THREADS=3
+export PATH="$HOME/.elan/bin:$PATH"
+lake build ES7.J1 ES7.J2 ES7.J3 ES7.J4 ES7.F3 ES7.F4 ES7.F5 ES7.H12 ES7.K10
+lake build ES7.F6 ES7.J5 ES7.J9
+lake build ES7.J8 ES7.J7 ES7.J6
+lake build ES7.T24 ES7.F7 ES7.F11 ES7.F8 ES7.F9 ES7.F10
