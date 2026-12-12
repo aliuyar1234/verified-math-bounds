@@ -1,8 +1,8 @@
 # Fourier Entropy and Influence on Product Spaces: Weighted Thresholds, Transfer, and Spectral-Superset Counterexamples
 
-Ali Uyar · [ORCID 0009-0005-7490-8446](https://orcid.org/0009-0005-7490-8446) · 12 December 2026
+Ali Uyar · [ORCID 0009-0005-7490-8446](https://orcid.org/0009-0005-7490-8446) · 12 December 2026 · v2
 
-[Paper](PAPER.pdf) · [LaTeX source](PAPER.tex) · [Zenodo DOI 10.5281/zenodo.25115632](https://doi.org/10.5281/zenodo.25115632) · [Project page](https://aliuyar.dev/math/fourier-entropy-influence-product-spaces/)
+[Paper](PAPER.pdf) · [LaTeX source](PAPER.tex) · [Zenodo DOI 10.5281/zenodo.25126903](https://doi.org/10.5281/zenodo.25126903) · [Project page](https://aliuyar.dev/math/fourier-entropy-influence-product-spaces/)
 
 For any weighted threshold of independent signs, the corrected nonempty Fourier entropy in bits satisfies **ℋ⁺ ≤ (35/4)(D − V)**, where D is spectral influence and V is variance. No lower bound on the smaller input probability is required. The estimate answers [Shmalo’s October question, §9.2](https://arxiv.org/pdf/2610.16069v1#page=36).
 
@@ -11,9 +11,35 @@ For any weighted threshold of independent signs, the corrected nonempty Fourier 
 - **Spectral supersets.** Section 7.12 refutes [Shmalo’s endpoint bound, §4](https://doi.org/10.5281/zenodo.24144341). The ratio M/I is unbounded on monotone read-once trees, positive weighted thresholds and monotone read-two formulas. The integrated criterion survives.
 - **AG(2,3).** Section 10 gives conditional ceilings of 6.521851213013, 6.52185121313 and 6.521851272 for the three specified recursive classes. These do not change the universal lower-bound record.
 
-The general Friedgut–Kalai conjecture remains open. This preprint awaits independent human peer review. AI coding agents operated by Ali Uyar assisted with the proofs, code and exposition. There is no Lean 4 formalization.
+The general Friedgut–Kalai conjecture remains open. This preprint awaits independent human peer review. AI coding agents operated by Ali Uyar assisted with the proofs, code and exposition.
+
+## Five results checked in Lean 4.35.0
+
+All five [statements](lean/Challenge.lean) have complete [proofs](lean/Solution.lean). The [verification report](LEAN_STATUS.md) links to the build, axiom audit and kernel replay. The [source archive](track184-lean-complete.zip) contains 84 Lean files (11,463 lines) and the project pins. There are no proof placeholders or extra axioms.
+
+- `weightedProduct` and `weightedTree` prove the 35/4 bound for signed weighted thresholds and trees on disjoint inputs, including deterministic coordinates.
+- `ordinaryFair` gives H ≤ log₂(24 + 2e) I for one fair threshold, with H < 4.88 I when I > 0.
+- `transfer` takes a corrected bound C on every fair restriction, including the original function, to max(C, 15/2) + 17/8 for arbitrary product laws.
+- `no_endpoint_constant` proves `endpoints` for all three families.
+
+The wider regular-gate, overlap, branching-program and affine-plane results require separate review. The [standalone Comparator project](https://github.com/aliuyar1234/fourier-entropy-influence-lean4) has an independent statement file for the same five theorems.
 
 ## Reproduce
+
+With Lean 4.35.0 and the pinned Mathlib revision, run
+
+```sh
+(
+  cd lean
+  export LEAN_NUM_THREADS=3
+  shasum -a 256 -c ../evidence/sources.sha256
+  lake exe cache get
+  lake build
+  lake env lean Verify.lean
+  lake env leanchecker -v FEI Challenge Solution Verify
+)
+```
+
 
 From this directory with Python 3.10 or later and assertions enabled, run
 
@@ -32,10 +58,12 @@ All five groups of corrections were applied and rechecked. They address zero ref
 
 | File | SHA-256 |
 | --- | --- |
-| [PAPER.pdf](PAPER.pdf) | `c21074302bd3e55bdca693e46acdbd60a4eba2e37ad3cc977f164a53e3a450df` |
-| [PAPER.tex](PAPER.tex) | `8b6375545f2fd7c73a06402c797ffe0b9e54106e7270c2c1d59eb244d52c1e32` |
+| [PAPER.pdf](PAPER.pdf) | `e385f1b901c41f79046268ee3f84e95bcc5bca96121d9e57652224ff69e35751` |
+| [PAPER.tex](PAPER.tex) | `b703e1d40b00d10f2a94386661124693f5b30b6cfc28b4eff904c0cf851aa7ad` |
+| [LEAN_STATUS.md](LEAN_STATUS.md) | `755d957289be3dbc623c51a406a9176f1183f43d70463afec07c83b367324334` |
+| [track184-lean-complete.zip](track184-lean-complete.zip) | `8c8b7dcb2cc268f9836f5aeb98589c85394ce17627c9fc2fd21f5b9e3b7c0ffa` |
 | [verify_final.py](verify_final.py) | `c465a6f04a6d845e0b1d5675a5751fff3ab53f74b2eea64ee2d76585ce938999` |
 | [VERIFICATION.txt](VERIFICATION.txt) | `52ec33f33fc41af1977d2089fee2a0099feef60c6bfb8bd607620c9a97716680` |
 | [FINAL_REPORT.md](FINAL_REPORT.md) | `9f92b0663136058ef71bbc5d8a4b680deeb3910603f615a72050dd3e366bbfed` |
 | [FINAL_REFEREE_AUDIT.md](FINAL_REFEREE_AUDIT.md) | `5a37b384c9221fac199bb8da842991fb8e3972e1e97f79963b573839e7615549` |
-| [metadata.json](metadata.json) | `732eea76965ecd5439eafd3ba799d16974fe51c0e9e3e69acd63e21613da8735` |
+| [metadata.json](metadata.json) | `16786e912489bd027872a3a775ac5751720408d6a9dc884350a4acec177caec9` |

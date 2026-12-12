@@ -1,0 +1,70 @@
+{
+  "files": 84,
+  "lines": 11463,
+  "threads": 3,
+  "lean": {
+    "command": [
+      "lake",
+      "env",
+      "lean",
+      "--version"
+    ],
+    "seconds": 2.331,
+    "exit": 0,
+    "warnings": 0
+  },
+  "scan": {
+    "command": [
+      "rg",
+      "-a",
+      "--hidden",
+      "--no-ignore",
+      "-n",
+      "\\b(sorry|admit|axiom|native_decide|unsafe|implemented_by|extern|partial|ofReduceBool|trustCompiler|skipKernelTC)\\b",
+      ".",
+      "--glob",
+      "!{.lake/**}"
+    ],
+    "seconds": 0.031,
+    "exit": 1,
+    "warnings": 0
+  },
+  "build": {
+    "command": [
+      "lake",
+      "build"
+    ],
+    "seconds": 39.583,
+    "exit": 0,
+    "warnings": 0
+  },
+  "verify": {
+    "command": [
+      "lake",
+      "env",
+      "lean",
+      "Verify.lean"
+    ],
+    "seconds": 23.991,
+    "exit": 0,
+    "warnings": 0
+  },
+  "replay": {
+    "command": [
+      "lake",
+      "env",
+      "leanchecker",
+      "-v",
+      "FEI",
+      "Challenge",
+      "Solution",
+      "Verify"
+    ],
+    "seconds": 762.014,
+    "exit": 0,
+    "warnings": 0
+  },
+  "replayed": 84,
+  "module_list_matches": true,
+  "sources_unchanged": true
+}

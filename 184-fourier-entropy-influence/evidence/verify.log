@@ -1,0 +1,116 @@
+FEI.Results.weightedProduct : FEI.Single (@FEI.Threshold) (35 / 4)
+'FEI.Results.weightedProduct' depends on axioms: [propext, Classical.choice, Quot.sound]
+FEI.Results.weightedTree {a : FEI.Cube} {f : FEI.Fn a} (hf : FEI.ReadOnceGates (@FEI.Threshold) f) (q : FEI.Law a) :
+  FEI.Hplus q f ≤ 35 / 4 * (FEI.D q f - FEI.V q f)
+'FEI.Results.weightedTree' depends on axioms: [propext, Classical.choice, Quot.sound]
+FEI.Results.ordinaryFair {a : FEI.Cube} {f : FEI.Fn a} (hf : FEI.Threshold f) :
+  FEI.H f ≤ FEI.fairConstant * FEI.I f ∧ (0 < FEI.I f → FEI.H f < 4.88 * FEI.I f)
+'FEI.Results.ordinaryFair' depends on axioms: [propext, Classical.choice, Quot.sound]
+FEI.Results.correctedFair {a : FEI.Cube} {f : FEI.Fn a} (hf : FEI.Threshold f) : FEI.FairRestrictions (15 / 2) f
+'FEI.Results.correctedFair' depends on axioms: [propext, Classical.choice, Quot.sound]
+FEI.Results.transfer {a : FEI.Cube} {f : FEI.Fn a} {C : ℝ} (hf : FEI.Boolean f) (h : FEI.FairRestrictions C f)
+  (q : FEI.Law a) : FEI.Hplus q f ≤ (max C (15 / 2) + 17 / 8) * (FEI.D q f - FEI.V q f)
+'FEI.Results.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+FEI.gap_inequality : FEI.R10
+'FEI.gap_inequality' depends on axioms: [propext, Classical.choice, Quot.sound]
+FEI.Threshold.profile {a : FEI.Cube} {f : FEI.Fn a} (hf : FEI.Threshold f) : FEI.GapProfile f
+'FEI.Threshold.profile' depends on axioms: [propext, Classical.choice, Quot.sound]
+FEI.Threshold.drop {a : FEI.Cube} {f : FEI.Fn a} (hf : FEI.Threshold f) : FEI.FairDrop f
+'FEI.Threshold.drop' depends on axioms: [propext, Classical.choice, Quot.sound]
+FEI.flow_loss {a : FEI.Cube} {f : FEI.Fn a} (_hf : FEI.Boolean f) {q : FEI.Law a} (hq : FEI.OpenLaw a q)
+  (r : FEI.Pins a) (t : ℝ) (ht : t ∈ FEI.interiorTime) : Nonempty (FEI.LocalLoss (FEI.flow a q) f r t)
+'FEI.flow_loss' depends on axioms: [propext, Classical.choice, Quot.sound]
+FEI.general_pivot {a : FEI.Cube} {f : FEI.Fn a} (hf : FEI.Boolean f) {q : FEI.Law a} (hq : FEI.OpenLaw a q) {C : ℝ}
+  (hc : 15 / 2 ≤ C) : FEI.Pivot (FEI.flow a q) f (FEI.generalK C) FEI.generalGamma
+'FEI.general_pivot' depends on axioms: [propext, Classical.choice, Quot.sound]
+FEI.regular_pivot {a : FEI.Cube} {f : FEI.Fn a} (hf : FEI.Boolean f) {q : FEI.Law a} (hq : FEI.OpenLaw a q) :
+  FEI.Pivot (FEI.flow a q) f FEI.regularK FEI.regularGamma
+'FEI.regular_pivot' depends on axioms: [propext, Classical.choice, Quot.sound]
+FEI.Results.read_once_counterexamples (h : ℕ) :
+  (FEI.full h).n = 2 ^ h ∧
+    FEI.Tree (FEI.balanced h) ∧
+      0 < FEI.I (FEI.balanced h) ∧ 3 / 16 * ↑h * FEI.I (FEI.balanced h) ≤ FEI.M (FEI.balanced h)
+'FEI.Results.read_once_counterexamples' depends on axioms: [propext, Classical.choice, Quot.sound]
+FEI.Results.weighted_counterexamples (d : ℕ) :
+  (FEI.voters d).n = 2 ^ (2 * d + 3) + 1 + d ∧
+    FEI.PositiveThreshold (FEI.voting d) ∧
+      0 < FEI.I (FEI.voting d) ∧ ↑d / 8 * FEI.I (FEI.voting d) ≤ FEI.M (FEI.voting d)
+'FEI.Results.weighted_counterexamples' depends on axioms: [propext, Classical.choice, Quot.sound]
+FEI.Results.read_two_counterexamples (m : ℕ) (hm : 2 ≤ m) :
+  (FEI.Cube.bit ⊗ᶜ FEI.data m ⊗ᶜ FEI.full (8 * m + 12)).n = 1 + (2 * m + 2 ^ (8 * m + 12)) ∧
+    FEI.TwoBranches (FEI.repeated m) ∧
+      0 < FEI.I (FEI.repeated m) ∧ (3 / 2) ^ m / 16 * FEI.I (FEI.repeated m) ≤ FEI.M (FEI.repeated m)
+'FEI.Results.read_two_counterexamples' depends on axioms: [propext, Classical.choice, Quot.sound]
+FEI.Results.no_endpoint_constant :
+  (∀ (C : ℝ), ∃ a f, FEI.Tree f ∧ 0 < FEI.I f ∧ C * FEI.I f < FEI.M f) ∧
+    (∀ (C : ℝ), ∃ a f, FEI.PositiveThreshold f ∧ 0 < FEI.I f ∧ C * FEI.I f < FEI.M f) ∧
+      ∀ (C : ℝ), ∃ a f, FEI.TwoBranches f ∧ 0 < FEI.I f ∧ C * FEI.I f < FEI.M f
+'FEI.Results.no_endpoint_constant' depends on axioms: [propext, Classical.choice, Quot.sound]
+FEI.Results.read_once_and_or {a : FEI.Cube} {f : FEI.Fn a} (hf : FEI.Formula f) (p : FEI.Law a) :
+  FEI.Hplus p f ≤ (2 + 4 / Real.log 2) * (FEI.D p f - FEI.V p f) ∧ FEI.Hplus p f ≤ 35 / 4 * (FEI.D p f - FEI.V p f)
+'FEI.Results.read_once_and_or' depends on axioms: [propext, Classical.choice, Quot.sound]
+FEI.Results.nested_thresholds {a : FEI.Cube} {f : FEI.Fn a} (hf : FEI.Chain f) (p : FEI.Law a) :
+  FEI.PositiveThreshold f ∧
+    FEI.Hplus p f ≤ 35 / 4 * (FEI.D p f - FEI.V p f) ∧
+      FEI.H f ≤ FEI.fairConstant * FEI.I f ∧ (0 < FEI.I f → FEI.H f < 4.88 * FEI.I f)
+'FEI.Results.nested_thresholds' depends on axioms: [propext, Classical.choice, Quot.sound]
+FEI.Results.weighted_trees_of_gate_bound {a : FEI.Cube} (hg : FEI.Single (@FEI.Threshold) (35 / 4)) {f : FEI.Fn a}
+  (hf : FEI.ReadOnceGates (@FEI.Threshold) f) (p : FEI.Law a) : FEI.Hplus p f ≤ 35 / 4 * (FEI.D p f - FEI.V p f)
+'FEI.Results.weighted_trees_of_gate_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+FEI.Results.fair_of_gap_profile {a : FEI.Cube} {f : FEI.Fn a} (hg : FEI.GapProfile f) :
+  FEI.H f ≤ FEI.fairConstant * FEI.I f ∧ (0 < FEI.I f → FEI.H f < 4.88 * FEI.I f)
+'FEI.Results.fair_of_gap_profile' depends on axioms: [propext, Classical.choice, Quot.sound]
+FEI.Results.transfer_with_estimates {a : FEI.Cube} {f : FEI.Fn a} {C : ℝ} (hf : FEI.Boolean f)
+  (hfair : FEI.FairRestrictions C f) (hl : FEI.LocalEstimates f (FEI.generalK (max C (15 / 2))) FEI.generalGamma)
+  (q : FEI.Law a) : FEI.Hplus q f ≤ (max C (15 / 2) + 17 / 8) * (FEI.D q f - FEI.V q f)
+'FEI.Results.transfer_with_estimates' depends on axioms: [propext, Classical.choice, Quot.sound]
+FEI.Results.regular_with_estimates {a : FEI.Cube} {f : FEI.Fn a} (hf : FEI.Threshold f)
+  (hg : ∀ (r : FEI.Pins a), FEI.GapProfile (FEI.restrict f r)) (hd : FEI.FairDrop f)
+  (hl : FEI.LocalEstimates f FEI.regularK FEI.regularGamma) (q : FEI.Law a) :
+  FEI.Hplus q f ≤ 35 / 4 * (FEI.D q f - FEI.V q f)
+'FEI.Results.regular_with_estimates' depends on axioms: [propext, Classical.choice, Quot.sound]
+FEI.gates_from_local (hg : ∀ {a : FEI.Cube} {f : FEI.Fn a}, FEI.Threshold f → FEI.GapProfile f)
+  (hd : ∀ {a : FEI.Cube} {f : FEI.Fn a}, FEI.Threshold f → FEI.FairDrop f)
+  (hl : ∀ {a : FEI.Cube} {f : FEI.Fn a}, FEI.Threshold f → FEI.LocalEstimates f FEI.regularK FEI.regularGamma) :
+  FEI.Single (@FEI.Threshold) (35 / 4)
+'FEI.gates_from_local' depends on axioms: [propext, Classical.choice, Quot.sound]
+FEI.pivotal_deficit {a : FEI.Cube} (x : ↑FEI.Bias) (p : FEI.Law a) (u v : FEI.Fn a) :
+  FEI.Delta (x, p) (FEI.mux u v) - ((1 - ↑x) * FEI.Delta p u + ↑x * FEI.Delta p v) = FEI.J x p u v
+'FEI.pivotal_deficit' depends on axioms: [propext, Classical.choice, Quot.sound]
+FEI.pivotal_entropy {a : FEI.Cube} (x : ↑FEI.Bias) (p : FEI.Law a) (u v : FEI.Fn a) :
+  FEI.nats (x, p) (FEI.mux u v) - ((1 - ↑x) * FEI.nats p u + ↑x * FEI.nats p v) =
+    ∑ s,
+      if s = a.nil then -FEI.bitVar x * FEI.G (FEI.mean p v - FEI.mean p u)
+      else FEI.ν a p s * FEI.pairDrop x (FEI.U p (FEI.sign u) s) (FEI.U p (FEI.sign v) s)
+'FEI.pivotal_entropy' depends on axioms: [propext, Classical.choice, Quot.sound]
+FEI.fair_pivotal_drop {a : FEI.Cube} {u v : FEI.Fn a} (hu : FEI.Boolean u) (hv : FEI.Boolean v)
+  (hmon : |FEI.avg v - FEI.avg u| = FEI.pivotMass (FEI.fair a) u v)
+  (hh : 3 / 10 * FEI.V (FEI.fair (FEI.Cube.bit ⊗ᶜ a)) (FEI.mux u v) ≤ FEI.pivotMass (FEI.fair a) u v) :
+  FEI.Hplus (FEI.fair (FEI.Cube.bit ⊗ᶜ a)) (FEI.mux u v) - (FEI.Hplus (FEI.fair a) u + FEI.Hplus (FEI.fair a) v) / 2 ≤
+    15 / 2 *
+      (FEI.Delta (FEI.fair (FEI.Cube.bit ⊗ᶜ a)) (FEI.mux u v) -
+        (FEI.Delta (FEI.fair a) u + FEI.Delta (FEI.fair a) v) / 2)
+'FEI.fair_pivotal_drop' depends on axioms: [propext, Classical.choice, Quot.sound]
+FEI.extend_product {a : FEI.Cube} {f : FEI.Fn a} (hf : FEI.Boolean f) {C : ℝ}
+  (h : ∀ (q : FEI.Law a), FEI.OpenLaw a q → FEI.Bound C q f) (p : FEI.Law a) : FEI.Bound C p f
+'FEI.extend_product' depends on axioms: [propext, Classical.choice, Quot.sound]
+FEI.gap_kraft (a : FEI.Cube) : FEI.Kraft (FEI.gapLength a 0)
+'FEI.gap_kraft' depends on axioms: [propext, Classical.choice, Quot.sound]
+FEI.profile_of_slices {a : FEI.Cube} {f : FEI.Fn a} (hr : FEI.Reveals f) (h : FEI.avg f ≤ 1 / 2) : FEI.GapProfile f
+'FEI.profile_of_slices' depends on axioms: [propext, Classical.choice, Quot.sound]
+FEI.disjoint_composition {a : FEI.Cube} {G : FEI.GateClass} {C : ℝ}
+  (hBool : ∀ {a : FEI.Cube} {f : FEI.Fn a}, G f → FEI.Boolean f) (hGate : FEI.Single (fun {a} => G) C) {f : FEI.Fn a}
+  (hf : FEI.ReadOnceGates (fun {a} => G) f) (p : FEI.Law a) : FEI.Bound C p f
+'FEI.disjoint_composition' depends on axioms: [propext, Classical.choice, Quot.sound]
+FEI.pair_entropy {a : FEI.Cube} (q : FEI.Law a) {f : FEI.Fn a} (hf : FEI.Boolean f) {A : ℝ} (ha : 0 < A) :
+  FEI.T q f ≤ FEI.Hplus q f * Real.log 2 + FEI.κ A * FEI.R q f + FEI.charge A * FEI.W q f
+'FEI.pair_entropy' depends on axioms: [propext, Classical.choice, Quot.sound]
+FEI.general_row {C : ℝ} (hc : 15 / 2 ≤ C) : FEI.ScalarRow (FEI.generalK C) FEI.generalGamma (fun x => 5) fun x => 0
+'FEI.general_row' depends on axioms: [propext, Classical.choice, Quot.sound]
+FEI.auxiliary_row : FEI.AuxRow FEI.auxD FEI.auxV FEI.auxA
+'FEI.auxiliary_row' depends on axioms: [propext, Classical.choice, Quot.sound]
+FEI.regular_row : FEI.ScalarRow FEI.regularK FEI.regularGamma FEI.comparisonMass FEI.regularW
+'FEI.regular_row' depends on axioms: [propext, Classical.choice, Quot.sound]
+FEI.fair_constant_bounds : 4.878 ≤ FEI.fairConstant ∧ FEI.fairConstant < 4.88
+'FEI.fair_constant_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+Audited 2231 FEI declarations

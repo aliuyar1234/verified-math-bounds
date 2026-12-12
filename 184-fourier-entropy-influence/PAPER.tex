@@ -19,7 +19,7 @@
 \Large Weighted Thresholds, Transfer, and\\ Spectral-Superset Counterexamples}
 \author{Ali Uyar\\[2pt]\small Independent Researcher, Austria\\
 \small\href{https://orcid.org/0009-0005-7490-8446}{ORCID 0009-0005-7490-8446}}
-\date{\small 12 December 2026 \quad Preprint \quad \href{https://doi.org/10.5281/zenodo.25115632}{\nolinkurl{10.5281/zenodo.25115632}}}
+\date{\small 12 December 2026 \quad Preprint v2 \quad \href{https://doi.org/10.5281/zenodo.25126903}{\nolinkurl{10.5281/zenodo.25126903}}}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -27,7 +27,7 @@ Let \(f\) be a weighted threshold of independent signs with arbitrary biases. We
 
 For a fair spectral sample, condition a second sample to contain the first. The expected number of added coordinates divided by influence is unbounded on read-once AND/OR trees and positive weighted thresholds, and grows at least polynomially on a family of monotone read-two formulas. This disproves the proposed endpoint bound. The integrated criterion survives. We also give conditional ceilings for a recursive affine-plane construction. The general Fourier entropy--influence conjecture remains open.
 \end{abstract}
-\noindent\textbf{Proof and review.} AI coding agents operated by Ali Uyar assisted with the proofs, implementation and exposition. The analytical arguments use finite computations specified in §12. An independent adversarial AI audit tested 12,818 cases. All five groups of corrections were applied and rechecked. The revised Python verifier exited 0. No Lean 4 formalization is claimed. Independent human peer review is pending.
+\noindent\textbf{Proof and review.} Lean 4.35.0 checks the five results listed in §12, including the weighted threshold bound and all three endpoint counterexamples. A separate Python verifier checks finite estimates. AI coding agents operated by Ali Uyar assisted with the proofs, formalization, implementation and exposition. Independent human peer review is pending.
 
 \noindent\textbf{Reading guide.} For the weighted threshold result, read §1, the restriction estimate in §2.3, §§3.5--3.6 and §§7.1--7.2. The composition rule is in §4.4. The endpoint counterexamples in §7.12 use only the basic notation and the composition rule.
 \clearpage
@@ -2235,6 +2235,29 @@ Neither search establishes anything about arbitrary 20-bit functions.
 \par\noindent\(\bullet\)\enspace The numerical inequalities in (E), (R6) and §10.2 cover continuous domains. They use monotone endpoint bounds, the tangent to the full concave function, or lower bounds on quadratic forms. In (R6) the tangent majorizes the concave term \(3w\ln((1+w)/(2w))\). Testing truth tables alone would establish neither result. The finite core searches exclude only the families in §10.3.
 
 \section{Reproduction and scope of the checks}
+\subsection{Five results checked in Lean 4.35.0}
+The source archive for version 2 contains the statements in \texttt{Challenge.lean} and their proofs in \texttt{Solution.lean}. The following declarations are in the namespace \texttt{FEI.Results}. The formalization uses indicators with values in $\{0,1\}$ and computes spectra for the sign $2f-1$. The product law allows probabilities zero and one.
+
+\begin{enumerate}
+\item \texttt{weightedProduct} proves $\mathcal H^+\le (35/4)(D-V)$ for a threshold with arbitrary real weights, including zero and negative weights, under every product law.
+\item \texttt{weightedTree} proves the same inequality for any finite tree of threshold gates with disjoint input blocks. Depth and fan-in are unrestricted.
+\item \texttt{ordinaryFair} proves $H\le \log_2(24+2e)I$ for a single threshold on fair bits and $H<4.88I$ when $I>0$.
+\item \texttt{transfer} proves that if every restriction of a Boolean function, including the function itself, satisfies the corrected fair bound with constant $C$, then every product law satisfies
+$\mathcal H^+\le (\max\{C,15/2\}+17/8)(D-V)$. This premise is part of the mathematical statement. The sharper threshold result uses a separate two-term comparison.
+\item \texttt{no\_endpoint\_constant} proves the claim \texttt{endpoints}. For each real $C$, each of the three classes in §7.12 contains a function with $I>0$ and $M>CI$. The respective lower bounds on $M/I$ are $3h/16$ for monotone read-once AND/OR trees, $d/8$ for positive weighted thresholds and $(3/2)^m/16$ for two monotone read-once branches sharing inputs ($m\ge 2$).
+\end{enumerate}
+
+All five proofs are complete. The kernel checks the auxiliary estimates, including the finite gap calculation, without an external numerical premise. The archive has 84 Lean files (11,463 lines), no proof placeholders and no additional axioms. From the \texttt{lean} directory with Mathlib v4.35.0, run
+\begin{verbatim}
+export LEAN_NUM_THREADS=3
+lake build
+lake env lean Verify.lean
+lake env leanchecker -v FEI Challenge Solution Verify
+\end{verbatim}
+The build completed without warnings. The type and dependency audit reported only \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. Kernel replay succeeded on all 84 modules. This verification covers the five statements above and their proofs. The wider regular-gate claims, general overlap and branching-program estimates, and affine-plane ceilings require separate review.
+
+\subsection{Finite computations and independent diagnostics}
+
 
 Run \texttt{python3 -B verify\_final.py} with Python 3.10 or later. The program uses only the standard library, a fixed pseudorandom seed, and no data files. It refuses to run with assertions disabled.
 

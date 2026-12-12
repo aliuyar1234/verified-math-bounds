@@ -1,0 +1,23 @@
+name = "FEI"
+version = "0.1.0"
+defaultTargets = ["FEI", "Challenge", "Solution", "Verify"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.35.0"
+
+[[lean_lib]]
+name = "FEI"
+
+[[lean_lib]]
+name = "Challenge"
+roots = ["Challenge"]
+
+[[lean_lib]]
+name = "Solution"
+roots = ["Solution"]
+
+[[lean_lib]]
+name = "Verify"
+roots = ["Verify"]
