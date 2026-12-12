@@ -1,0 +1,637 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,letterpaper]{geometry}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+\fi
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage{xcolor}
+\definecolor{ink}{RGB}{19,67,103}
+\usepackage[colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,
+pdftitle={Seventy-Two Points Force a Convex Heptagon},pdfauthor={Ali Uyar}]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:#1}}
+\newcommand{\ES}{\operatorname{ES}}
+\setcounter{tocdepth}{1}
+\emergencystretch=3em
+\raggedbottom
+\clubpenalty=8000
+\widowpenalty=8000
+\title{\textbf{Seventy-Two Points Force a Convex Heptagon}}
+\author{Ali Uyar\\
+\small Independent Researcher, Austria\\
+\small \href{https://orcid.org/0009-0005-7490-8446}{ORCID 0009-0005-7490-8446}}
+\date{12 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Every set of 72 points in the real plane with no three collinear contains seven in convex position. This lowers the upper bound of 81 in Michael Schroeder's September 2026 preprint. The classical lower bound gives \(33\le\ES(7)\le72\).
+After projecting from a hull vertex, we retain points from right to left while avoiding six-cups. A sharp bound of 23 for a restricted set whose last point starts a five-cup bounds the retained class by 46. For each rejected point we keep track of five retained witnesses. Separation of these witnesses restricts the positions of six-cup endpoints and bounds the rejected class by 24. Without the retained witnesses we obtain the separate residual bound \(D_7\le28\). The main upper bound uses 21 reverse unit propagation certificates with \(3{,}750{,}501\) derived clauses.
+\end{abstract}
+\noindent\small\textbf{MSC 2020.} 52C10, 05D10. \quad
+\textbf{Keywords.} Erd\H os--Szekeres problem, convex position, SAT.\par
+\noindent\textbf{Preprint and certificates.} \doi{10.5281/zenodo.25121552}.\par
+\medskip\noindent\textbf{Status.} Computer-assisted proof awaiting independent human peer review. The certificate checks cover the finite inferences. The geometric reductions have no Lean formalization. Section~\ref{replay} describes AI assistance and the audit.\par\normalsize
+\begingroup
+\makeatletter
+\renewcommand*\l@section{\@dottedtocline{1}{0pt}{1.8em}}
+\makeatother
+\small\tableofcontents
+\endgroup
+\clearpage
+\section{The heptagon problem}
+Erd\H os and Szekeres \cite{ES35} asked how many points in general position force \(n\) points in convex position. Write \(\ES(n)\) for the least such number. General position here excludes collinear triples. The polygon may contain other points of the input.
+
+\begin{theorem}\label{main}
+Every set of 72 points in the real plane in general position contains the vertices of a convex heptagon. In particular,
+\[
+                     33\le\ES(7)\le72 .
+\]
+\end{theorem}
+
+The construction of Erd\H os and Szekeres \cite{ES60} yields the lower bound. We include integer coordinates in recursive form in Section~\ref{examples}. The conjectured value 33 remains open.
+
+\subsection{Where the nine points are saved}
+Schroeder \cite[Theorem 1.1 and Proposition 5.6]{Sch} gives 81 in version 1. His count allows 49 balanced points and 30 residual points after one hull vertex is removed. One more point converts an upper bound for avoiding sets into a forcing threshold. We use the same accounting. The change is in how we use the last point of a subset and the reason each point was rejected.
+
+\begin{center}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Argument & Root & Retained & Rejected & Avoiding size & Threshold\\
+\midrule
+Schroeder \cite{Sch} & 1 & 49 & 30 & 80 & 81\\
+Terminal bound and three deletions & 1 & 46 & 26 & 73 & 74\\
+With the endpoint cases & 1 & 46 & 24 & 71 & 72\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+In the retained class, two subsets counted in opposite directions cover the difficult case. Each has a last point with a prescribed continuation. This lowers each allowance from 25 to 23. In the rejected class, two suitably placed final pairs would force four six-cups in an impossible order. This first limits the number of deletions needed to destroy all six-cups. The same terminal estimate then applies to the survivors. Finally, a putative set of 25 rejections gives one of two explicit configurations, according to where its last six-cup ends. We refute those configurations.
+
+\paragraph{Dependencies.}
+The projective method goes back to T\'oth and Valtr \cite{TV}. The three-chain argument follows Norin and Yuditsky \cite[Claim 3.3]{NY} and Schroeder \cite[Lemma 3.1]{Sch}. We use Schroeder's incoming rank representation and give the reductions below. No computation from that paper is required. The proof of Theorem~\ref{main} uses the terminal test T24 and the tests H12, K10, F3--F11 and J1--J9. Sections~\ref{cnf} and~\ref{replay} give the mathematical interpretation and the checking procedure. The restricted and standalone residual estimates have separate certificates.
+
+\section{Chains and their ranks}\label{basic}
+\subsection{Orientation and the chord test}
+
+Work with distinct abscissae and sort by increasing abscissa. A shear \((x,y)\mapsto(x+ty,y)\) with real \(t\) outside a finite set achieves this in an unstructured input. No shear is applied to a set carrying prescribed chain restrictions. Write \(m(u,v)\) for slope. Write \(ijk>0\) or \(ijk<0\) for the sign of the turn at \(j\) in the indicated order. A cup has strictly increasing successive slopes, a cap strictly decreasing ones. Length includes both ends. Two points count as a chain of either color. For ordered points \(i<j<k\), the determinant of their rows \((x,y,1)\) is positive for a cup, negative for a cap. Horizontal reflection exchanges colors. Reflecting left to right and reading in the new order preserves each color and exchanges starts with ends. The signs in a reflected set are always read in its new order.
+
+Any chord slope is a positive weighted mean of consecutive slopes, using horizontal widths. Thus subsequences preserve chain color. A cup and cap with the same two endpoints have their interiors strictly below and above the endpoint chord respectively. Each successive cup edge supports its whole chain from below by the slope inequalities. Its line is below or on the common chord throughout the horizontal span, as can be checked at the two endpoints. It supports the other chain too. Similarly the cap edges support from above. Their union is in convex position, of size the sum of the lengths minus two. This includes a single chain with the opposite two-point chain. Conversely, in a convex polygon the vertical slices are intervals. Its lower and upper boundaries read left to right are therefore a cup and a cap with the same endpoints. In general position all inequalities for distinct turns are strict. Any subset of a set in convex position is in convex position by the persistence of exposing lines.
+
+The four-point rule used below is that the signs on \(ijk,ij\ell,ik\ell,jk\ell\) for \(i<j<k<\ell\) have at most one change. If the first and last signs agree all four agree by the preceding chain observation. For successive slopes \(u<v>w\), the only violation would require both \(u>\operatorname{avg}(v,w)\) and \(w>\operatorname{avg}(u,v)\), with the corresponding positive weights. These imply \(u>w\) and \(w>u\). Negation covers the reverse turn. Equivalently no three entries of this packet alternate in sign.
+
+\subsection{Extremal quantities}
+All sets below are in general position, have distinct abscissae and avoid convex heptagons. We use \(C_7,D_7\) and \(M_7(a,b)\) as in \cite{Sch}. The arguments of \(M_7\) give the forbidden cap length first and cup length second. Write \(B_7=M_7(5,6)\). The symbols \(B'_7,T,Z\) are local to this paper.
+
+\begin{itemize}
+\item A \textbf{balanced} set, counted by \(C_7\), has neither a six-cap nor a six-cup.
+\item A \textbf{restricted} set, counted by \(B_7\), has no five-cap and no six-cup.
+\item The \textbf{residual} maximum \(D_7\) excludes five-caps and any point ending a five-cup and starting a four-cap in the set. It permits six-cups.
+\item \(B'_7\) adds that junction restriction to \(B_7\). It adds nothing. Join the two chains at their common vertex. One sign appends the second cap point to the five-cup, the opposite sign prepends the penultimate cup point to the four-cap. Both longer chains are forbidden. This argument also works for abstract signs.
+\item Let \(T\) be the largest size of a subset of a balanced set that has no five-cap and whose last point starts a five-cup in the ambient set. Of that five-cup, exactly the start belongs to the subset. No other point needs to start anything. Write \(Z\) for the corresponding maximum if the subset also avoids five-cups.
+\end{itemize}
+
+\begin{theorem}\label{aux}
+The following bounds hold, with \(R\) defined by the greedy procedure in Section~\ref{project}.
+\[
+  B'_7=B_7=25,\qquad T=23,\qquad Z=19,\qquad
+  C_7\le46,\qquad D_7\le28,\qquad |R|\le24 .
+\]
+\end{theorem}
+Schroeder \cite[Theorem 5.2]{Sch} already proved the restricted equality. We give another certificate for it. The terminal problem defining \(T\) permits five-cups within the subset. The problem defining \(Z\) forbids them.
+
+\subsection{Pair ranks and the order of the points}\label{ranks}
+
+Use \(+\) for cups and \(-\) for caps. Work on the entire selected set (core and any tail). For \(i<j\), let \(I_c(i,j)\) be the longest length minus one of a chain of color \(c\) ending at that \textbf{exact pair} and \(O_c(i,j)\) the analogous length minus one starting with it. Both are at least one. On a triple \(i<j<k\) of color \(c\),
+\[
+ I_c(i,j)< I_c(j,k),\qquad O_c(i,j)>O_c(j,k).
+\]
+Indeed one can append or prepend at the specified turn. If maximum allowed length is \(M_c\), both ranks are at most \(M_c-1\). Gluing actual maximizing chains at the shared pair gives \(I_c(i,j)+O_c(i,j)\le M_c\), because witnessing vertex counts add with two overlaps. We use \((M_+,M_-)=(5,4)\) for a restricted set and \((5,5)\) for a balanced ambient set. When a restricted initial segment is called the core, incoming ranks at core points use only core points, since the tail is later. Their maxima are bounded by 4 and 3.
+
+Define \(D(i,j)=(I_+(i,j),I_-(i,j))\) and the set of cells
+\[
+ F(j)=\{(a,b)\in\mathbb Z_{>0}^2 : (a,b)\le D(i,j)\text{ coordinatewise for some }i<j\}.
+\]
+This is a down-set. A cell of it forces all coordinatewise smaller positive cells. For \(i<j\) the label \(D(i,j)\) is in \(F(j)\setminus F(i)\). Otherwise some \(h<i\) has \(D(h,i)\ge D(i,j)\) and the color of \(h,i,j\) contradicts strict growth. This proves injectivity and forces inclusion order among comparable occupied states. If both allowed lengths are four the states lie in a 3 by 3 rectangle. In general a down-set in an \(r\) by \(s\) rectangle is a nonincreasing list of \(r\) column heights in \(0,\ldots,s\), so there are \(\binom{r+s}{r}\) by counting multisets. In particular there are 20 in the former case and 35 for the 4 by 3 core.
+
+We call the down-set \(F(j)\) the \emph{shape} of \(j\), and \(j\) its owner. In particular if \(F(i)\subsetneq F(j)\) then \(i<j\). There is no prescribed order between incomparable shapes.
+
+\section{A sharp terminal bound and a two-sided count}\label{balanced}
+\begin{lemma}[Finite exclusions]\label{bt}
+The following configurations are impossible.
+
+\begin{enumerate}
+\item \textbf{B26.} There do not exist 26 restricted points.
+\item \textbf{T24.} There do not exist 24 restricted points followed by four further points, all 28 forming a balanced set, with the last restricted point and the four later points a cup.
+\end{enumerate}
+
+\end{lemma}
+The proof by clauses is given in Sections~\ref{core} and~\ref{replay}.
+
+For T24 take 24 members of a hypothetical larger core including its last point, then the actual four later points. For B26 restrict to any 26. The avoidances pass to subsets. Thus \(B_7\le25\) and \(T\le23\).
+
+\begin{proposition}
+A balanced set has size at most \(46\).
+\end{proposition}
+\begin{proof}
+In a balanced set let \(A\) be all starts of five-cups and \(B\) all ends of five-caps. The sets are disjoint, since at a common vertex the joining turn would give a six-chain. If either is empty then B26 and color exchange give 25. For the main bound even the elementary 35 from the four by three down-set count, applied after color exchange if needed, suffices.
+
+Suppose \(b=\min B<a=\max A\). Consider
+\[
+ L=\{v:v\le a,\ v\notin B\},\qquad
+ R=\{v:v\ge b,\ v\notin A\}.
+\]
+The last point of \(L\) is \(a\) and no five-cap ends in \(L\). Thus \(|L|\le T\). Reverse order and exchange colors to obtain \(|R|\le T\), using the five-cap ending at \(b\). Their union covers the set. In the middle interval disjointness of \(A,B\) guarantees membership on at least one side. Hence the size is at most \(2T\). The same bound holds if this crossing occurs after exchanging the two colors. If a class is empty in that orientation, use the same elementary estimate of 35.
+
+Otherwise, for each color every five-chain start precedes every opposite-color five-chain end. Take the earlier of the first five-chain ends, choosing either color if tied. The points strictly before it contain no five-chain of either color. There are at most \(\binom{6}{3}=20\) of them by the down-set count in Section~\ref{ranks} with both maximum lengths four. The suffix including that end has no five-chain of the opposite color, because every such start had to be strictly earlier. Its first point ends the chosen five-chain. Reversing order and, if necessary, exchanging colors makes this a terminal set, so the suffix has size at most 23. This gives
+\[
+ C_7\le\max(35,2T,20+T)\le46.
+\]
+
+\end{proof}
+\subsection{The last three positions}\label{three}
+Schroeder \cite[Lemma 5.4(ii)]{Sch} proved \(Z\le19\). We extend the last-position assertion and give a direct proof. A prefix consists of the first points in the horizontal order, with no gaps.
+\begin{lemma}\label{prefix}
+If a 20-point prefix of a balanced set avoids both five-chains, none of its last three points starts a five-chain of either color in the set.
+\end{lemma}
+\begin{proof}
+All 20 shapes in the three by three incoming-rank rectangle of the prefix are occupied, by Section~\ref{ranks}. Name eight of their owners by column heights
+\[
+ A=220,\ B=221,\ C=222,\ H=320,\ D=330,\ E=331,\ F=332,\ V=333.
+\]
+Containment forces the orders within \(ABCV,AHD,DEFV\), and \(V\) is the last point. The owner \(C\) has at least three successors, namely \(322,332,333\). Thus every one of the last three owners \(w\) is later than \(C\).
+
+Suppose \(w,t_1,t_2,t_3,t_4\) is a five-cup. At most two of the \(t_i\) can be in the prefix, so \(V<t_3\). The labels of \(AB,BC\) are \((3,1),\allowbreak(3,2)\), since each difference adds just one cell. Each of these edges ends a four-cup, which cannot extend in the prefix. Thus \(ABCw\) is a cap. Likewise \(DE,EF,FV\) have labels \((3,1),\allowbreak(3,2),\allowbreak(3,3)\), so \(DEFV\) is a cap. The edges \(AH,HD\) have labels \((1,3),\allowbreak(2,3)\), so \(AHD\) is a cup.
+
+Now \(Cwt_1<0\), since \(C\) cannot prepend to the five-cup. If \(w<V\), the four-cap \(ABCw\) cannot extend to any later point of the prefix. Thus \(t_1>V\), since \(Cwt_1<0\), and \(CwV>0\). Consequently
+\[
+ m(w,V)>m(C,w)>m(w,t_1).
+\]
+Since \(w<V<t_1\), the weighted mean identity gives \(m(V,t_1)<m(w,t_1)<m(t_1,t_2)\). Hence \(V,t_1,t_2,t_3,t_4\) is a cup. The same conclusion holds directly when \(w=V\).
+
+By heredity \(Vt_3t_4>0\). Thus \(FVt_3<0\), since appending \(t_3,t_4\) to a four-cup ending with \(FV\) would make a six-cup. The five-caps \(ABCwt_1,DEFVt_3\) exclude opposite four-cups \(AHDt_1,Dt_1t_2t_3\). Here \(D<w\) because \(D\) has at least the three successors \(E,F,V\). Hence \(HDt_1,Dt_1t_2\) are both negative. Appending \(t_1,t_2\) to a four-cap ending in \(HD\) gives a six-cap, impossible. Exchanging colors treats five-caps.
+
+\end{proof}
+\begin{corollary}
+We have \(Z\le19\). Any twenty five-cup starters in a balanced set contain a five-cup among themselves \cite[Corollary 5.5]{Sch}.
+\end{corollary}
+\begin{proof}
+Keep twenty members of a putative core, including its last point, and the four later witnesses. They give a prefix forbidden by Lemma~\ref{prefix}. For the second assertion, no five-cap can end at a five-cup starter in a balanced set. If the twenty starters also avoided five-cups, the last starter would contradict the first assertion.
+\end{proof}
+
+The full three-position assertion also lowers the noncrossing estimate above to \textbf{42}. If the prefix before the first five-chain end has size at most 19, add 23. If it has size 20, then every start of an opposite-color five-chain belongs to its first 17 positions, by the noncrossing assumption and the preceding lemma. The remaining suffix has no such five-chain, so B26 bounds it by 25.
+
+\section{Projection and greedy selection}\label{project}
+\subsection{Removing one hull vertex}
+
+Let \(S\) avoid a convex seven-set. For \(|S|\ge3\) translate and rotate a hull vertex \(o\) to the origin with the other points in \(y>0\). A strict support exists by taking a normal between the two adjacent outward normals. Map the other points to \((x/y,-1/y)\). Their abscissae are distinct by noncollinearity with the root. The homogeneous linear map \((x,y,1)\mapsto (x,-1,y)\) has determinant one and the row divisions are positive. Thus signs of ordered triples of nonroots are preserved. Convex position is determined by these signs, since the cyclic edges of a strictly convex polygon are exactly supporting edges around its vertices. In the converse direction a cycle of supporting edges forces each vertex to be extreme.
+
+The undivided root becomes \((0,-1,0)\). Its determinant with two normalized nonroots of abscissae \(X_i<X_j\) is \(X_i-X_j<0\). A six-cap in the image would therefore make all triples of the seven \textbf{original} points, in the order root first and then cap order, negative. In that order every directed cycle edge has all other points on the same side, including the closing edge by cyclic permutation. This is impossible. The image \(Q\) avoids both six-caps and convex seven-sets. The cases \(|S|<3\) are automatic.
+
+Process \(Q\) from right to left, keeping a point in \(K\) exactly when its addition to \(K\) preserves six-cup avoidance. Put the remaining points in \(R\). The set \(K\) is balanced. Each \(x\in R\) begins a six-cup whose other five points all belong to \(K\), since the new point is leftmost at its insertion. A cap ending at \(x\) extends one step to the right using the second vertex of that cup. The other sign would prepend its penultimate point to the six-cup. Thus \(R\) has no five-cap.
+
+\subsection{The three-chain bridge}
+\begin{lemma}\label{bridge}
+In \(Q\), suppose a five-cup ends at \(s\) and a six-cup from \(s\) ends at \(t\). No five-cap starting at \(s\) can have a second vertex distinct from \(t\).
+\end{lemma}
+\begin{proof}
+Suppose a five-cup \(F\) ends at \(s\), a six-cup \(P\) starts there with final three points \(v,u,t\), and a five-cap \(J\) starts with \(s,q\), where \(q\ne t\), all in \(Q\). Let \(f\) be the penultimate point of \(F\), and write \(J'=J\setminus\{s\}\) in order.
+
+\begin{itemize}
+\item If \((f,s,q)\) is a cap, prepend \(f\) to \(J\). Otherwise \(m(f,s)<m(s,q)\).
+\item If \(q<t\), a cup \((s,q,t)\) appends \(q,t\) to \(F\), and a cap \((s,q,t)\) makes a heptagon with \(P\).
+\item Now \(q>t\). If \(q\) is above line \(ut\), append it to \(P\). Otherwise \((u,t,q)\) is a cap. If \(t\) is below line \(sq\), then \(m(t,q)>m(s,q)>m(q,J_3)\), where \(J_3\) is the third point. Thus \(u,t,J'\) is a six-cap.
+\item It remains that \(t\) is above \(sq\). If \(u\) is above it too, then \(m(f,s)<m(s,q)<m(s,u)<m(u,t)\), so append \(u,t\) to \(F\). If \(u\) is below it and \(q\) is above \(vu\), replace \(t\) by \(q\) in \(P\), obtaining a six-cup opposite the cap \((s,t,q)\). In the remaining case \((v,u,q)\) is a cap and \(m(u,q)>m(s,q)>m(q,J_3)\), so \(v,u,J'\) is a six-cap.
+\end{itemize}
+
+All alternatives contradict the defining avoidances of \(Q\). When \(q<t\) and \((s,q,t)\) is a cap the point \(q\) cannot lie on the interior of \(P\) by the chord test. When \(q>t\) the whole of \(J'\) is later than \(P\). All points of \(F\) before the junction precede the new suffixes. Thus no hidden disjointness assumption is used.
+
+\end{proof}
+
+If a point of \(R\) ends a five-cup and starts a four-cap there, extend the cap at its last point to a five-cap of \(Q\). Its second point still lies in \(R\), distinct from the endpoint in \(K\) of the six-cup retained at the junction. The bridge gives a contradiction. This proves \(|R|\le D_7\).
+
+\section{Separation of six-cup endpoints}\label{ends}
+Call the last two vertices of a six-cup its \emph{final pair}. Unless otherwise specified in this section, an endpoint is the last vertex of a six-cup internal to the set under discussion. Other vertices are called ordinary.
+
+In any residual set let \(E\) consist of all six-cup ends. Every \(e\in E\) starts no three-cap there. Otherwise write the end of a six-cup as \(p,e\) and such a cap as \(e,u,v\). The triple \(p,e,u\) must be a cap to prevent a seven-cup. Hence \(p\) ends a five-cup and starts a four-cap. This is forbidden. We call such \(e\) a \textbf{right root}, so every triple starting there in the residual is a cup.
+
+It follows that \(E\) is a cup when it has at least three points, so \(|E|\le6\). For a standalone residual, remove \(E\) if its size is at most five. In the remaining case write it as \(e_1<\cdots<e_6\). Any six-cup ending at \(e_2\) must start at \(e_1\). A later start allows prepending \(e_1\). With an earlier start \(x\), the triple \((x,e_1,e_2)\) must be a cup since a cap would give a heptagon with the six-cup from \(x\). This prepends \(x\) to the entire endpoint cup, impossible. Deleting \(E\setminus\{e_2\}\) therefore works. The remaining set is restricted since deletion cannot create any new chains. This recovers \(D_7\le B_7+5\le30\).
+
+For the rest of this section work in the \textbf{actual greedy partition} of Section~\ref{project}, with \(E\) computed in \(R\). We now use the retained witnesses in \(K\).
+
+\textbf{Ambient exclusion.} Any \(e\in E\) starts no four-cap even in \(Q\). Otherwise the penultimate point \(p\) of its six-cup in \(R\) prepends to the cap, since the opposite turn makes a seven-cup. The point \(p\) ends a five-cup, starts this five-cap with second point \(e\in R\), and has its retained six-cup ending in \(K\). The bridge applies. Consequently the third-last point \(v\) of any six-cup in \(Q\) whose last point is in \(R\) cannot belong to \(E\). Indeed, write its final three points as \(v,u,t\), the first point as \(x\) and the retained six-cup at \(t\) as \(t,q,r,\ldots,w\). The turn \((v,u,q)\) must be negative. Otherwise replace \(t\) by \(q\) and use the opposite cap \((x,t,q)\), negative since \(x\) cannot prepend to the retained cup. Also \((u,q,r)\) must be negative. Otherwise replace \(t\) by \(u\) in the retained cup and use the opposite cap \((u,t,w)\), negative since \(w\) cannot append to the original cup. This gives a four-cap \(v,u,q,r\).
+
+\subsection{Four six-cups in a prescribed order}
+\begin{lemma}\label{four}
+
+In a set without six-caps or convex heptagons, the following ordered configuration is impossible. The four displayed chains are six-cups, the sole extra turn \((y,u,z)\) is a cap, and all 24 vertices are distinct in the stated horizontal order
+\[
+ a<b<c<d<p<p_1<\cdots<p_5<e<y<y_1<\cdots<y_5<u<z<z_1<\cdots<z_5.
+\]
+\[
+\begin{gathered}(a,b,c,d,p,e),\quad(p,p_1,p_2,p_3,p_4,p_5),\\
+ (y,y_1,y_2,y_3,y_4,y_5),\quad(z,z_1,z_2,z_3,z_4,z_5).\end{gathered}
+\]
+
+\end{lemma}
+\begin{proof}
+Here is a short derivation. Write a string of letters for the corresponding ordered chain or triple.
+
+\begin{enumerate}
+\item The turns \(bpp_2\) and \(dpp_4\) are negative, or one obtains seven-cups \(abpp_2p_3p_4p_5\) and \(abcdpp_4p_5\), respectively. Since \(bpe,dpe\) are positive, both \(pp_i e\), \(i=2,4\), are positive by the packet rule. The turns \(pe y\), \(pe y_5\) and \(p_4p_5 e\) are negative since the first or second cup cannot be extended. Thus \(p_i e y_5\) are negative for \(i=2,4\).
+\item The cap \(pe y y_1\) exists since \(e\) cannot prepend to the third cup. For \(i=3,4\) this forces \(p_2 p_i y_1\) negative, or \(pp_1p_2p_i y_1\) is an opposite five-cup. Also \(p_2 y_1 y_2\) is negative, or \(p_2 y_1\ldots y_5\) is a six-cup opposite \(p_2 e y_5\). Hence \(p_2p_i y_2\) are negative for \(i=3,4\).
+\item The cap \(yuz z_1\) exists since \(u\) cannot prepend to the fourth cup. Thus \(y_2y_3z_1\) is negative, or \(yy_1y_2y_3z_1\) is an opposite five-cup. The turn \(y_3y_4 z\) is negative by the opposite cap \(yuz\) and the potential six-cup \(yy_1y_2y_3y_4z\). Also \(y_3zz_1\) is negative by nonextension. Thus \(y_3y_4z_1\) is negative. The turn \(y_4 z_1 z_2\) is negative, or \(y_4z_1\ldots z_5\) is a six-cup opposite \(y_4y_5z_5\), the latter a cap by nonextension. It follows that \(y_3z_1z_2\) is negative.
+\item For \(i=3,4\), the triple \(p_i y_2y_3\) must be positive, or \(p_2p_i y_2y_3z_1z_2\) is a six-cap. Hence both \(p_i y_2y_3y_4y_5\) are cups. Opposite four-caps \(p_3p_4e y_5\) and \(p_4p_5e y_5\) are excluded. Using steps 1 and 2, we obtain \(p_3p_4e\) and \(p_5 e y_5\) positive. As \(pe y_5\) is negative, \(pp_5e\) is negative by the packet rule. This is opposite the six-cup \(pp_1p_2p_3p_4e\), the final contradiction.
+\end{enumerate}
+
+\end{proof}
+
+The short finite implication is rechecked separately in \texttt{r2\_four.py}. Each deduction uses either the packet rule on three signs or a forbidden chain or polygon with only one turn still to determine.
+
+\textbf{Application to final pairs.} If \(p,e\) are the last two points of a six-cup in \(R\), the entire retained six-cup from \(p\) ends \textbf{before} \(e\). Its end \(h\) lies in \(K\), hence differs from \(e\). If \(h>e\), then \(p,e,h\) is negative by nonextension but positive by the chord of the retained six-cup. Now suppose \(p,e\) and \(y,u\) are final pairs in \(R\), with \(e<y<u\) and some \(z\in R\) later than \(u\). The six-cup ending in \(p,e\), the retained cups at \(p,y,z\), and the negative turn \(y,u,z\) from nonextension give precisely the forbidden configuration. In particular with \(E=(e_1,\ldots,e_m)\), every six-cup to any \(e_j\), \(2\le j<m\), has penultimate point strictly before \(e_1\). Equality at \(e_1\) is impossible by its right-root property and nonextension to \(e_m\).
+
+\textbf{The position immediately before an endpoint.} This gives a stronger spacing rule. If \(e\in E\) has immediate predecessor \(w\) in \(R\) and \(w\notin E\), then at least five members of \(K\) lie strictly between \(w\) and \(e\). Take a six-cup to \(e\) with penultimate vertex \(p\). If \(p<w\), then \((p,w,e)\) is positive. Otherwise \(m(p,w)>m(p,e)\), so replacing \(e\) by \(w\) gives a six-cup to \(w\). It follows that \(m(w,e)>m(p,e)\) in this case, and there is equality if \(p=w\). For any \(z>e\) in \(Q\), nonextension of the original cup gives \(m(p,e)>m(e,z)\). Hence \((w,e,z)\) is negative. The retained six-cup at \(w\) must end before \(e\), by the same chord test as above.
+
+In fact the nonfinal endpoints form one consecutive block in the order of \(R\). For a nonfinal \(e\ne e_1\) whose predecessor \(w\) were ordinary, apply the four-cup obstruction with the first final pair ending at \(e_1\), then \(y=w,\ u=e,\ z=e_m\). The preceding paragraph supplies the spacing and the required negative turn. This also applies to the final endpoint if some member of \(R\) follows it.
+
+\subsection{A common start for the middle endpoints}
+\begin{proposition}
+There are at most four endpoints in \(R\), and some set of at most three points meets every six-cup in \(R\).
+\end{proposition}
+\begin{proof}
+If \(m\le3\) delete \(E\). Suppose \(m\ge4\) and put \(a=e_1,b=e_2,c=e_3,d=e_4\). Any six-cup ending at \(e_j\), \(2\le j<m\), has start \(x\) and penultimate point \(y<a\). It also gives a six-cup to \(a\) by replacing its last point. Indeed \(y,e_j,e_m\) is negative, \(a,e_j,e_m\) positive, so \(y,a,e_j\) is negative by the packet rule. The slope \(m(y,a)\) exceeds \(m(y,e_j)\), and the preceding turn stays positive. The same replacement gives a six-cup to \(b\) when \(j>2\).
+
+The chord of the cup to \(b\) makes \(x,a,b\) positive. Hence \(x,a,b,c,d\) is a five-cup. If any six-cup to \(a\) starts at \(x'<x\), its chord gives \(x',x,a\) positive. But \(x',x,a,b,c,d\) is then a six-cup with third-last point \(b\in E\), excluded above. Thus \(x\) is the minimum start of a six-cup to \(a\), the same point for every middle endpoint. Removing \(a,x,e_m\) works. In fact \(m\le4\), since otherwise \(x,a,b,c,d,e_5\) also violates the third-last exclusion. The case \(m=4\) does not assume any uniqueness for the end \(e_m\).
+
+\end{proof}
+
+\textbf{The final endpoint when all three deletions are necessary.} In that case the last endpoint must be the last point of \(R\). Otherwise take \(z\in R\) after all the endpoints. There are at least three endpoints. For four endpoints the preceding cup \(x,a,b,c,d\) extends to \(z\) since \(c\) is a right root, a contradiction. For three, the four-cup obstruction now applies to both \(b\) and \(c\), using \(z\) instead of the last endpoint. For either target, the same replacements give cups to \(a,b\). Each such start \(x\) gives \(x,a,b,c,z\) a cup. As before any smaller start to \(a\) would extend it to a six-cup, impossible. Hence these cups to \(b,c\) have a common start. Removing it and \(a\) suffices, contrary to the hypothesis.
+
+\textbf{Location of the remaining points.} With at least three endpoints, take a six-cup to \(b=e_2\). Its start \(x\) gives a cup \(x,a,b\), by the transfer just proved. The same holds for two endpoints when two deletions are necessary. Indeed then a cup to \(b\) avoids \(a\), and its start must be before \(a\) to avoid prepending the right root \(a\). The chord to \(b\) gives the desired turn. In either case all non-endpoints after \(b\) form a cap. A positive triple \(u,v,w\) among them would give a six-cup \(x,a,b,u,v,w\) by the right roots \(a,b\), making \(w\) an endpoint. There are therefore at most four such points. With three endpoints \(a,b,c\), two points \(u<v\) after \(c\) would give \(x,a,b,c,u,v\) a cup, impossible. With four endpoints \(a,b,c,d\) the last two are consecutive, since for \(c<u<d\) the cup \(x,a,b,c,u,d\) has a forbidden third-last point \(c\).
+
+\subsection{Closing the last possible gap}
+
+The previous arguments leave a possible gap between \(b\) and \(c\) when there are exactly three endpoints \(a,b,c\). Suppose there is one. Let \(y\) be the last rejected vertex before \(c\). Choose a six-cup to \(b\), with first vertex \(x\) and penultimate vertex \(p<a\). Its last point can be replaced by \(a\) as above. The retained cup at \(p\) finishes before \(a\) and the one at \(y\) finishes before \(c\). In addition \(x,a,b,y,c\) is a cup by the chord test and the right-root properties at \(a,b\).
+
+Number the following 24 \textbf{selected} points from 0 to 23 in chronological order. Name \(x\) by 0, the next four points of the chosen cup by \(1,2,3,4=p\), the retained successors of \(p\) by \(5,\ldots,9\), and \(a,b,y\) by \(10,11,12\). Use \(13,\ldots,17\) for the retained successors of \(y\), \(18\) for \(c\), and \(19,\ldots,23\) for its retained successors. The spacing inequalities make these points distinct. In particular we have the following cups and the indicated negative turn
+\[
+\begin{gathered}(0,1,2,3,4,j)\ (j=10,11),\quad (4,\ldots,9),\\
+  (12,\ldots,17),\quad (18,\ldots,23),\quad (0,10,11,12,18),
+  \qquad -(12,18,19).\end{gathered}
+\]
+The negative turn is the conclusion of the immediate-predecessor argument at \(c\).
+
+Here are the forced turns, with signs in chronological order. The function \texttt{last\_gap} in \texttt{r2\_four.py} checks this derivation. When a cap excludes a cup with the same endpoints it forces the only undetermined turn of that candidate cup to be negative. The same test with the colors reversed forces a positive turn.
+
+\begin{enumerate}
+\item Nonextension forces each of the following turns to be negative.
+\[
+\begin{gathered}
+(0,18,19),\ (3,4,8),\ (3,11,12),\ (4,10,11),\ (4,10,12),\\
+(4,11,12),\ (4,11,17),\ (10,12,14),\ (11,12,15),\\
+(12,18,20),\ (16,17,18),\ (16,17,23),\ (17,18,19).
+\end{gathered}
+\]
+For instance, a positive turn on \((3,11,12)\) gives the seven-cup \((0,1,2,3,11,12,18)\). For \(j=19,20\), the three-cap \((12,18,j)\) excludes the six-cup \((12,13,14,15,16,j)\), forcing \((15,16,j)\) negative.
+\item The packet on \((3,4,8,11)\) gives positive turns on \((3,8,11)\) and \((4,8,11)\). The packets on \((3,8,11,12)\) and \((4,8,11,17)\) then give negative turns on \((8,11,12)\) and \((8,11,17)\). In each row below the cap excludes the candidate cup and forces the indicated negative turn.
+\[
+\begin{array}{lll}
+\text{Cap} & \text{Candidate cup} & \text{Negative turn}\\
+\hline
+(4,10,12,14)&(4,5,6,7,14)&(6,7,14)\\
+(4,11,12,15)&(4,5,6,7,15)&(6,7,15)\\
+(4,10,11)&(4,5,6,7,8,11)&(7,8,11)\\
+(16,17,23)&(16,19,20,21,22,23)&(16,19,20)
+\end{array}
+\]
+Thus \((15,19,20)\) is negative by the packet rule.
+\item The cap \((7,8,11,17)\) excludes the cup \((7,14,15,16,17)\), forcing \((7,14,15)\) negative. Excluding the six-caps \((6,7,15,16,19,20),\allowbreak(6,7,14,15,19,20)\) forces \((7,15,16),\allowbreak(14,15,19)\) positive. The cup \((7,15,16,17)\) now excludes the cap \((7,8,11,12,17)\), giving \((11,12,17)\) positive.
+\item The cap \((0,18,19)\) excludes the cup \((0,10,11,12,17,19)\), so \((12,17,19)\) is negative. The cup \((12,13,14,15,19)\) excludes the cap \((12,17,18,19)\), so \((12,17,18)\) is positive. Nonextension of \((0,10,11,12,17,18)\) gives \((17,18,23)\) negative. The caps \((16,17,18,23),\allowbreak(17,18,23)\) exclude the cups \((16,20,21,22,23),\allowbreak(17,19,20,21,22,23)\), forcing \((16,20,21),\allowbreak(17,19,20)\) negative. Hence \((15,20,21)\) is negative by the packet on \((15,16,20,21)\).
+\item Finally the cap \((12,17,19,20)\) excludes the five-cup \((12,13,14,15,20)\), giving \((14,15,20)\) negative. Now \((6,7,14,15,20,21)\) is a six-cap, impossible.
+\end{enumerate}
+
+Thus if there are at least three endpoints they form a single consecutive block in \(R\). In particular when three deletions are necessary all the ordinary points come first. The last three rejected points are then all six-cup endpoints.
+
+\subsection{Two endpoints followed by ordinary points}
+
+\textbf{At most two later ordinary points.} Suppose there are two endpoints \(A<B\), two deletions are necessary, and at least three ordinary rejected points \(R,S,T\) follow \(B\), in that order. Here the italic letters \(R,S,T\) temporarily name points. The final-pair argument applies to \(B\) since there is a later rejected point. Thus some six-cup \(X,P_1,P_2,P_3,P_4,B\) in the rejected set transfers to \(A\). Write \(Q_1,\ldots,Q_5\) for the retained successors of \(P_4\), all before \(A\). Write \(C_1,\ldots,C_5\) and \(D_1,\ldots,D_5\) for the retained successors of \(R\) and \(T\). The right-root properties give the cups \(XABRS,XABRT,XABST\), using the positive chord turn \(XAB\). Also \(RST\) is a cap, as shown above. We prove that these data are impossible.
+
+Throughout, \(BRC_3\) is negative by the potential seven-cup \(XABRC_3C_4C_5\). The points \(T,C_3\) are different since they are rejected and retained respectively.
+
+\begin{itemize}
+\item If \(T<C_3\), then \(STC_4\) is positive. Otherwise \(RSTC_4\) is a cap opposite the five-cup \(RC_1C_2C_3C_4\). On \(BRT C_3\), the packet rule gives \(BTC_3\) negative. On \(BST C_4\) it gives \(BTC_4\) positive. Hence \(TC_3C_4\) is positive and \(XABSTC_4C_5\) is a seven-cup.
+\item Suppose \(C_3<T\). The turns \(P_3P_4Q_4\), \(P_3BR\), \(P_4AB\), \(P_4AR\), \(P_4BC_5\), \(ARC_2\), \(STD_1\) and \(STD_4\) are all negative by nonextension. For the second one use \(XP_1P_2P_3BRT\), for the sixth \(XARC_2C_3C_4C_5\) and for the last \(XABSTD_4D_5\). The packet on \(P_3P_4Q_4B\) forces \(P_3Q_4B,P_4Q_4B\) positive. Thus \(Q_4BR,Q_4BC_5\) are negative.
+
+  The cap \(P_4ARC_2\) excludes the five-cup \(P_4Q_1Q_2Q_3C_2\), forcing \(Q_2Q_3C_2\) negative. The cap \(P_4AB\) likewise forces \(Q_3Q_4B\) negative, using the candidate six-cup \(P_4Q_1Q_2Q_3Q_4B\). The resulting cap \(Q_3Q_4BC_5\) precludes the cup \(Q_3C_2C_3C_4C_5\). Hence \(Q_3C_2C_3\) is negative. The two caps \(RSTD_1,RSTD_4\) preclude the cups \(RC_1C_2C_3D_1,RD_1D_2D_3D_4\), forcing \(C_2C_3D_1,RD_1D_2\) negative.
+
+  Now \(RC_3D_1\) is positive, since otherwise \(Q_3Q_4BRC_3D_1\) is a six-cap. The packet on \(RC_3D_1D_2\) gives \(C_3D_1D_2\) negative. This produces the six-cap \(Q_2Q_3C_2C_3D_1D_2\).
+\end{itemize}
+
+No relative position of \(S\) among the \(C_i\) is assumed. The two retained tails may overlap. Only comparisons entailed by the given orders and the split at \(C_3,T\) are used. The routine \texttt{three\_trailing} checks these comparisons and deductions directly. Thus in the two-endpoint, two-deletion case at most two points of the rejected set follow its final endpoint.
+
+\section{Excluding twenty-five rejections}\label{split}
+\begin{lemma}[Truncation]\label{truncate}
+If \(W\subseteq R\) contains no six-cup, then \(|W|\le23\).
+\end{lemma}
+\begin{proof}
+The set \(W\) has no five-cap and no six-cup. When nonempty let \(x=\max W\), and take its retained six-cup \(x,q_1,q_2,q_3,q_4,q_5\). We show that
+\[
+ W\cup\{q_1,q_2,q_3,q_4\}
+\]
+is balanced. It is contained in \(Q\), hence avoids six-caps and convex heptagons. Any six-cup must end at some \(q_j\) with \(1\le j\le4\). Let \(p\) be its penultimate point. Since \(q_5\) cannot append to form a seven-cup, \(m(p,q_j)>m(q_j,q_5)\). In particular \(p\) is neither \(x\) nor one of the \(q_i\), by the retained cup. Thus \(p<x\). Now
+\[
+ m(p,q_j)>m(q_j,q_5)>m(x,q_j)
+\]
+implies \(m(p,x)>m(p,q_j)\) by the weighted mean identity. Replacing \(q_j\) by \(x\) gives a six-cup in \(W\), impossible. Its first five points all belong to \(W\) since they lie at or before \(p\).
+
+The five-cup \(x,q_1,q_2,q_3,q_4\) therefore witnesses the terminal condition, giving \(|W|\le T\le23\), also true when empty. This argument uses no further junction assumption.
+
+\end{proof}
+After at most three deletions this lemma gives \(|R|\le26\), hence \(|S|\le73\). To gain the last two points we need more than the number of deletions.
+
+\begin{proposition}\label{reject}
+The right-to-left greedy procedure rejects at most 24 points.
+\end{proposition}
+\begin{proof}
+Assume 25 rejected points exist and use exactly 25 of them as \(X\). We keep \(K\) and their retained cups unchanged. All assertions in Section~\ref{ends} and Lemma~\ref{truncate} apply with \(X\) in place of \(R\). They only use rejection, actual retained cups to the right, and the forbidden configurations in \(Q\). In particular any one deletion still leaves some six-cup, by the truncation lemma and T24. There are two, three or four different ends of six-cups of \(X\). We reduce to two cases.
+
+\begin{itemize}
+\item \textbf{F.} There are exactly two endpoints \(a<b\), with \(b\) final in \(X\). Remove \(a\), leaving 24 points. There is still a six-cup, and it can only end at \(b\). Call its endpoint \(e\), and let \(W\) be the preceding 23 points of this selection.
+\item \textbf{J.} In all other cases there are at least 21 points of \(X\) strictly before its first endpoint \(a\). Indeed, for two endpoints with a later point they are consecutive and there are at most two later points. For three they are consecutive with at most one later point, and for four they are the final four points. In this case let \(b\) be the second endpoint. There is a rejected point \(z\) later than \(b\), possibly another endpoint. Choose any such \(z\). A six-cup to \(b\) has all five predecessors before \(a\) by the final-pair argument, and transfers to \(a\). Choose 21 points \(W\) before \(a\), including those five and the last point of \(X\) before \(a\).
+\end{itemize}
+
+In either case \(W\) contains no six-cup. Call a point of \(W\) \textbf{high} if it ends a five-cup in \(W\), and let \(h\) be the number of these points. The other points contain no five-chain of either color. There are at most 20 of them. Thus \(h\ge3\) for F and \(h\ge1\) for J.
+
+We have obtained one of the following selections in the displayed order, where \(w=\max W\).
+\[
+\begin{array}{ll}
+\mathrm{F}& W,\ q_1,\ldots,q_5,\ e,\ t_1,\ldots,t_5,\\
+\mathrm{J}& W,\ q_1,\ldots,q_5,\ a,b,z,\ t_1,\ldots,t_5.
+\end{array}
+\]
+The two five-element blocks are from the actual retained cups of \(w\) and of \(e\) or \(z\), respectively. The first block finishes strictly before \(e\) or \(a\) by the spacing lemma, applied to the selection in F. The special endpoints are \(e\) in F and \(a,b\) in J. No endpoint status is assumed for \(z\).
+
+\textbf{An upper bound on the number of high points.} In F suppose \(h\ge12\), and in J suppose \(h\ge10\). Choose 12 or 10 high points respectively, including the last high point \(v\), and include four earlier witnesses in \(W\) of a five-cup to the first of the chosen high points. Denote the first special endpoint by \(f\). The penultimate vertex \(p\) of the chosen cup to \(f\), using the transfer for J, is high, so \(p\le v\). If \(p<v\) then \(p,v,f\) is positive, since otherwise replacing \(f\) by \(v\) gives a six-cup in \(W\). Thus \(m(v,f)\ge m(p,f)>m(f,u)\) for every \(u>f\) in \(Q\), by nonextension. The retained cup at \(v\) finishes before \(f\) by the chord test. Retain its five successors instead of the block at \(w\), and keep the special endpoints, \(z\) if present, and the block \(t_1,\ldots,t_5\). Both cases now use 27 points. The fixed-order proofs H12 and K10 in Section~\ref{cnf} exclude these configurations. The other chosen high points need not keep their own earlier witnesses.
+
+\textbf{The remaining cases.} For F the certificates F3 through F11 cover \(3\le h\le11\). For J the certificates J1 through J9 cover \(1\le h\le9\). They use the full selections in the display and do not assume any order among the points of \(W\) beyond the necessary conditions proved in Section~\ref{cnf}. This exhausts the possibilities. Consequently
+\[
+ |R|\le24,\qquad |S|=1+|K|+|R|\le1+46+24=71,\qquad \ES(7)\le72 .
+\]
+
+\end{proof}
+For clarity, the following are all the cases to which we apply finite tests. In the first two rows we use only a selection of high points. In the last two rows \(h\) is exact.
+\begin{center}
+\begin{tabular}{@{}llrrl@{}}
+\toprule
+Case & High points & Core selected & Total selected & Tests\\
+\midrule
+F & \(h\ge12\) & 16 & 27 & H12\\
+J & \(h\ge10\) & 14 & 27 & K10\\
+F & \(3\le h\le11\) & 23 & 34 & F3--F11\\
+J & \(1\le h\le9\) & 21 & 34 & J1--J9\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{From geometry to clauses}\label{cnf}
+
+The proof is one-way. We describe one simultaneous truth assignment for \textbf{any} hypothetical selection. The finite contradiction rules out even these necessary conditions. It would be harmless for the formula to admit some additional abstract models. We never need to realize a model as coordinates or assume that a fixed list of abscissae covers all order types.
+
+A Boolean formula in conjunctive normal form is a list of disjunctions, each of which must hold. An implication with several hypotheses gives a clause by negating the hypotheses and adjoining the conclusion. For example, with live edges understood, a positive turn on \(i,j,k\) and an incoming cup rank at least \(r\) on \(i,j\) give the clause
+\[
+  \neg\operatorname{turn}(i,j,k)\ \lor\
+  \neg[I_+(i,j)\ge r]\ \lor\ [I_+(j,k)\ge r+1].
+\]
+The following sections specify the domains, guards and witnesses. We use ranks measured in edges and chain lengths measured in vertices throughout.
+
+\subsection{The restricted and terminal formulas B26 and T24}\label{core}
+For B26 take 26 restricted points. For T24 take the 24 restricted points as core and the four later witnesses as tail. The full set has maximum allowed cup and cap lengths \((5,4)\) in B and \((5,5)\) in T. The core in either case has rank bounds \(4,3\).
+
+The checker generates all 35 core shapes sorted by area and then tuple. Each is a \textbf{name} for its one possible owner. Names of the extra four tail points follow in actual order. The catalogue index does not order incomparable owners. A named edge is live exactly when both points occur and the first precedes the second. Every nonconstant Boolean is assigned a fresh positive integer for its semantic key by \texttt{Formula.var}. Negative integers are negated literals. A dedicated true variable has a unit clause. Tautologies involving it are omitted, and its negation can be dropped.
+
+\textbf{Activation.} Make exactly the occupied shapes active. All tail points are active. The first core point has empty shape, the second the single cell. At the third, one color reaches rank two and the other only one, giving one of the two area-two shapes. These are precisely indices 0, 1 and one of 2, 3. No assumption is made on the sign of that first triple. The cardinality flags count active names in catalogue prefixes. Flag \((i,k)\) means the first \(i+1\) names have at least \(k\) active. With preceding flags \(b_k\), activation \(x\), the defining equation is \(y_k=b_k\lor(b_{k-1}\land x)\). Its four implications are the two sufficient conditions and the two necessary clauses \(\neg y_k\lor b_k\lor b_{k-1}\), \(\neg y_k\lor b_k\lor x\). The zeroth threshold is true, unattainable thresholds are false. The last row enforces the lower and upper bounds. The index used in the name of the counter only distinguishes counters.
+
+\textbf{Order and labels.} Comparable shapes and tail order force the indicated order, since area sorting puts a strict subset first. For incomparable shapes choose the actual order if active and any value otherwise. The live flag is equivalent to the two activations and their order. Live edges satisfy transitivity. On a live edge the allowed cells are the destination shape minus the source shape. For a tail destination the full rectangle \([M_+-1]\times[M_--1]\) is used instead, with no subtraction if the source also belongs to the tail. This only relaxes the label restriction. An empty difference precludes the edge.
+
+\textbf{Signs and last point.} One variable for each unordered triple records a positive turn in actual chronological order. It may be arbitrary on absent triples. A last-owner flag identifies the true last core point, which is active with no outgoing live edge to the core. At least one such flag is required. All triples within the tail and those with this last point followed by two tail points are positive. They belong to the same actual cup.
+
+\textbf{Incoming thresholds and corners.} A threshold for color \(c\) and level \(r\) asserts a live edge with \(I_c\ge r\). Thresholds outside the possible values are false or equal to the live flag, and crossing a missing value leaves the next higher threshold unchanged. Nesting clauses are immediate. For each live edge choose the one true label \(D\), setting all others false. Its two coordinates meet the indicated thresholds and fail both successor thresholds. Every live edge must choose a label. Every maximal cell of an occupied core shape has an attaining incoming edge, since a generator dominating the cell would otherwise be strictly larger in the shape. These cells are exactly the positive columns where the height drops at the next column, with an implicit final zero. No attainment is required at an unknown tail shape.
+
+\textbf{Outgoing thresholds.} Interpret these as live edges with \(O_c\ge r\), false at \(r=M_c\) and equal to the live flag at 1. Nesting and the clauses forbidding an incoming threshold at \(M_c+1-r\) follow from gluing.
+
+\textbf{Growth and slope comparison.} On each active chronological triple of color \(c\) the two growth inequalities give the threshold clauses. Also \(I_c(i,k)\ge I_c(i,j)\) and \(I_{-c}(i,k)\le I_{-c}(i,j)\). For a positive triple \(m(i,j)<m(i,k)\), so every positive predecessor turn into \((i,j)\) works into \((i,k)\), and every negative predecessor turn into \((i,k)\) works into \((i,j)\). Negation covers the other color. Rank one needs no predecessor. The packet rule also gives these comparisons.
+
+\textbf{Actual witnesses.} For an incoming core threshold at \(r+1\ge2\), use a predecessor \(i\) of the pair \(j,k\) with \(I_c(i,j)\ge r\) and turn of color \(c\). It exists by dropping the last vertex of a witnessing path, and the witness flag implies the edge, turn and preceding threshold together. The reverse-attainment clause says at least one such flag holds. No witness is omitted by discarding impossible edges, false thresholds or unrealizable levels. All predecessors of a core vertex in the selection are in the core. Outgoing successor attainment is used only in B, where there is no tail. In T, an outgoing core witness might use the tail.
+
+\textbf{Paths and polygons.} \(P_c(i,j,k)\) means there is a four-chain with first vertex \(i\) and final pair \(j,k\). It implies the first edge \(i<j\) is live, the incoming rank at \(j,k\) is at least three, and \(i,j,k\) has color \(c\) by heredity. It implies a four-chain summary with endpoints \(i,k\). Any two consecutive turns of that color on \(i,j,k,l\) give \(P_c(i,k,l)\). Extending \(P_c(i,j,k)\) by \(l\) excludes an opposite four-chain from \(i\) to \(l\). This is the five-plus-four contradiction. The guards checking possible ranks before generating some implications only omit clauses.
+
+\textbf{Packets.} For every four-name group the recursive enumeration tries each possible first element that has no forced predecessor left in the group. Recurse on the remainder. Thus every actual order is included. Each clause is guarded by the three live consecutive edges. For every three packet positions in order it forbids the two alternating sign patterns as proved in Section~\ref{basic}. The path implications use these same live edges, or a path flag already implying its three active owners and their order.
+
+Unused Boolean flags can be interpreted by their full stated meanings, even if a particular implication in the reverse direction has been omitted. This assignment works for the entire source, so it also works for any retained subformula.
+
+\subsection{A separate residual estimate}\label{mixed}
+
+\textbf{D29.} No residual of size 29 exists. This part reuses B26 but neither T24 nor the greedy hypotheses. It is an independent improvement to \(D_7\le28\). The main heptagon bound uses a stronger argument for the particular greedy partition.
+
+Suppose a residual has 29 vertices. No three points hit all six-cups, since deleting them would leave 26 restricted vertices. Consequently there are at least four distinct actual starts of six-cups, at least four distinct second vertices and at least four distinct endpoints. Each of these three sets separately meets every six-cup. They need not be disjoint.
+
+\textbf{Mixed ranks.} Here \(M_+=6,M_-=4\). Use
+\[
+ X(i,j)=I_+(i,j),\qquad Y(i,j)=4-O_-(i,j).
+\]
+On a positive turn \(X\) grows, on a negative turn \(Y\) grows. Section~\ref{ranks} therefore works with these two coordinates on a five by three rectangle. If \(X(i,j)=5\) then \(i\) ends a five-cup. By the residual assumption it starts no four-cap, so \(Y(i,j)\ge2\). The pair label \((5,1)\) never occurs. The \emph{down-set} may contain that cell, but its last column cannot have height exactly one. There are \(\binom{8}{5}=56\) shapes before imposing the restriction. Exactly \(\binom{6}{4}=15\) have fifth column of height one, leaving 41. Precisely six have width five. They are the sequences with any number from zero to five initial threes and all other entries two. They are totally ordered by inclusion. Their active owners are exactly \(E\) in order.
+
+\textbf{Start and penultimate constraints.} If \(i\) starts a six-cup and its second vertex is \(j\), every earlier \(h\) makes \(h,i,j\) a cap, since the other turn would prepend \(h\) to the cup. Then \(O_-(h,i)\ge2\) and \(Y(h,i)\le2\). Thus the first column of \(F(i)\) has height at most two, also true when \(i\) is the very first vertex.
+
+Suppose that \(p,e\) is a final pair of a six-cup and there is any later vertex \(z\). Nonextension gives \(p,e,z\) a cap. In particular \(p\notin E\) by the right-root property. It ends a five-cup, so it has width exactly four, and \(O_-(p,e)\ge2\). This forces \(Y(p,e)\le2\), in fact equality by the junction condition. At least three distinct such \(p\) must exist. Otherwise deleting those at most two vertices and the last vertex of the whole set would suffice. This argument also covers the case when the last six-cup endpoint is earlier than the last point.
+
+\textbf{Additional clauses.} As in Section~\ref{core} all active names use their actual order. Only the empty shape is forced initially, and any edge from it has \(X=1\). The symbol called incoming for the negative color now denotes the threshold on \(Y\). The extra implication on each live edge at outgoing cap level \(r\) enforces \(O_-\ge r\) or \(Y\ge5-r\). Together with incompatibility this is exact. Width at least four forbids outgoing cap rank three, and width five forbids rank two by the right-root property. Predecessor attainment is used for \(X\), successor attainment for \(O_-\). Slope comparison at the left endpoint gives \(X(i,j)\le X(i,k)\) on a positive \(i,j,k\), with the inequality reversed on a negative triple. At the right endpoint, a negative turn gives \(m(i,k)>m(j,k)\), so any cap continuation of \(j,k\) works after \(i,k\). Thus \(Y(i,k)\le Y(j,k)\), with reversal on a positive triple. A four-cap ending on \(j,k\) forces \(Y(j,k)=3\), since no further cap step is possible. This justifies the use of the mixed threshold even for the four-cap path flag.
+
+The flag for a five-cup with first vertex \(i\) and last pair \(j,k\) is used only when \(k\) has width at least four. It follows by extending a four-cup. Its extension to a six-cup with endpoints \(i,l\) is used only when \(l\) has width five. All intermediate vertices give positive turns with \(i,l\), since an opposite three-cap yields seven convex points. The rank guards again only discard implications.
+
+Assign the start flag for \(i\) by taking the disjunction of \(O_+(i,j)\ge5\) over all later \(j\). Exchange the two positions of the edge to obtain the second-vertex flag. The penultimate flag for a width-four owner \(p\) is the disjunction over endpoint owners \(e\) of
+\[
+ (X(p,e)\ge5)\ \land\ (O_-(p,e)\ge2).
+\]
+Here and throughout the formula a threshold on an absent or reversed edge is false. Auxiliary conjunction variables use the three clauses expressing equivalence to the two inputs, with direct simplification for constants. These three flag families have the lower bounds just proved. Although some outgoing cup thresholds are only constrained in one direction, the exact ranks simultaneously realize all flags and inequalities. No assertion about a minimum matching is required. This completes the assignment for D29. Its RUP proof rules out that assignment, hence any 29-point residual. A larger residual restricts to 29 and inherits the avoidances.
+
+\subsection{Fixed orders H12 and K10}\label{fixed}
+
+The order in Section~\ref{split} starts with four witnesses and 12 or 10 high points, then five retained points, then the block consisting of \(e\) or of \(a,b,z\), then five more retained points. Use their actual signs. The first five, the last high point with the next five, and the last rejected point with the last five are cups. In J the triple \(a,b,z\) is positive by the right-root property.
+
+Use \(I_+\) computed in this selection. Use \(I_-,O_+,O_-\) in the ambient \(Q\). Restricting an incoming rank can only decrease it, so the shared-pair bounds with maximum lengths six and five remain true. Each same-direction comparison or extension uses a common set of vertices. For a turn of color \(c\), the rank of the pair from the first to the last vertex is at least the incoming \(c\)-rank of the first edge, and its outgoing \(c\)-rank is at least that of the last edge. Both comparisons reverse on a turn of the other color. These are slope comparisons at a fixed left or right endpoint, as in Section~\ref{mixed}.
+
+\begin{itemize}
+\item No six-cup ends within the initial 16 or 14 points of the selection. No rejected point ends a five-cap even in \(Q\). Any edge into a rejected point starts a cap of at least three points, using its retained cup.
+\item From a six-cup endpoint no four-cap can start, and every outgoing edge ends a three-cap by nonextension of the incoming six-cup.
+\item An edge from a high point to a later ordinary point ends a three-cap. Otherwise a five-cup in \(W\) to the high point would extend to a six-cup in \(W\). An edge from a high point to a later rejected point cannot start a five-cap in \(Q\) by the bridge. Its second point is rejected and the retained six-cup at the high point ends at a retained point.
+\end{itemize}
+
+Every threshold used in these rules therefore has the stated truth value even if its witness is omitted. There are no reverse attainment requirements. Four-chain flags have the stated start and last pair, and an endpoint-pair flag also records their existence without specifying the penultimate point. Use five-cup and six-cup flags with the last pair or just the endpoints respectively. Set them by existence in the selection. The packet, opposite-chain and six-cup chord tests are exactly those already justified. Each fixed-order proof checks a contradiction using only these necessary conditions.
+
+\subsection{Variable orders F3--F11 and J1--J9}\label{ordered}
+
+The value after F or J is \(h\), fixed for the whole formula. Index the ordinary points of \(W\) that are not high by the 20 possible incoming shapes in the three by three rectangle. Use both incoming ranks on the full selection. All predecessors of an ordinary vertex are still ordinary. Name the \(h\) high points separately in order, then the five retained \(q_i\), the block \(e\) or \(a,b,z\), and the five retained \(t_i\), in order. There are exactly \(|W|-h\) occupied low names. The first three points are low. As before the empty and single-cell shapes occur and at least one of the two size-two shapes occurs. A high point cannot precede a low point of height at most one since every edge from a high point to another ordinary vertex has incoming cap rank at least two. Together with containment for the low shapes these are all fixed orders except the named chronological blocks. The free comparisons are decided by the actual order.
+
+The final ordinary owner \(w\) is named by a last-point flag. The clauses for \(w\) impose the turn signs of its retained cup and the negative turns \(w,f,u\) for all selected points \(u>f\) after the first special endpoint \(f\), proved by spacing. In J the right root gives the cup \(a,b,z\). The last rejected point and its five retained successors form a cup. No six of the ten retained points form a cup since all belong to \(K\). When \(|W|-h=20\), the last ordinary point cannot be low. Otherwise truncation with the first four \(q_i\) would make these 20 low points an instance excluded by \(Z\le19\).
+
+\textbf{Incoming ranks.} An edge enters the prescribed shape at a low point. At a high point the domain is the whole four by three rectangle, and a cup rank of four is required on some incoming edge. At a special endpoint the domain is five by three since it is rejected. A cup rank of five is required there from a rejected penultimate point. The witnesses to all special endpoints were preserved. Other destinations, including \(z\) in J, use the larger domain five by four. Ranks of a pair starting at a low owner are outside its shape, and each coordinate is at most one more than that owner's maximum in the corresponding color. This follows by removing the last point of a realizing chain. Edges starting at a special endpoint have cap rank at least two, as do edges from high points to ordinary points. For \(i<j\) in the first retained block the cup rank of \(q_i,q_j\) is at least \(i+1\) from \(w,q_1,\ldots,q_i,q_j\) and at most \(j\) by appending \(q_{j+1},\ldots,q_5\). Similarly for \(t_i,t_j\) using \(e\) or \(z\). The pairs \(w,q_j\) and \(e,t_j\) or \(z,t_j\) have rank at most \(j\) by the same continuation.
+
+Thresholds constant on a domain use the true edge flag or false, and a missing rank can use the next threshold. With the cup coordinate fixed, only the minimum and maximum compatible cap coordinates are enforced. Each corner of a low shape is witnessed by an edge reaching both thresholds, which must attain the corner since its label lies in the shape. A conjunction flag is equivalent to its two inputs.
+
+\textbf{Outgoing cap rank with a final extension.} For an edge in the selection take the maximum number of edges in a selected cap starting there, counting one extra step if the final vertex is rejected. Write this rank as \(O^*\). The extra step exists in \(Q\) by the retained cup at that vertex. Thus \(O^*\le O_-^Q\). It decreases strictly on cap turns and \(I_-+O^*\le5\). It is at least two if the second vertex is rejected. It is at most two out of a special endpoint and at most three out of a high point when the next vertex is rejected, by the bridge. A bound by the remaining number of positions is used only when it matters in the last five positions, where the order is fixed and no further rejected vertex is available.
+
+\textbf{Shared witnesses.} To attest the incoming threshold \(r+1\) on any edges \(j,k\), choose one edge \(i,j\) attaining at least \(r\) with minimum slope for cups or maximum slope for caps. Every extension to \(k\) that works from any qualifying predecessor works from this one. An incoming flag for this witness therefore implies its edge threshold and the appropriate turn for every such \(k\). For a low shape the existence of the incoming witnesses up to the encoded coordinate maxima follows from the shape. For a high point or a special endpoint the analogous cup witnesses exist by the preserved cups. Otherwise existence is demanded only when a continuation requires it.
+
+For an outgoing threshold \(r+1\) of \(O^*\) on \(i,j\), some successor \(k\) has \(O^*(j,k)\ge r\) and negative turn \(i,j,k\), except possibly when \(r=1\) and \(j\) is rejected. That exception is explicitly omitted, since the extra step can be outside the selection. For the other cases use a common qualifying successor of minimum slope from \(j\). This handles every earlier \(i\) simultaneously.
+
+\textbf{Endpoint conditions for J.} A six-cup to \(b\) from an ordinary penultimate point transfers to \(a\). All its earlier vertices belong to \(W\). In particular there is such an edge to \(b\). If a high \(i\) precedes an ordinary penultimate \(j\) to \(a\) or \(b\), the turn through \(i,j\) to that endpoint is positive. Otherwise nonextension of the cup to the next endpoint gives a four-cap in \(R\) starting at \(i\), forbidden. A five-cup with last pair \(a,b\) cannot extend to \(z\) by the third-last exclusion, which holds for any ambient six-cup ending in a rejected point. All nonextension clauses at an attained incoming cup rank of five follow from the absence of a seven-cup.
+
+Let \(x\) be the actual start of the chosen cup to \(b\). The chord to \(b\) forces positive turns at every intervening vertex, including all \(q_i\) and \(a\). There cannot be a four-cup with last pair \(x,a\), since appending \(b,z\) makes a six-cup with third-last point \(a\). This also rules out extending a three-cup ending in \(j,x\) to \(a\). A four-cap cannot end at \(x\) even in \(Q\). The turn to the next rejected vertex of the cup either prepends a vertex to make a seven-cup or gives a five-cap ending at a rejected vertex, which extends. These are the conditions of the start flag called \texttt{span}.
+
+Finally, as before, assign all packet, four-chain, five-cup and six-cup variables by their actual meanings on the selection. Guards using ranks or maximum lengths only omit implications. In particular four-chains with the given last pair force incoming rank at least three and require rank at least two achievable at the penultimate vertex. Every one of these assignments is excluded by the corresponding checked RUP stream.
+
+\subsection{A separate check of the through-point bound}
+Schroeder \cite[Lemma 5.4(i)]{Sch} showed that at most thirteen points of a balanced set both end and start five-cups. For completeness, here is the reduction for the independent certificate I14.
+
+Call these through points. At least 14 of them would give a selection of 14 such points, four earlier witnesses of a five-cup to the first and four later witnesses from the last. A four-cap among the 14 both prepends and appends a vertex using the incoming and outgoing cups. Both steps are available simultaneously, since the four-cap has distinct first and last edges. That would give a six-cap. The fixed-order proof I14 excludes this configuration, so there are at most 13 through points of either given color.
+
+Use actual incoming and outgoing ranks in the ambient balanced set, with upper bound four on each rank and upper bound five on the sum for a shared pair. Every edge leaving a through point ends a three-cap, since a positive joining turn would extend an incoming five-cup. Reversing the argument, every edge entering a through point starts a three-cap. The selected initial and final five-cups supply all their positive turns. No four through points form a cap. Use actual signs for the packets, and actual four-chains on the selection for the path and endpoint flags of Section~\ref{core}. An ambient rank need have no attaining witness within the selection. This specifies a satisfying assignment if the fourteen points exist, contrary to I14.
+
+\section{Integer witnesses and sharpness}\label{examples}
+\subsection{Checking an ordered list of points}
+
+We first check strictly increasing abscissae and nonzero determinants for all increasing triples. For each sign, fixed initial point and final edge \(j,k\), the checker stores the longest chain, or zero when absent. A direct edge from the initial point has length two. For every other edge take the maximum of one plus a positive earlier length at \(h,j\) over the allowed turns \(h,j,k\), or zero if none. This is exact by appending and by removing the last vertex. Maximize over penultimate points for every endpoint pair. By Section~\ref{basic} the sum of the two lengths never exceeding eight proves heptagon avoidance. The row maxima give the chain restrictions and the incoming and outgoing maxima check the residual junction.
+
+The following coordinates use the separated construction of Erd\H os and Szekeres \cite{ES60}, in the form described by Baek and Balko \cite[Section 4]{BB}.
+
+For \(a=2\) or \(b=2\) set \(L(a,b)=[0]\). Otherwise concatenate \(L(a,b-1)\) with \(L(a-1,b)\) shifted up by \(100^{a+b-5}\). For each block index \(i\) and each zero-based entry \(y\) at position \(j\) in \(L(9-i,i)\), use the point \((1000i+j,10^{13}i^2+y)\). The index intervals 4–6, 4–7, 3–6 and 2–7 give 25 restricted points, 26 residual points, 30 balanced points and 32 points without a heptagon respectively. This gives the lower estimates \(B_7\ge25\), \(D_7\ge26\), \(C_7\ge30\) and \(\ES(7)\ge33\).
+
+\subsection{Witnesses for the two terminal bounds}
+For the sharper terminal example use the 32-point list (interval 2–7, zero-based indices) and retain the following subsequence in the indicated new order
+
+\[
+\begin{gathered}
+ 15,14,13,12,11,10,9,8,7,6,25,24,23,22,\\
+ 21,20,19,4,18,3,17,2,1,16,30,29,0 .
+\end{gathered}
+\]
+
+Replace every retained \((x,y)\) by \((10000(y-80000000000x)+x,-x)\). The determinant of the linear map is \(10000>0\). The verifier checks the new abscissa order directly. All 27 points together are balanced. The first 23 have no five-cap, and the last five are a cup. Thus \textbf{\(T=23\) in the plane}. No geometric tolerance is used to justify these properties.
+
+For the smaller sharp example use abscissae \(0,\ldots,22\) and ordinates
+\[
+\begin{gathered}
+0,-260345,-520699,-781064,-1033022,-1293855, -1554697,-1815467,\\
+-2076286,-1927980,-2224469,-2524076,-2814986,-3113926,-3410415,\\
+-3654017,-3956165,-4258304,-4560432,-4945203,-5206502,-5466827,0 .
+\end{gathered}
+\]
+The verifier checks that the full set is balanced, its first 19 points avoid both five-chains, and the final five form a cup. Thus \(Z=19\) also holds for real points.
+
+The three final positions in Section~\ref{three} are sharp as well. Take the 20 points \((j,L(5,5)_j)\) with zero-based indices, followed by \((20,10^{18})\). The verifier checks that the prefix avoids both five-chains, the full set is balanced and the last five points are a cup. It starts at the fourth-last point of the prefix.
+
+\subsection{Twenty-three rejected points with common witnesses}
+
+Keep the first 23 points of the transformed 27-point example for \(T\) and replace the four later points by the following five, adding \(10^{21}\) to each displayed abscissa
+
+\[
+\begin{gathered}
+(0,-3000000000),\quad (100000000,-10000000),\quad (100010000,1246877),\\
+(100010100,5000000),\quad (100010101,3000000000000).
+\end{gathered}
+\]
+
+The verifier checks that the 28 points avoid six-caps and convex seven-sets. Each of the 23 initial points forms a six-cup with these same five final points. Thus greedy processing keeps the final five and rejects the first 23. This is also checked by recomputing all six-cups and the partition. The rejected set needs no deletions. The upper bound of 23 for a subset of rejected points containing no six-cup is therefore sharp even for actual planar greedy partitions.
+
+For an original planar example, translate the projected points vertically until all ordinates are negative. Invert the projection of Section~\ref{project} and adjoin the origin. A convex heptagon using the origin, listed clockwise from it, would have its other vertices in increasing projected order by the root determinant. Those six points would give a six-cap. A heptagon missing the origin would persist in the projection. Thus the example also arises from an avoiding set in the original problem.
+
+For additional structure let \(W\) be any set of rejected points sharing the same five retained points \(q_1<\cdots<q_5\) this way. For \(i<j\) in \(W\), write \(a=I_+(i,j), b=I_-(i,j)\) computed within \(W\). In fact \(a+b\le5\). First \(a\le4\), since a six-cup ending in \(i,j\) would force \(i,j,q_5\) negative by nonextension but positive by the chord of the retained cup from \(i\). Next \(i,j,q_a\) is negative, since appending \(q_a,\ldots,q_5\) to an \((a+1)\)-cup would give a seven-cup. Append \(q_a\) to a \((b+1)\)-cap ending in \(i,j\). From its first point the common cup up through \(q_a\) has \(a+1\) vertices. The two chains have the same endpoints, so \((b+2)+(a+1)\le8\), as claimed.
+
+\begin{proof}[Conclusion of Theorems~\ref{main} and~\ref{aux}]
+The 32-point example gives the lower bound for \(\ES(7)\). The projection removes exactly one point and leaves at most \(46+24\) by Sections~\ref{balanced} and~\ref{split}. Together with the finite exclusions justified in Section~\ref{cnf} and checked below, this proves Theorem~\ref{main}. The examples of sizes 25, 23 and 19 give the matching lower bounds for \(B'_7=B_7,T,Z\). The formula D29 gives the remaining assertion of Theorem~\ref{aux}. The standalone residual estimate is not used to reduce the greedy count a second time.
+\end{proof}
+
+\section{Certificate replay and scope of verification}\label{replay}
+\subsection{What is checked}
+For each formula the driver regenerates the source clauses in a fixed order. Only the rows needed in a refutation are retained. The source identifiers in a certificate specify which clauses to keep. They supply no literals. The following counts are sums over separate formulas.
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Tests & Files & Generated & Retained & Derived\\
+\midrule
+T24 & 1 & 2,491,155 & 93,153 & 1,070,996\\
+H12 and K10 & 2 & 767,782 & 17,602 & 8,550\\
+F3--F11 & 9 & 16,760,536 & 707,584 & 2,119,157\\
+J1--J9 & 9 & 15,083,929 & 361,486 & 551,798\\
+\midrule
+Main upper bound & 21 & 35,103,402 & 1,179,825 & 3,750,501\\
+B26 and D29 & 2 & 5,480,277 & 155,039 & 2,500,971\\
+Other tests & 40 & 27,866,176 & 771,238 & 2,055,295\\
+\midrule
+Full replay & 63 & 68,449,855 & 2,106,102 & 8,306,767\\
+\bottomrule
+\end{tabular}
+\end{center}
+The other tests comprise I14 above, Y12 and S5--S11 for the alternative terminal color, M3--M6 and L3--L6 for equality restrictions, and Q14 and N1--N22 for five-cup ends in the projection. The supplementary research report gives these additional arguments and the per-file inventory. Neither theorem requires those forty tests. The short implications about four cups, the last gap and the two orders of the trailing points are also checked directly, outside the count of certificates.
+
+\subsection{Reverse unit propagation}
+
+\textbf{Proof format and soundness.} Discovery used CaDiCaL 2.2.0 with LRAT output. We traced the empty clause back to its sources, converted propagation reasons to resolution chains and removed unused steps. We then repeated local unit propagation to shorten rows, pruned further unused steps and inlined some intermediate derivations. During development a separate checker reconstructed the resolvents. The distributed certificates retain the smaller clauses and just the earlier rows needed for each group of 64 steps. The solver, conversion and development checker are all outside the trust boundary. The verifier performs a fresh unit propagation proof for the learned clauses.
+
+Each stream has a zlib wrapper. The verifier checks the SHA-256 from its inventory, complete framing, and canonical unsigned base-128 little-endian integers with continuation in the top bit. The header counts retained sources and derived clauses. Positive deltas from zero index the retained one-based source rows in increasing order. The Python generator recreates their literals. Duplicate literals are removed and opposite signs in one source row are rejected. The checker input begins with the number of variables and the two counts, followed by normalized source rows, length then literal codes \(2|v|+[v<0]\) in increasing variable order.
+
+Store source rows first, then derived rows, in one global list numbered from one. Before each group the proof gives a count and positive deltas from zero for the earlier rows to import. The checker rejects every index at or beyond this group's first row. It starts with a fresh working database containing only the imported rows. A learned clause consists of a length and strictly positive deltas from zero of the literal codes, also in increasing variable order. The only possible axioms are the regenerated source clauses. Exactly the final clause must have length zero, followed by EOF.
+
+To prove a clause, temporarily set all its literals false. A clause with all but one literal false forces the remaining literal, and a clause with all literals false gives a contradiction. After such a contradiction the assumptions can be removed and the proposed clause added. This is reverse unit propagation. By induction on the global list every imported or established row follows from the generated source. In particular the last row, the empty disjunction, proves impossibility.
+
+Within a group, unit consequences independent of temporary assumptions may be kept. A learned clause already satisfied by them is immediate. If they yield a contradiction, all clauses of that group follow. The original rows are kept unchanged in the global list. A working copy can discard literals permanently false within this group. Two watched literals per nonunit row accelerate the search. Before a propagated literal or a conflict is accepted the checker tests that all the requisite row entries are false. Skipping a satisfied or irrelevant row cannot fabricate a unit or a contradiction. The temporary trail is cleared after each test, all group-local assignments and watches are reset at every group boundary, and no inferred literal supplied by the solver is used as an axiom.
+
+\textbf{Second proof engine.} Audit mode checks the full proof a second time with an independent C++ implementation. It represents the 64 goals of a group by 64 bits. In each bit it assumes the negation of the corresponding goal and makes available precisely the imported rows and the earlier goals in the same group. It rescans whole clauses. For each mask of still-open goals it counts which goals have zero or one nonfalse literal left in a row. Zero closes the corresponding goals by contradiction. One forces that literal, after which that row can be dropped for those goals. The assignments within a bit only grow. If a scan stops making progress while a goal is open, verification fails. All bits must close. There is no circular argument because each bit uses claims at strictly smaller indices. This engine has its own decoder and has no watches or backtracking. The only shared input is the regenerated source material and proof bytes.
+
+\subsection{Reproduction}
+Extract \texttt{es7-72-certificates.tar} from the accompanying deposit into a writable directory. Run the following commands there with Python 3.10 or later and a C++17 compiler named \texttt{c++}.
+\begin{verbatim}
+shasum -a 256 -c SHA256SUMS
+python3 -B verify_r2.py
+python3 -B verify_r2.py --audit
+\end{verbatim}
+The third command repeats the first replay with both proof engines, additional positive controls and corruption tests. No SAT solver, downloaded dependency or network connection is needed for either replay. The code, models and digests are also available in the
+\href{https://github.com/aliuyar1234/verified-math-bounds/tree/main/183-erdos-szekeres-es7}{source repository}. The
+\href{https://github.com/aliuyar1234/verified-math-bounds/releases/tag/es7-72-v1}{versioned release} mirrors the certificate archive.
+
+\paragraph{Assistance and review.}
+AI coding agents operated by Ali Uyar assisted with mathematical development, computation, testing and manuscript preparation. A separate adversarial AI audit of the source report returned \texttt{MINOR\_FIXABLE\_GAP}. Lemma~\ref{prefix} incorporates the repair. When \(w<V\), the nonextension of \(ABCw\) first puts \(t_1\) beyond \(V\), and the weighted mean argument supplies the missing turn at \(V\). Only the case \(w=V\) is used for the last-point bound in F3 and J1.
+
+The audit records a third implementation accepting all 63 streams, and both distributed checkers rejecting all 1,510 individual source deletions and sign changes tested on F3 and J1. The third implementation and the exhaustive mutation harness were separate audit experiments. The distributed audit command runs its own controls. All replays depend on the geometric interpretation of the generated clauses, the checkers and the execution environment. There is no Lean formalization of this proof. Independent human peer review is pending. We make no claim of absolute priority.
+
+\begin{thebibliography}{9}
+\bibitem{BB} J. Baek and M. Balko.
+The Erd\H os--Szekeres conjecture revisited.
+\emph{41st International Symposium on Computational Geometry}, LIPIcs 332 (2025), Article 13.
+\doi{10.4230/LIPIcs.SoCG.2025.13}.
+\bibitem{ES35} P. Erd\H os and G. Szekeres.
+\href{https://www.numdam.org/item/CM_1935__2__463_0/}{A combinatorial problem in geometry}.
+\emph{Compositio Mathematica} 2 (1935), 463--470.
+\bibitem{ES60} P. Erd\H os and G. Szekeres.
+\href{https://www.renyi.hu/~p_erdos/1960-09.pdf}{On some extremum problems in elementary geometry}.
+\emph{Ann. Univ. Sci. Budapest. E\"otv\"os Sect. Math.} 3--4 (1960--1961), 53--62.
+\bibitem{NY} S. Norin and Y. Yuditsky.
+Erd\H os--Szekeres without induction.
+\emph{Discrete Comput. Geom.} 55 (2016), 963--971.
+\href{https://arxiv.org/abs/1509.03332}{arXiv:1509.03332}.
+\bibitem{Sch} M. Schroeder.
+Erd\H os--Szekeres: upper bounds for convex heptagons and octagons.
+Preprint, version 1, 19 September 2026.
+\doi{10.5281/zenodo.22842891}.
+\bibitem{TV} G. T\'oth and P. Valtr.
+Note on the Erd\H os--Szekeres theorem.
+\emph{Discrete Comput. Geom.} 19 (1998), 457--459.
+\doi{10.1007/PL00009363}.
+\end{thebibliography}
+\end{document}
