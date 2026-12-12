@@ -1,0 +1,39 @@
+Maximum-degree extension audit: 8 vertices, 178 checks
+Maximum-degree extension audit: 9 vertices, 11347 checks
+Minimum Q classes, including ties. First = lexicographic Stage 1 choice.
+  (0, 56, 56, 38, 38, 30) all [6, 9, 10, 14, 19, 20, 23] first [6]
+  (32, 24, 56, 38, 38, 29) all [3, 9, 10, 13, 14, 19, 20, 21, 23] first [3, 10, 13, 20]
+  (32, 48, 24, 52, 46, 27) all [9, 10, 19, 21] first [9]
+  (48, 12, 50, 50, 13, 13) all [3, 10, 14, 19, 20, 23] first [14, 23]
+  (48, 48, 40, 20, 43, 23) all [13, 19, 20, 21] first [19, 21]
+  (48, 48, 48, 48, 15, 15) all [5, 8, 11, 16, 17, 18, 22, 24, 25] first [5, 8, 11, 16, 17, 18, 22, 24, 25]
+  (32, 56, 56, 22, 46, 23) all [12] first []
+  (48, 40, 24, 54, 45, 27) all [12] first [12]
+  (48, 48, 56, 52, 15, 15) all [7, 15] first [7, 15]
+  (48, 56, 56, 54, 15, 15) all [2, 4] first [2, 4]
+  (60, 60, 51, 51, 15, 15) all [1] first [1]
+Neighborhoods: 8 1240 929 25 two trees eliminate [5, 8, 11, 16, 17, 18, 22, 24, 25] clean remainder [1, 2, 3, 4, 7, 13, 14, 15, 20] on a five-clique 14
+Two-star links by codegree [(2, 48), (3, 26), (4, 7)]
+  1 ['222', '222', '222'] adjusted price 141/250
+  2 ['222', '221', '221'] adjusted price 133/250
+  3 ['221', '221', '211'] adjusted price 1/2
+  4 ['222', '220', '211'] adjusted price 811/1500
+  7 ['222', '211', '211'] adjusted price 1/2
+  13 ['221', '220', '111'] adjusted price 1523/3000
+  14 ['221', '211', '210'] adjusted price 1529/3000
+  15 ['222', '210', '210'] adjusted price 827/1500
+  20 ['220', '211', '110'] adjusted price 1573/3000
+Minimum adjusted price 1/2
+Boundary audit: 456 intersecting families
+Two-tree audit: 65536 multigraph pairs
+Gain audit: 74896 cross graphs and 180224 clique collapses
+Hand calculation: all 16 price minima and every substitution verified.
+Block check: 1 centers, 20 arrays, 160 inequalities, minimum slack 77/432000
+Block check: 2 centers, 64 arrays, 256 inequalities, minimum slack 103/81000
+Block check: 3 centers, 27 arrays, 54 inequalities, minimum slack 89/20250
+Block check: 4 centers, 1 arrays, 1 inequalities, minimum slack 11/10125
+All 471 local inequalities verified.
+Independent direct-outcome audit: 471 inequalities, minimum slack 77/432000
+Routing controls: doubled theta negative, positive cyclic samples [64, 256, 1024]
+Six-color appendix: 9 links, template counts [96, 285] all 17 four-neighbor trials eliminated
+PASS. All finite claims checked with exact arithmetic.

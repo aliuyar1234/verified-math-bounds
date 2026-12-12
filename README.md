@@ -1,10 +1,10 @@
 # Verified Mathematical Bounds
 
-**29 original research manuscripts across harmonic analysis, functional analysis, spectral PDEs, convex & discrete geometry, number theory, additive combinatorics, and graph theory — with exact rational/integer certificates, persistent Zenodo DOIs, and 3,252,797 lines of Lean 4.34.0 across 23 projects (736,456 lines tracked directly in git plus 2,516,341 lines of Track 160 certificate shards on GitHub Releases).**
+**30 original research manuscripts across harmonic analysis, functional analysis, spectral PDEs, convex & discrete geometry, number theory, additive combinatorics, and graph theory — with exact rational/integer certificates, persistent Zenodo DOIs, and 3,252,797 lines of Lean 4.34.0 across 23 projects (736,456 lines tracked directly in git plus 2,516,341 lines of Track 160 certificate shards on GitHub Releases).**
 
 Author: **Ali Uyar** (Vienna, Austria · [aliuyar.dev/math](https://aliuyar.dev/math/) · [@aliuyar1234](https://github.com/aliuyar1234))
 
-> **Status & Licensing:** All manuscripts are preprints with locally verified Lean 4 builds (`leanchecker` exit 0) and exact standalone verifiers; none has undergone independent peer review yet. Search programs, verifiers, Lean proofs, and manuscripts were developed with AI coding agents directed and audited by Ali Uyar (December 2026). Code in this repository is licensed under **MIT** (see `LICENSE`; third-party Apache-2.0 files in `163-dobrowolski-lehmer-constant/lean/Dobrowolski/Spherical/Upstream/` retain their license); Zenodo PDF preprints are published under **CC-BY-4.0**.
+> **Status & Licensing:** All manuscripts are preprints awaiting independent human peer review. Verification varies by project and includes Lean 4 builds (`leanchecker` exit 0), exact standalone verifiers and written proofs. Search programs, verifiers, Lean proofs, and manuscripts were developed with AI coding agents directed and audited by Ali Uyar (December 2026). Code in this repository is licensed under **MIT** (see `LICENSE`; third-party Apache-2.0 files in `163-dobrowolski-lehmer-constant/lean/Dobrowolski/Spherical/Upstream/` retain their license); Zenodo PDF preprints are published under **CC-BY-4.0**.
 
 Companion archive to [verified-combinatorics](https://github.com/aliuyar1234/verified-combinatorics) (18 combinatorics projects, incl. $F_e(3,3;4) \le 652$ and Ryser $r = 6$) and [lean4-landmark-formalizations](https://github.com/aliuyar1234/lean4-landmark-formalizations) (Left to Solve Lean 4 archive).
 
@@ -25,6 +25,7 @@ Companion archive to [verified-combinatorics](https://github.com/aliuyar1234/ver
 - **Spencer discrepancy $\le 2.833771\sqrt{n}$** ([`132-spencer-discrepancy`](./132-spencer-discrepancy), 336 Lean files), **Ring loading $C_{95} \le 5/4$** ([`133-ring-loading-constant`](./133-ring-loading-constant)), **Domination $\delta \ge 4, 5, 6$** ([`154-domination-min-degree`](./154-domination-min-degree), zero-hypothesis Lean 4), and **Triple acyclic edge-coloring proof-step refutation** ([`130-acyclic-chromatic-index`](./130-acyclic-chromatic-index)).
 
 ### Exact-Certificate Bounds (Outside Lean)
+- **Seven-Colorability of $K_7$-Minor-Free Graphs** ([`185-hadwiger-k7-minor`](./185-hadwiger-k7-minor)). Seven colors suffice for every finite simple graph with no $K_7$ minor, conditional on the cited results including [Dvořák](https://arxiv.org/abs/2609.13818v1). Two exact enumerations check all 471 rational inequalities. The six-color case of Hadwiger’s conjecture remains open. [`10.5281/zenodo.25109654`](https://doi.org/10.5281/zenodo.25109654)
 - **Tuza's conjecture below $2.70 \nu$** ([`122-tuza-universal`](./122-tuza-universal)): proves $4047556046005029645126619 \tau(G) \le 10928244366737908115816011 \nu(G)$ ($\tau(G)/\nu(G) \le 2.69996123 < 2.70$) for every finite simple graph via an exact integer Farkas certificate and written graph-exchange proofs (improving Haxell $66/23$ and Hughes $81/29$).
 - **Vizing's conjecture at $0.6985$ (and $0.70$ under packing thresholds)** ([`119-vizing-domination`](./119-vizing-domination)): proves $\gamma(G \square H) \ge \frac{1397}{2000} \gamma(G)\gamma(H)$ unconditionally (`+191/6000` over Aliabadi–Krop 2026 $2/3$), plus $\ge 7/10$ whenever either packing ratio is $\ge 1/6$ or both are $\ge 3/20$ (exact rational Farkas certificate).
 - **Dudeney's no-three-in-line density $C_{98} \ge 1.56308$** ([`176-no-three-in-line`](./176-no-three-in-line)): proves $C_{98} = \liminf_{n \to \infty} D(n)/n \ge 276992615/177209344 = 1.56308131810476\ldots$ (hence $D(n) \ge \lceil 1.56308\,n \rceil$ for all sufficiently large $n$), exceeding Hall–Jackson–Sudbery–Wild's $3/2$ (1975) and the unrefereed Dec. 8, 2026 `FYS2026` entry ($1.551630293365$) in Tao's catalogue `98a` by $+0.0114510247\ldots$, via a changing-ellipse sweep ($52 \times 52$ symmetric density, 29-knot wavefront), dual family ceiling $1.56493701734$ (gap $< 0.00186$), and an exact integer/rational Python+C99 cover of 354,783 accepted boxes (`verify_r2.py` exit 0; independent adversarial AI referee audit `ACCEPTED_NO_GAPS`).
@@ -35,7 +36,7 @@ Companion archive to [verified-combinatorics](https://github.com/aliuyar1234/ver
 
 ---
 
-## Complete Project Index (29 Manuscripts)
+## Complete Project Index (30 Manuscripts)
 
 | # | Directory | Problem | Certified Result | Lean 4 (files / lines) | Paper & DOI |
 | :-: | :--- | :--- | :--- | ---: | :--- |
@@ -68,6 +69,7 @@ Companion archive to [verified-combinatorics](https://github.com/aliuyar1234/ver
 | 27 | [`130-acyclic-chromatic-index`](./130-acyclic-chromatic-index) | Acyclic edge coloring: triple proof-step refutation & codegree bound | 4 Lean-checked proof counterexamples; χ′ₐ(G) ≤ ⌈(1481/420)(Δ−1)⌉ for 5m ≤ Δ−1 (4(Δ−1) general) | 29 / 2,613 | [PAPER.pdf](./130-acyclic-chromatic-index/PAPER.pdf) · [`10.5281/zenodo.24852121`](https://doi.org/10.5281/zenodo.24852121) |
 | 28 | [`176-no-three-in-line`](./176-no-three-in-line) | Dudeney's no-three-in-line grid density $C_{98}$ (1917) | C₉₈ ≥ 276992615/177209344 = 1.563081318… (+0.011451 over Dec. 8, 2026 FYS2026 1.551630 in Tao 98a; HJSW 1975 3/2); dual family ceiling 1.564937 | — | [PAPER.pdf](./176-no-three-in-line/PAPER.pdf) · [`10.5281/zenodo.25109236`](https://doi.org/10.5281/zenodo.25109236) |
 | 29 | [`190-fuglede-conjecture-r1-zn`](./190-fuglede-conjecture-r1-zn) | Fuglede’s conjecture on cyclic groups | Spectral ⇔ tile for $p^n m$ with square-free $m$ coprime to $p$, and for $p^n q^a m$ under the stated bounds | 64 / 5,213 | [PAPER.pdf](./190-fuglede-conjecture-r1-zn/PAPER.pdf) · [`10.5281/zenodo.25109611`](https://doi.org/10.5281/zenodo.25109611) |
+| 30 | [`185-hadwiger-k7-minor`](./185-hadwiger-k7-minor) | Seven-Colorability of $K_7$-Minor-Free Graphs | χ(G) ≤ 7 conditional on the cited results, including Dvořák (2609.13818v1). Six colors remain open. | — | [PAPER.pdf](./185-hadwiger-k7-minor/PAPER.pdf) · [`10.5281/zenodo.25109654`](https://doi.org/10.5281/zenodo.25109654) |
 
 ---
 
@@ -104,6 +106,7 @@ Every directory is self-contained (all third-party PDFs, `.lake/` caches, and co
 27. **`130-acyclic-chromatic-index`:** `cd 130-acyclic-chromatic-index && python3 -B r1_cert.py && python3 -B r2_cert.py` (Lean: `cd lean && lake build && lake env lean AcyclicIndex/Verify.lean && lake env leanchecker AcyclicIndex`)
 28. **`176-no-three-in-line`:** `cd 176-no-three-in-line && python3 -B verify_r2.py` (Clang UB-trapped stress replay: `R2_TRAP=1 R2_STRESS=1 R2_THREADS=1 python3 -B verify_r2.py`)
 29. **[`190-fuglede-conjecture-r1-zn`](./190-fuglede-conjecture-r1-zn#reproduce)** — `cd 190-fuglede-conjecture-r1-zn && python3 -B verify_r2.py && cd lean && shasum -a 256 -c evidence/sources.sha256 && lake exe cache get && lake build && lake env lean Verify.lean && lake env lean evidence/AuditAll.lean && LEAN_NUM_THREADS=2 lake env leanchecker -v FugledeCyclic.TheoremsAB FugledeCyclic.Projection FugledeCyclic.Size FugledeCyclic.ForwardC FugledeCyclic.TheoremC`
+30. **[`185-hadwiger-k7-minor`](./185-hadwiger-k7-minor#reproduce)** — `cd 185-hadwiger-k7-minor && python3 -B verify_r2.py`
 
 ## Verification Standards & Provenance
 
