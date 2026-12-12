@@ -20,20 +20,20 @@ pdftitle={Unit-Distance Avoidance in Three-Space: A Density Bound and a Ten-Colo
 \author{Ali Uyar\\
 \small Independent Researcher, Austria\\
 \small \href{https://orcid.org/0009-0005-7490-8446}{ORCID 0009-0005-7490-8446}}
-\date{12 December 2026}
+\date{Version 2 $\cdot$ 12 December 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
 We study two questions about the unit-distance graph of Euclidean three-space.
 Theorem A bounds the upper Banach density of every measurable independent set by
-$1241/10000=0.1241<1/8$. The proof compares spherical harmonic energies with and without conditioning on an occupied center. Two exact computations certify the resulting inequalities on the entire frequency axis. This excludes eight measurable colors.
+$1241/10000=0.1241<1/8$. The proof compares spherical harmonic energies with and without conditioning on an occupied center. The Lean 4.35.0 kernel verifies the entire unconditional proof, from measurable sets to the frequency inequalities and the conclusion $\chi_{\rm m}(\mathbb R^3)\ge9$.
 
-Independently, Theorem B excludes a cover of a conull set by nine measurable independent classes. We pass to open classes with dense union, use a degree argument to obtain simultaneous connected sets for the faces of one local configuration, and exclude four possibilities on its sphere of directions. This gives $\chi_{\rm m}(\mathbb R^3)\ge10$. The transfer theorem of Koshelev, Kupavskii and Voronov then gives $\chi(\mathbb R^3)\ge10$. The topology and geometry in this second argument are written proofs. Computation checks the finite cases.
+Independently, Theorem B excludes a cover of a conull set by nine measurable independent classes. We pass to open classes with dense union, use a degree argument to obtain simultaneous connected sets for the faces of one local configuration, and exclude four possibilities on its sphere of directions. This gives $\chi_{\rm m}(\mathbb R^3)\ge10$. The transfer theorem of Koshelev, Kupavskii and Voronov then gives $\chi(\mathbb R^3)\ge10$. Theorem B is a written proof in geometry and topology. Exact Python checks cover its finite cases. It has no Lean formalization.
 \end{abstract}
 \noindent\small\textbf{MSC 2020.} 05C15, 52C10, 42C10. \quad
 \textbf{Keywords.} Unit distance, measurable coloring, spherical harmonics, independence density.\par
-\noindent\textbf{Preprint and certificates.} \doi{10.5281/zenodo.25122461}.\par
-\medskip\noindent\textbf{Status.} Both arguments have undergone adversarial AI review. Independent human peer review is pending. Neither proof has been formalized in Lean.\par\normalsize
+\noindent\textbf{Preprint and certificates.} \doi{10.5281/zenodo.25132596}.\par
+\medskip\noindent\textbf{Status.} An independent adversarial AI audit rated both arguments \emph{SOUND}. Independent human peer review is pending.\par\normalsize
 \clearpage
 \begingroup
 \makeatletter
@@ -69,7 +69,7 @@ Sections~\ref{sec:densityproof} and~\ref{sec:audit} prove Theorem A. For Theorem
 \part*{I. Independence density}
 
 \section{The spectral certificate}\label{sec:densityproof}
-\textbf{Claim.} Every Lebesgue measurable subset of Euclidean three-space omitting distance one has upper Banach density at most $1241/10000=0.1241$. In particular $m_1(\mathbb R^3)<1/8$ and $\chi_{\rm m}(\mathbb R^3)\ge9$ by density alone. The proof uses a finite rational certificate, checked by \href{https://github.com/aliuyar1234/verified-math-bounds/blob/main/175-chromatic-number-r3/harmonic_check.py}{harmonic\_check.py} and \href{https://github.com/aliuyar1234/verified-math-bounds/blob/main/175-chromatic-number-r3/independent.py}{independent.py} from \href{https://github.com/aliuyar1234/verified-math-bounds/blob/main/175-chromatic-number-r3/record.json}{record.json} in separate replays. The \href{https://github.com/aliuyar1234/verified-math-bounds/blob/main/175-chromatic-number-r3/verify.py}{full verifier} includes the primary path and both historical bounds. The analytic reduction is given below. This is a research proof with a computational check of the finite inequalities.
+\textbf{Claim.} Every Lebesgue measurable subset of Euclidean three-space omitting distance one has upper Banach density at most $1241/10000=0.1241$. In particular $m_1(\mathbb R^3)<1/8$ and $\chi_{\rm m}(\mathbb R^3)\ge9$ by density alone. The proof uses a finite rational certificate, checked by \href{https://github.com/aliuyar1234/verified-math-bounds/blob/main/175-chromatic-number-r3/harmonic_check.py}{harmonic\_check.py} and \href{https://github.com/aliuyar1234/verified-math-bounds/blob/main/175-chromatic-number-r3/independent.py}{independent.py} from \href{https://github.com/aliuyar1234/verified-math-bounds/blob/main/175-chromatic-number-r3/record.json}{record.json} in separate replays. The \href{https://github.com/aliuyar1234/verified-math-bounds/blob/main/175-chromatic-number-r3/verify.py}{full verifier} includes the primary path and both historical bounds. The analytic reduction is given below. The independent Lean proof described at the end of Part I also checks the analytic reduction and uses its own subdivision of the frequency axis.
 
 The useful extra information is that \textbf{around a center in the set the entire unit sphere is empty}. When the center ranges over all of space, the harmonic energies on any finite list of spheres are determined by the ordinary two-point spectrum. Restricting to occupied centers decreases these energy matrices in the positive-semidefinite order. In that restriction the row and column at radius one vanish. These facts give a three-point constraint even though the final witness depends on just one frequency.
 
@@ -542,6 +542,27 @@ The primary calculation covers through $103075/6=17179+1/6$, past the start of t
  |E\cap(x+[0,a]^3)|/a^3\le U(1+2/a)^3+\varepsilon.
 \]
 First take the supremum and upper limit, then let $\varepsilon$ decrease to zero. This proves Theorem A, including its coloring consequence by the finite sum argument.\hfill$\square$
+
+\subsection*{Kernel verification of Theorem A}
+
+The \href{https://github.com/aliuyar1234/verified-math-bounds/tree/main/175-chromatic-number-r3/lean}{Lean 4.35.0 formalization} proves Theorem A unconditionally, end to end. In the namespace \texttt{Track175}, the two conclusions are
+\[
+\begin{aligned}
+ \texttt{density\_bound} &\qquad m_1(\mathbb R^3)\le 1241/10000,\\
+ \texttt{coloring\_bound} &\qquad 9\le \chi_{\rm m}(\mathbb R^3).
+\end{aligned}
+\]
+The definition in \texttt{Density.lean} takes the supremum over translations before the upper limit over real side lengths. It requires measurability for completed Lebesgue measure and excludes unit distances pointwise. Since eight times the bound is $0.9928$, even a cover up to a null set by eight measurable independent classes is impossible.
+
+\paragraph{From sets to a spectral inequality.}
+The proof passes through compact approximation, periodization and Fourier analysis on a probability torus. It constructs the occupied and vacant shell kernels and sums the resulting energy inequalities. For the residual quadratic forms it uses exact elimination through degree $1199$, then two parity bounds. The recurrence estimates through degree $16{,}384$ and energy monotonicity beyond that point cover every remaining degree. Together these steps establish \texttt{Record.cost} for the actual witness.
+
+\paragraph{From samples to all real frequencies.}
+For each of $27{,}200$ half-unit cells the proof interpolates from 96 samples. Bernstein bounds on the two halves of each cell absorb the errors in sampling, interpolation and rounding. The resulting $54{,}400$ quarter-unit intervals cover $0\le t<13{,}600$. A separate estimate holds for every $t\ge13{,}600$. Thus \texttt{Record.witness\_nonneg} holds on the entire nonnegative axis. The subdivisions differ from those of both Python verifiers. Neither their outputs nor the source generators enter as hypotheses.
+
+\paragraph{Trust and scope.}
+The project contains 426 modules and 117,100 lines of Lean. The dependency audit covers 4,222 declarations. Both conclusions use exactly
+\texttt{[propext, Classical.choice, Quot.sound]}. The external kernel checker replayed all 426 modules successfully. This verification ends with the nine-color lower bound for measurable colorings. Excluding nine colors requires the separate argument in Part II.
 
 \part*{II. The nine-color obstruction}
 \section{Structure of the geometric proof}\label{sec:route}
@@ -1870,7 +1891,7 @@ The spatial reduction gives nine open independent sets with dense union under th
 For the ordinary conclusion, suppose a proper coloring of all of $\mathbb R^3$ with at most nine labels exists. Add unused labels if necessary. Koshelev, Kupavskii and Voronov \cite[Theorem 1.1]{kkv} give a proper Lebesgue-measurable coloring with the same palette in ZFC. This contradicts the preceding conclusion. The ordinary inequality $\chi\le\chi_{\rm m}$ by itself would go in the wrong direction. The cited transfer uses the planar character-law rigidity theorem \cite[Theorem 2.3]{rigidity}, restated as \cite[Theorem 4.2]{kkv}. The intermediate weak properness statement of \cite[Theorem 2.1]{kkv} concerns almost every pair of position and direction. Their Lemma 7.1 passes to pointwise independence, which is essential here. This finishes Theorem B.\hfill$\square$
 
 \subsection*{Mathematical checks for external review}
-The exact arithmetic of Theorem A provides the stronger verification evidence. In Theorem B the following implications deserve particular scrutiny.
+The Lean proof covers Theorem A. The following steps of Theorem B deserve particular scrutiny.
 \begin{itemize}
 \item A forced choice must have full essential support for its label. Trace exclusion is applied at each fixed pole before integrating over poles. No common exceptional set on all circles is assumed.
 \item In \S\ref{sec:components}, two copies of a common facet must carry the same component record. Collapse first in the abstract simplicial chain. Only then realize it geometrically. At the accumulation locus it is the compact incidence space over the vertex records that has finite fibers. One cannot assume a clopen basis on the quotient by shared facets. The finite approximation descends to each shared facet, so the subdivisions of the two prisms there agree and cancel modulo two.
@@ -1878,7 +1899,16 @@ The exact arithmetic of Theorem A provides the stronger verification evidence. I
 \end{itemize}
 
 \subsection*{Reproduction}
-The archive at \doi{10.5281/zenodo.25122461} contains the integer data, both implementations, the detailed AI audit and a checksum manifest. Run from the extracted directory with Python 3 and the standard library, with assertions enabled.
+Version 2 at \doi{10.5281/zenodo.25132596} includes \texttt{track175-theoremA-lean4.tar.gz}. From its \texttt{lean/} directory run
+\begin{verbatim}
+shasum -a 256 -c sources.sha256
+export LEAN_NUM_THREADS=3
+lake exe cache get
+lake build
+lake env lean Verify.lean
+lake env leanchecker -v Track175 Verify
+\end{verbatim}
+The original ZIP preserves the version 1 manuscript, integer data, Python programs, AI audit and checksums. From that extracted directory run the following with Python 3 and assertions enabled.
 \begin{verbatim}
 python3 -I verify.py
 python3 -I independent.py
@@ -1889,7 +1919,7 @@ python3 -I -B weight9_check.py
 The first command includes the primary spectral check, the two link searches (4,775 and 44,729 partial lists, each yielding 72 terminal surfaces), and the finite sign, order and angle tests. The second checks the spatial spectral inequalities separately. The third compares assemblies and tests deliberate corruptions. The final two commands concern ancillary spherical area and weighted drawing estimates. Neither estimate is a premise of Theorems A or B. The proof gives no explicit finite ten-chromatic graph and does not determine the exact chromatic number.
 
 \paragraph{Authorship and review.}
-AI coding agents operated by Ali Uyar assisted with mathematical development, computation, testing and exposition. A separate adversarial AI audit returned \emph{SOUND (NO ERRORS FOUND)} for each main claim. This describes the outcome of that review. The programs do not check the analytic reductions, degree arguments or the full geometric proof. Neither theorem has been formalized in Lean. Independent human peer review is pending.
+AI coding agents operated by Ali Uyar assisted with mathematical development, Lean formalization, computation, testing and exposition. An independent adversarial AI audit returned \emph{SOUND (NO ERRORS FOUND)} for both arguments. The Lean kernel checks Theorem A in full. For Theorem B, exact Python programs check finite cases. The topological and geometric argument and the application of \cite{kkv} remain outside Lean. Independent human peer review is pending.
 
 \begin{thebibliography}{9}
 \bibitem{dov} E. DeCorte, F. M. de Oliveira Filho and F. Vallentin.

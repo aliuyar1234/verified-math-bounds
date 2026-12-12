@@ -1,0 +1,14 @@
+name = "Track175"
+version = "0.1.0"
+defaultTargets = ["Track175", "Verify"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.35.0"
+
+[[lean_lib]]
+name = "Track175"
+
+[[lean_lib]]
+name = "Verify"

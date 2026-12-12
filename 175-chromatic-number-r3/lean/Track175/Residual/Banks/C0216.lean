@@ -1,0 +1,25 @@
+module
+
+public import Track175.Residual.Check
+import Track175.Residual.Proposal
+
+@[expose] public section
+
+namespace Track175.Words.Data
+set_option maxHeartbeats 0
+set_option maxRecDepth 8192
+
+def c0216 : List Link := [
+  ⟨1250, 407179128, 0⟩,
+  ⟨1265, 3400568, 10206651248⟩,
+  ⟨1371, 438757, 6898576960⟩,
+  ⟨1375, -3089365574, 6891797621⟩,
+  ⟨1477, 830871, 8900606455⟩,
+  ⟨1500, -634415186, 0⟩]
+
+noncomputable def c0216Word : ℤ := weightedColumns% "343750,343750,407179128;306025,343750,3400568;26609,343750,438757;15625,343750,-3089365574;-275279,343750,830871;-343750,343750,-634415186"
+
+theorem c0216Checked : Certified 125 1375 c0216 c0216Word :=
+  ⟨columns% "343750,343750,407179128;306025,343750,3400568;26609,343750,438757;15625,343750,-3089365574;-275279,343750,830871;-343750,343750,-634415186", by decide +kernel⟩
+
+end Track175.Words.Data
