@@ -5,6 +5,7 @@ type: software
 authors:
   - family-names: Uyar
     given-names: Ali
+    orcid: "https://orcid.org/0009-0005-7490-8446"
     city: Vienna
     country: AT
     website: "https://aliuyar.dev"
