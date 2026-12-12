@@ -1,6 +1,6 @@
 # Verified Mathematical Bounds
 
-**30 original research manuscripts across harmonic analysis, functional analysis, spectral PDEs, convex & discrete geometry, number theory, additive combinatorics, and graph theory — with exact rational/integer certificates, persistent Zenodo DOIs, and 3,252,797 lines of Lean 4.34.0 across 23 projects (736,456 lines tracked directly in git plus 2,516,341 lines of Track 160 certificate shards on GitHub Releases).**
+**31 original research manuscripts across harmonic analysis, functional analysis, spectral PDEs, convex & discrete geometry, number theory, additive combinatorics, matroid theory, and graph theory — with exact rational/integer certificates, persistent Zenodo DOIs, and 3,252,797 lines of Lean 4.34.0 across 23 projects (736,456 lines tracked directly in git plus 2,516,341 lines of Track 160 certificate shards on GitHub Releases).**
 
 Author: **Ali Uyar** (Vienna, Austria · [aliuyar.dev/math](https://aliuyar.dev/math/) · [@aliuyar1234](https://github.com/aliuyar1234))
 
@@ -25,6 +25,7 @@ Companion archive to [verified-combinatorics](https://github.com/aliuyar1234/ver
 - **Spencer discrepancy $\le 2.833771\sqrt{n}$** ([`132-spencer-discrepancy`](./132-spencer-discrepancy), 336 Lean files), **Ring loading $C_{95} \le 5/4$** ([`133-ring-loading-constant`](./133-ring-loading-constant)), **Domination $\delta \ge 4, 5, 6$** ([`154-domination-min-degree`](./154-domination-min-degree), zero-hypothesis Lean 4), and **Triple acyclic edge-coloring proof-step refutation** ([`130-acyclic-chromatic-index`](./130-acyclic-chromatic-index)).
 
 ### Exact-Certificate Bounds (Outside Lean)
+- **[Rota’s Basis Conjecture in Rank Five](./189-rota-basis-conjecture)**. Five bases of any rank-five matroid can be rearranged into five transversal bases. The main proof uses 19 ordered LRAT certificates and 1,010,619 derived clauses. [Release](https://github.com/aliuyar1234/verified-math-bounds/releases/tag/rota-rank5-v1) · [`10.5281/zenodo.25110577`](https://doi.org/10.5281/zenodo.25110577)
 - **Seven-Colorability of $K_7$-Minor-Free Graphs** ([`185-hadwiger-k7-minor`](./185-hadwiger-k7-minor)). Seven colors suffice for every finite simple graph with no $K_7$ minor, conditional on the cited results including [Dvořák](https://arxiv.org/abs/2609.13818v1). Two exact enumerations check all 471 rational inequalities. The six-color case of Hadwiger’s conjecture remains open. [`10.5281/zenodo.25109654`](https://doi.org/10.5281/zenodo.25109654)
 - **Tuza's conjecture below $2.70 \nu$** ([`122-tuza-universal`](./122-tuza-universal)): proves $4047556046005029645126619 \tau(G) \le 10928244366737908115816011 \nu(G)$ ($\tau(G)/\nu(G) \le 2.69996123 < 2.70$) for every finite simple graph via an exact integer Farkas certificate and written graph-exchange proofs (improving Haxell $66/23$ and Hughes $81/29$).
 - **Vizing's conjecture at $0.6985$ (and $0.70$ under packing thresholds)** ([`119-vizing-domination`](./119-vizing-domination)): proves $\gamma(G \square H) \ge \frac{1397}{2000} \gamma(G)\gamma(H)$ unconditionally (`+191/6000` over Aliabadi–Krop 2026 $2/3$), plus $\ge 7/10$ whenever either packing ratio is $\ge 1/6$ or both are $\ge 3/20$ (exact rational Farkas certificate).
@@ -36,7 +37,7 @@ Companion archive to [verified-combinatorics](https://github.com/aliuyar1234/ver
 
 ---
 
-## Complete Project Index (30 Manuscripts)
+## Complete Project Index (31 Manuscripts)
 
 | # | Directory | Problem | Certified Result | Lean 4 (files / lines) | Paper & DOI |
 | :-: | :--- | :--- | :--- | ---: | :--- |
@@ -70,12 +71,13 @@ Companion archive to [verified-combinatorics](https://github.com/aliuyar1234/ver
 | 28 | [`176-no-three-in-line`](./176-no-three-in-line) | Dudeney's no-three-in-line grid density $C_{98}$ (1917) | C₉₈ ≥ 276992615/177209344 = 1.563081318… (+0.011451 over Dec. 8, 2026 FYS2026 1.551630 in Tao 98a; HJSW 1975 3/2); dual family ceiling 1.564937 | — | [PAPER.pdf](./176-no-three-in-line/PAPER.pdf) · [`10.5281/zenodo.25109236`](https://doi.org/10.5281/zenodo.25109236) |
 | 29 | [`190-fuglede-conjecture-r1-zn`](./190-fuglede-conjecture-r1-zn) | Fuglede’s conjecture on cyclic groups | Spectral ⇔ tile for $p^n m$ with square-free $m$ coprime to $p$, and for $p^n q^a m$ under the stated bounds | 64 / 5,213 | [PAPER.pdf](./190-fuglede-conjecture-r1-zn/PAPER.pdf) · [`10.5281/zenodo.25109611`](https://doi.org/10.5281/zenodo.25109611) |
 | 30 | [`185-hadwiger-k7-minor`](./185-hadwiger-k7-minor) | Seven-Colorability of $K_7$-Minor-Free Graphs | χ(G) ≤ 7 conditional on the cited results, including Dvořák (2609.13818v1). Six colors remain open. | — | [PAPER.pdf](./185-hadwiger-k7-minor/PAPER.pdf) · [`10.5281/zenodo.25109654`](https://doi.org/10.5281/zenodo.25109654) |
+| 31 | [`189-rota-basis-conjecture`](./189-rota-basis-conjecture) | Rota’s basis conjecture in rank five | Five disjoint transversal bases for every rank-five matroid | — | [PAPER.pdf](./189-rota-basis-conjecture/PAPER.pdf) · [`10.5281/zenodo.25110577`](https://doi.org/10.5281/zenodo.25110577) |
 
 ---
 
 ## Verification Commands & Reproducibility
 
-Every directory is self-contained (all third-party PDFs, `.lake/` caches, and compiled binaries excluded). Exact reproduction commands per project:
+Third-party PDFs, `.lake/` caches and compiled binaries are excluded. Tracks 160 and 189 use GitHub Releases for large certificates. Each command below starts at the repository root.
 
 1. **`142-complex-grothendieck`:** `cd 142-complex-grothendieck && python3 -B verify_short_witness.py && python3 -B verify_harmonic_witness.py` (full R3: `python3 -B verify_r3.py`; Lean: `cd lean && lake build && lake env lean Verify.lean && lake env leanchecker -v Grothendieck Verify`)
 2. **`122-tuza-universal`:** `cd 122-tuza-universal && python3 -B r5_certificates.py && python3 -B r5_obstructions.py && python3 -B r5_stress.py`
@@ -107,6 +109,7 @@ Every directory is self-contained (all third-party PDFs, `.lake/` caches, and co
 28. **`176-no-three-in-line`:** `cd 176-no-three-in-line && python3 -B verify_r2.py` (Clang UB-trapped stress replay: `R2_TRAP=1 R2_STRESS=1 R2_THREADS=1 python3 -B verify_r2.py`)
 29. **[`190-fuglede-conjecture-r1-zn`](./190-fuglede-conjecture-r1-zn#reproduce)** — `cd 190-fuglede-conjecture-r1-zn && python3 -B verify_r2.py && cd lean && shasum -a 256 -c evidence/sources.sha256 && lake exe cache get && lake build && lake env lean Verify.lean && lake env lean evidence/AuditAll.lean && LEAN_NUM_THREADS=2 lake env leanchecker -v FugledeCyclic.TheoremsAB FugledeCyclic.Projection FugledeCyclic.Size FugledeCyclic.ForwardC FugledeCyclic.TheoremC`
 30. **[`185-hadwiger-k7-minor`](./185-hadwiger-k7-minor#reproduce)** — `cd 185-hadwiger-k7-minor && python3 -B verify_r2.py`
+31. **[`189-rota-basis-conjecture`](./189-rota-basis-conjecture#reproduce)** — `cd 189-rota-basis-conjecture && curl -fL https://github.com/aliuyar1234/verified-math-bounds/releases/download/rota-rank5-v1/rota-basis-conjecture-rank-5-proofs-r2.tar.gz -o rota-basis-conjecture-rank-5-proofs-r2.tar.gz && printf '%s  %s\n' 6b632c6b5e954f3b6cdb7297e828ab4ec68694fa33c4ff92a822f61995d5155c rota-basis-conjecture-rank-5-proofs-r2.tar.gz | shasum -a 256 -c - && tar -xzf rota-basis-conjecture-rank-5-proofs-r2.tar.gz --exclude='*/SHA256SUMS' --exclude='*/check_ordered.cpp' && shasum -a 256 -c proofs_r2/SHA256SUMS && python3 -B verify_r2.py`
 
 ## Verification Standards & Provenance
 

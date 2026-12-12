@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-title: "Verified Mathematical Bounds: 30 Original Manuscripts with Exact Certificates and Lean 4 Proofs"
+title: "Verified Mathematical Bounds: 31 Original Manuscripts with Exact Certificates and Lean 4 Proofs"
 message: "If you use these manuscripts, certificates, or Lean 4 formalizations, please cite the individual Zenodo DOI listed in README.md or this archive."
 type: software
 authors:
@@ -28,3 +28,5 @@ keywords:
   - harmonic-analysis
   - graph-minors
   - graph-coloring
+  - matroid-theory
+  - rota-basis-conjecture
