@@ -1,0 +1,56 @@
+   singleton and centering certificate (intervals): 124
+C  gate certificates (pivot intervals, rank intervals): 23/2 (7, 20) 57/5 + 2 log2 m (9, 21) 41/4 + log2 q (5, 20)
+   independent column certificate 21 + 4 log2 m, rank intervals: [29, 10]
+   simultaneous transfer: 181 intervals, finest 1/512, 1211 + 2487 pivotal intervals, C + 17/8 and regular 35/4 certified
+   fair zero-gap and pivotal inequalities, corrected constant 7.5 certified
+   pair, pivot, column, overlap, list, tree, transfer, local-score, martingale and program constants certified
+   degree weights 2..63 and continuation through 160, moment constants 4096 and 5600 certified
+   clipped costs (S3)-(S5), analytic tails, dimension coefficient 2/(2+ln 2) < 0.743 certified
+   513 exact gap knots through length 1024, infinite tail and fair constant log2(24+2e) < 4.88 certified
+   90 ordered fair gates, 3046 nontrivial suffixes, 7104 conditional gap identities, 222 corrected pivot tests passed
+   199 antichains through dimension 4, 23040 conditional checks, signed refresh identities passed
+   556 exhaustive law/table pairs through n=3, 828 linear roundings, restriction costs, smoothed columns and cubic references passed
+   27 extremal gates (including nonthreshold orders), 72 random combinations, rare-point maxima passed
+   7 exact threshold orbits through n=255, including p=2^-101 and prefix dynamic programming
+   130 count and slice-dependent orientation tests, 3 oscillating count orbits passed
+   577 exact restriction derivatives and fair endpoints, 809 two-block entropy splits passed
+   two-input AND lower limit 2 + 4/ln(2), skew through probability 2^-326 passed
+   83-bit product of two overlapping thresholds: exact biased spectrum and tails passed
+   composition: 4 balanced powers and 12 biased heterogeneous substitutions passed
+   768 deterministic restrictions and 24 constant-child substitutions passed
+   44 overlap gates, 1113 forest witnesses, 24 full emission laws passed
+   36 nested formulas, 183 witnesses, 1622 planning orders, 449 shared-scope marks, 9 exact laws passed
+   signed-formula prices: fair constants 14 and 20.5, read coefficients 4.25 and 6.25, exponential deletion certified
+   357 signed trees and forests, 5968 rectangles, 31433 routed edges, 732 pieces, 4951 erased pairs, 1869 avoidance checks passed
+   monotone gates at every level: 229/8 + (103/16) log r + 2 log m + log q certified
+   7850 ordered-event closure and covariance tests, 27 one-block projections, 12 duplicated orbits passed
+   127 increasing trees, 38871 pivotal routes, 74000 frozen switches, 4430 exclusive fibers, 52556 conditional checks, 8285 erased pairs passed
+   444 regular-gate embeddings, all bit increases and all favorable swaps passed
+   36 XOR forests, 121408 hybrid witnesses, 20380 originally masked switches, 14344 distinct settings, 924 projected routes passed
+   3 first-success spectral survival orbits with nonempty low-degree tails passed
+   24 adaptive trees, 4339 last-node terms, complex derivative and power bounds passed
+   320 composition moment tests passed
+   304 biased splits, 1030 exactly optimized rows, block entropy and moment tests passed
+   530 universal moments and localized profiles, 1684 two-input slice rows, clipping and power tests passed
+   1001 incidence patterns plus 20 biased parity thresholds, 8017 distinct cut comparisons passed
+   802-bit interacting threshold, exact fair spectrum by pairs passed
+   20 state-dependent programs, 782 suffixes, stopped martingales and 3 wide-input orbits passed
+   4 merging programs with different query orders, 136 nontrivial stopped mask processes passed
+   9 read-bounded graphs, 128 martingale estimates, 1952 full coefficient words passed
+   18 programs with repeated inputs, 417 compiled nodes, 1344 input comparisons passed
+   four exact parity-of-AND tensor obstructions passed
+   spectral supersets: 84 binary joins, complete trees through 16 inputs, 4 majority orbits and 4 shared-input families passed
+   exact tilted endpoint tests, 5 parity-selector scales and integral lower bound 1/2048 passed
+B  AG(2,3) seed: I=261/128, 2770 nonzero, H in [6.776605309005978082519790221891, 6.776605309005978082519790221892]
+   H/(I-1) in [6.521845710923046575658143972948, 6.521845710923046575658143972949]
+   linear slope per edge (scaled) in [32.690814648365921, 32.690814648365922]
+   heterogeneous/shared recursion cap < 6.521855818562
+   4 disjoint and 4 shared balanced injections passed
+   Vats Q20 replay: H/(I-1) in [6.5218511673478223970843577983347491, 6.5218511673478223970843577983347492]
+   continuous caps: balanced < 6.521851213013, cancelling < 6.52185121313
+   fully unbalanced recursive FEI+ cap 6.521851272
+   12 direct unbalanced edge transforms (including cancelling means and sharing) passed
+   all fair child truth tables through arity 4: corrected ratio <= 6.3
+   1051 symmetric gates modulo negation, n <= 20: max H/(I-1) = 4 for I > 1
+   1544688 invariant cores modulo negation: two seed spectra, all others < 6.403
+PASS  exact arithmetic and outward binary logarithms (144 bits or more)
