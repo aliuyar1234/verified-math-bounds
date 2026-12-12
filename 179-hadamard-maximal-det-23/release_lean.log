@@ -1,0 +1,6 @@
+Lean (version 4.34.0, arm64-apple-darwin24.6.0, commit 293d5d0c0c3f3dded4688b3ccd6a33939ac5102b, Release)
+'MaxDet.failed_clone' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MaxDet.inward' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MaxDet.two_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MaxDet.greedy_prefix' depends on axioms: [propext, Classical.choice, Quot.sound]
+leanchecker CoreR2 exit 0

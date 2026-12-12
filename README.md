@@ -1,6 +1,6 @@
 # Verified Mathematical Bounds
 
-**36 original research manuscripts across harmonic analysis, functional analysis, spectral PDEs, convex & discrete geometry, number theory, additive combinatorics, matroid theory, and graph theory — with exact rational/integer certificates, persistent Zenodo DOIs, and 3,255,214 lines of Lean 4 across 24 projects (738,873 lines tracked directly in git plus 2,516,341 lines of Track 160 certificate shards on GitHub Releases).**
+**37 original research manuscripts across harmonic analysis, functional analysis, spectral PDEs, convex & discrete geometry, number theory, additive combinatorics, matroid theory, and graph theory — with exact rational/integer certificates, persistent Zenodo DOIs, and 3,255,278 lines of Lean 4 across 24 projects and one auxiliary module (738,937 lines tracked directly in git plus 2,516,341 lines of Track 160 certificate shards on GitHub Releases).**
 
 Author: **Ali Uyar** (Vienna, Austria · [aliuyar.dev/math](https://aliuyar.dev/math/) · [@aliuyar1234](https://github.com/aliuyar1234))
 
@@ -27,6 +27,7 @@ Companion archive to [verified-combinatorics](https://github.com/aliuyar1234/ver
 - **Spencer discrepancy $\le 2.833771\sqrt{n}$** ([`132-spencer-discrepancy`](./132-spencer-discrepancy), 336 Lean files), **Ring loading $C_{95} \le 5/4$** ([`133-ring-loading-constant`](./133-ring-loading-constant)), **Domination $\delta \ge 4, 5, 6$** ([`154-domination-min-degree`](./154-domination-min-degree), zero-hypothesis Lean 4), and **Triple acyclic edge-coloring proof-step refutation** ([`130-acyclic-chromatic-index`](./130-acyclic-chromatic-index)).
 
 ### Exact-Certificate Bounds (Outside Lean)
+- **[Hadamard’s maximal determinant at order 23](./179-hadamard-maximal-det-23)**. The 2003 construction is optimal, with g(23) = 2²² × 662,671,875. Exact column tests leave one Gram matrix among 432,385 candidates and 14 signed equivalence classes. The [archive](https://github.com/aliuyar1234/verified-math-bounds/releases/tag/hadamard-23-v1) supports a full replay of the column tests. Lean checks four auxiliary lemmas. [`10.5281/zenodo.25122096`](https://doi.org/10.5281/zenodo.25122096).
 - **[Erdős–Szekeres for convex heptagons](./183-erdos-szekeres-es7)**. Every 72 points in general position in the plane contain seven in convex position. This gives 33 ≤ ES(7) ≤ 72, nine below Schroeder’s upper bound. The main proof uses 21 [SAT certificates](https://github.com/aliuyar1234/verified-math-bounds/releases/tag/es7-72-v1). [Preprint](./183-erdos-szekeres-es7/PAPER.pdf) · [`10.5281/zenodo.25121552`](https://doi.org/10.5281/zenodo.25121552).
 - **[Three-dimensional Lieb–Thirring ratio](./173-lieb-thirring-3d-constant)**. The full negative trace satisfies R₁,₃ < 1.129971171275825, about 2.142% below 2/√3 (Read–Schulz, 2026). Analytical proof with exact Python checks and an independent AI audit. No Lean formalization. Human peer review is pending. [`10.5281/zenodo.25121253`](https://doi.org/10.5281/zenodo.25121253)
 - **[Fourier entropy of weighted thresholds](./184-fourier-entropy-influence)**. On arbitrary product measures, ℋ⁺ ≤ (35/4)(D − V). Three families disprove the spectral-superset endpoint bound. Analytical proof and exact Python checks, with no Lean formalization. [`10.5281/zenodo.25115632`](https://doi.org/10.5281/zenodo.25115632)
@@ -42,7 +43,7 @@ Companion archive to [verified-combinatorics](https://github.com/aliuyar1234/ver
 
 ---
 
-## Complete Project Index (36 Manuscripts)
+## Complete Project Index (37 Manuscripts)
 
 | # | Directory | Problem | Certified Result | Lean 4 (files / lines) | Paper & DOI |
 | :-: | :--- | :--- | :--- | ---: | :--- |
@@ -82,12 +83,13 @@ Companion archive to [verified-combinatorics](https://github.com/aliuyar1234/ver
 | 34 | [`184-fourier-entropy-influence`](./184-fourier-entropy-influence) | Fourier entropy on product spaces | 35/4 for weighted thresholds and three spectral-superset counterexamples | — | [PAPER.pdf](./184-fourier-entropy-influence/PAPER.pdf) · [`10.5281/zenodo.25115632`](https://doi.org/10.5281/zenodo.25115632) |
 | 35 | [`173-lieb-thirring-3d-constant`](./173-lieb-thirring-3d-constant) | Three-dimensional Lieb–Thirring ratio | 1 ≤ R₁,₃ < 1.129971171275825 < 1.13 | — | [PAPER.pdf](./173-lieb-thirring-3d-constant/PAPER.pdf) · [`10.5281/zenodo.25121253`](https://doi.org/10.5281/zenodo.25121253) |
 | 36 | [`183-erdos-szekeres-es7`](./183-erdos-szekeres-es7) | Erdős–Szekeres for convex heptagons | 33 ≤ ES(7) ≤ 72 | — | [PAPER.pdf](./183-erdos-szekeres-es7/PAPER.pdf) · [`10.5281/zenodo.25121552`](https://doi.org/10.5281/zenodo.25121552) |
+| 37 | [`179-hadamard-maximal-det-23`](./179-hadamard-maximal-det-23) | Hadamard’s maximal determinant at order 23 | g(23) = 2²² × 662,671,875 | 1 / 64 (auxiliary) | [PAPER.pdf](./179-hadamard-maximal-det-23/PAPER.pdf) · [`10.5281/zenodo.25122096`](https://doi.org/10.5281/zenodo.25122096) |
 
 ---
 
 ## Verification Commands & Reproducibility
 
-Third-party PDFs, `.lake/` caches and compiled binaries are excluded. Tracks 160, 183 and 189 use GitHub Releases for large certificates. Each command below starts at the repository root.
+Third-party PDFs, `.lake/` caches and compiled binaries are excluded. Tracks 160, 179, 183 and 189 use GitHub Releases for large certificates. Each command below starts at the repository root.
 
 1. **`142-complex-grothendieck`:** `cd 142-complex-grothendieck && python3 -B verify_short_witness.py && python3 -B verify_harmonic_witness.py` (full R3: `python3 -B verify_r3.py`; Lean: `cd lean && lake build && lake env lean Verify.lean && lake env leanchecker -v Grothendieck Verify`)
 2. **`122-tuza-universal`:** `cd 122-tuza-universal && python3 -B r5_certificates.py && python3 -B r5_obstructions.py && python3 -B r5_stress.py`
@@ -125,10 +127,11 @@ Third-party PDFs, `.lake/` caches and compiled binaries are excluded. Tracks 160
 34. **[`184-fourier-entropy-influence`](./184-fourier-entropy-influence#reproduce)** — `cd 184-fourier-entropy-influence && python3 -B verify_final.py` (Python 3.10+, standard library). Checks finite estimates with exact rationals and outward intervals.
 35. **[`173-lieb-thirring-3d-constant`](./173-lieb-thirring-3d-constant#reproduce)** — `cd 173-lieb-thirring-3d-constant && python3 -I -B verify_r3.py` (Python standard library). Add `--short` for the separate Section 4.5 certificate.
 36. **[`183-erdos-szekeres-es7`](./183-erdos-szekeres-es7#reproduce)** — Extract the [certificate archive](https://github.com/aliuyar1234/verified-math-bounds/releases/tag/es7-72-v1) in a new directory, then run `shasum -a 256 -c SHA256SUMS && python3 -B verify_r2.py --audit` there (Python 3.10+, C++17).
+37. **[`179-hadamard-maximal-det-23`](./179-hadamard-maximal-det-23#reproduce)** — Place the [candidate archive](https://github.com/aliuyar1234/verified-math-bounds/releases/tag/hadamard-23-v1) in the project directory. Run `cd 179-hadamard-maximal-det-23 && shasum -a 256 -c SHA256SUMS && python3 -B verify_leaves_r2.py --workers 4`. The [reproduction guide](./179-hadamard-maximal-det-23#reproduce) separates leaf verification from full generation.
 
 ## Verification Standards & Provenance
 
-1. **Lean 4 (18,494 `.lean` files, 3,255,214 lines across 24 projects):** Track `164` pins Lean 4.35.0 and Mathlib v4.35.0. The other 23 projects pin `leanprover/lean4:v4.34.0` (8 pure core-library projects in tracks `150`–`151`, `153`–`157` and `160`; 15 Mathlib `v4.34.0` projects in tracks `124`, `130`–`134`, `140`–`144`, `161`–`163`, `190`). \*In `160-covering-systems-min-modulus/lean/`, `234` top-level files (`23,362` lines) are tracked directly in git and the remaining `12,158` generated certificate shard files (`2,516,341` lines) are fetched and SHA-256 verified from GitHub Release [`v2026.12-covering-13224-lean4`](https://github.com/aliuyar1234/verified-math-bounds/releases/tag/v2026.12-covering-13224-lean4) via `./scripts/fetch_certificates.sh` (total tracked directly in git across all 24 projects: `6,336` `.lean` files, `738,873` lines).
+1. **Lean 4 (18,495 `.lean` files, 3,255,278 lines across 24 projects and one auxiliary module):** Track `179` checks four auxiliary lemmas with Lean 4.34.0. Track `164` pins Lean 4.35.0 and Mathlib v4.35.0. The other 23 projects pin `leanprover/lean4:v4.34.0` (8 pure core-library projects in tracks `150`–`151`, `153`–`157` and `160`; 15 Mathlib `v4.34.0` projects in tracks `124`, `130`–`134`, `140`–`144`, `161`–`163`, `190`). \*In `160-covering-systems-min-modulus/lean/`, `234` top-level files (`23,362` lines) are tracked directly in git and the remaining `12,158` generated certificate shard files (`2,516,341` lines) are fetched and SHA-256 verified from GitHub Release [`v2026.12-covering-13224-lean4`](https://github.com/aliuyar1234/verified-math-bounds/releases/tag/v2026.12-covering-13224-lean4) via `./scripts/fetch_certificates.sh` (total tracked directly in git including the auxiliary module: `6,337` `.lean` files, `738,937` lines).
 2. **Zero trust escapes:** Every Lean project passed a source scan confirming zero occurrences of `sorry`, `admit`, `axiom`, `native_decide`, `implemented_by`, `unsafe`, `partial`, or `extern`, and every audited declaration depends strictly on Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`), replayed by `lake env leanchecker`.
 3. **Explicit verification boundaries:** Each `PAPER.pdf`, folder `README.md`, and `LEAN_AUDIT.md` / `LEAN_STATUS.md` states verbatim what is verified in Lean versus what is certified in exact rational, integer, or interval (Arb/GMP) arithmetic outside Lean.
 4. **Third-party attributions:** Prior conjectures, baseline bounds, and adapted open-source code are credited inside every manuscript and directory (including MIT/CC-BY-4.0 pinned inputs in `124-erdos-minimum-overlap/r1_source/` and the 10 Apache-2.0 harmonic modules adapted from OpenAI's *ten-proofs* in `163-dobrowolski-lehmer-constant/lean/Dobrowolski/Spherical/Upstream/`).

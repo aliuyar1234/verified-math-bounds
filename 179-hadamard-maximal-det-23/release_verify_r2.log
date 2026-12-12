@@ -1,0 +1,745 @@
+REPLAY 3.14.9 worker limit 4
+Lean (version 4.34.0, arm64-apple-darwin24.6.0, commit 293d5d0c0c3f3dded4688b3ccd6a33939ac5102b, Release)
+LEAN four cleared-denominator steps passed
+ANALYTIC: order bounds, clone, outward recurrence, depths 14 and 5, alphabet, integer ranges
+DIRECT: 506 rank-two trials including repetition; peak 479110748291015625 second from that parent 455261627197265625
+MOD 5: 14 independent patterns, two plane obstructions checked
+POSITIVE CONTROL 15 25515 types 14 live 13 Gram rebuilt
+POSITIVE CONTROL 19 3411968 types 49 live 49 Gram rebuilt
+POSITIVE CONTROL 23 662671875 types 20 live 20 Gram rebuilt
+RELAXED GAP: finite-difference certificates 245 first order 63, minimum n^2 gap 2391641/6488064 limit 98/121
+SIGN GAP: sparse perturbation, reverse step, two-Gram and divisibility bounds passed
+FINITE SIGN GAP: {'orders': 86, 'partitions': 416, 'deletions': 726, 'partial': 632224, 'corners': 84902} square orders [91, 147]
+SQUARE CRITERION: 29 modular exclusions, Pell orbits [(4, 1, 3, 4, 176), (4, 1, 102, 31, 176), (4, 3, 19, 4, 264), (4, 3, 91, 16, 264), (6, 6, 47, 6, 264), (6, 6, 113, 14, 264)]
+LOCAL FORMS: failed primes {91: [2, 5, 7, 11], 147: [3, 19], 399: [11, 13], 511: []} sieve classes modulo 231 {0: 60, 1: 30, 2: 30}
+LOCAL CLASSES 560 pairs, both pivot formulas agree
+INTEGER RANGES 15 pad capacity 15 normalized last three [61509375, 206671500, 690873300]
+INTEGER RANGES 19 pad capacity 19 normalized last three [644513529856, 2819746693120, 12245757067264]
+INTEGER RANGES 23 pad capacity 23 normalized last three [17600000000000000, 94328613281250000, 505570220947265625]
+SHARP EXCEPTIONS: maxima by minimum depth (479110748291015625, 456242187500000000, 436642578125000000) exact tests {'partitions': 2591, 'triangle': 1741974, 'wedge': 4448, 'four_in_4': 9872, 'star4': 400, 'wedge_pair': 370816, 'four_in_6': 2104624, 'six': 8306}
+WEIGHTED 21 maxima at -5 and 7 2331534488906250000000/5329 6159543750000000000000/14641 root floors (661451585, 648617858) tests {'partitions': 471, 'profiles': 33304, 'pairs': 216619}
+WEIGHTED 22 maxima at -5 and 7 3195100390869140625/7 351132475078125000000/787 root floors (675605589, 667956426) tests {'partitions': 539, 'profiles': 14691, 'pairs': 91047}
+WEIGHTED 23 maxima at -5 and 7 479110748291015625 474490722656250000 root floors (692178263, 688832869) tests {'partitions': 432, 'profiles': 4025, 'pairs': 18944}
+INDEPENDENT DIMENSIONS: all 14 line and both plane bounds via spans modulo 31
+RUNNER-UP: strict reverse step and unique neighboring partition
+NON-BLOCK: large-order constants and 21 polynomial comparisons passed
+NON-BLOCK: finite bridge {'orders': 124, 'partitions': 2553, 'deletions': 4078, 'corner': 144308, 'partial': 759115} limit 50/11
+SPECTRUM: minimal generators in units 2/121 (49, 275, 429, 1661)
+UNIFORM SIGN GAP: {'orders': 148, 'parts': 4130, 'cores': 8460, 'profiles': 2277777, 'high': 18483, 'nonblocks': 963, 'graphs': 5093} squares [(15, (1, 2, 3, 3, 3, 3)), (15, (3, 3, 3, 3, 3)), (83, (8, 12, 12, 12, 13, 13, 13)), (91, (13, 13, 13, 13, 13, 13, 13)), (147, (21, 21, 21, 21, 21, 21, 21)), (183, (25, 25, 25, 27, 27, 27, 27)), (399, (57, 57, 57, 57, 57, 57, 57)), (511, (73, 73, 73, 73, 73, 73, 73))]
+EQUAL BLOCKS: Hilbert and norm checks 600 passes 42 first orders [511, 1687, 5299, 7399, 10927, 99967, 101647, 122899, 146167, 178087]
+ORDER 511: no prime above 7 divides a signed stabilizer
+CLASSIFICATION: record Gram, representatives before equivalence 240 classes 14 up to transposition 10
+SIGNED STABILIZERS [48, 48, 16, 16, 16, 16, 16, 16, 16, 16, 48, 48, 48, 48] transpose indices (1-based) [13, 14, 9, 10, 5, 6, 7, 8, 3, 4, 11, 12, 1, 2]
+BINARY LABELLED COUNT from this Gram 835408461834486278081026480366682112000000000
+BINARY ORBITS [43, 43, 125, 125, 125, 125, 125, 125, 125, 125, 43, 43, 43, 43] total 1258 self-transpose 90 with transposition 674 stabilizers {1: 376, 2: 300, 3: 12, 4: 480, 8: 90}
+SINGLE FLIPS [(16593750, 12), (33431250, 6), (34406250, 12), (36265625, 32), (37640625, 24), (42937500, 12), (43743750, 6), (49453125, 48), (50296875, 24), (50718750, 12), (51431250, 48), (52090625, 24), (54281250, 12), (56390625, 12), (56578125, 24), (57046875, 3), (60140625, 12), (61321875, 48), (68062500, 12), (71212500, 48), (71718750, 3), (80443750, 8), (80765625, 12), (81103125, 48), (81187500, 12), (88790625, 6), (99103125, 6), (113578125, 3)]
+CUBE SIMPLICES 104 stabilizers {1: 8, 3: 6, 4: 60, 8: 30} Euclidean classes 4 counts [14, 30, 30, 30] barycentric multisets 4
+INDEPENDENT SIGN CLASSIFICATION: 14 classes, effective orders [24, 24, 8, 8, 8, 8, 8, 8, 8, 8, 24, 24, 24, 24] fixed-Gram mass 552960
+PROFILES: reference expansion, trace, isolated and assigned costs passed
+ERRORS: all degree bounds and support contradictions passed
+LEVELS: six two-level and three three-level distributions {(1, 1): Fraction(2, 1), (1, 2): Fraction(20, 7), (2, 1): Fraction(20, 7)}
+TWO LEVELS: variance, divisibility and quadratic identities passed
+THREE LEVELS: middle-size equation and exact ordering margin passed
+ASYMPTOTIC 1/(3n) CONSTANT CHECKS PASS
+EXPLICIT GAP: 42 polynomial tails and all rational bounds passed
+UNEQUAL LEVEL SIZES: all 24 quadratic tests passed
+PELL: identities and 300 signed steps checked
+UNIFORM 1/(20n) AND ARITHMETIC CHECKS PASS
+PARITY: 7806 column types, inconsistent modulo two
+PARITY: all odd reference classes of witness 15 pass
+PARITY: all odd reference classes of witness 19 pass
+PARITY: all odd reference classes of witness 23 pass
+counts 15 (4, 4, 4, 3) {13824: 2} 2
+ROW AUTOMORPHISMS 497664 SETS 27648 EFFECTIVE STABILIZERS [18] CLASSES 1
+LABELED BINARY 14 both signs 95000680706899968000000 positive 47500340353449984000000
+counts 19 (1, 3, 3, 3, 3, 3, 3) {15552: 16} 16
+ROW AUTOMORPHISMS 2239488 SETS 248832 EFFECTIVE STABILIZERS [9] CLASSES 1
+counts 19 (1, 1, 1, 1, 2, 2, 2, 3, 3, 3) {1728: 12} 12
+ROW AUTOMORPHISMS 62208 SETS 20736 EFFECTIVE STABILIZERS [6, 6] CLASSES 2
+LABELED BINARY 18 both signs 6576680201544364094908268544000000 positive 3288340100772182047454134272000000
+counts 23 (1, 1, 1, 2, 2, 2, 2, 2, 2, 4, 4) {276480: 2} 2
+ROW AUTOMORPHISMS 442368 SETS 552960 EFFECTIVE STABILIZERS [8, 8, 8, 8, 8, 8, 8, 8, 24, 24, 24, 24, 24, 24] CLASSES 14
+LABELED BINARY 22 both signs 835408461834486278081026480366682112000000000 positive 417704230917243139040513240183341056000000000
+DECOMPOSITIONS PASS ms 1334
+SHARP GAP: 42 polynomial and all perturbation comparisons passed
+ASYMPTOTIC GAP: all exact limiting constant and quadratic identities passed
+SHARP GAP: upper finite range {'tried': 79934, 'high': 28782, 'square': 5} [(399, (57, 57, 57, 57, 57, 57, 57)), (511, (73, 73, 73, 73, 73, 73, 73)), (579, (81, 81, 81, 81, 85, 85, 85)), (931, (133, 133, 133, 133, 133, 133, 133)), (1099, (157, 157, 157, 157, 157, 157, 157))]
+11 {'parts': 25, 'cores': 48, 'corners': 2670, 'good': 165, 'profiles': 302, 'high': 214, 'graphs': 56} squares 7 {'within': 3, 'local2': 4}
+15 {'parts': 50, 'cores': 204, 'corners': 35819, 'good': 762, 'profiles': 1960, 'high': 1013, 'graphs': 192} squares 4 {'within': 2, 'local2': 2}
+19 {'parts': 78, 'cores': 503, 'corners': 131438, 'good': 1837, 'profiles': 5426, 'high': 2436, 'graphs': 409} squares 5 {'local3': 1, 'class sums': 4}
+23 {'parts': 103, 'cores': 808, 'corners': 226789, 'good': 2811, 'profiles': 9561, 'high': 3701, 'graphs': 600} squares 6 {'local5': 1, 'local2': 1, 'class sums': 2, 'moment': 1, 'pair': 1}
+27 {'parts': 122, 'cores': 1312, 'corners': 418725, 'good': 4356, 'profiles': 17918, 'high': 5787, 'graphs': 901} squares 6 {'local2': 4, 'local3': 1, 'local5': 1}
+31 {'parts': 129, 'cores': 1338, 'corners': 372520, 'good': 4035, 'profiles': 17110, 'high': 5305, 'graphs': 861} squares 0 {}
+35 {'parts': 134, 'cores': 1432, 'corners': 382594, 'good': 4096, 'profiles': 18096, 'high': 5366, 'graphs': 876} squares 2 {'local2': 2}
+39 {'parts': 157, 'cores': 1909, 'corners': 540521, 'good': 5436, 'profiles': 25959, 'high': 7171, 'graphs': 1161} squares 3 {'local2': 3}
+43 {'parts': 161, 'cores': 1560, 'corners': 362152, 'good': 4166, 'profiles': 20223, 'high': 5422, 'graphs': 925} squares 0 {}
+47 {'parts': 173, 'cores': 1550, 'corners': 344832, 'good': 4136, 'profiles': 21501, 'high': 5343, 'graphs': 929} squares 0 {}
+51 {'parts': 205, 'cores': 2101, 'corners': 503649, 'good': 5628, 'profiles': 33179, 'high': 7252, 'graphs': 1241} squares 1 {'local2': 1}
+55 {'parts': 210, 'cores': 1838, 'corners': 403318, 'good': 4905, 'profiles': 30291, 'high': 6258, 'graphs': 1100} squares 0 {}
+59 {'parts': 233, 'cores': 2094, 'corners': 486339, 'good': 5739, 'profiles': 40422, 'high': 7313, 'graphs': 1269} squares 1 {'local2': 1}
+63 {'parts': 270, 'cores': 2796, 'corners': 773766, 'good': 7874, 'profiles': 63860, 'high': 10058, 'graphs': 1697} squares 1 {'local5': 1}
+67 {'parts': 276, 'cores': 2927, 'corners': 885501, 'good': 8367, 'profiles': 74968, 'high': 10691, 'graphs': 1784} squares 0 {}
+71 {'parts': 245, 'cores': 2198, 'corners': 621672, 'good': 6268, 'profiles': 55736, 'high': 7928, 'graphs': 1350} squares 1 {'local3': 1}
+75 {'parts': 239, 'cores': 2094, 'corners': 633339, 'good': 6029, 'profiles': 54732, 'high': 7620, 'graphs': 1296} squares 0 {}
+79 {'parts': 223, 'cores': 1936, 'corners': 595845, 'good': 5546, 'profiles': 50684, 'high': 6998, 'graphs': 1184} squares 1 {'odd eigenspace': 1}
+83 {'parts': 195, 'cores': 1641, 'corners': 489815, 'good': 4700, 'profiles': 40972, 'high': 5897, 'graphs': 1007} squares 1 {'local2': 1}
+87 {'parts': 193, 'cores': 1810, 'corners': 583701, 'good': 5181, 'profiles': 46214, 'high': 6555, 'graphs': 1099} squares 0 {}
+91 {'parts': 160, 'cores': 1355, 'corners': 391116, 'good': 3798, 'profiles': 30472, 'high': 4755, 'graphs': 819} squares 1 {'local2': 1}
+95 {'parts': 171, 'cores': 1686, 'corners': 549109, 'good': 4812, 'profiles': 41339, 'high': 6092, 'graphs': 1017} squares 0 {}
+99 {'parts': 157, 'cores': 1462, 'corners': 452278, 'good': 4120, 'profiles': 33542, 'high': 5187, 'graphs': 876} squares 0 {}
+103 {'parts': 157, 'cores': 1563, 'corners': 500146, 'good': 4410, 'profiles': 35893, 'high': 5578, 'graphs': 939} squares 0 {}
+107 {'parts': 157, 'cores': 1569, 'corners': 499568, 'good': 4398, 'profiles': 35060, 'high': 5572, 'graphs': 939} squares 0 {}
+111 {'parts': 147, 'cores': 1402, 'corners': 427428, 'good': 3885, 'profiles': 29665, 'high': 4890, 'graphs': 834} squares 0 {}
+115 {'parts': 152, 'cores': 1576, 'corners': 514952, 'good': 4423, 'profiles': 34569, 'high': 5617, 'graphs': 942} squares 0 {}
+119 {'parts': 138, 'cores': 1195, 'corners': 339542, 'good': 3258, 'profiles': 23802, 'high': 4073, 'graphs': 707} squares 0 {}
+123 {'parts': 149, 'cores': 1533, 'corners': 501068, 'good': 4281, 'profiles': 33099, 'high': 5422, 'graphs': 908} squares 0 {}
+127 {'parts': 142, 'cores': 1337, 'corners': 409716, 'good': 3688, 'profiles': 27267, 'high': 4638, 'graphs': 788} squares 0 {}
+131 {'parts': 148, 'cores': 1455, 'corners': 462154, 'good': 4014, 'profiles': 29890, 'high': 5075, 'graphs': 859} squares 0 {}
+135 {'parts': 146, 'cores': 1454, 'corners': 462654, 'good': 4013, 'profiles': 29925, 'high': 5074, 'graphs': 858} squares 0 {}
+139 {'parts': 140, 'cores': 1310, 'corners': 395610, 'good': 3581, 'profiles': 25599, 'high': 4501, 'graphs': 773} squares 0 {}
+143 {'parts': 146, 'cores': 1492, 'corners': 487936, 'good': 4120, 'profiles': 30421, 'high': 5226, 'graphs': 878} squares 0 {}
+147 {'parts': 129, 'cores': 1143, 'corners': 324882, 'good': 3072, 'profiles': 20973, 'high': 3841, 'graphs': 670} squares 1 {'local3': 1}
+151 {'parts': 142, 'cores': 1451, 'corners': 472794, 'good': 3998, 'profiles': 29508, 'high': 5063, 'graphs': 851} squares 0 {}
+155 {'parts': 135, 'cores': 1273, 'corners': 382900, 'good': 3488, 'profiles': 24380, 'high': 4382, 'graphs': 749} squares 0 {}
+159 {'parts': 138, 'cores': 1401, 'corners': 444498, 'good': 3819, 'profiles': 27379, 'high': 4830, 'graphs': 820} squares 0 {}
+163 {'parts': 138, 'cores': 1395, 'corners': 440030, 'good': 3806, 'profiles': 27252, 'high': 4811, 'graphs': 816} squares 0 {}
+167 {'parts': 131, 'cores': 1250, 'corners': 374190, 'good': 3373, 'profiles': 23657, 'high': 4243, 'graphs': 730} squares 0 {}
+171 {'parts': 139, 'cores': 1433, 'corners': 460760, 'good': 3932, 'profiles': 28265, 'high': 4986, 'graphs': 840} squares 0 {}
+175 {'parts': 123, 'cores': 1087, 'corners': 301982, 'good': 2901, 'profiles': 19492, 'high': 3626, 'graphs': 634} squares 0 {}
+179 {'parts': 139, 'cores': 1407, 'corners': 454698, 'good': 3878, 'profiles': 27547, 'high': 4906, 'graphs': 828} squares 0 {}
+183 {'parts': 129, 'cores': 1225, 'corners': 366134, 'good': 3338, 'profiles': 22970, 'high': 4194, 'graphs': 719} squares 1 {'class sums': 1}
+187 {'parts': 135, 'cores': 1346, 'corners': 421960, 'good': 3657, 'profiles': 25644, 'high': 4621, 'graphs': 789} squares 0 {}
+191 {'parts': 135, 'cores': 1352, 'corners': 421622, 'good': 3677, 'profiles': 25729, 'high': 4642, 'graphs': 791} squares 0 {}
+195 {'parts': 127, 'cores': 1221, 'corners': 364652, 'good': 3274, 'profiles': 22279, 'high': 4119, 'graphs': 710} squares 0 {}
+199 {'parts': 134, 'cores': 1396, 'corners': 445532, 'good': 3803, 'profiles': 26791, 'high': 4821, 'graphs': 814} squares 0 {}
+203 {'parts': 122, 'cores': 1056, 'corners': 286936, 'good': 2812, 'profiles': 18540, 'high': 3508, 'graphs': 617} squares 0 {}
+207 {'parts': 134, 'cores': 1375, 'corners': 441018, 'good': 3771, 'profiles': 26306, 'high': 4770, 'graphs': 805} squares 0 {}
+211 {'parts': 129, 'cores': 1200, 'corners': 353918, 'good': 3260, 'profiles': 22008, 'high': 4094, 'graphs': 704} squares 0 {}
+215 {'parts': 132, 'cores': 1313, 'corners': 405984, 'good': 3563, 'profiles': 24420, 'high': 4497, 'graphs': 770} squares 0 {}
+219 {'parts': 134, 'cores': 1320, 'corners': 401876, 'good': 3572, 'profiles': 24570, 'high': 4505, 'graphs': 772} squares 1 {'local2': 1}
+223 {'parts': 125, 'cores': 1198, 'corners': 354022, 'good': 3206, 'profiles': 21393, 'high': 4031, 'graphs': 697} squares 0 {}
+227 {'parts': 132, 'cores': 1372, 'corners': 435278, 'good': 3719, 'profiles': 25826, 'high': 4713, 'graphs': 797} squares 0 {}
+231 {'parts': 119, 'cores': 1033, 'corners': 279832, 'good': 2734, 'profiles': 17872, 'high': 3413, 'graphs': 602} squares 0 {}
+235 {'parts': 131, 'cores': 1341, 'corners': 424702, 'good': 3663, 'profiles': 25539, 'high': 4632, 'graphs': 784} squares 0 {}
+239 {'parts': 130, 'cores': 1172, 'corners': 338414, 'good': 3171, 'profiles': 21321, 'high': 3974, 'graphs': 688} squares 0 {}
+243 {'parts': 130, 'cores': 1289, 'corners': 394730, 'good': 3485, 'profiles': 23812, 'high': 4397, 'graphs': 756} squares 1 {'local5': 1}
+247 {'parts': 133, 'cores': 1288, 'corners': 386876, 'good': 3479, 'profiles': 23832, 'high': 4387, 'graphs': 755} squares 0 {}
+251 {'parts': 124, 'cores': 1169, 'corners': 336910, 'good': 3123, 'profiles': 20801, 'high': 3923, 'graphs': 681} squares 0 {}
+255 {'parts': 131, 'cores': 1350, 'corners': 422862, 'good': 3652, 'profiles': 25032, 'high': 4621, 'graphs': 785} squares 0 {}
+259 {'parts': 117, 'cores': 1011, 'corners': 270006, 'good': 2670, 'profiles': 17339, 'high': 3333, 'graphs': 590} squares 0 {}
+263 {'parts': 129, 'cores': 1322, 'corners': 416438, 'good': 3596, 'profiles': 24908, 'high': 4548, 'graphs': 772} squares 0 {}
+267 {'parts': 125, 'cores': 1149, 'corners': 330750, 'good': 3093, 'profiles': 20748, 'high': 3880, 'graphs': 673} squares 0 {}
+271 {'parts': 128, 'cores': 1263, 'corners': 383906, 'good': 3402, 'profiles': 23292, 'high': 4289, 'graphs': 739} squares 0 {}
+275 {'parts': 130, 'cores': 1268, 'corners': 379220, 'good': 3403, 'profiles': 23261, 'high': 4290, 'graphs': 740} squares 0 {}
+279 {'parts': 122, 'cores': 1148, 'corners': 329070, 'good': 3047, 'profiles': 20443, 'high': 3827, 'graphs': 667} squares 0 {}
+283 {'parts': 130, 'cores': 1326, 'corners': 407950, 'good': 3579, 'profiles': 24507, 'high': 4527, 'graphs': 772} squares 0 {}
+287 {'parts': 117, 'cores': 994, 'corners': 261588, 'good': 2629, 'profiles': 17036, 'high': 3277, 'graphs': 582} squares 0 {}
+291 {'parts': 129, 'cores': 1306, 'corners': 406486, 'good': 3551, 'profiles': 24419, 'high': 4491, 'graphs': 763} squares 0 {}
+295 {'parts': 123, 'cores': 1130, 'corners': 322126, 'good': 3026, 'profiles': 20379, 'high': 3795, 'graphs': 660} squares 0 {}
+299 {'parts': 127, 'cores': 1240, 'corners': 376268, 'good': 3324, 'profiles': 22866, 'high': 4190, 'graphs': 724} squares 0 {}
+303 {'parts': 129, 'cores': 1242, 'corners': 369244, 'good': 3322, 'profiles': 22901, 'high': 4184, 'graphs': 725} squares 0 {}
+307 {'parts': 122, 'cores': 1138, 'corners': 324766, 'good': 3020, 'profiles': 20146, 'high': 3791, 'graphs': 662} squares 0 {}
+311 {'parts': 128, 'cores': 1304, 'corners': 399670, 'good': 3505, 'profiles': 24129, 'high': 4438, 'graphs': 757} squares 0 {}
+315 {'parts': 116, 'cores': 982, 'corners': 257052, 'good': 2586, 'profiles': 16813, 'high': 3224, 'graphs': 575} squares 0 {}
+319 {'parts': 128, 'cores': 1285, 'corners': 395894, 'good': 3486, 'profiles': 24078, 'high': 4404, 'graphs': 751} squares 0 {}
+323 {'parts': 121, 'cores': 1114, 'corners': 315220, 'good': 2976, 'profiles': 20139, 'high': 3733, 'graphs': 650} squares 0 {}
+327 {'parts': 126, 'cores': 1229, 'corners': 372150, 'good': 3286, 'profiles': 22622, 'high': 4140, 'graphs': 717} squares 0 {}
+331 {'parts': 127, 'cores': 1221, 'corners': 362484, 'good': 3255, 'profiles': 22654, 'high': 4099, 'graphs': 712} squares 0 {}
+335 {'parts': 122, 'cores': 1130, 'corners': 321550, 'good': 2993, 'profiles': 19907, 'high': 3754, 'graphs': 656} squares 0 {}
+339 {'parts': 127, 'cores': 1294, 'corners': 395862, 'good': 3467, 'profiles': 23888, 'high': 4389, 'graphs': 750} squares 0 {}
+343 {'parts': 115, 'cores': 969, 'corners': 252238, 'good': 2549, 'profiles': 16654, 'high': 3179, 'graphs': 567} squares 0 {}
+347 {'parts': 127, 'cores': 1273, 'corners': 391374, 'good': 3434, 'profiles': 23839, 'high': 4340, 'graphs': 742} squares 0 {}
+TOTAL {'parts': 12076, 'cores': 115682, 'corners': 34169586, 'good': 319263, 'profiles': 2239763, 'high': 404700, 'graphs': 68994} 44 {'within': 5, 'local2': 21, 'local3': 4, 'class sums': 7, 'local5': 4, 'moment': 1, 'pair': 1, 'odd eigenspace': 1}
+PASS: sharp c=363/28, all orders 3 mod 4 from 11. Elapsed ms 136486
+SUPPLEMENTARY THEOREMS PASS
+COMPILER Apple clang version 21.0.0 (clang-2100.4.1.1)
+INDIVIDUAL COLUMNS 23 1 {'live': 1}
+RUN search_r2 15 25515 4 ge
+MAX 61509375 206671500 690873300
+C 1 1 0 0 0 0 0
+C 2 1 1 1 1 1 0
+C 3 2 1 3 2 4 0
+C 4 5 2 13 5 18 0
+C 5 8 4 28 8 67 0
+C 6 5 3 16 9 110 0
+C 7 0 0 0 4 34 0
+C 8 0 0 0 0 0 0
+C 9 0 0 0 0 0 0
+C 10 0 0 0 0 0 0
+C 11 0 0 0 0 0 0
+C 12 0 0 0 0 0 0
+C 13 0 0 0 0 0 0
+C 14 0 0 0 0 0 0
+C 15 0 0 0 0 0 0
+PARENT 721986572
+COMPONENTS 22 0
+BINARY 191 0 4 0
+END 0
+BRUTE FORCE 15 admitted labelled connected graphs [1, 1, 4, 35, 286, 931]
+SEARCH ms 154 square descriptions 4 sha256 f756a60b9affb6495f325b302ac2bf84e150ec40f59e7d56fc45d693897965f5
+RUN search_r2 15 25515 4 gt
+MAX 61509375 206671500 690873300
+C 1 1 0 0 0 0 0
+C 2 1 1 1 1 1 0
+C 3 2 1 3 2 4 0
+C 4 5 2 13 5 18 0
+C 5 8 4 28 8 67 0
+C 6 5 3 16 9 110 0
+C 7 0 0 0 4 34 0
+C 8 0 0 0 0 0 0
+C 9 0 0 0 0 0 0
+C 10 0 0 0 0 0 0
+C 11 0 0 0 0 0 0
+C 12 0 0 0 0 0 0
+C 13 0 0 0 0 0 0
+C 14 0 0 0 0 0 0
+C 15 0 0 0 0 0 0
+PARENT 721986574
+COMPONENTS 22 0
+BINARY 189 0 2 0
+END 0
+BRUTE FORCE 15 admitted labelled connected graphs [1, 1, 4, 35, 286, 931]
+SEARCH ms 7 square descriptions 2 sha256 d5d4f601739a3546c47ca20650168a66b77a931bf93aa2b98012da44ffc60608
+RUN pairs_r2 15 25515 4 ge plain
+ROW 2 1 2 2 2 0 0
+ROW 3 6 5 3 2 0 0
+ROW 4 12 8 6 4 0 0
+ROW 5 38 18 10 5 0 0
+ROW 6 67 26 14 7 0 0
+ROW 7 133 41 20 8 0 0
+ROW 8 232 54 26 10 0 0
+ROW 9 414 119 78 14 0 0
+ROW 10 884 206 129 20 0 0
+ROW 11 1663 295 164 30 0 0
+CORES 8049 1017 408 0 65 0
+PROFILES 14338 1757 647 0
+PAIRS 3938 0 2597 4
+END 0
+SEARCH ms 161 square descriptions 4 sha256 f756a60b9affb6495f325b302ac2bf84e150ec40f59e7d56fc45d693897965f5
+RUN pairs_r2 15 25515 4 gt plain
+ROW 2 1 2 2 2 0 0
+ROW 3 6 5 3 2 0 0
+ROW 4 12 8 6 4 0 0
+ROW 5 38 18 10 5 0 0
+ROW 6 67 26 14 7 0 0
+ROW 7 133 41 20 8 0 0
+ROW 8 232 54 26 10 0 0
+ROW 9 414 119 78 14 0 0
+ROW 10 884 206 129 20 0 0
+ROW 11 1663 295 164 30 0 0
+CORES 8049 1017 408 0 65 0
+PROFILES 14338 1757 647 0
+PAIRS 3938 0 2593 2
+END 0
+SEARCH ms 5 square descriptions 2 sha256 d5d4f601739a3546c47ca20650168a66b77a931bf93aa2b98012da44ffc60608
+RUN pairs_r2 15 25515 4 ge sieve
+ROW 2 1 2 2 2 0 0
+ROW 3 6 5 3 2 0 0
+ROW 4 12 8 6 4 0 0
+ROW 5 38 18 10 5 0 0
+ROW 6 67 26 14 7 0 0
+ROW 7 133 41 20 8 0 0
+ROW 8 232 54 26 10 0 0
+ROW 9 414 119 78 14 0 0
+ROW 10 884 206 129 20 0 0
+ROW 11 1663 295 164 30 0 0
+CORES 8049 1017 408 0 65 0
+PROFILES 7893 831 72 0
+PAIRS 220 0 178 1
+END 0
+SEARCH ms 4 square descriptions 1 sha256 13012575aa961415b306282616bb4368d8e4a148b41221dfe4dc34c916c4f425
+PYTHON 15 25515 depths {0: 4} distinct graphs 4 roots 2 local passes 1 results {'moment': 2, 'pair': 1, 'witness': 1} ms 5
+INDIVIDUAL COLUMNS 15 4 {'live': 1, 'neighborhood': 1, 'span': 2}
+PYTHON 15 25515 depths {0: 4} distinct graphs 4 roots 2 local passes - results {'moment': 2, 'pair': 1, 'witness': 1} ms 2
+PYTHON 15 25515 depths {0: 1} distinct graphs 1 roots 1 local passes 1 results {'witness': 1} ms 1
+PYTHON 15 25515 depths {0: 2} distinct graphs 2 roots 1 local passes - results {'moment': 1, 'pair': 1} ms 1
+PYTHON 15 25515 depths {0: 2} distinct graphs 2 roots 1 local passes - results {'moment': 1, 'pair': 1} ms 1
+CALIBRATED 15 25515 strictly larger excluded; all optimal Grams reconstructed
+RUN search_r2 19 3411968 4 ge
+MAX 644513529856 2819746693120 12245757067264
+C 1 1 0 0 0 0 0
+C 2 1 1 1 1 1 0
+C 3 2 1 3 2 4 0
+C 4 6 2 14 5 18 0
+C 5 19 6 72 12 101 0
+C 6 39 13 158 24 421 0
+C 7 47 21 209 42 1130 0
+C 8 34 22 163 56 1700 1
+C 9 20 17 94 54 1858 1
+C 10 6 7 23 34 1160 1
+C 11 0 0 0 2 33 1
+C 12 0 0 0 0 0 1
+C 13 0 0 0 0 0 1
+C 14 0 0 0 0 0 1
+C 15 0 0 0 0 0 1
+C 16 0 0 0 0 0 1
+C 17 0 0 0 0 0 1
+C 18 0 0 0 0 0 1
+C 19 0 0 0 0 0 1
+PARENT 12312974056663
+COMPONENTS 175 1
+BINARY 2296 0 9 2
+END 2
+BRUTE FORCE 19 admitted labelled connected graphs [1, 1, 4, 38, 713, 10006]
+SEARCH ms 6 square descriptions 9 sha256 17dce4bd324f3572b5edabbd5367acaf2c3d9441e16f9367597d7322bf746bcd
+RUN search_r2 19 3411968 4 gt
+MAX 644513529856 2819746693120 12245757067264
+C 1 1 0 0 0 0 0
+C 2 1 1 1 1 1 0
+C 3 2 1 3 2 4 0
+C 4 6 2 14 5 18 0
+C 5 19 6 72 12 101 0
+C 6 39 13 158 24 421 0
+C 7 46 21 207 42 1130 1
+C 8 34 22 163 56 1700 1
+C 9 20 17 94 54 1858 1
+C 10 5 6 21 33 1062 1
+C 11 0 0 0 2 33 1
+C 12 0 0 0 0 0 1
+C 13 0 0 0 0 0 1
+C 14 0 0 0 0 0 2
+C 15 0 0 0 0 0 2
+C 16 0 0 0 0 0 2
+C 17 0 0 0 0 0 2
+C 18 0 0 0 0 0 2
+C 19 0 0 0 0 0 2
+PARENT 12312974056665
+COMPONENTS 173 2
+BINARY 2294 0 7 2
+END 2
+BRUTE FORCE 19 admitted labelled connected graphs [1, 1, 4, 38, 713, 10006]
+SEARCH ms 8 square descriptions 7 sha256 95c41a30bc65b3bc890e5069a7f3ec590462deff341da056fadaefc3bf311c0b
+RUN pairs_r2 19 3411968 4 ge plain
+ROW 2 1 2 2 2 0 0
+ROW 3 6 6 4 3 0 0
+ROW 4 19 13 9 5 0 0
+ROW 5 57 32 17 7 0 0
+ROW 6 128 58 29 11 0 0
+ROW 7 301 107 48 13 0 0
+ROW 8 528 179 87 21 0 0
+ROW 9 1193 352 149 35 0 0
+ROW 10 2595 665 235 50 0 0
+ROW 11 4875 1080 352 67 0 0
+ROW 12 8470 1656 518 97 0 0
+ROW 13 15600 2596 747 134 0 0
+ROW 14 26942 3436 648 171 0 1
+ROW 15 39111 3730 598 202 0 1
+CORES 112795 7988 1302 0 286 0
+PROFILES 147343 12560 3827 0
+PAIRS 29439 0 19564 9
+END 3
+SEARCH ms 9 square descriptions 9 sha256 24470287381df216d932e60e0d3f908e33fad22b98881454bbc634b1ac064957
+RUN pairs_r2 19 3411968 4 gt plain
+ROW 2 1 2 2 2 0 0
+ROW 3 6 6 4 3 0 0
+ROW 4 19 13 9 5 0 0
+ROW 5 57 32 17 7 0 0
+ROW 6 128 58 29 11 0 0
+ROW 7 301 107 48 13 0 0
+ROW 8 528 179 87 21 0 0
+ROW 9 1193 352 149 35 0 0
+ROW 10 2595 665 235 50 0 0
+ROW 11 4875 1080 352 67 0 0
+ROW 12 8470 1656 518 97 0 0
+ROW 13 15600 2596 747 134 0 1
+ROW 14 26942 3436 648 171 0 1
+ROW 15 39111 3730 598 202 0 1
+CORES 112795 7988 1302 0 286 0
+PROFILES 147342 12560 3827 0
+PAIRS 29439 0 19519 7
+END 3
+SEARCH ms 9 square descriptions 7 sha256 d0c8fde06ff17bac75ba622a30c6de3d7fbc0edd90da9ae8ed37450129bcc2f1
+RUN pairs_r2 19 3411968 4 ge sieve
+ROW 2 1 2 2 2 0 0
+ROW 3 6 6 4 3 0 0
+ROW 4 19 13 9 5 0 0
+ROW 5 57 32 17 7 0 0
+ROW 6 128 58 29 11 0 0
+ROW 7 301 107 48 13 0 0
+ROW 8 528 179 87 21 0 0
+ROW 9 1193 352 149 35 0 0
+ROW 10 2595 665 235 50 0 0
+ROW 11 4875 1080 352 67 0 0
+ROW 12 8470 1656 518 97 0 0
+ROW 13 15600 2596 747 134 0 1
+ROW 14 26942 3436 648 171 0 1
+ROW 15 39111 3730 598 202 0 1
+CORES 112795 7988 1302 0 286 0
+PROFILES 94453 7155 585 0
+PAIRS 3029 0 2569 7
+END 3
+SEARCH ms 9 square descriptions 7 sha256 9467ff65d3d86bc2fd836820289c97747198d689d65ab9ebd59274ba1c81307b
+PYTHON 19 3411968 depths {0: 9} distinct graphs 9 roots 4 local passes 7 results {'moment': 7, 'witness': 2} ms 62
+INDIVIDUAL COLUMNS 19 9 {'few': 3, 'live': 2, 'span': 4}
+PYTHON 19 3411968 depths {0: 9} distinct graphs 9 roots 4 local passes - results {'moment': 7, 'witness': 2} ms 26
+PYTHON 19 3411968 depths {0: 7} distinct graphs 7 roots 3 local passes 7 results {'moment': 5, 'witness': 2} ms 27
+PYTHON 19 3411968 depths {0: 7} distinct graphs 7 roots 3 local passes - results {'moment': 7} ms 3
+PYTHON 19 3411968 depths {0: 7} distinct graphs 7 roots 3 local passes - results {'moment': 7} ms 3
+CALIBRATED 19 3411968 strictly larger excluded; all optimal Grams reconstructed
+DOUBLE ANCESTORS 670781250 492555541992187500 470041259765625000
+DOUBLE ANCESTORS 671484375 495929718017578125 472038574218750000
+DOUBLE ANCESTORS 671484375 495662750244140625 471971832275390625
+DOUBLE ANCESTORS 672890625 498006134033203125 473155883789062500
+CONTROL 1 253 253 31932 99 45
+CONTROL 2 253 253 32131 15897 90
+CONTROL 3 253 253 31914 84 18
+CONTROL 4 253 253 31880 2387 5
+PYTHON 23 670000000 depths {2: 158} distinct graphs 4 roots 3 local passes 4 results {'moment': 158} ms 152
+ORDERED OUTWARD CHECK: all four depth-two squares reconstructed
+RUN search_r2 23 690000000 4 gt
+MAX 17600000000000000 94328613281250000 505570220947265625
+C 1 1 0 0 0 0 0
+C 2 1 1 1 1 1 0
+C 3 2 1 3 2 4 0
+C 4 6 2 14 5 18 0
+C 5 21 6 77 13 102 0
+C 6 109 21 473 36 663 1
+C 7 651 98 3277 132 5758 2
+C 8 2295 384 12088 474 40217 4
+C 9 4808 1225 26408 1490 183872 9
+C 10 9633 2991 55154 3780 590673 21
+C 11 20373 7523 116514 9529 2031962 50
+C 12 19550 10152 105207 13484 3355293 87
+C 13 16262 10117 89347 15675 3864169 125
+C 14 17294 11967 99032 20907 4908847 172
+C 15 16251 13677 93401 25354 8059748 233
+C 16 5611 6058 32592 13110 3930429 262
+C 17 1017 1411 6157 4281 954178 271
+C 18 171 319 1011 1727 315047 276
+C 19 45 96 253 918 133695 279
+C 20 0 0 0 39 3214 281
+C 21 0 0 0 0 0 283
+C 22 0 0 0 0 0 284
+C 23 0 0 0 0 0 286
+PARENT 483025000000000000
+COMPONENTS 114101 292
+BINARY 1106525 52381 226 388
+DISTINCT 957888 45316 16
+E 1 13252393 1044 479110748291015625
+END 409
+BRUTE FORCE 23 admitted labelled connected graphs [1, 1, 4, 38, 728, 26673]
+SEARCH ms 416 square descriptions 226 sha256 92592c8fc3833faacb92bc47dfa9c8c8a26871d5d1ae0e3f5b977ce776a50e8c
+PYTHON 23 690000000 depths {0: 226} distinct graphs 226 roots 74 local passes 31 results {'empty': 54, 'moment': 157, 'pair': 14, 'rank': 1} ms 2337
+RUN pairs_r2 23 690000000 4 gt plain
+ROW 2 1 2 2 2 0 0
+ROW 3 6 7 5 4 0 0
+ROW 4 26 23 12 8 0 0
+ROW 5 98 63 23 12 0 0
+ROW 6 251 139 44 22 0 0
+ROW 7 727 333 84 36 0 0
+ROW 8 1781 693 141 60 0 0
+ROW 9 4254 1413 238 95 0 0
+ROW 10 9552 2773 422 156 0 0
+ROW 11 21622 5455 712 252 0 0
+ROW 12 46726 10256 1170 419 0 1
+ROW 13 104414 19613 2134 695 0 2
+ROW 14 233504 37383 3832 1176 0 3
+ROW 15 520700 69814 7270 1992 0 7
+ROW 16 1137305 122407 11807 3337 0 13
+ROW 17 2372888 200526 17529 5168 0 26
+ROW 18 4323465 282026 21696 6917 0 46
+ROW 19 6237691 321349 23197 8080 0 74
+CORES 16771488 785592 69233 0 17999 0
+PROFILES 30677191 2159516 532418 144
+PAIRS 9646963 703 6696076 226
+END 295
+SEARCH ms 302 square descriptions 226 sha256 d9e1b7aa6f213cb11c47f5812d9187b29db8fecd86034d7099c25625f0697ec2
+PYTHON 23 690000000 depths {0: 226} distinct graphs 226 roots 74 local passes 31 results {'empty': 54, 'moment': 157, 'pair': 14, 'rank': 1} ms 1521
+INDIVIDUAL COLUMNS 23 226 {'few': 51, 'none': 54, 'span': 121}
+RUN pairs_r2 23 690000000 4 gt sieve
+ROW 2 1 2 2 2 0 0
+ROW 3 6 7 5 4 0 0
+ROW 4 26 23 12 8 0 0
+ROW 5 98 63 23 12 0 0
+ROW 6 251 139 44 22 0 0
+ROW 7 727 333 84 36 0 0
+ROW 8 1781 693 141 60 0 0
+ROW 9 4254 1413 238 95 0 0
+ROW 10 9552 2773 422 156 0 0
+ROW 11 21622 5455 712 252 0 0
+ROW 12 46726 10256 1170 419 0 1
+ROW 13 104414 19613 2134 695 0 2
+ROW 14 233504 37383 3832 1176 0 4
+ROW 15 520700 69814 7270 1992 0 7
+ROW 16 1137305 122407 11807 3337 0 14
+ROW 17 2372888 200526 17529 5168 0 27
+ROW 18 4323465 282026 21696 6917 0 47
+ROW 19 6237691 321349 23197 8080 0 75
+CORES 16771488 785592 69233 0 17999 0
+PROFILES 14238744 869232 21187 0
+PAIRS 119688 0 91260 31
+END 226
+SEARCH ms 233 square descriptions 31 sha256 911b9899f404ad32f0781ba567fe27d4f41fe111fb5f18cf489e459dff3952ce
+PYTHON 23 690000000 depths {0: 31} distinct graphs 31 roots 23 local passes 31 results {'empty': 7, 'moment': 19, 'pair': 4, 'rank': 1} ms 85
+RUN pairs_r2 23 690000000 4 gt fast
+ROW 2 1 2 2 2 0 0
+ROW 3 6 7 5 4 0 0
+ROW 4 26 23 12 8 0 0
+ROW 5 98 63 23 12 0 0
+ROW 6 251 139 44 22 0 0
+ROW 7 727 333 84 36 0 0
+ROW 8 1781 693 141 60 0 0
+ROW 9 4254 1413 238 95 0 0
+ROW 10 9552 2773 422 156 0 0
+ROW 11 21622 5455 712 252 0 1
+ROW 12 46726 10256 1170 419 0 1
+ROW 13 104414 19613 2134 695 0 2
+ROW 14 233504 37383 3832 1176 0 4
+ROW 15 520700 69814 7270 1992 0 7
+ROW 16 1137305 122407 11807 3337 0 13
+ROW 17 2372888 200526 17529 5168 0 26
+ROW 18 4323465 282026 21696 6917 0 47
+ROW 19 6237691 321349 23197 8080 0 75
+POOL 413816 872693
+CORES 10697837 602983 58822 0 12512 0
+PROFILES 3621593 710565 48514 30
+PAIRS 110844 0 88552 30
+END 163
+SEARCH ms 169 square descriptions 30 sha256 7989a66e9659d8129900fd371ea22578c6b2a3dba6a1652c992bbae3e653a2ce
+PYTHON 23 690000000 depths {0: 30} distinct graphs 30 roots 22 local passes 30 results {'empty': 7, 'moment': 18, 'pair': 4, 'rank': 1} ms 57
+MOD 5: independent exclusions by size {21: 1}
+CROSS CHECK 690000000 all surviving weighted graph keys agree
+RUN search_r2 23 685000000 4 gt
+MAX 17600000000000000 94328613281250000 505570220947265625
+C 1 1 0 0 0 0 0
+C 2 1 1 1 1 1 0
+C 3 2 1 3 2 4 0
+C 4 6 2 14 5 18 0
+C 5 21 6 77 13 102 1
+C 6 110 21 475 37 664 1
+C 7 793 106 3902 142 6247 2
+C 8 5451 634 27542 731 70487 7
+C 9 19826 3023 106816 3329 524085 24
+C 10 53081 11039 307751 12126 2591536 83
+C 11 158902 38374 952446 42112 12044755 298
+C 12 261706 85928 1558488 95820 33174455 756
+C 13 332236 136124 2020717 161418 62337161 1533
+C 14 527066 235362 3314145 296182 114968488 2902
+C 15 776317 425458 4740118 542232 301520952 5443
+C 16 486163 352865 2823757 481715 289505708 7529
+C 17 249763 214762 1483345 346034 188378018 8767
+C 18 278829 241888 1819237 458136 218096868 10231
+C 19 232282 237644 1529468 473026 228285969 11690
+C 20 55595 70815 377646 176972 72314370 12159
+C 21 3420 5941 23998 24834 7164226 12244
+C 22 34 87 210 1915 292382 12289
+C 23 136 343 852 6093 1277127 12341
+PARENT 476697222222222222
+COMPONENTS 3441741 12574
+BINARY 23650145 849571 1096 14068
+E 1 214941463 51214 479110748291015625
+E 2 119629 0 456242187500000000
+END 14070
+BRUTE FORCE 23 admitted labelled connected graphs [1, 1, 4, 38, 728, 26679]
+SEARCH ms 14082 square descriptions 1096 sha256 f387f0b0368672aec43e64f8b9f29baefa83abea3b739a62f61571dcb8b37d49
+PYTHON 23 685000000 depths {0: 1012, 1: 84} distinct graphs 1015 roots 263 local passes 131 results {'empty': 345, 'moment': 713, 'multiplicity': 5, 'pair': 31, 'rank': 2} ms 3492
+RUN pairs_r2 23 685000000 4 gt plain
+ROW 2 1 2 2 2 0 0
+ROW 3 6 7 5 4 0 0
+ROW 4 26 23 12 8 0 0
+ROW 5 98 63 23 12 0 0
+ROW 6 254 140 45 23 0 0
+ROW 7 770 355 85 37 0 0
+ROW 8 1872 732 144 63 0 0
+ROW 9 4574 1525 258 98 0 0
+ROW 10 10280 2981 442 165 0 0
+ROW 11 23709 6025 775 275 0 1
+ROW 12 54358 12018 1448 483 0 1
+ROW 13 130547 25261 3353 852 0 2
+ROW 14 313219 52219 6850 1581 0 5
+ROW 15 769568 108294 13083 2897 0 10
+ROW 16 1841743 217168 23046 5301 0 20
+ROW 17 4274766 412981 36402 9552 0 43
+ROW 18 9294127 715312 53800 16704 0 88
+ROW 19 18726686 1151927 77134 27176 0 173
+PROGRESS 20000 27176 83350 121242877 806 1667
+PROGRESS 27176 27176 115966 163683278 1015 2265
+CORES 97368667 4981739 369061 0 115966 0
+PROFILES 318002891 24675564 5770379 5388
+PAIRS 163683278 38758 116972282 1015
+END 2267
+SEARCH ms 2274 square descriptions 1015 sha256 714375f334b8ac22b5c39b2f973c2ee26a9cc03cc1e92e597429ca68b039a59f
+PYTHON 23 685000000 depths {0: 1012, 1: 3} distinct graphs 1015 roots 263 local passes 131 results {'empty': 345, 'moment': 632, 'multiplicity': 5, 'pair': 31, 'rank': 2} ms 1967
+INDIVIDUAL COLUMNS 23 1015 {'few': 260, 'none': 345, 'span': 410}
+RUN pairs_r2 23 685000000 4 gt sieve
+ROW 2 1 2 2 2 0 0
+ROW 3 6 7 5 4 0 0
+ROW 4 26 23 12 8 0 0
+ROW 5 98 63 23 12 0 0
+ROW 6 254 140 45 23 0 0
+ROW 7 770 355 85 37 0 0
+ROW 8 1872 732 144 63 0 0
+ROW 9 4574 1525 258 98 0 0
+ROW 10 10280 2981 442 165 0 0
+ROW 11 23709 6025 775 275 0 1
+ROW 12 54358 12018 1448 483 0 1
+ROW 13 130547 25261 3353 852 0 2
+ROW 14 313219 52219 6850 1581 0 5
+ROW 15 769568 108294 13083 2897 0 9
+ROW 16 1841743 217168 23046 5301 0 21
+ROW 17 4274766 412981 36402 9552 0 43
+ROW 18 9294127 715312 53800 16704 0 88
+ROW 19 18726686 1151927 77134 27176 0 173
+PROGRESS 20000 27176 87531 1764702 85 942
+PROGRESS 27176 27176 115966 2143119 131 1198
+CORES 97368667 4981739 369061 0 115966 0
+PROFILES 155127032 10880174 281142 283
+PAIRS 2143119 909 1550996 131
+END 1198
+SEARCH ms 1206 square descriptions 131 sha256 24ed783b95837602c6bf4f64e30c2f55bd75c9eba56de528a7517f46e920fe47
+PYTHON 23 685000000 depths {0: 130, 1: 1} distinct graphs 131 roots 83 local passes 131 results {'empty': 38, 'moment': 72, 'multiplicity': 5, 'pair': 14, 'rank': 2} ms 472
+RUN pairs_r2 23 685000000 4 gt fast
+ROW 2 1 2 2 2 0 0
+ROW 3 6 7 5 4 0 0
+ROW 4 26 23 12 8 0 0
+ROW 5 98 63 23 12 0 0
+ROW 6 254 140 45 23 0 0
+ROW 7 770 355 85 37 0 0
+ROW 8 1872 732 144 63 0 0
+ROW 9 4574 1525 258 98 0 0
+ROW 10 10280 2981 442 165 0 0
+ROW 11 23709 6025 775 275 0 1
+ROW 12 54358 12018 1448 483 0 1
+ROW 13 130547 25261 3353 852 0 2
+ROW 14 313219 52219 6850 1581 0 4
+ROW 15 769568 108294 13083 2897 0 9
+ROW 16 1841743 217168 23046 5301 0 19
+ROW 17 4274766 412981 36402 9552 0 41
+ROW 18 9294127 715312 53800 16704 0 86
+ROW 19 18726686 1151927 77134 27176 0 171
+PROGRESS 20000 27176 37058 876167 75 471
+PROGRESS 27176 27176 54711 1360041 114 587
+POOL 2279010 6217027
+CORES 56206587 3161917 246691 0 54711 0
+PROFILES 19302996 5448313 364661 1250
+PAIRS 1360041 909 1153420 114
+END 587
+SEARCH ms 595 square descriptions 114 sha256 d0f23cc543f844ea414bfe3e08bd35aa8c9ca9af27e2adf0cf2f5c776c73d109
+PYTHON 23 685000000 depths {0: 113, 1: 1} distinct graphs 114 roots 71 local passes 114 results {'empty': 27, 'moment': 66, 'multiplicity': 5, 'pair': 14, 'rank': 2} ms 242
+MOD 5: independent exclusions by size {21: 17}
+CROSS CHECK 685000000 all surviving weighted graph keys agree
+RUN pairs_r2 23 680000000 4 gt plain
+ROW 2 1 2 2 2 0 0
+ROW 3 6 7 5 4 0 0
+ROW 4 26 23 12 8 0 0
+ROW 5 99 64 24 13 0 0
+ROW 6 281 157 45 23 0 0
+ROW 7 796 361 85 37 0 0
+ROW 8 1924 764 155 65 0 0
+ROW 9 4948 1653 272 105 0 0
+ROW 10 11273 3365 485 184 0 0
+ROW 11 27473 7244 932 318 0 1
+ROW 12 66568 15580 2178 590 0 1
+ROW 13 171058 34666 4580 1102 0 3
+ROW 14 437628 76376 9490 2150 0 6
+ROW 15 1164733 174294 20144 4387 0 13
+ROW 16 3150463 401755 40686 9434 0 31
+ROW 17 8712136 928258 76994 20242 0 76
+ROW 18 23458535 2036919 131810 42716 0 187
+ROW 19 60490686 4219568 240740 91901 0 466
+PROGRESS 20000 91901 181693 754519751 1740 7235
+PROGRESS 40000 91901 368821 1288604430 2810 12205
+PROGRESS 60000 91901 534060 1859297514 4183 17126
+PROGRESS 80000 91901 713710 2440172899 4975 21949
+PROGRESS 91901 91901 833358 2819427570 5459 24996
+CORES 601865197 33489592 2188916 0 833358 0
+PROFILES 3657606022 294016834 64857088 97503
+PAIRS 2819427570 1389027 2024303734 5459
+END 25004
+SEARCH ms 25011 square descriptions 5459 sha256 535493ea3f47aabbfcafab8f4ebb85d9819a98f3b09c674a1c1afb8ec6fd2204
+PYTHON 23 680000000 depths {0: 5430, 1: 29} distinct graphs 5459 roots 1202 local passes 1051 results {'empty': 2179, 'moment': 3163, 'multiplicity': 12, 'pair': 101, 'rank': 4} ms 7458
+INDIVIDUAL COLUMNS 23 5459 {'few': 1529, 'neighborhood': 1, 'none': 2179, 'span': 1750}
+RUN pairs_r2 23 680000000 4 gt sieve
+ROW 2 1 2 2 2 0 0
+ROW 3 6 7 5 4 0 0
+ROW 4 26 23 12 8 0 0
+ROW 5 99 64 24 13 0 0
+ROW 6 281 157 45 23 0 0
+ROW 7 796 361 85 37 0 0
+ROW 8 1924 764 155 65 0 0
+ROW 9 4948 1653 272 105 0 0
+ROW 10 11273 3365 485 184 0 0
+ROW 11 27473 7244 932 318 0 1
+ROW 12 66568 15580 2178 590 0 1
+ROW 13 171058 34666 4580 1102 0 2
+ROW 14 437628 76376 9490 2150 0 5
+ROW 15 1164733 174294 20144 4387 0 12
+ROW 16 3150463 401755 40686 9434 0 29
+ROW 17 8712136 928258 76994 20242 0 72
+ROW 18 23458535 2036919 131810 42716 0 175
+ROW 19 60490686 4219568 240740 91901 0 424
+PROGRESS 20000 91901 189185 11119910 385 2285
+PROGRESS 40000 91901 349405 18988519 568 3907
+PROGRESS 60000 91901 515383 29301182 821 5699
+PROGRESS 80000 91901 706941 35682592 934 7537
+PROGRESS 91901 91901 833358 43861819 1051 8819
+CORES 601865197 33489592 2188916 0 833358 0
+PROFILES 1889327360 141898171 3970037 4797
+PAIRS 43861819 29056 31041360 1051
+END 8821
+SEARCH ms 8839 square descriptions 1051 sha256 edf6ef85ff3060cbb21d64f8418324b7d440570f35764f815b09d8f24127b03e
+PYTHON 23 680000000 depths {0: 1039, 1: 12} distinct graphs 1051 roots 492 local passes 1051 results {'empty': 306, 'moment': 684, 'multiplicity': 12, 'pair': 45, 'rank': 4} ms 1387
+RUN pairs_r2 23 680000000 4 gt fast
+ROW 2 1 2 2 2 0 0
+ROW 3 6 7 5 4 0 0
+ROW 4 26 23 12 8 0 0
+ROW 5 99 64 24 13 0 0
+ROW 6 281 157 45 23 0 0
+ROW 7 796 361 85 37 0 0
+ROW 8 1924 764 155 65 0 0
+ROW 9 4948 1653 272 105 0 0
+ROW 10 11273 3365 485 184 0 0
+ROW 11 27473 7244 932 318 0 0
+ROW 12 66568 15580 2178 590 0 1
+ROW 13 171058 34666 4580 1102 0 2
+ROW 14 437628 76376 9490 2150 0 5
+ROW 15 1164733 174294 20144 4387 0 12
+ROW 16 3150463 401755 40686 9434 0 28
+ROW 17 8712136 928258 76994 20242 0 69
+ROW 18 23458535 2036919 131810 42716 0 170
+ROW 19 60490686 4219568 240740 91901 0 417
+PROGRESS 20000 91901 70098 4022249 197 918
+PROGRESS 40000 91901 131484 7302856 375 1384
+PROGRESS 60000 91901 202638 12259534 659 1903
+PROGRESS 80000 91901 254459 14328054 740 2346
+PROGRESS 91901 91901 280892 15044705 770 2591
+POOL 13644051 45845624
+CORES 353170228 19135605 1155970 0 280892 0
+PROFILES 134876857 39965139 2616326 15429
+PAIRS 15044705 29044 13298042 770
+END 2592
+SEARCH ms 2602 square descriptions 770 sha256 2f436a050bf2d14aebd977a2710f408f774a29becc4eeaa5841bc1545741d0e4
+PYTHON 23 680000000 depths {0: 758, 1: 12} distinct graphs 770 roots 356 local passes 770 results {'empty': 184, 'moment': 527, 'multiplicity': 12, 'pair': 43, 'rank': 4} ms 2411
+RUN pairs_r2 23 680000000 4 gt rank
+ROW 2 1 2 2 2 0 0
+ROW 3 6 7 5 4 0 0
+ROW 4 26 23 12 8 0 0
+ROW 5 99 64 24 13 0 0
+ROW 6 281 157 45 23 0 0
+ROW 7 796 361 85 37 0 0
+ROW 8 1924 764 155 65 0 0
+ROW 9 4948 1653 272 105 0 0
+ROW 10 11273 3365 485 184 0 0
+ROW 11 27473 7244 932 318 0 1
+ROW 12 66568 15580 2178 590 0 1
+ROW 13 171058 34666 4580 1102 0 3
+ROW 14 437628 76376 9490 2150 0 5
+ROW 15 1164733 174294 20144 4387 0 13
+ROW 16 3150463 401755 40686 9434 0 30
+ROW 17 8712136 928258 76994 20242 0 73
+ROW 18 23458535 2036919 131810 42716 0 178
+ROW 19 60490686 4219568 240740 91901 0 435
+PROGRESS 20000 91901 52373 3153537 141 1062
+PROGRESS 40000 91901 120396 6748464 353 1802
+PROGRESS 60000 91901 179058 10357374 527 2477
+PROGRESS 80000 91901 252262 13552805 711 3266
+PROGRESS 91901 91901 280892 15044705 770 3627
+CORES 353170228 19135605 1155970 0 280892 0
+PROFILES 414600461 39877117 1319553 4791
+PAIRS 15044705 29044 13298042 770
+END 3628
+SEARCH ms 3636 square descriptions 770 sha256 2f436a050bf2d14aebd977a2710f408f774a29becc4eeaa5841bc1545741d0e4
+MOD 5: independent exclusions by size {21: 281}
+CROSS CHECK 680000000 all surviving weighted graph keys agree
+TOTAL ms 270778
+PASS: 662671875 <= g(23)/2^22 <= 680000000

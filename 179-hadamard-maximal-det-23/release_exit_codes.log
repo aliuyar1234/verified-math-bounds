@@ -1,0 +1,5 @@
+stability_r2.py 0
+verify_leaves_r2.py --workers 4 0
+sanitize_r2.py 0
+verify_r2.py --quick --threads 4 0
+verify_more_r2.py 0

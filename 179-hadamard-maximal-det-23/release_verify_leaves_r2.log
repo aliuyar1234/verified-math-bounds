@@ -1,0 +1,31 @@
+CUBE: 322 rooted designs, four distance profiles [(42, 10, (27, 108, 100, 18)), (84, 10, (24, 111, 97, 21)), (84, 11, (28, 103, 105, 17)), (112, 8, (24, 111, 97, 21))]
+INDEPENDENT SIGN CLASSIFICATION: 14 classes, effective orders [24, 24, 8, 8, 8, 8, 8, 8, 8, 8, 24, 24, 24, 24] fixed-Gram mass 552960
+RAW TYPE GRAPH: two cliques of 11 sharing two vertices, capacity 23 each
+POSITIVE: all 14 designs are covered by 1,382 individual columns
+RAW COLUMNS checked 32768 ms 1687
+RAW COLUMNS checked 65536 ms 3303
+RAW COLUMNS checked 98304 ms 4930
+RAW COLUMNS checked 131072 ms 6820
+RAW COLUMNS checked 163840 ms 8546
+RAW COLUMNS checked 196608 ms 10648
+RAW COLUMNS checked 229376 ms 12399
+RAW COLUMNS checked 262144 ms 14020
+RAW COLUMNS checked 294912 ms 15739
+RAW COLUMNS checked 327680 ms 17422
+RAW COLUMNS checked 360448 ms 18989
+RAW COLUMNS checked 393216 ms 21107
+RAW COLUMNS checked 425984 ms 25162
+RAW COLUMNS checked 432385 ms 27417
+SHA256 98bbe6216d3b4f02f7c5f92b9c71704420e1ebefe2ee6fd247aadfdbbefc3723
+RAW COLUMNS 432385 {'few': 127329, 'live': 1, 'neighborhood': 10, 'none': 212721, 'span': 92324}
+SMALLEST STRICT ROOT 662671900 LARGEST ROOT 703125000
+ABOVE 690000000 graphs 30 roots 22 depths 30 0 0
+ABOVE 685000000 graphs 114 roots 71 depths 113 1 0
+ABOVE 680000000 graphs 770 roots 356 depths 758 12 0
+ABOVE 675000000 graphs 4414 roots 1606 depths 4344 70 0
+ABOVE 670000000 graphs 27351 roots 6476 depths 26664 683 4
+ABOVE 665000000 graphs 175119 roots 28551 depths 169571 5528 20
+ABOVE 663000000 graphs 378889 roots 57102 depths 365492 13347 50
+ABOVE 662671875 graphs 432127 roots 64258 depths 416659 15416 52
+EQUAL 662671875 graphs 258 depths 230 28 0
+INDEPENDENT SIGN AUDIT PASS

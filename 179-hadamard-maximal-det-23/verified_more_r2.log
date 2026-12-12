@@ -1,0 +1,148 @@
+RELAXED GAP: finite-difference certificates 245 first order 63, minimum n^2 gap 2391641/6488064 limit 98/121
+SIGN GAP: sparse perturbation, reverse step, two-Gram and divisibility bounds passed
+FINITE SIGN GAP: {'orders': 86, 'partitions': 416, 'deletions': 726, 'partial': 632224, 'corners': 84902} square orders [91, 147]
+SQUARE CRITERION: 29 modular exclusions, Pell orbits [(4, 1, 3, 4, 176), (4, 1, 102, 31, 176), (4, 3, 19, 4, 264), (4, 3, 91, 16, 264), (6, 6, 47, 6, 132), (6, 6, 113, 14, 132)]
+LOCAL FORMS: failed primes {91: [2, 5, 7, 11], 147: [3, 19], 399: [11, 13], 511: []} sieve classes modulo 231 {0: 60, 1: 30, 2: 30}
+LOCAL CLASSES 560 pairs, both pivot formulas agree
+INTEGER RANGES 15 pad capacity 15 normalized last three [61509375, 206671500, 690873300]
+INTEGER RANGES 19 pad capacity 19 normalized last three [644513529856, 2819746693120, 12245757067264]
+INTEGER RANGES 23 pad capacity 23 normalized last three [17600000000000000, 94328613281250000, 505570220947265625]
+SHARP EXCEPTIONS: maxima by minimum depth (479110748291015625, 456242187500000000, 436642578125000000) exact tests {'partitions': 2591, 'triangle': 1741974, 'wedge': 4448, 'four_in_4': 9872, 'star4': 400, 'wedge_pair': 370816, 'four_in_6': 2104624, 'six': 8306}
+WEIGHTED 21 maxima at -5 and 7 2331534488906250000000/5329 6159543750000000000000/14641 root floors (661451585, 648617858) tests {'partitions': 471, 'profiles': 33304, 'pairs': 216619}
+WEIGHTED 22 maxima at -5 and 7 3195100390869140625/7 351132475078125000000/787 root floors (675605589, 667956426) tests {'partitions': 539, 'profiles': 14691, 'pairs': 91047}
+WEIGHTED 23 maxima at -5 and 7 479110748291015625 474490722656250000 root floors (692178263, 688832869) tests {'partitions': 432, 'profiles': 4025, 'pairs': 18944}
+INDEPENDENT DIMENSIONS: all 14 line and both plane bounds via spans modulo 31
+RUNNER-UP: strict reverse step and unique neighboring partition
+NON-BLOCK: large-order constants and 21 polynomial comparisons passed
+NON-BLOCK: finite bridge {'orders': 124, 'partitions': 2553, 'deletions': 4078, 'corner': 144308, 'partial': 759115} limit 50/11
+SPECTRUM: minimal generators in units 2/121 (49, 275, 429, 1661)
+UNIFORM SIGN GAP: {'orders': 148, 'parts': 4130, 'cores': 8460, 'profiles': 2277777, 'high': 18483, 'nonblocks': 963, 'graphs': 5093} squares [(15, (1, 2, 3, 3, 3, 3)), (15, (3, 3, 3, 3, 3)), (83, (8, 12, 12, 12, 13, 13, 13)), (91, (13, 13, 13, 13, 13, 13, 13)), (147, (21, 21, 21, 21, 21, 21, 21)), (183, (25, 25, 25, 27, 27, 27, 27)), (399, (57, 57, 57, 57, 57, 57, 57)), (511, (73, 73, 73, 73, 73, 73, 73))]
+EQUAL BLOCKS: Hilbert and norm checks 600 passes 42 first orders [511, 1687, 5299, 7399, 10927, 99967, 101647, 122899, 146167, 178087]
+ORDER 511: no prime above 7 divides a signed stabilizer
+CLASSIFICATION: record Gram, representatives before equivalence 240 classes 14 up to transposition 10
+SIGNED STABILIZERS [48, 48, 16, 16, 16, 16, 16, 16, 16, 16, 48, 48, 48, 48] transpose indices (1-based) [13, 14, 9, 10, 5, 6, 7, 8, 3, 4, 11, 12, 1, 2]
+BINARY LABELLED COUNT from this Gram 835408461834486278081026480366682112000000000
+BINARY ORBITS [43, 43, 125, 125, 125, 125, 125, 125, 125, 125, 43, 43, 43, 43] total 1258 self-transpose 90 with transposition 674 stabilizers {1: 376, 2: 300, 3: 12, 4: 480, 8: 90}
+SINGLE FLIPS [(16593750, 12), (33431250, 6), (34406250, 12), (36265625, 32), (37640625, 24), (42937500, 12), (43743750, 6), (49453125, 48), (50296875, 24), (50718750, 12), (51431250, 48), (52090625, 24), (54281250, 12), (56390625, 12), (56578125, 24), (57046875, 3), (60140625, 12), (61321875, 48), (68062500, 12), (71212500, 48), (71718750, 3), (80443750, 8), (80765625, 12), (81103125, 48), (81187500, 12), (88790625, 6), (99103125, 6), (113578125, 3)]
+CUBE SIMPLICES 104 stabilizers {1: 8, 3: 6, 4: 60, 8: 30} Euclidean classes 4 counts [14, 30, 30, 30] barycentric multisets 4
+INDEPENDENT SIGN CLASSIFICATION: 14 classes, effective orders [24, 24, 8, 8, 8, 8, 8, 8, 8, 8, 24, 24, 24, 24] fixed-Gram mass 552960
+PROFILES: reference expansion, trace, isolated and assigned costs passed
+ERRORS: all degree bounds and support contradictions passed
+LEVELS: six two-level and three three-level distributions {(1, 1): Fraction(2, 1), (1, 2): Fraction(20, 7), (2, 1): Fraction(20, 7)}
+TWO LEVELS: variance, divisibility and quadratic identities passed
+THREE LEVELS: middle-size equation and exact ordering margin passed
+ASYMPTOTIC 1/(3n) CONSTANT CHECKS PASS
+EXPLICIT GAP: 42 polynomial tails and all rational bounds passed
+UNEQUAL LEVEL SIZES: all 24 quadratic tests passed
+PELL: identities and 300 signed steps checked
+UNIFORM 1/(20n) AND ARITHMETIC CHECKS PASS
+PARITY: 7806 column types, inconsistent modulo two
+PARITY: all odd reference classes of witness 15 pass
+PARITY: all odd reference classes of witness 19 pass
+PARITY: all odd reference classes of witness 23 pass
+counts 15 (4, 4, 4, 3) {13824: 2} 2
+ROW AUTOMORPHISMS 497664 SETS 27648 EFFECTIVE STABILIZERS [18] CLASSES 1
+LABELED BINARY 14 both signs 95000680706899968000000 positive 47500340353449984000000
+counts 19 (1, 3, 3, 3, 3, 3, 3) {15552: 16} 16
+ROW AUTOMORPHISMS 2239488 SETS 248832 EFFECTIVE STABILIZERS [9] CLASSES 1
+counts 19 (1, 1, 1, 1, 2, 2, 2, 3, 3, 3) {1728: 12} 12
+ROW AUTOMORPHISMS 62208 SETS 20736 EFFECTIVE STABILIZERS [6, 6] CLASSES 2
+LABELED BINARY 18 both signs 6576680201544364094908268544000000 positive 3288340100772182047454134272000000
+counts 23 (1, 1, 1, 2, 2, 2, 2, 2, 2, 4, 4) {276480: 2} 2
+ROW AUTOMORPHISMS 442368 SETS 552960 EFFECTIVE STABILIZERS [8, 8, 8, 8, 8, 8, 8, 8, 24, 24, 24, 24, 24, 24] CLASSES 14
+LABELED BINARY 22 both signs 835408461834486278081026480366682112000000000 positive 417704230917243139040513240183341056000000000
+DECOMPOSITIONS PASS ms 11383
+SHARP GAP: 42 polynomial and all perturbation comparisons passed
+ASYMPTOTIC GAP: all exact limiting constant and quadratic identities passed
+SHARP GAP: upper finite range {'tried': 79934, 'high': 28782, 'square': 5} [(399, (57, 57, 57, 57, 57, 57, 57)), (511, (73, 73, 73, 73, 73, 73, 73)), (579, (81, 81, 81, 81, 85, 85, 85)), (931, (133, 133, 133, 133, 133, 133, 133)), (1099, (157, 157, 157, 157, 157, 157, 157))]
+11 {'parts': 25, 'cores': 48, 'corners': 2670, 'good': 165, 'profiles': 302, 'high': 214, 'graphs': 56} squares 7 {'within': 3, 'local2': 4}
+15 {'parts': 50, 'cores': 204, 'corners': 35819, 'good': 762, 'profiles': 1960, 'high': 1013, 'graphs': 192} squares 4 {'within': 2, 'local2': 2}
+19 {'parts': 78, 'cores': 503, 'corners': 131438, 'good': 1837, 'profiles': 5426, 'high': 2436, 'graphs': 409} squares 5 {'local3': 1, 'class sums': 4}
+23 {'parts': 103, 'cores': 808, 'corners': 226789, 'good': 2811, 'profiles': 9561, 'high': 3701, 'graphs': 600} squares 6 {'local5': 1, 'local2': 1, 'class sums': 2, 'moment': 1, 'pair': 1}
+27 {'parts': 122, 'cores': 1312, 'corners': 418725, 'good': 4356, 'profiles': 17918, 'high': 5787, 'graphs': 901} squares 6 {'local2': 4, 'local3': 1, 'local5': 1}
+31 {'parts': 129, 'cores': 1338, 'corners': 372520, 'good': 4035, 'profiles': 17110, 'high': 5305, 'graphs': 861} squares 0 {}
+35 {'parts': 134, 'cores': 1432, 'corners': 382594, 'good': 4096, 'profiles': 18096, 'high': 5366, 'graphs': 876} squares 2 {'local2': 2}
+39 {'parts': 157, 'cores': 1909, 'corners': 540521, 'good': 5436, 'profiles': 25959, 'high': 7171, 'graphs': 1161} squares 3 {'local2': 3}
+43 {'parts': 161, 'cores': 1560, 'corners': 362152, 'good': 4166, 'profiles': 20223, 'high': 5422, 'graphs': 925} squares 0 {}
+47 {'parts': 173, 'cores': 1550, 'corners': 344832, 'good': 4136, 'profiles': 21501, 'high': 5343, 'graphs': 929} squares 0 {}
+51 {'parts': 205, 'cores': 2101, 'corners': 503649, 'good': 5628, 'profiles': 33179, 'high': 7252, 'graphs': 1241} squares 1 {'local2': 1}
+55 {'parts': 210, 'cores': 1838, 'corners': 403318, 'good': 4905, 'profiles': 30291, 'high': 6258, 'graphs': 1100} squares 0 {}
+59 {'parts': 233, 'cores': 2094, 'corners': 486339, 'good': 5739, 'profiles': 40422, 'high': 7313, 'graphs': 1269} squares 1 {'local2': 1}
+63 {'parts': 270, 'cores': 2796, 'corners': 773766, 'good': 7874, 'profiles': 63860, 'high': 10058, 'graphs': 1697} squares 1 {'local5': 1}
+67 {'parts': 276, 'cores': 2927, 'corners': 885501, 'good': 8367, 'profiles': 74968, 'high': 10691, 'graphs': 1784} squares 0 {}
+71 {'parts': 245, 'cores': 2198, 'corners': 621672, 'good': 6268, 'profiles': 55736, 'high': 7928, 'graphs': 1350} squares 1 {'local3': 1}
+75 {'parts': 239, 'cores': 2094, 'corners': 633339, 'good': 6029, 'profiles': 54732, 'high': 7620, 'graphs': 1296} squares 0 {}
+79 {'parts': 223, 'cores': 1936, 'corners': 595845, 'good': 5546, 'profiles': 50684, 'high': 6998, 'graphs': 1184} squares 1 {'odd eigenspace': 1}
+83 {'parts': 195, 'cores': 1641, 'corners': 489815, 'good': 4700, 'profiles': 40972, 'high': 5897, 'graphs': 1007} squares 1 {'local2': 1}
+87 {'parts': 193, 'cores': 1810, 'corners': 583701, 'good': 5181, 'profiles': 46214, 'high': 6555, 'graphs': 1099} squares 0 {}
+91 {'parts': 160, 'cores': 1355, 'corners': 391116, 'good': 3798, 'profiles': 30472, 'high': 4755, 'graphs': 819} squares 1 {'local2': 1}
+95 {'parts': 171, 'cores': 1686, 'corners': 549109, 'good': 4812, 'profiles': 41339, 'high': 6092, 'graphs': 1017} squares 0 {}
+99 {'parts': 157, 'cores': 1462, 'corners': 452278, 'good': 4120, 'profiles': 33542, 'high': 5187, 'graphs': 876} squares 0 {}
+103 {'parts': 157, 'cores': 1563, 'corners': 500146, 'good': 4410, 'profiles': 35893, 'high': 5578, 'graphs': 939} squares 0 {}
+107 {'parts': 157, 'cores': 1569, 'corners': 499568, 'good': 4398, 'profiles': 35060, 'high': 5572, 'graphs': 939} squares 0 {}
+111 {'parts': 147, 'cores': 1402, 'corners': 427428, 'good': 3885, 'profiles': 29665, 'high': 4890, 'graphs': 834} squares 0 {}
+115 {'parts': 152, 'cores': 1576, 'corners': 514952, 'good': 4423, 'profiles': 34569, 'high': 5617, 'graphs': 942} squares 0 {}
+119 {'parts': 138, 'cores': 1195, 'corners': 339542, 'good': 3258, 'profiles': 23802, 'high': 4073, 'graphs': 707} squares 0 {}
+123 {'parts': 149, 'cores': 1533, 'corners': 501068, 'good': 4281, 'profiles': 33099, 'high': 5422, 'graphs': 908} squares 0 {}
+127 {'parts': 142, 'cores': 1337, 'corners': 409716, 'good': 3688, 'profiles': 27267, 'high': 4638, 'graphs': 788} squares 0 {}
+131 {'parts': 148, 'cores': 1455, 'corners': 462154, 'good': 4014, 'profiles': 29890, 'high': 5075, 'graphs': 859} squares 0 {}
+135 {'parts': 146, 'cores': 1454, 'corners': 462654, 'good': 4013, 'profiles': 29925, 'high': 5074, 'graphs': 858} squares 0 {}
+139 {'parts': 140, 'cores': 1310, 'corners': 395610, 'good': 3581, 'profiles': 25599, 'high': 4501, 'graphs': 773} squares 0 {}
+143 {'parts': 146, 'cores': 1492, 'corners': 487936, 'good': 4120, 'profiles': 30421, 'high': 5226, 'graphs': 878} squares 0 {}
+147 {'parts': 129, 'cores': 1143, 'corners': 324882, 'good': 3072, 'profiles': 20973, 'high': 3841, 'graphs': 670} squares 1 {'local3': 1}
+151 {'parts': 142, 'cores': 1451, 'corners': 472794, 'good': 3998, 'profiles': 29508, 'high': 5063, 'graphs': 851} squares 0 {}
+155 {'parts': 135, 'cores': 1273, 'corners': 382900, 'good': 3488, 'profiles': 24380, 'high': 4382, 'graphs': 749} squares 0 {}
+159 {'parts': 138, 'cores': 1401, 'corners': 444498, 'good': 3819, 'profiles': 27379, 'high': 4830, 'graphs': 820} squares 0 {}
+163 {'parts': 138, 'cores': 1395, 'corners': 440030, 'good': 3806, 'profiles': 27252, 'high': 4811, 'graphs': 816} squares 0 {}
+167 {'parts': 131, 'cores': 1250, 'corners': 374190, 'good': 3373, 'profiles': 23657, 'high': 4243, 'graphs': 730} squares 0 {}
+171 {'parts': 139, 'cores': 1433, 'corners': 460760, 'good': 3932, 'profiles': 28265, 'high': 4986, 'graphs': 840} squares 0 {}
+175 {'parts': 123, 'cores': 1087, 'corners': 301982, 'good': 2901, 'profiles': 19492, 'high': 3626, 'graphs': 634} squares 0 {}
+179 {'parts': 139, 'cores': 1407, 'corners': 454698, 'good': 3878, 'profiles': 27547, 'high': 4906, 'graphs': 828} squares 0 {}
+183 {'parts': 129, 'cores': 1225, 'corners': 366134, 'good': 3338, 'profiles': 22970, 'high': 4194, 'graphs': 719} squares 1 {'class sums': 1}
+187 {'parts': 135, 'cores': 1346, 'corners': 421960, 'good': 3657, 'profiles': 25644, 'high': 4621, 'graphs': 789} squares 0 {}
+191 {'parts': 135, 'cores': 1352, 'corners': 421622, 'good': 3677, 'profiles': 25729, 'high': 4642, 'graphs': 791} squares 0 {}
+195 {'parts': 127, 'cores': 1221, 'corners': 364652, 'good': 3274, 'profiles': 22279, 'high': 4119, 'graphs': 710} squares 0 {}
+199 {'parts': 134, 'cores': 1396, 'corners': 445532, 'good': 3803, 'profiles': 26791, 'high': 4821, 'graphs': 814} squares 0 {}
+203 {'parts': 122, 'cores': 1056, 'corners': 286936, 'good': 2812, 'profiles': 18540, 'high': 3508, 'graphs': 617} squares 0 {}
+207 {'parts': 134, 'cores': 1375, 'corners': 441018, 'good': 3771, 'profiles': 26306, 'high': 4770, 'graphs': 805} squares 0 {}
+211 {'parts': 129, 'cores': 1200, 'corners': 353918, 'good': 3260, 'profiles': 22008, 'high': 4094, 'graphs': 704} squares 0 {}
+215 {'parts': 132, 'cores': 1313, 'corners': 405984, 'good': 3563, 'profiles': 24420, 'high': 4497, 'graphs': 770} squares 0 {}
+219 {'parts': 134, 'cores': 1320, 'corners': 401876, 'good': 3572, 'profiles': 24570, 'high': 4505, 'graphs': 772} squares 1 {'local2': 1}
+223 {'parts': 125, 'cores': 1198, 'corners': 354022, 'good': 3206, 'profiles': 21393, 'high': 4031, 'graphs': 697} squares 0 {}
+227 {'parts': 132, 'cores': 1372, 'corners': 435278, 'good': 3719, 'profiles': 25826, 'high': 4713, 'graphs': 797} squares 0 {}
+231 {'parts': 119, 'cores': 1033, 'corners': 279832, 'good': 2734, 'profiles': 17872, 'high': 3413, 'graphs': 602} squares 0 {}
+235 {'parts': 131, 'cores': 1341, 'corners': 424702, 'good': 3663, 'profiles': 25539, 'high': 4632, 'graphs': 784} squares 0 {}
+239 {'parts': 130, 'cores': 1172, 'corners': 338414, 'good': 3171, 'profiles': 21321, 'high': 3974, 'graphs': 688} squares 0 {}
+243 {'parts': 130, 'cores': 1289, 'corners': 394730, 'good': 3485, 'profiles': 23812, 'high': 4397, 'graphs': 756} squares 1 {'local5': 1}
+247 {'parts': 133, 'cores': 1288, 'corners': 386876, 'good': 3479, 'profiles': 23832, 'high': 4387, 'graphs': 755} squares 0 {}
+251 {'parts': 124, 'cores': 1169, 'corners': 336910, 'good': 3123, 'profiles': 20801, 'high': 3923, 'graphs': 681} squares 0 {}
+255 {'parts': 131, 'cores': 1350, 'corners': 422862, 'good': 3652, 'profiles': 25032, 'high': 4621, 'graphs': 785} squares 0 {}
+259 {'parts': 117, 'cores': 1011, 'corners': 270006, 'good': 2670, 'profiles': 17339, 'high': 3333, 'graphs': 590} squares 0 {}
+263 {'parts': 129, 'cores': 1322, 'corners': 416438, 'good': 3596, 'profiles': 24908, 'high': 4548, 'graphs': 772} squares 0 {}
+267 {'parts': 125, 'cores': 1149, 'corners': 330750, 'good': 3093, 'profiles': 20748, 'high': 3880, 'graphs': 673} squares 0 {}
+271 {'parts': 128, 'cores': 1263, 'corners': 383906, 'good': 3402, 'profiles': 23292, 'high': 4289, 'graphs': 739} squares 0 {}
+275 {'parts': 130, 'cores': 1268, 'corners': 379220, 'good': 3403, 'profiles': 23261, 'high': 4290, 'graphs': 740} squares 0 {}
+279 {'parts': 122, 'cores': 1148, 'corners': 329070, 'good': 3047, 'profiles': 20443, 'high': 3827, 'graphs': 667} squares 0 {}
+283 {'parts': 130, 'cores': 1326, 'corners': 407950, 'good': 3579, 'profiles': 24507, 'high': 4527, 'graphs': 772} squares 0 {}
+287 {'parts': 117, 'cores': 994, 'corners': 261588, 'good': 2629, 'profiles': 17036, 'high': 3277, 'graphs': 582} squares 0 {}
+291 {'parts': 129, 'cores': 1306, 'corners': 406486, 'good': 3551, 'profiles': 24419, 'high': 4491, 'graphs': 763} squares 0 {}
+295 {'parts': 123, 'cores': 1130, 'corners': 322126, 'good': 3026, 'profiles': 20379, 'high': 3795, 'graphs': 660} squares 0 {}
+299 {'parts': 127, 'cores': 1240, 'corners': 376268, 'good': 3324, 'profiles': 22866, 'high': 4190, 'graphs': 724} squares 0 {}
+303 {'parts': 129, 'cores': 1242, 'corners': 369244, 'good': 3322, 'profiles': 22901, 'high': 4184, 'graphs': 725} squares 0 {}
+307 {'parts': 122, 'cores': 1138, 'corners': 324766, 'good': 3020, 'profiles': 20146, 'high': 3791, 'graphs': 662} squares 0 {}
+311 {'parts': 128, 'cores': 1304, 'corners': 399670, 'good': 3505, 'profiles': 24129, 'high': 4438, 'graphs': 757} squares 0 {}
+315 {'parts': 116, 'cores': 982, 'corners': 257052, 'good': 2586, 'profiles': 16813, 'high': 3224, 'graphs': 575} squares 0 {}
+319 {'parts': 128, 'cores': 1285, 'corners': 395894, 'good': 3486, 'profiles': 24078, 'high': 4404, 'graphs': 751} squares 0 {}
+323 {'parts': 121, 'cores': 1114, 'corners': 315220, 'good': 2976, 'profiles': 20139, 'high': 3733, 'graphs': 650} squares 0 {}
+327 {'parts': 126, 'cores': 1229, 'corners': 372150, 'good': 3286, 'profiles': 22622, 'high': 4140, 'graphs': 717} squares 0 {}
+331 {'parts': 127, 'cores': 1221, 'corners': 362484, 'good': 3255, 'profiles': 22654, 'high': 4099, 'graphs': 712} squares 0 {}
+335 {'parts': 122, 'cores': 1130, 'corners': 321550, 'good': 2993, 'profiles': 19907, 'high': 3754, 'graphs': 656} squares 0 {}
+339 {'parts': 127, 'cores': 1294, 'corners': 395862, 'good': 3467, 'profiles': 23888, 'high': 4389, 'graphs': 750} squares 0 {}
+343 {'parts': 115, 'cores': 969, 'corners': 252238, 'good': 2549, 'profiles': 16654, 'high': 3179, 'graphs': 567} squares 0 {}
+347 {'parts': 127, 'cores': 1273, 'corners': 391374, 'good': 3434, 'profiles': 23839, 'high': 4340, 'graphs': 742} squares 0 {}
+TOTAL {'parts': 12076, 'cores': 115682, 'corners': 34169586, 'good': 319263, 'profiles': 2239763, 'high': 404700, 'graphs': 68994} 44 {'within': 5, 'local2': 21, 'local3': 4, 'class sums': 7, 'local5': 4, 'moment': 1, 'pair': 1, 'odd eigenspace': 1}
+PASS: sharp c=363/28, all orders 3 mod 4 from 11. Elapsed ms 1235593
+SUPPLEMENTARY THEOREMS PASS
+real 1533.72
+user 229.69
+sys 1.29

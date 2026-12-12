@@ -1,0 +1,7 @@
+EXPLICIT GAP: 42 polynomial tails and all rational bounds passed
+UNEQUAL LEVEL SIZES: all 24 quadratic tests passed
+PELL: identities and 300 signed steps checked
+UNIFORM 1/(20n) AND ARITHMETIC CHECKS PASS
+real 0.06
+user 0.02
+sys 0.01

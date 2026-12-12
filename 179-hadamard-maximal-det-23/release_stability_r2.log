@@ -1,0 +1,5 @@
+RELAXED GAP: finite-difference certificates 245 first order 63, minimum n^2 gap 2391641/6488064 limit 98/121
+SIGN GAP: sparse perturbation, reverse step, two-Gram and divisibility bounds passed
+FINITE SIGN GAP: {'orders': 86, 'partitions': 416, 'deletions': 726, 'partial': 632224, 'corners': 84902} square orders [91, 147]
+SQUARE CRITERION: 29 modular exclusions, Pell orbits [(4, 1, 3, 4, 176), (4, 1, 102, 31, 176), (4, 3, 19, 4, 264), (4, 3, 91, 16, 264), (6, 6, 47, 6, 264), (6, 6, 113, 14, 264)]
+LOCAL FORMS: failed primes {91: [2, 5, 7, 11], 147: [3, 19], 399: [11, 13], 511: []} sieve classes modulo 231 {0: 60, 1: 30, 2: 30}
