@@ -1,6 +1,6 @@
 # Verified Mathematical Bounds
 
-**34 original research manuscripts across harmonic analysis, functional analysis, spectral PDEs, convex & discrete geometry, number theory, additive combinatorics, matroid theory, and graph theory — with exact rational/integer certificates, persistent Zenodo DOIs, and 3,255,214 lines of Lean 4 across 24 projects (738,873 lines tracked directly in git plus 2,516,341 lines of Track 160 certificate shards on GitHub Releases).**
+**35 original research manuscripts across harmonic analysis, functional analysis, spectral PDEs, convex & discrete geometry, number theory, additive combinatorics, matroid theory, and graph theory — with exact rational/integer certificates, persistent Zenodo DOIs, and 3,255,214 lines of Lean 4 across 24 projects (738,873 lines tracked directly in git plus 2,516,341 lines of Track 160 certificate shards on GitHub Releases).**
 
 Author: **Ali Uyar** (Vienna, Austria · [aliuyar.dev/math](https://aliuyar.dev/math/) · [@aliuyar1234](https://github.com/aliuyar1234))
 
@@ -27,6 +27,7 @@ Companion archive to [verified-combinatorics](https://github.com/aliuyar1234/ver
 - **Spencer discrepancy $\le 2.833771\sqrt{n}$** ([`132-spencer-discrepancy`](./132-spencer-discrepancy), 336 Lean files), **Ring loading $C_{95} \le 5/4$** ([`133-ring-loading-constant`](./133-ring-loading-constant)), **Domination $\delta \ge 4, 5, 6$** ([`154-domination-min-degree`](./154-domination-min-degree), zero-hypothesis Lean 4), and **Triple acyclic edge-coloring proof-step refutation** ([`130-acyclic-chromatic-index`](./130-acyclic-chromatic-index)).
 
 ### Exact-Certificate Bounds (Outside Lean)
+- **[Three-dimensional Lieb–Thirring ratio](./173-lieb-thirring-3d-constant)**. The full negative trace satisfies R₁,₃ < 1.129971171275825, about 2.142% below 2/√3 (Read–Schulz, 2026). Analytical proof with exact Python checks and an independent AI audit. No Lean formalization. Human peer review is pending. [`10.5281/zenodo.25121253`](https://doi.org/10.5281/zenodo.25121253)
 - **[Fourier entropy of weighted thresholds](./184-fourier-entropy-influence)**. On arbitrary product measures, ℋ⁺ ≤ (35/4)(D − V). Three families disprove the spectral-superset endpoint bound. Analytical proof and exact Python checks, with no Lean formalization. [`10.5281/zenodo.25115632`](https://doi.org/10.5281/zenodo.25115632)
 - **[Rota’s Basis Conjecture in Rank Five](./189-rota-basis-conjecture)**. Five bases of any rank-five matroid can be rearranged into five transversal bases. The main proof uses 19 ordered LRAT certificates and 1,010,619 derived clauses. [Release](https://github.com/aliuyar1234/verified-math-bounds/releases/tag/rota-rank5-v1) · [`10.5281/zenodo.25110577`](https://doi.org/10.5281/zenodo.25110577)
 - **Seven-Colorability of $K_7$-Minor-Free Graphs** ([`185-hadwiger-k7-minor`](./185-hadwiger-k7-minor)). Seven colors suffice for every finite simple graph with no $K_7$ minor, conditional on the cited results including [Dvořák](https://arxiv.org/abs/2609.13818v1). Two exact enumerations check all 471 rational inequalities. The six-color case of Hadwiger’s conjecture remains open. [`10.5281/zenodo.25109654`](https://doi.org/10.5281/zenodo.25109654)
@@ -40,7 +41,7 @@ Companion archive to [verified-combinatorics](https://github.com/aliuyar1234/ver
 
 ---
 
-## Complete Project Index (34 Manuscripts)
+## Complete Project Index (35 Manuscripts)
 
 | # | Directory | Problem | Certified Result | Lean 4 (files / lines) | Paper & DOI |
 | :-: | :--- | :--- | :--- | ---: | :--- |
@@ -78,6 +79,7 @@ Companion archive to [verified-combinatorics](https://github.com/aliuyar1234/ver
 | 32 | [`164-total-coloring-delta-plus-four`](./164-total-coloring-delta-plus-four) | Total coloring of finite simple graphs | χ″(G) ≤ χ′(G) + 3 ≤ Δ(G) + 4, preserving prescribed vertex colors | 15 / 2,417 | [PAPER.pdf](./164-total-coloring-delta-plus-four/PAPER.pdf) · [`10.5281/zenodo.25112355`](https://doi.org/10.5281/zenodo.25112355) |
 | 33 | [`164-total-coloring-delta-plus-three`](./164-total-coloring-delta-plus-three) | Total coloring for large maximum degree | $\chi''(G)\le\Delta+3$ for $\Delta\ge 2^{10^{12}}$ | — | [PAPER.pdf](./164-total-coloring-delta-plus-three/PAPER.pdf) · [`10.5281/zenodo.25112476`](https://doi.org/10.5281/zenodo.25112476) |
 | 34 | [`184-fourier-entropy-influence`](./184-fourier-entropy-influence) | Fourier entropy on product spaces | 35/4 for weighted thresholds and three spectral-superset counterexamples | — | [PAPER.pdf](./184-fourier-entropy-influence/PAPER.pdf) · [`10.5281/zenodo.25115632`](https://doi.org/10.5281/zenodo.25115632) |
+| 35 | [`173-lieb-thirring-3d-constant`](./173-lieb-thirring-3d-constant) | Three-dimensional Lieb–Thirring ratio | 1 ≤ R₁,₃ < 1.129971171275825 < 1.13 | — | [PAPER.pdf](./173-lieb-thirring-3d-constant/PAPER.pdf) · [`10.5281/zenodo.25121253`](https://doi.org/10.5281/zenodo.25121253) |
 
 ---
 
@@ -119,6 +121,7 @@ Third-party PDFs, `.lake/` caches and compiled binaries are excluded. Tracks 160
 32. **[`164-total-coloring-delta-plus-four`](./164-total-coloring-delta-plus-four#reproduce)** — `cd 164-total-coloring-delta-plus-four && python3 -IB verify_u.py && cd lean && lake build && lake env leanchecker -v Solution && lake env leanchecker -v TotalColoring Challenge`
 33. **[`164-total-coloring-delta-plus-three`](./164-total-coloring-delta-plus-three#reproduce)** — `cd 164-total-coloring-delta-plus-three && python3 -B verify_r2.py` (written proof, exact Python checks, no Lean formalization)
 34. **[`184-fourier-entropy-influence`](./184-fourier-entropy-influence#reproduce)** — `cd 184-fourier-entropy-influence && python3 -B verify_final.py` (Python 3.10+, standard library). Checks finite estimates with exact rationals and outward intervals.
+35. **[`173-lieb-thirring-3d-constant`](./173-lieb-thirring-3d-constant#reproduce)** — `cd 173-lieb-thirring-3d-constant && python3 -I -B verify_r3.py` (Python standard library). Add `--short` for the separate Section 4.5 certificate.
 
 ## Verification Standards & Provenance
 
