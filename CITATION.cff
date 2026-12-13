@@ -12,7 +12,7 @@ authors:
 repository-code: "https://github.com/aliuyar1234/verified-math-bounds"
 url: "https://aliuyar.dev/math/"
 license: MIT
-date-released: "2026-12-12"
+date-released: "2026-12-13"
 keywords:
   - formal-verification
   - lean4

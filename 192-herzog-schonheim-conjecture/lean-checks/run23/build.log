@@ -1,0 +1,2533 @@
+✔ [3250/3255] Built HerzogSchonheim (2.4s)
+✔ [3252/3255] Built Solution (2.9s)
+ℹ [3254/3255] Built Verify (9.5s)
+info: Verify.lean:12:0: def HerzogSchonheim.IsPartition.{u, v} : {G : Type u} →
+  [inst : Group G] → {ι : Type v} → (ι → Subgroup G) → (ι → G) → Prop :=
+fun {G} [Group G] {ι} H g => ∀ (x : G), ∃! i, x ∈ g i • ↑(H i)
+info: Verify.lean:13:0: def HerzogSchonheim.FiniteHS.{u, v} : ℕ → Prop :=
+fun n =>
+  ∀ {G : Type u} [inst : Group G] [Finite G],
+    (Nat.card G).primeFactors.card ≤ n →
+      ∀ {ι : Type v} [inst_2 : Fintype ι],
+        2 ≤ Fintype.card ι → ∀ (H : ι → Subgroup G) (g : ι → G), IsPartition H g → Repeated H
+info: Verify.lean:14:0: def HerzogSchonheim.Theorem94.{u, v} : Prop :=
+FiniteHS 5
+info: Verify.lean:15:0: def HerzogSchonheim.Corollary941.{u, v} : Prop :=
+∀ {G : Type u} [inst : Group G] {ι : Type v} [inst_1 : Fintype ι],
+  2 ≤ Fintype.card ι →
+    ∀ (H : ι → Subgroup G) (g : ι → G),
+      IsPartition H g →
+        (Function.Injective fun i => (H i).index) → Finite (G ⧸ core H) ∧ 6 ≤ (Nat.card (G ⧸ core H)).primeFactors.card
+info: Verify.lean:16:0: def HerzogSchonheim.RemainingOrder : ℕ → Prop :=
+fun n =>
+  4 ≤ n.primeFactors.card ∧
+    n.primeFactors.card ≤ 5 ∧
+      6 ∣ n ∧
+        15 * n.totient < 4 * n ∧
+          (5 ∣ n ∨ 7 ∣ n ∨ n.primeFactors = {2, 3, 11, 13, 17} ∨ n.primeFactors = {2, 3, 11, 13, 19})
+info: Verify.lean:17:0: def HerzogSchonheim.RemainingCases.{u, v} : Prop :=
+∀ {A : Type u} [inst : Group A] [Finite A],
+  RemainingOrder (Nat.card A) →
+    ∀ {J : Type v} [inst_2 : Fintype J],
+      2 ≤ Fintype.card J →
+        ∀ (U : J → Subgroup A) (a : J → A), IsPartition U a → core U = ⊥ → (∀ (i : J), 3 ≤ (U i).index) → Repeated U
+info: Verify.lean:18:0: def HerzogSchonheim.Obstruction.{u} : (A : Type u) → [Group A] → Prop :=
+fun A [Group A] =>
+  4 ≤ (Nat.card A).primeFactors.card ∧
+    (Nat.card A).primeFactors.card ≤ 5 ∧
+      30 ∣ Nat.card A ∧
+        ∃ p,
+          Largest p (Nat.card A) ∧
+            7 ≤ p ∧
+              p < 16900 ∧
+                ¬p ∣ Nat.card (A ⧸ primeKernel p A) ∧
+                  (Nat.card (A ⧸ primeKernel p A)).primeFactors.card ≤ 4 ∧ ¬Group.IsSolvable (A ⧸ primeKernel p A)
+info: Verify.lean:19:0: def HerzogSchonheim.ResidualCases.{u, v} : Prop :=
+∀ {A : Type u} [inst : Group A] [Finite A],
+  Obstruction A →
+    ∀ {J : Type v} [inst_2 : Fintype J],
+      2 ≤ Fintype.card J →
+        ∀ (U : J → Subgroup A) (a : J → A), IsPartition U a → core U = ⊥ → (∀ (i : J), 3 ≤ (U i).index) → Repeated U
+info: Verify.lean:20:0: def HerzogSchonheim.SmallImage.{u} : ℕ → (G : Type u) → [Group G] → Prop :=
+fun p G [Group G] =>
+  ∃ K,
+    ∃ (x : K.Normal),
+      Group.IsSolvable (G ⧸ K) ∧
+        commutator ↥K = ⊤ ∧
+          ∃ V,
+            5 ≤ V.index ∧
+              V.index ≤ 18 ∧
+                ¬p ∣ V.normalCore.index ∧
+                  commutator (↥K ⧸ V.normalCore) = ⊤ ∧
+                    V.normalCore.index ∣ V.index.factorial ∧
+                      ((Nat.card G).primeFactors.card ≤ 4 → V.index ≤ 12 ∧ V.normalCore.index.primeFactors ⊆ {2, 3, 5})
+info: Verify.lean:21:0: def HerzogSchonheim.ProjectedBound.{u, v} : {G : Type u} →
+  [inst : Group G] → {ι : Type v} → ℕ → ℚ → Subgroup G → Finset ι → (ι → Subgroup G) → (ι → G) → Prop :=
+fun {G} [Group G] {ι} M C N S H g =>
+  ∀ y < M,
+    have T := {i ∈ S | (H i).relIndex N ∣ y};
+    have U := fun i => H i ⊔ N;
+    ↑(Nat.card G) * ↑(hits M (indices U T)).card ≤ ↑M * C * ↑{x | ∃ i ∈ T, x ∈ g i • ↑(U i)}.ncard
+info: Verify.lean:22:0: def HerzogSchonheim.Deficit.{u, v} : {G : Type u} →
+  [inst : Group G] → {ι : Type v} → ℕ → Subgroup G → [Fintype ι] → (ι → Subgroup G) → (ι → G) → Prop :=
+fun {G} [Group G] {ι} M N [Fintype ι] H g =>
+  ∃ y < M,
+    have S := {i ∈ {i | ¬N ≤ H i} | (H i).relIndex N ∣ y};
+    have U := fun i => H i ⊔ N;
+    ↑M * ↑{x | ∃ i ∈ S, x ∈ g i • ↑(U i)}.ncard < ↑(Nat.card G) * ↑(hits M (indices U S)).card ∧
+      Triple S fun i => (U i).index
+info: Verify.lean:23:0: def HerzogSchonheim.Critical.{u, v} : {G : Type u} →
+  [inst : Group G] → {ι : Type v} → [Fintype ι] → (ι → Subgroup G) → (ι → G) → Prop :=
+fun {G} [Group G] {ι} [Fintype ι] H g =>
+  Obstruction G ∧
+    60 ∣ Nat.card G ∧
+      (∀ (Q : Sylow 2 G), ¬IsCyclic ↥↑Q) ∧
+        ∃ p, Largest p (Nat.card G) ∧ SmallImage p G ∧ Deficit ((Nat.card G ^ 8) ^ 2) (primeKernel p G) H g
+info: Verify.lean:24:0: def HerzogSchonheim.CriticalCases.{u, v} : Prop :=
+∀ {A : Type u} [inst : Group A] [Finite A] {J : Type v} [inst_2 : Fintype J],
+  2 ≤ Fintype.card J →
+    ∀ (U : J → Subgroup A) (a : J → A),
+      IsPartition U a → core U = ⊥ → (∀ (i : J), 3 ≤ (U i).index) → Critical U a → Repeated U
+info: Verify.lean:25:0: def HerzogSchonheim.CoreSupport : ℕ → Prop :=
+fun m => ∃ p, Nat.Prime p ∧ 11 ≤ p ∧ p < 16900 ∧ m.primeFactors = {2, 3, 5, 7, p}
+info: Verify.lean:26:0: def HerzogSchonheim.FiveCases.{u, v} : Prop :=
+∀ {A : Type u} [inst : Group A] [Finite A] {J : Type v} [inst_2 : Fintype J],
+  2 ≤ Fintype.card J →
+    ∀ (U : J → Subgroup A) (a : J → A),
+      IsPartition U a → core U = ⊥ → (∀ (i : J), 3 ≤ (U i).index) → Critical U a → CoreSupport (Nat.card A) → Repeated U
+info: Verify.lean:27:0: def HerzogSchonheim.ShortCases.{u, v} : Prop :=
+∀ {A : Type u} [inst : Group A] [Finite A] {J : Type v} [inst_2 : Fintype J],
+  2 ≤ Fintype.card J →
+    ∀ (U : J → Subgroup A) (a : J → A),
+      IsPartition U a →
+        core U = ⊥ →
+          (∀ (i : J), 3 ≤ (U i).index) →
+            Critical U a →
+              ∀ (p : ℕ), Nat.Prime p → 11 ≤ p → p < 89 → (Nat.card A).primeFactors = {2, 3, 5, 7, p} → Repeated U
+info: Verify.lean:28:0: def HerzogSchonheim.Below47.{u, v} : Prop :=
+∀ {A : Type u} [inst : Group A] [Finite A] {J : Type v} [inst_2 : Fintype J],
+  2 ≤ Fintype.card J →
+    ∀ (U : J → Subgroup A) (a : J → A),
+      IsPartition U a →
+        core U = ⊥ →
+          (∀ (i : J), 3 ≤ (U i).index) →
+            Critical U a →
+              ∀ (p : ℕ), Nat.Prime p → 11 ≤ p → p < 47 → (Nat.card A).primeFactors = {2, 3, 5, 7, p} → Repeated U
+info: Verify.lean:29:0: def HerzogSchonheim.Below37.{u, v} : Prop :=
+∀ {A : Type u} [inst : Group A] [Finite A] {J : Type v} [inst_2 : Fintype J],
+  2 ≤ Fintype.card J →
+    ∀ (U : J → Subgroup A) (a : J → A),
+      IsPartition U a →
+        core U = ⊥ →
+          (∀ (i : J), 3 ≤ (U i).index) →
+            Critical U a →
+              ∀ (p : ℕ), Nat.Prime p → 11 ≤ p → p < 37 → (Nat.card A).primeFactors = {2, 3, 5, 7, p} → Repeated U
+info: Verify.lean:30:0: def HerzogSchonheim.Below29.{u, v} : Prop :=
+∀ {A : Type u} [inst : Group A] [Finite A] {J : Type v} [inst_2 : Fintype J],
+  2 ≤ Fintype.card J →
+    ∀ (U : J → Subgroup A) (a : J → A),
+      IsPartition U a →
+        core U = ⊥ →
+          (∀ (i : J), 3 ≤ (U i).index) →
+            Critical U a →
+              ∀ (p : ℕ), Nat.Prime p → 11 ≤ p → p < 29 → (Nat.card A).primeFactors = {2, 3, 5, 7, p} → Repeated U
+info: Verify.lean:31:0: inductive HerzogSchonheim.SmallSeries.{u} : Bool → (G : Type u) → [Group G] → Prop
+number of parameters: 1
+constructors:
+HerzogSchonheim.SmallSeries.solvable : ∀ {both : Bool} (G : Type u) [inst : Group G] [Group.IsSolvable G],
+  SmallSeries both G
+HerzogSchonheim.SmallSeries.sixty : ∀ {both : Bool} (G : Type u) [inst : Group G] [IsSimpleGroup G],
+  Nat.card G = 60 → SmallSeries both G
+HerzogSchonheim.SmallSeries.threeSixty : ∀ {both : Bool} (G : Type u) [inst : Group G] [IsSimpleGroup G],
+  Nat.card G = 360 → Exponents.Clean G → SmallSeries both G
+HerzogSchonheim.SmallSeries.binary : ∀ {both : Bool} (G : Type u) [inst : Group G] [IsSimpleGroup G],
+  Nat.card G = 168 → both = true → SmallSeries both G
+HerzogSchonheim.SmallSeries.extension : ∀ {both : Bool} {G : Type u} [inst : Group G] (N : Subgroup G)
+  [inst_1 : N.Normal], SmallSeries both ↥N → SmallSeries both (G ⧸ N) → SmallSeries both G
+info: Verify.lean:32:0: def HerzogSchonheim.Exponents.Comparison.{u, v} : {G : Type u} →
+  [inst : Group G] → [Fintype G] → Exponents.Box → (Subgroup G → ℚ) → Prop :=
+fun {G} [Group G] [Fintype G] c w =>
+  ∀ {I : Type v} (T : Finset I) (U : I → Subgroup G) (a : I → G),
+    (↑(Nat.card G) * Exponents.reward c T (fun i => (U i).index) fun i => w (U i)) ≤
+      ∑ x, Exponents.flag (∃ i ∈ T, x ∈ a i • ↑(U i))
+info: Verify.lean:34:0: @Exponents.split_product : ∀ {ι : Type u_1} {S : Finset ι} {h l : ι → ℕ} (c : Exponents.Box),
+  (∀ i ∈ S, 0 < h i ∧ 0 < l i ∧ Exponents.Fits c (h i * l i)) →
+    (Exponents.density c S fun i => h i * l i) ≤
+      Exponents.avg c fun x =>
+        Exponents.avg c fun y => Exponents.flag (∃ i ∈ S, Exponents.Pass c (h i) x ∧ Exponents.Pass c (l i) y)
+info: Verify.lean:35:0: @Exponents.strict_lower : ∀ {c : Exponents.Box} {ι : Type u_1} {S : Finset ι} {d : ι → ℕ},
+  c ≠ [] →
+    S.Nonempty →
+      Set.InjOn d ↑S →
+        (∀ i ∈ S, Exponents.Fits c (d i)) →
+          (∀ i ∈ S, Exponents.wt c (d i) = (↑(d i))⁻¹) →
+            Exponents.base c * ∑ i ∈ S, (↑(d i))⁻¹ < Exponents.density c S d
+info: Verify.lean:36:0: @Exponents.transfer : ∀ {ι : Type u_1} {X : Type u_2} {Y : Type u_3} {S : Finset ι} (A : Exponents.Total X)
+  (B : Exponents.Total Y) (p : X → ι → Prop) (q : Y → ι → Prop) (t w : ι → ℚ),
+  (∀ i ∈ S, 0 ≤ t i) →
+    (∀ T ⊆ S, (B.eval fun y => Exponents.pay T w (q y)) ≤ A.eval fun x => Exponents.pay T (fun x => 1) (p x)) →
+      (B.eval fun y => Exponents.pay S (fun i => t i * w i) (q y)) ≤ A.eval fun x => Exponents.pay S t (p x)
+info: Verify.lean:37:0: @Exponents.Comparison.series_step : ∀ {G : Type u_1} [inst : Group G] [inst_1 : Fintype G] {c : Exponents.Box}
+  {N : Subgroup G} [inst_2 : N.Normal] [inst_3 : Fintype (G ⧸ N)] [inst_4 : Fintype ↥N] {a : Subgroup ↥N → ℚ}
+  {b : Subgroup (G ⧸ N) → ℚ},
+  (∀ (U : Subgroup ↥N), 0 ≤ a U) →
+    (∀ (U : Subgroup (G ⧸ N)), 0 ≤ b U) →
+      Exponents.Scheme c (Nat.card G) →
+        Exponents.Comparison c a →
+          Exponents.Comparison c b →
+            Exponents.Comparison c fun U => a (U.subgroupOf N) * b (Subgroup.map (QuotientGroup.mk' N) (U ⊔ N))
+info: Verify.lean:38:0: @Exponents.discounted_mass : ∀ {G : Type u_1} [inst : Group G] [inst_1 : Fintype G] {c : Exponents.Box} {ι : Type u_2}
+  {S : Finset ι} {H : ι → Subgroup G} {g : ι → G} {N : Subgroup G} [N.Normal],
+  Exponents.Scheme c (Nat.card G) →
+    ∀ {w : ι → ℚ},
+      Set.InjOn (fun i => (H i).index) ↑S →
+        (∀ i ∈ S, 0 ≤ w i) →
+          Exponents.OnHeads c N S H g w →
+            ↑(Nat.card G) * (Exponents.base c * ∑ i ∈ S, w i / ↑(H i).index) ≤
+              ∑ x, Exponents.density c (Finset.filter (Touch H g N x) S) fun i => (H i).relIndex N
+info: Verify.lean:39:0: @Exponents.theta_scheme : ∀ {n : ℕ},
+  0 < n → 10 ∣ n → Exponents.Scheme (Exponents.theta n) n ∧ Exponents.base (Exponents.theta n) = 3 / 4 * rate n
+info: Verify.lean:40:0: @Exponents.psi_scheme : ∀ {n : ℕ},
+  0 < n → 70 ∣ n → Exponents.Scheme (Exponents.psi n) n ∧ Exponents.base (Exponents.psi n) = 5 / 8 * rate n
+info: Verify.lean:41:0: @Exponents.theta_le_cost : ∀ {ι : Type u_1} {n : ℕ} {S : Finset ι} {d : ι → ℕ},
+  0 < n → 10 ∣ n → (∀ i ∈ S, d i ∣ n) → Exponents.density (Exponents.theta n) S d ≤ cost n (Finset.image d S)
+info: Verify.lean:42:0: @Exponents.theta_mass : ∀ {G : Type u_1} [inst : Group G] [inst_1 : Fintype G] {ι : Type u_2} {H : ι → Subgroup G}
+  {N : Subgroup G} [inst_2 : N.Normal] [inst_3 : Fintype (G ⧸ N)] {S : Finset ι},
+  10 ∣ Nat.card G →
+    S.Nonempty →
+      Set.InjOn (fun i => (H i).index) ↑S →
+        (Exponents.Comparison (Exponents.theta (Nat.card G)) fun x => 1) →
+          ∀ (g : ι → G),
+            ↑(Nat.card G) * (3 / 4 * rate (Nat.card G) * mass H S) <
+              ∑ x,
+                Exponents.density (Exponents.theta (Nat.card G)) (Finset.filter (Touch H g N x) S) fun i =>
+                  (H i).relIndex N
+info: Verify.lean:43:0: @Exponents.psi_mass : ∀ {G : Type u_1} [inst : Group G] [inst_1 : Fintype G] {ι : Type u_2} {H : ι → Subgroup G}
+  {N : Subgroup G} [inst_2 : N.Normal] [inst_3 : Fintype (G ⧸ N)] {S : Finset ι},
+  70 ∣ Nat.card G →
+    Set.InjOn (fun i => (H i).index) ↑S →
+      ∀ {w : Subgroup (G ⧸ N) → ℚ},
+        Exponents.Comparison (Exponents.psi (Nat.card G)) w →
+          ∀ (j : ι → ℕ) (g : ι → G),
+            (∀ (i : ι), w (Subgroup.map (QuotientGroup.mk' N) (H i ⊔ N)) = (2 / 3) ^ j i) →
+              ↑(Nat.card G) * (5 / 8 * rate (Nat.card G) * ∑ i ∈ S, (2 / 3) ^ j i / ↑(H i).index) ≤
+                ∑ x,
+                  Exponents.density (Exponents.psi (Nat.card G)) (Finset.filter (Touch H g N x) S) fun i =>
+                    (H i).relIndex N
+info: Verify.lean:44:0: @Exponents.finish_from_fibers : ∀ {G : Type u_1} [inst : Group G] [inst_1 : Fintype G] {ι : Type u_2}
+  {H : ι → Subgroup G} {g : ι → G} {N : Subgroup G} [inst_2 : N.Normal] [inst_3 : Fintype (G ⧸ N)] {S : Finset ι},
+  70 ∣ Nat.card G →
+    Set.InjOn (fun i => (H i).index) ↑S →
+      ∀ {w : Subgroup (G ⧸ N) → ℚ},
+        Exponents.Comparison (Exponents.psi (Nat.card G)) w →
+          ∀ (j : ι → ℕ),
+            (∀ (i : ι), w (Subgroup.map (QuotientGroup.mk' N) (H i ⊔ N)) = (2 / 3) ^ j i) →
+              ∀ {o a : ℚ},
+                0 ≤ o →
+                  0 ≤ a →
+                    0 < o + a →
+                      9 / 100 * o + 2 / 100 * a ≤ 3 / 4 * (1 + 9 / 10) * mass H S →
+                        (∑ x,
+                              Exponents.density (Exponents.psi (Nat.card G)) (Finset.filter (Touch H g N x) S) fun i =>
+                                (H i).relIndex N) ≤
+                            ↑(Nat.card G) * rate (Nat.card G) * (121 / 200 * mass H S) →
+                          (∀ (k : ℕ),
+                              3 / 4 * mass H ({i ∈ S | k < j i}) ≤ 21 / 10 * (1 / 504) ^ (k + 1) * (o + 5 / 28 * a)) →
+                            False
+info: Verify.lean:45:0: @Exponents.solvable_comparison : ∀ {c : Exponents.Box} {G : Type u_1} [inst : Group G] [inst_1 : Fintype G]
+  [Group.IsSolvable G], Exponents.Scheme c (Nat.card G) → Exponents.Comparison c fun x => 1
+info: Verify.lean:46:0: @Exponents.simple60_theta : ∀ {G : Type u_1} [inst : Group G] [inst_1 : Fintype G] [IsSimpleGroup G] {n : ℕ},
+  Nat.card G = 60 → 0 < n → 60 ∣ n → Exponents.Comparison (Exponents.theta n) fun x => 1
+info: Verify.lean:47:0: @Exponents.simple60_psi : ∀ {G : Type u_1} [inst : Group G] [inst_1 : Fintype G] [IsSimpleGroup G] {n : ℕ},
+  Nat.card G = 60 → 0 < n → 60 ∣ n → 70 ∣ n → Exponents.Comparison (Exponents.psi n) fun x => 1
+info: Verify.lean:48:0: @Exponents.simple168_psi : ∀ {G : Type u_1} [inst : Group G] [inst_1 : Fintype G] [IsSimpleGroup G] {n : ℕ},
+  Nat.card G = 168 → 0 < n → 168 ∣ n → 70 ∣ n → Exponents.Comparison (Exponents.psi n) fun x => 1
+info: Verify.lean:49:0: @Exponents.comparison360 : ∀ {G : Type u_1} [inst : Group G] [inst_1 : Fintype G] [IsSimpleGroup G] {c : Exponents.Box},
+  Nat.card G = 360 →
+    Exponents.Scheme c (Nat.card G) →
+      Exponents.NoHalf G →
+        Exponents.Links c → (∀ (A : Subgroup G), A ≠ ⊤ → A.index ∈ Exponents.deg360) → Exponents.Comparison c fun x => 1
+info: Verify.lean:50:0: @Exponents.simple360_list : ∀ {G : Type u_1} [inst : Group G] [Finite G] [IsSimpleGroup G],
+  Nat.card G = 360 → Exponents.Clean G → ∀ (A : Subgroup G), A ≠ ⊤ → A.index ∈ Exponents.deg360
+info: Verify.lean:51:0: @Exponents.simple360_theta : ∀ {G : Type u_1} [inst : Group G] [inst_1 : Fintype G] [IsSimpleGroup G] {n : ℕ},
+  Nat.card G = 360 → Exponents.Clean G → 0 < n → 360 ∣ n → Exponents.Comparison (Exponents.theta n) fun x => 1
+info: Verify.lean:52:0: @Exponents.simple360_psi : ∀ {G : Type u_1} [inst : Group G] [inst_1 : Fintype G] [IsSimpleGroup G] {n : ℕ},
+  Nat.card G = 360 → Exponents.Clean G → 0 < n → 360 ∣ n → 70 ∣ n → Exponents.Comparison (Exponents.psi n) fun x => 1
+info: Verify.lean:53:0: @Exponents.alternatingSix_theta : ∀ {n : ℕ}, 0 < n → 360 ∣ n → Exponents.Comparison (Exponents.theta n) fun x => 1
+info: Verify.lean:54:0: @Exponents.alternatingSix_psi : ∀ {n : ℕ}, 0 < n → 360 ∣ n → 70 ∣ n → Exponents.Comparison (Exponents.psi n) fun x => 1
+info: Verify.lean:55:0: Exponents.density_shift : ∀ (c : Exponents.Box) {ι : Type u_1} (S : Finset ι) (d : ι → ℕ) {b : ℕ},
+  0 < b →
+    (∀ i ∈ S, 0 < d i ∧ Exponents.Fits c (d i * b)) →
+      Exponents.Fits c b → (Exponents.density c S fun i => d i * b) = Exponents.wt c b * Exponents.density c S d
+info: Verify.lean:56:0: @Exponents.UnitBound.of_injective : ∀ {G : Type u_1} [inst : Group G] [inst_1 : Fintype G] {Q : Type u_3}
+  [inst_2 : Group Q] [inst_3 : Fintype Q] {c : Exponents.Box},
+  Exponents.UnitBound c Q →
+    Exponents.Scheme c (Nat.card Q) → ∀ (f : G →* Q), Function.Injective ⇑f → Exponents.UnitBound c G
+info: Verify.lean:57:0: @Exponents.six_residual : ∀ {G : Type u_1} [inst : Group G] [Finite G] {p n : ℕ},
+  Nat.Prime p →
+    7 ≤ p →
+      0 < n →
+        Nat.card G ∣ n →
+          720 ∣ n → ∃ N, Exponents.Good (Exponents.theta n) p N ∧ ∀ (A : Subgroup ↥N), A ≠ ⊤ → 7 ≤ A.index
+info: Verify.lean:58:0: @primitive_of_active : ∀ {G : Type u_1} [inst : Group G] [Finite G] {p : ℕ} {A : Subgroup G},
+  Nat.Prime p → p ∣ A.normalCore.index → p < A.index → A.index < 2 * p → MulAction.IsPreprimitive G (G ⧸ A)
+info: Verify.lean:59:0: @double_partner : ∀ {G : Type u_1} [inst : Group G] [Finite G] {p : ℕ} {A : Subgroup G},
+  Nat.Prime p →
+    2 < p →
+      (∀ (U : Subgroup G), U ≠ ⊤ → 2 < U.index) →
+        A.index = 2 * p →
+          ∃ C,
+            C ≠ ⊤ ∧
+              A.normalCore ≤ C ∧
+                C.index ≡ 1 [MOD p] ∧
+                  ∀ (B : Subgroup G) (a b : G), Disjoint (a • ↑A) (b • ↑B) → ¬p ∣ B.index → C.index ∣ B.index
+info: Verify.lean:60:0: @IsPartition.ten_action : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι]
+  {H : ι → Subgroup G} {g : ι → G},
+  IsPartition H g →
+    (∀ (i : ι), H i ≠ ⊤) →
+      (∀ (A : Subgroup G), A ≠ ⊤ → 7 ≤ A.index) →
+        ∀ {i : ι},
+          (H i).index = 10 →
+            ∀ {n : ℕ},
+              0 < n →
+                Nat.card G ∣ n → 30 ^ 8 ∣ n → ¬7 ∣ n → 8 / 33 ≤ rate n → cost n (indices H Finset.univ) ≤ 3 / 4 * rate n
+info: Verify.lean:61:0: @IsPartition.eight_nine : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι]
+  {H : ι → Subgroup G} {g : ι → G},
+  IsPartition H g →
+    (∀ (A : Subgroup G), A ≠ ⊤ → 7 ≤ A.index) →
+      ∀ {i : ι},
+        (H i).index = 8 ∨ (H i).index = 9 →
+          ∀ {n : ℕ}, 0 < n → Nat.card G ∣ n → 30 ^ 8 ∣ n → ¬7 ∣ n → cost n (indices H Finset.univ) ≤ 1 / 6
+info: Verify.lean:62:0: @Exponents.layer_price : ∀ {n p : ℕ} {D : Finset ℕ},
+  0 < n →
+    30 ^ 8 ∣ n →
+      Nat.Prime p →
+        11 ≤ p →
+          p ∣ n →
+            (∀ d ∈ D, d ∣ n) →
+              (∀ d ∈ D, 12 ≤ d) →
+                (∀ d ∈ D, ∀ e ∈ D, ¬d.Coprime e) →
+                  (∀ d ∈ D, ¬p ∣ d → Exponents.Smooth235 d) →
+                    (∀ d ∈ D, ∃ k, 8 ≤ k ∧ k ∣ d ∧ Exponents.Smooth235 k) →
+                      Exponents.density (Exponents.theta n) D id ≤ 2 / 11
+info: Verify.lean:63:0: @residual_price : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι] {p n : ℕ},
+  0 < n →
+    Nat.card G ∣ n →
+      30 ^ 8 ∣ n →
+        n.primeFactors.card ≤ 4 →
+          Nat.Prime p →
+            11 ≤ p →
+              p ∣ n →
+                ¬7 ∣ n →
+                  (∀ (d : ℕ), d ∣ n → ¬p ∣ d → Exponents.Smooth235 d) →
+                    (∀ q ∈ n.primeFactors, q ≤ p) →
+                      (∀ (A : Subgroup G), A ≠ ⊤ → 7 ≤ A.index) →
+                        ∀ (H : ι → Subgroup G) (g : ι → G),
+                          IsPartition H g →
+                            (∀ (i : ι), H i ≠ ⊤) →
+                              Exponents.density (Exponents.theta n) (indices H Finset.univ) id ≤ 3 / 4 * rate n
+info: Verify.lean:64:0: @Exponents.theta_inactive_direct : ∀ {G : Type u_1} [inst : Group G] [Fintype G] {N : Subgroup G} [inst_2 : N.Normal]
+  {J : Type u_2} [Fintype J] {H : J → Subgroup G} {g : J → G} {n : ℕ} [inst_4 : Fintype (G ⧸ N)],
+  0 < n →
+    10 ∣ n →
+      Nat.card G ∣ n →
+        (Exponents.Comparison (Exponents.theta n) fun x => 1) →
+          (∀ {I : Type u_2} [inst_5 : Fintype I] (U : I → Subgroup ↥N) (a : I → ↥N),
+              IsPartition U a →
+                (∀ (i : I), U i ≠ ⊤) →
+                  Exponents.density (Exponents.theta n) (indices U Finset.univ) id ≤ 3 / 4 * rate n) →
+            IsPartition H g → (Function.Injective fun i => (H i).index) → N ≤ core H
+info: Verify.lean:65:0: @Results.fourPrimeLarge : ∀ {G : Type u_1} [inst : Group G] [Finite G] {p : ℕ},
+  (Nat.card G).primeFactors.card ≤ 4 →
+    Largest p (Nat.card G) →
+      11 ≤ p →
+        ∀ {ι : Type u_2} [inst_2 : Fintype ι],
+          2 ≤ Fintype.card ι → ∀ (H : ι → Subgroup G) (g : ι → G), IsPartition H g → Repeated H
+info: Verify.lean:66:0: @Results.fourPrimeWithout210 : ∀ {G : Type u_1} [inst : Group G] [Finite G],
+  (Nat.card G).primeFactors.card ≤ 4 →
+    ¬210 ∣ Nat.card G →
+      ∀ {ι : Type u_2} [inst_2 : Fintype ι],
+        2 ≤ Fintype.card ι → ∀ (H : ι → Subgroup G) (g : ι → G), IsPartition H g → Repeated H
+info: Verify.lean:67:0: @half_blocks : ∀ {G : Type u_1} [inst : Group G] [Finite G] {A B : Subgroup G} {a b : G},
+  (∀ (U : Subgroup G), U ≠ ⊤ → 7 ≤ U.index) →
+    A.index = 8 ∧ B.index = 14 ∨ A.index = 16 ∧ B.index = 18 →
+      Disjoint (a • ↑A) (b • ↑B) → ∃ C, B ≤ C ∧ A.normalCore ≤ C ∧ 2 * C.index = B.index
+info: Verify.lean:68:0: @eight_fourteen : ∀ {G : Type u_1} [inst : Group G] [Finite G] {A B : Subgroup G} {a b : G},
+  (∀ (U : Subgroup G), U ≠ ⊤ → 7 ≤ U.index) →
+    A.index = 8 → B.index = 14 → Disjoint (a • ↑A) (b • ↑B) → ∃ C, B ≤ C ∧ C.index = 7 ∧ ¬5 ∣ C.normalCore.index
+info: Verify.lean:69:0: @seven_over : ∀ {X : Type u_1} [Fintype X] [DecidableEq X] (M : Subgroup (Equiv.Perm X))
+  [MulAction.IsPreprimitive (↥M) X],
+  Nat.card X = 7 →
+    ¬5 ∣ Nat.card ↥M →
+      (∀ (U : Subgroup ↥M), U ≠ ⊤ → 7 ≤ U.index) → ∀ (J : Subgroup ↥M), 7 ∣ J.index → ∃ U, J ≤ U ∧ U.index = 7
+info: Verify.lean:70:0: @Mark.of_image : ∀ {G : Type u_1} [inst : Group G] [Finite G] {A B : Subgroup G},
+  (∀ (U : Subgroup G), U ≠ ⊤ → 7 ≤ U.index) →
+    A.index = 7 → ¬5 ∣ A.normalCore.index → 7 ∣ (B ⊔ A.normalCore).index → Mark B
+info: Verify.lean:71:0: @unmarked_full : ∀ {G : Type u_1} [inst : Group G] [Finite G] {A B : Subgroup G},
+  (∀ (U : Subgroup G), U ≠ ⊤ → 7 ≤ U.index) → A.index = 7 → ¬5 ∣ A.normalCore.index → ¬Mark B → A.relIndex B = 7
+info: Verify.lean:72:0: @mark_mass : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι] {H : ι → Subgroup G}
+  {g : ι → G},
+  IsPartition H g →
+    (∀ (U : Subgroup G), U ≠ ⊤ → 7 ≤ U.index) → ∀ {i : ι}, Mark (H i) → 7 * (↑(H i).index)⁻¹ ≤ mass H {j | Mark (H j)}
+info: Verify.lean:73:0: @Exponents.marked_inactive : ∀ {G : Type u_1} [inst : Group G] [Fintype G] {N : Subgroup G} [inst_2 : N.Normal]
+  {J : Type u_2} [Fintype J] {H : J → Subgroup G} {g : J → G} {n : ℕ} [inst_4 : Fintype (G ⧸ N)],
+  0 < n →
+    10 ∣ n →
+      Nat.card G ∣ n →
+        (Exponents.Comparison (Exponents.theta n) fun x => 1) →
+          (∀ {I : Type u_2} [inst_5 : Fintype I] (U : I → Subgroup ↥N) (a : I → ↥N),
+              IsPartition U a → (∀ (i : I), U i ≠ ⊤) → Exponents.MarkPrice n U) →
+            IsPartition H g → (Function.Injective fun i => (H i).index) → N ≤ core H
+info: Verify.lean:74:0: @Exponents.marked_charge : ∀ {n b : ℕ} {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι]
+  {H : ι → Subgroup G} {g : ι → G},
+  IsPartition H g →
+    (∀ (U : Subgroup G), U ≠ ⊤ → 7 ≤ U.index) →
+      0 < n →
+        rate n = 8 / 35 →
+          Nat.card G ∣ n →
+            b * 210 ^ 5 ∣ n →
+              0 < b →
+                (∀ (i : ι), Mark (H i) → b ∣ (H i).index) →
+                  have S := {i | Mark (H i)};
+                  Exponents.density (Exponents.theta n) (indices H S) id ≤ 36 / 125 / ↑b + 6 / 35 * mass H S
+info: Verify.lean:75:0: @Exponents.SevenData.all_seven : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι]
+  {H : ι → Subgroup G} {g : ι → G} {n : ℕ},
+  Exponents.SevenData n H g → (∀ (i : ι), 7 ∣ (H i).index) → Exponents.MarkPrice n H
+info: Verify.lean:76:0: @Exponents.SevenData.eight : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι]
+  {H : ι → Subgroup G} {g : ι → G} {n : ℕ},
+  Exponents.SevenData n H g → ∀ {i : ι}, (H i).index = 8 → 7 ∣ (H i).normalCore.index → Exponents.MarkPrice n H
+info: Verify.lean:77:0: @Exponents.SevenData.nine : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι]
+  {H : ι → Subgroup G} {g : ι → G} {n : ℕ},
+  Exponents.SevenData n H g → ∀ {i : ι}, (H i).index = 9 → 7 ∣ (H i).normalCore.index → Exponents.MarkPrice n H
+info: Verify.lean:78:0: @Exponents.SevenData.ten : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι]
+  {H : ι → Subgroup G} {g : ι → G} {n : ℕ},
+  Exponents.SevenData n H g → ∀ {i : ι}, (H i).index = 10 → 7 ∣ (H i).normalCore.index → Exponents.MarkPrice n H
+info: Verify.lean:79:0: @Exponents.SevenData.fourteen : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι]
+  {H : ι → Subgroup G} {g : ι → G} {n : ℕ},
+  Exponents.SevenData n H g → ∀ {i : ι}, (H i).index = 14 → (∀ (j : ι), 14 ≤ (H j).index) → Exponents.MarkPrice n H
+info: Verify.lean:80:0: @Exponents.SevenData.tiny_inactive : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι]
+  {H : ι → Subgroup G} {g : ι → G} {n : ℕ},
+  Exponents.SevenData n H g →
+    ∀ {i : ι}, (H i).index = 8 ∨ (H i).index = 9 → ¬7 ∣ (H i).normalCore.index → Exponents.MarkPrice n H
+info: Verify.lean:81:0: @Exponents.SevenData.inactive_ten : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι]
+  {H : ι → Subgroup G} {g : ι → G} {n : ℕ},
+  Exponents.SevenData n H g → ∀ {i : ι}, (H i).index = 10 → ¬7 ∣ (H i).normalCore.index → Exponents.MarkPrice n H
+info: Verify.lean:82:0: @subdegree_min : ∀ {G : Type u_1} {X : Type u_2} [inst : Group G] [Finite G] [Finite X] [inst_3 : MulAction G X] {p : ℕ}
+  [MulAction.IsPreprimitive G X] [Nontrivial X],
+  Nat.Prime p →
+    ∀ {x y : X},
+      x ≠ y →
+        ¬p ∣ (MulAction.stabilizer G x).index →
+          p ∣ (MulAction.stabilizer G x).normalCore.index → p ≤ (MulAction.orbit (↥(MulAction.stabilizer G x)) y).ncard
+info: Verify.lean:83:0: @two_of_subdegrees : ∀ {G : Type u_1} {X : Type u_2} [inst : Group G] [Finite G] [Finite X] [inst_3 : MulAction G X]
+  {p : ℕ} [MulAction.IsPreprimitive G X] [Nontrivial X] {x : X},
+  Nat.Prime p →
+    ¬p ∣ (MulAction.stabilizer G x).index →
+      p ∣ (MulAction.stabilizer G x).normalCore.index →
+        Nat.card X = 12 ∧ p = 5 ∨ (Nat.card X = 16 ∨ Nat.card X = 18 ∨ Nat.card X = 20) ∧ p = 7 →
+          MulAction.IsMultiplyPretransitive G X 2
+info: Verify.lean:84:0: @Exponents.SevenData.twelve : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι]
+  {H : ι → Subgroup G} {g : ι → G} {n : ℕ},
+  Exponents.SevenData n H g → (∀ (j : ι), 12 ≤ (H j).index) → ∀ {i : ι}, (H i).index = 12 → Exponents.MarkPrice n H
+info: Verify.lean:85:0: @Exponents.SevenData.pair_blocks : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} {H : ι → Subgroup G}
+  {g : ι → G} {n : ℕ},
+  Exponents.SevenData n H g →
+    ∀ {B : Subgroup G}, B.index = 18 ∨ B.index = 20 → 7 ∣ B.normalCore.index → ∃ C, B ≤ C ∧ 2 * C.index = B.index
+info: Verify.lean:86:0: @no_gap : ∀ {G : Type u_1} {X : Type u_2} [inst : Group G] [Finite X] [inst_2 : MulAction G X],
+  (∀ (U : Subgroup G), U ≠ ⊤ → 7 ≤ U.index) →
+    ∀ {s : Set X},
+      7 ≤ s.ncard →
+        s.ncard ≤ 9 → ∀ {a : G}, a • s = sᶜ → (∀ (g : G), 7 ≤ (s ∩ g • s).ncard ∨ 7 ≤ (s ∩ (g • s)ᶜ).ncard) → False
+info: Verify.lean:87:0: @no_pair_orbit : ∀ {G : Type u_1} [inst : Group G] [Finite G] {A B C : Subgroup G},
+  (∀ (U : Subgroup G), U ≠ ⊤ → 7 ≤ U.index) →
+    C.index = 9 ∧ A.index = 16 ∨ C.index = 10 ∧ (A.index = 16 ∨ A.index = 18) →
+      7 ∣ A.normalCore.index →
+        7 ∣ C.normalCore.index → B ≤ C → 2 * C.index = B.index → ∀ {a b : G}, Disjoint (a • ↑A) (b • ↑B) → False
+info: Verify.lean:88:0: @active_both : ∀ {G : Type u_1} [inst : Group G] [Finite G] {A B : Subgroup G} {a b : G},
+  (∀ (U : Subgroup G), U ≠ ⊤ → 7 ≤ U.index) →
+    7 ∣ A.normalCore.index → A.index < 49 → Disjoint (a • ↑A) (b • ↑B) → 7 ∣ B.normalCore.index
+info: Verify.lean:89:0: @eighteen_fifty : ∀ {G : Type u_1} [inst : Group G] [Finite G] {A B C : Subgroup G} {a b : G},
+  (∀ (U : Subgroup G), U ≠ ⊤ → 7 ≤ U.index) →
+    A.index = 18 →
+      B.index = 50 → 7 ∣ A.normalCore.index → A ≤ C → 2 * C.index = A.index → Disjoint (a • ↑A) (b • ↑B) → False
+info: Verify.lean:90:0: @Exponents.SevenData.exclusions : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} {H : ι → Subgroup G}
+  {g : ι → G} {n : ℕ},
+  Exponents.SevenData n H g →
+    (∀ (i : ι), 7 ∣ (H i).normalCore.index) →
+      (∀ (i : ι), (H i).index ∉ [16, 18]) ∨ (∀ (i : ι), (H i).index ∉ [16, 20, 50]) ∨ ∀ (i : ι), (H i).index ∉ [18, 20]
+info: Verify.lean:91:0: @Exponents.SevenData.charged : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι]
+  {H : ι → Subgroup G} {g : ι → G} {n : ℕ},
+  Exponents.SevenData n H g →
+    ∀ {R S L : List ℕ} {A : Finset ℕ} {T : ℕ} {c : ℚ},
+      Exponents.GoodRow R S [] L c →
+        Exponents.Charge S A T c →
+          (S = [2, 3] → c ≤ 229 / 1470) →
+            (∀ (i : ι), 15 ≤ (H i).index) →
+              (∀ (i : ι), ¬7 ∣ (H i).index → Exponents.ByList R (H i).index) →
+                (∀ (i : ι) (t : ℕ), (H i).index = 7 * t → Exponents.ByList S t) → Exponents.MarkPrice n H
+info: Verify.lean:92:0: @Exponents.SevenData.large : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι]
+  {H : ι → Subgroup G} {g : ι → G} {n : ℕ},
+  Exponents.SevenData n H g → (∀ (i : ι), 15 ≤ (H i).index) → Exponents.MarkPrice n H
+info: Verify.lean:93:0: @Exponents.SevenData.price : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι]
+  {H : ι → Subgroup G} {g : ι → G} {n : ℕ}, Exponents.SevenData n H g → Exponents.MarkPrice n H
+info: Verify.lean:94:0: @four_primes : FiniteHS 4
+info: Verify.lean:95:0: @Results.theorem49 : FiniteHS 4
+info: Verify.lean:96:0: @Results.fourPrimeCorollary : ∀ {G : Type u_1} [inst : Group G] {ι : Type u_2} [inst_1 : Fintype ι],
+  2 ≤ Fintype.card ι →
+    ∀ (H : ι → Subgroup G) (g : ι → G),
+      IsPartition H g →
+        (Function.Injective fun i => (H i).index) → Finite (G ⧸ core H) ∧ 5 ≤ (Nat.card (G ⧸ core H)).primeFactors.card
+info: Verify.lean:97:0: @Exponents.two_layers : ∀ {n a b : ℕ} {D : Finset ℕ} {L M U Z : List ℕ},
+  0 < n →
+    0 < a →
+      0 < b →
+        30 ^ 8 * a ^ 2 ∣ n →
+          30 ^ 8 * b ∣ n →
+            (∀ d ∈ D, 0 < d) →
+              ∀ {r s : ℚ},
+                (↑a)⁻¹ ≤ r →
+                  (↑b)⁻¹ ≤ s →
+                    Exponents.Layers L M U Z r s →
+                      Exponents.Layered n a b D L M U Z → Exponents.density (Exponents.theta n) D id ≤ 24 / 143
+info: Verify.lean:98:0: @Exponents.Twin.rate_bound : ∀ {n a b : ℕ} {D : Finset ℕ}, Exponents.Twin n a b D → 24 / 143 ≤ 3 / 4 * rate n
+info: Verify.lean:99:0: @Exponents.Twin.small_price : ∀ {n a b : ℕ} {D : Finset ℕ},
+  Exponents.Twin n a b D →
+    (∀ d ∈ D, 15 ≤ d) →
+      (∀ d ∈ D, Exponents.ByList Exponents.highList d) → Exponents.density (Exponents.theta n) D id ≤ 24 / 143
+info: Verify.lean:100:0: @Exponents.Twin.tail_price : ∀ {n a b : ℕ} {D : Finset ℕ},
+  Exponents.Twin n a b D → (∀ d ∈ D, 23 ≤ d) → Exponents.density (Exponents.theta n) D id ≤ 24 / 143
+info: Verify.lean:101:0: @Exponents.Twin.ten : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι]
+  {H : ι → Subgroup G} {g : ι → G} {n a b : ℕ},
+  Exponents.Twin n a b (indices H Finset.univ) →
+    (∀ (A : Subgroup G), A ≠ ⊤ → 7 ≤ A.index) →
+      Nat.card G ∣ n →
+        IsPartition H g →
+          ∀ {i : ι}, (H i).index = 10 → Exponents.density (Exponents.theta n) (indices H Finset.univ) id ≤ 24 / 143
+info: Verify.lean:102:0: @Exponents.Twin.short : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι]
+  {H : ι → Subgroup G} {g : ι → G} {n a b : ℕ},
+  Exponents.Twin n a b (indices H Finset.univ) →
+    IsPartition H g →
+      Nat.card G ∣ n →
+        (∀ (A : Subgroup G), A ≠ ⊤ → 7 ≤ A.index) →
+          ∀ {i : ι},
+            H i ≠ ⊤ →
+              (∀ d ∈ indices H Finset.univ, (H i).index ≤ d) →
+                12 ≤ (H i).index →
+                  (H i).index < 22 →
+                    ¬Nat.Prime (H i).index → Exponents.density (Exponents.theta n) (indices H Finset.univ) id ≤ 24 / 143
+info: Verify.lean:103:0: @Exponents.Twin.twenty_two : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι]
+  {H : ι → Subgroup G} {g : ι → G} {n a b : ℕ},
+  Exponents.Twin n a b (indices H Finset.univ) →
+    IsPartition H g →
+      Nat.card G ∣ n →
+        (∀ (A : Subgroup G), A ≠ ⊤ → 7 ≤ A.index) →
+          ∀ {i : ι},
+            (H i).index = 22 →
+              (∀ d ∈ indices H Finset.univ, 22 ≤ d) →
+                Exponents.density (Exponents.theta n) (indices H Finset.univ) id ≤ 24 / 143
+info: Verify.lean:104:0: @Exponents.Twin.price : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι]
+  {H : ι → Subgroup G} {g : ι → G} {n a b : ℕ},
+  Exponents.Twin n a b (indices H Finset.univ) →
+    IsPartition H g →
+      Nat.card G ∣ n →
+        (∀ (A : Subgroup G), A ≠ ⊤ → 7 ≤ A.index) →
+          (∀ (i : ι), H i ≠ ⊤) → Exponents.density (Exponents.theta n) (indices H Finset.univ) id ≤ 3 / 4 * rate n
+info: Verify.lean:105:0: @five_primes_without_seven : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι],
+  (Nat.card G).primeFactors.card ≤ 5 →
+    ¬7 ∣ Nat.card G → 2 ≤ Fintype.card ι → ∀ (H : ι → Subgroup G) (g : ι → G), IsPartition H g → Repeated H
+info: Verify.lean:106:0: @Results.theorem53 : ∀ {G : Type u_1} [inst : Group G] [Finite G],
+  (Nat.card G).primeFactors.card ≤ 5 →
+    ¬210 ∣ Nat.card G →
+      ∀ {ι : Type u_2} [inst_2 : Fintype ι],
+        2 ≤ Fintype.card ι → ∀ (H : ι → Subgroup G) (g : ι → G), IsPartition H g → Repeated H
+info: Verify.lean:107:0: @IsPartition.core_support : ∀ {G : Type u_1} [inst : Group G] {ι : Type u_2} [inst_1 : Fintype ι] {H : ι → Subgroup G}
+  {g : ι → G} [Finite G],
+  IsPartition H g →
+    2 ≤ Fintype.card ι →
+      (Function.Injective fun i => (H i).index) →
+        (Nat.card G).primeFactors.card ≤ 5 → core H = ⊥ → CoreSupport (Nat.card G)
+info: Verify.lean:108:0: @IsPartition.quotient_support : ∀ {G : Type u_1} [inst : Group G] {ι : Type u_2} [inst_1 : Fintype ι]
+  {H : ι → Subgroup G} {g : ι → G},
+  IsPartition H g →
+    2 ≤ Fintype.card ι →
+      (Function.Injective fun i => (H i).index) →
+        Finite (G ⧸ core H) ∧ (6 ≤ (Nat.card (G ⧸ core H)).primeFactors.card ∨ CoreSupport (Nat.card (G ⧸ core H)))
+info: Verify.lean:109:0: Results.finiteFive : Theorem94 ↔ FiveCases
+info: Verify.lean:110:0: Results.quotientFive : Corollary941 ↔ FiveCases
+info: Verify.lean:111:0: @nine_partner : ∀ {G : Type u_1} [inst : Group G] [Finite G] {A B : Subgroup G} {a b : G},
+  A.index = 9 → 7 ∣ A.normalCore.index → Disjoint (a • ↑A) (b • ↑B) → 9 ∣ B.index ∨ 84 ∣ B.index
+info: Verify.lean:112:0: @eighteen_partner : ∀ {G : Type u_1} [inst : Group G] [Finite G] {A B C : Subgroup G} {a b : G},
+  A ≤ C → A.index = 18 → C.index = 9 → 7 ∣ A.normalCore.index → Disjoint (a • ↑A) (b • ↑B) → 9 ∣ B.index ∨ 2 ∣ B.index
+info: Verify.lean:113:0: @fifteen_partner : ∀ {G : Type u_1} [inst : Group G] [Finite G] {A B : Subgroup G},
+  (∀ (U : Subgroup G), U ≠ ⊤ → 7 ≤ U.index) →
+    A.index = 15 →
+      7 ∣ A.normalCore.index → ∀ {a b : G}, Disjoint (a • ↑A) (b • ↑B) → 15 ∣ B.index ∨ 21 ∣ B.index ∨ 35 ∣ B.index
+info: Verify.lean:114:0: @IsPartition.marked_pair : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} {H : ι → Subgroup G} {g : ι → G}
+  {i j : ι} {t : ℕ},
+  IsPartition H g →
+    (∀ (A : Subgroup G), A ≠ ⊤ → 7 ≤ A.index) → Mark (H i) → ¬Mark (H j) → (H i).index = 7 * t → ¬t.Coprime (H j).index
+info: Verify.lean:115:0: @Mark.factor_or_divides : ∀ {G : Type u_1} [inst : Group G] [Finite G] {t : ℕ} {A B : Subgroup G},
+  Mark B →
+    B.index = 7 * t → (∃ U, A.normalCore ≤ U ∧ U.index = 7 ∧ ¬5 ∣ U.normalCore.index) ∨ (B ⊔ A.normalCore).index ∣ t
+info: Verify.lean:116:0: @eight_active : ∀ {G : Type u_1} [inst : Group G] [Finite G],
+  (∀ (U : Subgroup G), U ≠ ⊤ → 7 ≤ U.index) → ∀ {A : Subgroup G}, A.index = 8 → 7 ∣ A.normalCore.index
+info: Verify.lean:117:0: @Exponents.Pack.price : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι]
+  {H : ι → Subgroup G} {g : ι → G} {n : ℕ} {β : ℚ},
+  Exponents.Pack n H g β → (∀ (i : ι), (H i).index = 8 → ¬HasSevenFactor (H i)) → Exponents.Margin n H β
+info: Verify.lean:118:0: @Exponents.distant_eight : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι]
+  {H : ι → Subgroup G} {g : ι → G} {n : ℕ},
+  IsPartition H g →
+    (∀ (i : ι), H i ≠ ⊤) →
+      (∀ (A : Subgroup G), A ≠ ⊤ → 7 ≤ A.index) →
+        0 < n →
+          210 ^ 8 ∣ n →
+            113 / 500 ≤ rate n → ∀ {i j : ι}, (H i).index = 8 → (H j).index = 14 → Exponents.DistantPrice n H
+info: Verify.lean:119:0: @Exponents.distant_price : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι]
+  {H : ι → Subgroup G} {g : ι → G} {n p : ℕ},
+  IsPartition H g →
+    (∀ (i : ι), H i ≠ ⊤) →
+      (∀ (A : Subgroup G), A ≠ ⊤ → 7 ≤ A.index) →
+        0 < n →
+          210 ^ 8 ∣ n →
+            Nat.card G ∣ n → Nat.Prime p → 89 ≤ p → n.primeFactors = {2, 3, 5, 7, p} → Exponents.DistantPrice n H
+info: Verify.lean:120:0: @Exponents.distant_inactive : ∀ {G : Type u_1} [inst : Group G] [Fintype G] {N : Subgroup G} [inst_2 : N.Normal]
+  {J : Type u_2} [Fintype J] {H : J → Subgroup G} {g : J → G} {n : ℕ} [inst_4 : Fintype (G ⧸ N)],
+  0 < n →
+    10 ∣ n →
+      Nat.card G ∣ n →
+        (Exponents.Comparison (Exponents.theta n) fun x => 1) →
+          (∀ {I : Type u_2} [inst_5 : Fintype I] (U : I → Subgroup ↥N) (a : I → ↥N),
+              IsPartition U a → (∀ (i : I), U i ≠ ⊤) → Exponents.DistantPrice n U) →
+            IsPartition H g → (Function.Injective fun i => (H i).index) → N ≤ core H
+info: Verify.lean:121:0: @Results.fivePrimeLarge : ∀ {G : Type u_1} [inst : Group G] [Finite G] {p : ℕ},
+  (Nat.card G).primeFactors.card ≤ 5 →
+    p ∈ (Nat.card G).primeFactors →
+      29 ≤ p →
+        ∀ {ι : Type u_2} [inst_2 : Fintype ι],
+          2 ≤ Fintype.card ι → ∀ (H : ι → Subgroup G) (g : ι → G), IsPartition H g → Repeated H
+info: Verify.lean:122:0: Results.finiteShort : Theorem94 ↔ ShortCases
+info: Verify.lean:123:0: Results.quotientShort : Corollary941 ↔ ShortCases
+info: Verify.lean:124:0: @Involution.no_class_three : ∀ {G : Type u_1} [inst : Group G] [Fintype G] [DecidableEq G] [IsSimpleGroup G] {z : G}
+  {s : Finset G} {b : ℕ}, Involution.ClassOf s z → z * z = 1 → (∃ x, x * z * x⁻¹ ≠ z) → s.card = 3 ^ b → False
+info: Verify.lean:125:0: @solvable_two_three : ∀ {G : Type u_1} [inst : Group G] [Finite G] {a b : ℕ},
+  Nat.card G ∣ 2 ^ a * 3 ^ b → Group.IsSolvable G
+info: Verify.lean:126:0: @no_small_solvable : ∀ {G : Type u_1} [inst : Group G] [Finite G] {A : Subgroup G},
+  (∀ (U : Subgroup G), U ≠ ⊤ → 7 ≤ U.index) → A ≠ ⊤ → ∀ {a b : ℕ}, A.normalCore.index ∣ 2 ^ a * 3 ^ b → False
+info: Verify.lean:127:0: @nine_active : ∀ {G : Type u_1} [inst : Group G] [Finite G] {A : Subgroup G},
+  (∀ (U : Subgroup G), U ≠ ⊤ → 7 ≤ U.index) → A.index = 9 → 7 ∣ A.normalCore.index
+info: Verify.lean:128:0: @twelve_eleven : ∀ {G : Type u_1} [inst : Group G] [Finite G] {A : Subgroup G},
+  (∀ (U : Subgroup G), U ≠ ⊤ → 7 ≤ U.index) → A.index = 12 → 11 ∣ A.normalCore.index
+info: Verify.lean:129:0: @Exponents.outer_layer : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} {H : ι → Subgroup G} {g : ι → G}
+  {n p : ℕ},
+  IsPartition H g →
+    (∀ (i : ι), H i ≠ ⊤) →
+      (∀ (A : Subgroup G), A ≠ ⊤ → 7 ≤ A.index) →
+        0 < n →
+          210 ^ 8 ∣ n →
+            Nat.card G ∣ n →
+              Nat.Prime p →
+                89 ≤ p →
+                  p ∣ n →
+                    (∀ (q : ℕ), Nat.Prime q → q ∣ n → q = 2 ∨ q = 3 ∨ q = 5 ∨ q = 7 ∨ q = p) →
+                      ∀ {i : ι},
+                        (H i).index < 89 →
+                          ∀ (S : Finset ι) {U : Finset ℕ},
+                            (∀ j ∈ S, (H j).index ∈ U ∨ p ∣ (H j).index) →
+                              Exponents.density (Exponents.theta n) (indices H S) id ≤
+                                Exponents.density (Exponents.theta n) U id + (↑p)⁻¹ * (17 / 42)
+info: Verify.lean:130:0: @Exponents.distant_big : ∀ {G : Type u_1} [inst : Group G] {ι : Type u_2} [inst_1 : Fintype ι] {H : ι → Subgroup G}
+  {n : ℕ},
+  0 < n → 210 ^ 8 ∣ n → Nat.card G ∣ n → 113 / 500 ≤ rate n → (∀ (i : ι), 89 ≤ (H i).index) → Exponents.DistantPrice n H
+info: Verify.lean:131:0: @seven_normalizer : ∀ {X : Type u_1} [inst : Fintype X] [inst_1 : DecidableEq X] {U : Finset X},
+  Nat.card X ≤ 10 →
+    U.card ≤ 8 →
+      ∀ (M : Subgroup (Equiv.Perm X)),
+        (∀ t ∈ M, t.support ⊆ U ∧ Equiv.Perm.sign t = 1) →
+          7 ∣ Nat.card ↥M → ∀ (P : Sylow 7 ↥M), ¬2 ∣ Nat.card ↥(Subgroup.normalizer ↑P)
+info: Verify.lean:132:0: @no_two_moving : ∀ {X : Type u_1} [inst : Fintype X] [inst_1 : DecidableEq X],
+  Nat.card X ≤ 10 →
+    ∀ {s : Finset X},
+      s.card ≤ 8 →
+        ∀ {M : Subgroup (Equiv.Perm X)},
+          (∀ t ∈ M, t.support ⊆ s ∧ Equiv.Perm.sign t = 1) → 7 ∣ Nat.card ↥M → ∀ (U : Subgroup ↥M), U.index ≠ 2
+info: Verify.lean:133:0: @no_two_over_kernel : ∀ {G : Type u_1} {X : Type u_2} [inst : Group G] [inst_1 : Fintype X] [inst_2 : DecidableEq X],
+  (∀ (U : Subgroup G), U ≠ ⊤ → 7 ≤ U.index) →
+    ∀ (f : G →* Equiv.Perm X),
+      Nat.card X ≤ 10 →
+        ∀ {s : Finset X},
+          s.card ≤ 8 →
+            ∀ {D : Subgroup G},
+              (∀ g ∈ D, (f g).support ⊆ s) →
+                7 ∣ f.ker.index → ¬7 ∣ D.index → f.ker ≤ D → ∀ {U : Subgroup G}, f.ker ≤ U → U.relIndex D ≠ 2
+info: Verify.lean:134:0: @matching : ∀ {G : Type u_1} {X : Type u_2} [inst : Group G] [inst_1 : MulAction G X] [Finite X],
+  3 ≤ Nat.card X →
+    (∀ (U : Subgroup G), U ≠ ⊤ → 7 ≤ U.index) →
+      MulAction.IsMultiplyPretransitive G X 2 →
+        MulAction.IsMultiplyPretransitive G X 3 →
+          ∀ (v : G → X → ZMod 2),
+            (∀ (g h : G) (x : X), v (g * h) x = v g (h • x) + v h x) →
+              ∀ {a b : X},
+                a ≠ b → (∀ (g : G), g • a = a → g • b = b → v g a = v g b) → ∀ {u : G}, u • a = a → v u a ≠ 0 → False
+info: Verify.lean:135:0: @flip_cocycle : ∀ {G : Type u_1} [inst : Group G] {A C : Subgroup G},
+  A ≤ C →
+    A.relIndex C = 2 →
+      ∃ v,
+        (∀ (g k : G) (x : G ⧸ C), v (g * k) x = v g (k • x) + v k x) ∧
+          (∀ (x : G ⧸ C), ∃ u, u • x = x ∧ v u x ≠ 0) ∧ ∀ g ∈ A.normalCore, ∀ (x : G ⧸ C), v g x = 0
+info: Verify.lean:136:0: @flip_count : ∀ {G : Type u_1} {X : Type u_2} [inst : Group G] [inst_1 : MulAction G X] [Finite G] [Fintype X]
+  (v : G → X → ZMod 2),
+  (∀ (g h : G) (x : X), v (g * h) x = v g (h • x) + v h x) →
+    ∀ {N L : Subgroup G} [L.Normal],
+      (∀ g ∈ N, ∀ (x : X), g • x = x) →
+        (∀ g ∈ L, ∀ (x : X), v g x = 0) → (∀ (x y : X), x ≠ y → ∃ g ∈ N, v g x ≠ v g y) → Nat.card X ≤ L.relIndex N
+info: Verify.lean:137:0: @free_kernel : ∀ {G : Type u_1} [inst : Group G] {A B C : Subgroup G} {a b : G},
+  A ≤ C →
+    A.relIndex C = 2 → MulAction.orbit ↥C ↑1 = Set.univ → Disjoint (a • ↑A) (b • ↑B) → B ⊓ C.normalCore ≤ A.normalCore
+info: Verify.lean:138:0: @section_dvd : ∀ {G : Type u_1} [inst : Group G] {A B C : Subgroup G} {a b : G} [Finite G],
+  A ≤ C →
+    A.relIndex C = 2 →
+      MulAction.orbit ↥C ↑1 = Set.univ → Disjoint (a • ↑A) (b • ↑B) → A.normalCore.relIndex C.normalCore ∣ B.index
+info: Verify.lean:139:0: @six_moving : ∀ {G : Type u_1} {X : Type u_2} [inst : Group G] [inst_1 : Fintype X] [inst_2 : DecidableEq X]
+  (f : G →* Equiv.Perm X),
+  (∀ (g : G), Equiv.Perm.sign (f g) = 1) →
+    ∀ {s : Set X},
+      sᶜ.ncard = 6 → (∀ (g : G), ∀ x ∈ s, (f g) x = x) → 30 ∣ f.ker.index → ∀ {U : Subgroup G}, f.ker ≤ U → U.index ≠ 2
+info: Verify.lean:140:0: @block_characters : ∀ {G : Type u_1} [inst : Group G] [Finite G] {A C : Subgroup G},
+  (∀ (U : Subgroup G), U ≠ ⊤ → 7 ≤ U.index) →
+    A ≤ C →
+      A.relIndex C = 2 →
+        C.index = 8 ∧ 5 ∣ C.normalCore.index ∨ (C.index = 9 ∨ C.index = 10) ∧ 7 ∣ C.normalCore.index →
+          C.index ≤ A.normalCore.relIndex C.normalCore
+info: Verify.lean:141:0: @primitive_sixteen : ∀ {G : Type u_1} [inst : Group G] [Finite G] {A B : Subgroup G},
+  A.index = 16 →
+    7 ∣ A.normalCore.index →
+      MulAction.IsPreprimitive G (G ⧸ A) →
+        ∀ {a b : G}, Disjoint (a • ↑A) (b • ↑B) → 8 ∣ B.index ∨ 20 ∣ B.index ∨ 30 ∣ B.index
+info: Verify.lean:142:0: @eight_small_blocks : ∀ {G : Type u_1} [inst : Group G] [Finite G] {A B C : Subgroup G},
+  (∀ (U : Subgroup G), U ≠ ⊤ → 7 ≤ U.index) →
+    A.index = 16 →
+      A ≤ C →
+        C.index = 8 → ¬5 ∣ C.normalCore.index → ∀ {a b : G}, Disjoint (a • ↑A) (b • ↑B) → 8 ∣ B.index ∨ 14 ∣ B.index
+info: Verify.lean:143:0: @sixteen_blocks : ∀ {G : Type u_1} [inst : Group G] [Finite G] {A B : Subgroup G} {a b : G},
+  (∀ (U : Subgroup G), U ≠ ⊤ → 7 ≤ U.index) →
+    A.index = 16 → ¬MulAction.IsPreprimitive G (G ⧸ A) → Disjoint (a • ↑A) (b • ↑B) → 8 ∣ B.index ∨ 14 ∣ B.index
+info: Verify.lean:144:0: @eighteen_blocks : ∀ {G : Type u_1} [inst : Group G] [Finite G] {A B C : Subgroup G} {a b : G},
+  (∀ (U : Subgroup G), U ≠ ⊤ → 7 ≤ U.index) →
+    A.index = 18 → A ≤ C → C.index = 9 → Disjoint (a • ↑A) (b • ↑B) → 9 ∣ B.index ∨ 84 ∣ B.index ∨ 16 ∣ B.index
+info: Verify.lean:145:0: @twenty_blocks : ∀ {G : Type u_1} [inst : Group G] [Finite G] {A B C : Subgroup G} {a b : G},
+  (∀ (U : Subgroup G), U ≠ ⊤ → 7 ≤ U.index) →
+    A.index = 20 →
+      A ≤ C →
+        C.index = 10 →
+          7 ∣ A.normalCore.index →
+            Disjoint (a • ↑A) (b • ↑B) → 10 ∣ B.index ∨ 45 ∣ B.index ∨ 42 ∣ B.index ∨ 16 ∣ B.index
+info: Verify.lean:146:0: @fourteen_image : ∀ {G : Type u_1} [inst : Group G] [Finite G] {A : Subgroup G},
+  (∀ (U : Subgroup G), U ≠ ⊤ → 7 ≤ U.index) → A.index = 14 → 49 ∣ A.normalCore.index → 11 ∣ A.normalCore.index
+info: Verify.lean:147:0: @mark_small_projection : ∀ {G : Type u_1} [inst : Group G] [Finite G] {A B : Subgroup G},
+  (∀ (U : Subgroup G), U ≠ ⊤ → 7 ≤ U.index) →
+    A.index = 7 ∨ A.index = 14 →
+      ¬11 ∣ A.normalCore.index → ¬Mark A → Mark B → ∀ {t : ℕ}, B.index = 7 * t → (B ⊔ A.normalCore).index ∣ t
+info: Verify.lean:148:0: @marked_eight : ∀ {G : Type u_1} [inst : Group G] [Finite G] {A B : Subgroup G} {a b : G},
+  (∀ (U : Subgroup G), U ≠ ⊤ → 7 ≤ U.index) →
+    A.index = 8 → HasSevenFactor A → ¬Mark B → Disjoint (a • ↑A) (b • ↑B) → 8 ∣ B.index
+info: Verify.lean:149:0: @plain_eight : ∀ {G : Type u_1} [inst : Group G] [Finite G] {A B : Subgroup G} {a b : G},
+  (∀ (U : Subgroup G), U ≠ ⊤ → 7 ≤ U.index) →
+    A.index = 8 →
+      ¬HasSevenFactor A →
+        Disjoint (a • ↑A) (b • ↑B) →
+          have d := (B ⊔ A.normalCore).index;
+          8 ∣ d ∨ 28 ∣ d ∨ 42 ∣ d ∨ 70 ∣ d
+info: Verify.lean:150:0: @subdegree_prime : ∀ {G : Type u_1} {X : Type u_2} [inst : Group G] [Finite G] [inst_2 : MulAction G X] {p : ℕ}
+  [MulAction.IsPreprimitive G X] [Nontrivial X],
+  Nat.Prime p →
+    ∀ {x y : X},
+      x ≠ y →
+        ¬p ∣ (MulAction.stabilizer G x).index →
+          p ∣ (MulAction.stabilizer G x).normalCore.index →
+            p ∣ (MulAction.stabilizer (↥(MulAction.stabilizer G x)) y).normalCore.index
+info: Verify.lean:151:0: @no_short_suborbit : ∀ {G : Type u_1} {X : Type u_2} [inst : Group G] [Finite X] [inst_2 : MulAction G X]
+  [MulAction.IsPreprimitive G X] [Nontrivial X] {x y : X},
+  x ≠ y →
+    1 < (MulAction.orbit (↥(MulAction.stabilizer G x)) y).ncard →
+      (MulAction.orbit (↥(MulAction.stabilizer G x)) y).ncard + 1 < Nat.card X →
+        (∀ (z : X),
+            x ≠ z →
+              z ∉ MulAction.orbit (↥(MulAction.stabilizer G x)) y →
+                (MulAction.orbit (↥(MulAction.stabilizer G x)) y).ncard <
+                    (MulAction.orbit (↥(MulAction.stabilizer G x)) z).ncard ∧
+                  (MulAction.orbit (↥(MulAction.stabilizer G x)) y).ncard.Coprime
+                    (MulAction.orbit (↥(MulAction.stabilizer G x)) z).ncard) →
+          False
+info: Verify.lean:152:0: @eighteen_active : ∀ {G : Type u_1} [inst : Group G] [Finite G] {A : Subgroup G},
+  (∀ (U : Subgroup G), U ≠ ⊤ → 7 ≤ U.index) → A.index = 18 → ¬Exponents.Smooth235 A.normalCore.index
+info: Verify.lean:153:0: @Exponents.Pack.active_eighteen : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} {H : ι → Subgroup G}
+  {g : ι → G} {n : ℕ} {β : ℚ}, Exponents.Pack n H g β → ∀ {i : ι}, (H i).index = 18 → 7 ∣ (H i).normalCore.index
+info: Verify.lean:154:0: @Exponents.Pack.sixteen : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι]
+  {H : ι → Subgroup G} {g : ι → G} {n : ℕ} {β : ℚ},
+  Exponents.Pack n H g β →
+    (∀ (j : ι), 15 ≤ (H j).index) →
+      ∀ {i : ι}, (H i).index = 16 → 7 ∣ (H i).normalCore.index → (∀ (j : ι), (H j).index ≠ 15) → Exponents.Margin n H β
+info: Verify.lean:155:0: @Exponents.Pack.eighteen : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι]
+  {H : ι → Subgroup G} {g : ι → G} {n : ℕ} {β : ℚ},
+  Exponents.Pack n H g β →
+    (∀ (j : ι), 15 ≤ (H j).index) →
+      ∀ {i : ι},
+        (H i).index = 18 → (∀ (j : ι), (H j).index ≠ 15) → (∀ (j : ι), (H j).index ≠ 16) → Exponents.Margin n H β
+info: Verify.lean:156:0: @Exponents.Pack.twenty : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι]
+  {H : ι → Subgroup G} {g : ι → G} {n : ℕ} {β : ℚ},
+  Exponents.Pack n H g β →
+    (∀ (j : ι), 15 ≤ (H j).index) →
+      ∀ {i : ι},
+        (H i).index = 20 → 7 ∣ (H i).normalCore.index → (∀ (j : ι), (H j).index ∉ [15, 16, 18]) → Exponents.Margin n H β
+info: Verify.lean:157:0: @Exponents.factor_price : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι]
+  {H : ι → Subgroup G} {g : ι → G} {n : ℕ},
+  IsPartition H g →
+    (∀ (i : ι), H i ≠ ⊤) →
+      (∀ (A : Subgroup G), A ≠ ⊤ → 7 ≤ A.index) →
+        0 < n →
+          210 ^ 8 ∣ n →
+            Nat.card G ∣ n →
+              113 / 500 ≤ rate n → ∀ {i : ι}, (H i).index = 8 → HasSevenFactor (H i) → Exponents.DistantPrice n H
+info: Verify.lean:158:0: @Exponents.Fifth.overlap : ∀ {n p : ℕ},
+  Exponents.Fifth n p →
+    ∀ (D : Finset ℕ) (A B : List ℕ),
+      (∀ a ∈ A, a ∣ 210 ^ 8) →
+        Exponents.checkList A 1 = true →
+          (∀ b ∈ B, b ∣ 210 ^ 8) →
+            Exponents.checkList B 1 = true →
+              (∀ a ∈ A, Exponents.ByList B a) →
+                Exponents.valueList A 1 ≤ Exponents.valueList B 1 →
+                  (∀ d ∈ D,
+                      (∃ a ∈ A, Exponents.Implies (Exponents.theta n) d a) ∨
+                        ∃ b ∈ B, Exponents.Implies (Exponents.theta n) d (b * p)) →
+                    Exponents.density (Exponents.theta n) D id ≤
+                      Exponents.valueList A 1 + (Exponents.valueList B 1 - Exponents.valueList A 1) / 29
+info: Verify.lean:159:0: @Exponents.Fifth.lift_two : ∀ {n p m : ℕ},
+  Exponents.Fifth n p →
+    ∀ {R H A : List ℕ} {D M : Finset ℕ},
+      Exponents.LiftRow R H A m →
+        (∀ d ∈ D, d ∈ M ∨ ∃ a ∈ H, Exponents.Implies (Exponents.theta n) d a) →
+          (∀ d ∈ M, d ∣ n ∧ Exponents.ByList R d ∧ m ≤ d) →
+            Exponents.density (Exponents.theta n) D id ≤ Exponents.upper (H ++ A) (H ++ R) ∧
+              Exponents.density (Exponents.theta n) M id ≤ Exponents.upper A R
+info: Verify.lean:160:0: @Exponents.Fifth.eight_rows : ∀ {n p : ℕ},
+  Exponents.Fifth n p →
+    ∀ {D M E : Finset ℕ} {β γ ξ : ℚ},
+      0 ≤ β →
+        β ≤ γ →
+          γ ≤ ξ →
+            (∀ d ∈ D, d ∈ M ∨ 8 ∣ d) →
+              (∀ d ∈ D, 0 < d) →
+                (∀ d ∈ E, d ∈ M ∨ 56 ∣ d) →
+                  (∀ d ∈ E, 0 < d) →
+                    (∀ d ∈ M, d ∣ n ∧ 14 ∣ d ∧ 7 * (↑d)⁻¹ ≤ β) →
+                      (98 ∈ M → 1 / 2 ≤ γ) → (70 ∈ M → 1 / 2 ≤ ξ) → Exponents.EnrichedPrice n D M E β γ ξ
+info: Verify.lean:161:0: @Exponents.Family.charged : ∀ {n : ℕ} {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι]
+  {H : ι → Subgroup G} {g : ι → G} {p : ℕ},
+  Exponents.Family n p H g →
+    ∀ {S : List ℕ} {A : Finset ℕ} {T : ℕ} {c : ℚ},
+      Exponents.Family.Charge S A T c →
+        Exponents.density (Exponents.theta n) (indices H Finset.univ) id ≤ c →
+          (∀ (i : ι), Mark (H i) → ∀ (t : ℕ), (H i).index = 7 * t → Exponents.ByList S t) → Exponents.Price29 n H
+info: Verify.lean:162:0: @Exponents.Family.pair_fee : ∀ {n : ℕ} {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι]
+  {H : ι → Subgroup G} {g : ι → G} {p : ℕ},
+  Exponents.Family n p H g →
+    Exponents.density (Exponents.theta n) (indices H Finset.univ) id ≤ 1237 / 10000 →
+      (∀ (i : ι), Mark (H i) → ∀ (t : ℕ), (H i).index = 7 * t → Exponents.ByList [2, 3] t) → Exponents.Price29 n H
+info: Verify.lean:163:0: @Exponents.Family.single_extra : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} {H : ι → Subgroup G}
+  {g : ι → G} {n p : ℕ},
+  Exponents.Family n p H g →
+    ∀ {i k : ι},
+      (H i).index = 21 →
+        (H k).index = 28 →
+          (∀ (j : ι), 7 ∣ (H j).index → Exponents.ByList [14, 21] (H j).index) →
+            Exponents.Family.Extra p H [14, 21, 24, 30, 36, 54]
+info: Verify.lean:164:0: @Exponents.Family.big : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι]
+  {H : ι → Subgroup G} {g : ι → G} {n p : ℕ},
+  Exponents.Family n p H g →
+    (∀ (i : ι), 58 ≤ (H i).index) → ∀ {i : ι}, ¬p ∣ (H i).index → ¬7 ∣ (H i).index → Exponents.Price29 n H
+info: Verify.lean:165:0: @Exponents.Family.tail : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι]
+  {H : ι → Subgroup G} {g : ι → G} {n p : ℕ},
+  Exponents.Family n p H g →
+    (∀ (V : Subgroup G), V.index = 7 → ¬V.Normal) →
+      (∀ (i : ι), 15 ≤ (H i).index) →
+        (∀ (i : ι), (H i).index ≠ 18) →
+          ((∀ (i : ι), 7 ∣ (H i).normalCore.index) → ∀ (i : ι), (H i).index ≠ 16 ∧ (H i).index ≠ 20) →
+            ((∀ (i : ι), (H i).index ≠ 15) ∨ ∃ i, (H i).index < 29 ∧ ¬7 ∣ (H i).normalCore.index) →
+              Exponents.Price29 n H
+info: Verify.lean:166:0: @Exponents.Family.price : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι]
+  {H : ι → Subgroup G} {g : ι → G} {n p : ℕ},
+  Exponents.Family n p H g → (∀ (V : Subgroup G), V.index = 7 → ¬V.Normal) → Exponents.Local29 n H
+info: Verify.lean:167:0: @Exponents.fifth_inactive : ∀ {G : Type u_1} [inst : Group G] [inst_1 : Fintype G] {N : Subgroup G} [inst_2 : N.Normal]
+  {J : Type u_2} [Fintype J] {H : J → Subgroup G} {g : J → G} {n : ℕ} [inst_4 : Fintype (G ⧸ N)],
+  0 < n →
+    10 ∣ n →
+      Nat.card G ∣ n →
+        (Exponents.Comparison (Exponents.theta n) fun x => 1) →
+          (∀ {I : Type u_2} [inst_5 : Fintype I] (U : I → Subgroup ↥N) (a : I → ↥N),
+              IsPartition U a → (∀ (i : I), U i ≠ ⊤) → Exponents.FullPrice n U) →
+            IsPartition H g → (Function.Injective fun i => (H i).index) → N ≤ core H
+info: Verify.lean:168:0: @five_47 : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι],
+  (Nat.card G).primeFactors.card ≤ 5 →
+    ∀ {p : ℕ},
+      p ∈ (Nat.card G).primeFactors →
+        47 ≤ p → 2 ≤ Fintype.card ι → ∀ (H : ι → Subgroup G) (g : ι → G), IsPartition H g → Repeated H
+info: Verify.lean:169:0: remaining_iff_below47 : RemainingCases ↔ Below47
+info: Verify.lean:170:0: Results.finiteBelow47 : Theorem94 ↔ Below47
+info: Verify.lean:171:0: Results.quotientBelow47 : Corollary941 ↔ Below47
+info: Verify.lean:172:0: @projected_half : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι] {H : ι → Subgroup G}
+  {g : ι → G},
+  IsPartition H g →
+    (∀ (U : Subgroup G), U ≠ ⊤ → 7 ≤ U.index) →
+      ∀ {B : Subgroup G},
+        B.index = 14 →
+          Mark B →
+            ∀ (x : G) (E : Subgroup G → Prop),
+              (∀ (j : ι), Mark (H j) → E (H j)) → (∀ (j : ι), Touch H g B x j → E (H j)) → 1 / 2 ≤ mass H {j | E (H j)}
+info: Verify.lean:173:0: @eight_ninety_eight : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι]
+  {H : ι → Subgroup G} {g : ι → G},
+  IsPartition H g →
+    (∀ (U : Subgroup G), U ≠ ⊤ → 7 ≤ U.index) →
+      ∀ {i k : ι}, (H i).index = 8 → (H k).index = 98 → 1 / 2 ≤ mass H {j | Enriched (H j)}
+info: Verify.lean:174:0: @largest_partner : ∀ {G : Type u_1} {X : Type u_2} [inst : Group G] [Finite X] [inst_2 : MulAction G X]
+  [MulAction.IsPreprimitive G X] [Nontrivial X] {x y z : X},
+  x ≠ y →
+    x ≠ z →
+      1 < (MulAction.orbit (↥(MulAction.stabilizer G x)) y).ncard →
+        (MulAction.orbit (↥(MulAction.stabilizer G y)) z).ncard ≤
+            (MulAction.orbit (↥(MulAction.stabilizer G x)) z).ncard →
+          ¬(MulAction.orbit (↥(MulAction.stabilizer G x)) y).ncard.Coprime
+              (MulAction.orbit (↥(MulAction.stabilizer G x)) z).ncard
+info: Verify.lean:175:0: @twenty_four_blocks : ∀ {G : Type u_1} [inst : Group G] [Finite G] {A : Subgroup G},
+  (∀ (U : Subgroup G), U ≠ ⊤ → 7 ≤ U.index) →
+    ¬11 ∣ Nat.card G → ¬23 ∣ Nat.card G → A.index = 24 → 7 ∣ A.normalCore.index → ∃ C, A ≤ C ∧ C.index = 8
+info: Verify.lean:176:0: @twenty_four_partner : ∀ {G : Type u_1} [inst : Group G] [Finite G] {A B : Subgroup G} {a b : G},
+  (∀ (U : Subgroup G), U ≠ ⊤ → 7 ≤ U.index) →
+    ¬11 ∣ Nat.card G →
+      ¬23 ∣ Nat.card G →
+        A.index = 24 → 7 ∣ A.normalCore.index → Disjoint (a • ↑A) (b • ↑B) → 8 ∣ B.index ∨ 14 ∣ B.index ∨ 3 ∣ B.index
+info: Verify.lean:177:0: @Exponents.Family.active_short : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι]
+  {H : ι → Subgroup G} {g : ι → G} {n p : ℕ},
+  Exponents.Family n p H g → ∀ {i : ι}, (H i).index < 58 → p ∣ (H i).normalCore.index → Exponents.Price29 n H
+info: Verify.lean:178:0: @Exponents.Family.charged_test : ∀ {n : ℕ} {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2}
+  [inst_2 : Fintype ι] {H : ι → Subgroup G} {g : ι → G} {p : ℕ},
+  Exponents.Family n p H g →
+    ∀ {X : Finset ℕ} {S : List ℕ} {A : Finset ℕ} {T : ℕ} {c : ℚ},
+      Exponents.Family.ChargeTest X S A T c →
+        (∀ t ∈ X,
+            ∃ L,
+              Exponents.LiftRow (List.map (fun x => 7 * x) S) [] L (7 * t) ∧
+                Exponents.upper L (List.map (fun x => 7 * x) S) ≤
+                  50 / 59 * (658457 / 4060000 - c) + 24 / 145 * (↑t)⁻¹) →
+          Exponents.density (Exponents.theta n) (indices H Finset.univ) id ≤ c →
+            (∀ (i : ι), Mark (H i) → ∀ (t : ℕ), (H i).index = 7 * t → Exponents.ByList S t) → Exponents.Price29 n H
+info: Verify.lean:179:0: @Exponents.Fifth.augment : ∀ {n p : ℕ},
+  Exponents.Fifth n p →
+    ∀ {D M E : Finset ℕ} {β γ ξ : ℚ},
+      Exponents.FifthPrice n D M β →
+        β ≤ γ → γ ≤ ξ → (∀ d ∈ E, d ∈ M ∨ 56 ∣ d) → (∀ d ∈ E, 0 < d) → Exponents.EnrichedPrice n D M E β γ ξ
+info: Verify.lean:180:0: @Exponents.Family.upgrade : ∀ {G : Type u_1} [inst : Group G] {ι : Type u_2} [inst_1 : Fintype ι] {H : ι → Subgroup G}
+  {g : ι → G} {n p : ℕ}, Exponents.Family n p H g → Exponents.Price29 n H → Exponents.Local29 n H
+info: Verify.lean:181:0: @five_37 : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι],
+  (Nat.card G).primeFactors.card ≤ 5 →
+    ∀ {p : ℕ},
+      p ∈ (Nat.card G).primeFactors →
+        37 ≤ p → 2 ≤ Fintype.card ι → ∀ (H : ι → Subgroup G) (g : ι → G), IsPartition H g → Repeated H
+info: Verify.lean:182:0: remaining_iff_below37 : RemainingCases ↔ Below37
+info: Verify.lean:183:0: Results.finiteBelow37 : Theorem94 ↔ Below37
+info: Verify.lean:184:0: Results.quotientBelow37 : Corollary941 ↔ Below37
+info: Verify.lean:185:0: @no_five_section : ∀ {G : Type u_1} [inst : Group G] [Finite G] {N : Subgroup G} [N.Normal],
+  (∀ (U : Subgroup G), U ≠ ⊤ → 7 ≤ U.index) →
+    ¬5 ∣ N.index → ∀ {A : Subgroup ↥N}, A.index = 5 → (Subgroup.map N.subtype A.normalCore).Normal → False
+info: Verify.lean:186:0: @fix_prime_kernel : ∀ {G : Type u_1} [inst : Group G] [Finite G] {A B : Subgroup G} {a b : G} {q : ℕ},
+  Nat.Prime q →
+    A.index = q →
+      Disjoint (a • ↑A) (b • ↑B) →
+        ¬q * q ∣ B.index →
+          ∀ (f : MulAut G),
+            Subgroup.map (MulEquiv.toMonoidHom f) B = B →
+              Subgroup.map (MulEquiv.toMonoidHom f) A.normalCore = A.normalCore
+info: Verify.lean:187:0: @invariant_section : ∀ {G : Type u_1} [inst : Group G] [Finite G] {A B N : Subgroup G} {q : ℕ} [N.Normal],
+  (∀ (U : Subgroup G), U ≠ ⊤ → 7 ≤ U.index) →
+    Nat.Prime q →
+      A.relIndex N = q →
+        (A ⊔ N).index.gcd (B ⊔ N).index < 7 →
+          ∀ {x y : ↥N},
+            Disjoint (x • ↑(A.subgroupOf N)) (y • ↑(B.subgroupOf N)) →
+              ¬q * q ∣ B.relIndex N → (Subgroup.map N.subtype (A.subgroupOf N).normalCore).Normal
+info: Verify.lean:188:0: @section_five : ∀ {G : Type u_1} [inst : Group G] [Finite G] {A B N : Subgroup G} [N.Normal],
+  (∀ (U : Subgroup G), U ≠ ⊤ → 7 ≤ U.index) →
+    ¬5 ∣ N.index →
+      A.relIndex N = 5 →
+        (A ⊔ N).index = 14 →
+          ¬7 ∣ (B ⊔ N).index →
+            ∀ {x y : ↥N}, Disjoint (x • ↑(A.subgroupOf N)) (y • ↑(B.subgroupOf N)) → 25 ∣ B.relIndex N
+info: Verify.lean:189:0: @HasSevenFactor.no_five : ∀ {G : Type u_1} [inst : Group G] [Finite G],
+  (∀ (U : Subgroup G), U ≠ ⊤ → 7 ≤ U.index) →
+    ∀ {A : Subgroup G}, A.index = 8 → HasSevenFactor A → ¬5 ∣ A.normalCore.index
+info: Verify.lean:190:0: @no_three_section : ∀ {G : Type u_1} [inst : Group G] [Finite G] {A N : Subgroup G} [N.Normal],
+  (∀ (U : Subgroup G), U ≠ ⊤ → 7 ≤ U.index) →
+    A.index = 24 → (A ⊔ N).index = 8 → (Subgroup.map N.subtype (A.subgroupOf N).normalCore).Normal → False
+info: Verify.lean:191:0: seven_full : ∀ (M : Subgroup ↥(alternatingGroup (Fin 7))), 5 ∣ Nat.card ↥M → 7 ∣ Nat.card ↥M → M = ⊤
+info: Verify.lean:192:0: @triple_no_five : ∀ {G : Type u_1} [inst : Group G] [Finite G] {A C : Subgroup G},
+  (∀ (U : Subgroup G), U ≠ ⊤ → 7 ≤ U.index) →
+    A.index = 24 → C.index = 8 → A ≤ C → C.normalCore ≤ A → ¬5 ∣ C.normalCore.index
+info: Verify.lean:193:0: @twenty_four_thirty : ∀ {G : Type u_1} [inst : Group G] [Finite G] {A B : Subgroup G} {a b : G},
+  (∀ (U : Subgroup G), U ≠ ⊤ → 7 ≤ U.index) →
+    ¬11 ∣ Nat.card G →
+      ¬23 ∣ Nat.card G → A.index = 24 → 7 ∣ A.normalCore.index → B.index = 30 → Disjoint (a • ↑A) (b • ↑B) → False
+info: Verify.lean:194:0: @independent_eight : ∀ {G : Type u_1} [inst : Group G] [Finite G] {A F : Subgroup G},
+  (∀ (U : Subgroup G), U ≠ ⊤ → 7 ≤ U.index) →
+    ¬HasSevenFactor A → F.index = 8 → HasSevenFactor F → A.normalCore ⊔ F.normalCore = ⊤
+info: Verify.lean:195:0: @chosen_plain : ∀ {G : Type u_1} [inst : Group G] [Finite G] {A X : Subgroup G} {a b : G},
+  (∀ (U : Subgroup G), U ≠ ⊤ → 7 ≤ U.index) →
+    A.index = 8 → ¬HasSevenFactor A → Chosen X → ¬Mark X → Disjoint (a • ↑A) (b • ↑X) → 56 ∣ X.index ∧ 224 ≤ X.index
+info: Verify.lean:196:0: @chosen_98 : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι] {H : ι → Subgroup G}
+  {g : ι → G},
+  IsPartition H g →
+    (∀ (U : Subgroup G), U ≠ ⊤ → 7 ≤ U.index) →
+      ∀ {i k : ι}, (H i).index = 8 → (H k).index = 98 → 1 / 2 ≤ mass H {j | Chosen (H j)}
+info: Verify.lean:197:0: @added_70 : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι] {H : ι → Subgroup G}
+  {g : ι → G},
+  IsPartition H g →
+    (∀ (U : Subgroup G), U ≠ ⊤ → 7 ≤ U.index) →
+      ∀ {i k : ι}, (H i).index = 8 → (H k).index = 70 → HasSevenFactor (H i) → 1 / 2 ≤ mass H {j | Added (H j)}
+info: Verify.lean:198:0: @seven_overlap : ∀ {G : Type u_1} {X : Type u_2} [inst : Group G] [Finite X] [inst_2 : MulAction G X]
+  {P Q R : Subgroup G},
+  IsPGroup 7 ↥Q →
+    IsPGroup 7 ↥R →
+      P ≤ Q →
+        P ≤ R →
+          Nat.card X < 49 →
+            ∀ {x : X}, (MulAction.orbit (↥P) x).ncard = 7 → ∀ {a b : G}, a ∈ Q → b ∈ R → a • b • x = b • a • x
+info: Verify.lean:199:0: @no_seven_sylow : ∀ {G : Type u_1} [inst : Group G] [Finite G] {U : Subgroup G},
+  (∀ (V : Subgroup G), V ≠ ⊤ → 7 ≤ V.index) →
+    (∀ (V : Subgroup G), V.index = 7 → ¬V.Normal) →
+      U.index = 7 → ∀ (Q : Sylow 7 (G ⧸ U.normalCore)), (↑Q).Normal → False
+info: Verify.lean:200:0: @no_seven_factor : ∀ {G : Type u_1} [inst : Group G] [Finite G] {U A : Subgroup G},
+  (∀ (V : Subgroup G), V ≠ ⊤ → 7 ≤ V.index) →
+    (∀ (V : Subgroup G), V.index = 7 → ¬V.Normal) →
+      7 ∣ A.index → A.index < 49 → U.index = 7 → A.normalCore ≤ U → A ⊔ U.normalCore = ⊤ → False
+info: Verify.lean:201:0: @Exponents.strong_residual : ∀ {G : Type u_1} [inst : Group G] [Finite G] {p n : ℕ},
+  Nat.Prime p →
+    7 ≤ p →
+      0 < n →
+        Nat.card G ∣ n →
+          720 ∣ n →
+            7 < p →
+              ∃ N,
+                Exponents.Good (Exponents.theta n) p N ∧
+                  (∀ (A : Subgroup ↥N), A ≠ ⊤ → 7 ≤ A.index) ∧ ∀ (A : Subgroup ↥N), A.index = 7 → ¬A.Normal
+info: Verify.lean:202:0: @Exponents.Family.mark_28 : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} {H : ι → Subgroup G} {g : ι → G}
+  {n p : ℕ},
+  Exponents.Family n p H g →
+    (∀ (V : Subgroup G), V.index = 7 → ¬V.Normal) →
+      ∀ {i : ι},
+        (H i).index = 28 →
+          ¬Mark (H i) →
+            ∀ {j : ι},
+              Mark (H j) → ∀ {t : ℕ}, (H j).index = 7 * t → Exponents.ByList [8, 14, 20, 30, 36, 50, 54] t ∨ 7 ∣ t
+info: Verify.lean:203:0: @Exponents.Family.inactive_image : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} {H : ι → Subgroup G}
+  {g : ι → G} {n p : ℕ},
+  Exponents.Family n p H g →
+    (∃ i, (H i).index < 29 ∧ ¬7 ∣ (H i).normalCore.index) →
+      ∀ (j : ι), Exponents.ByList [10, 15, 16, 24, 25, 27, 36] (H j).index
+info: Verify.lean:204:0: @Exponents.Family.freeTriple : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι]
+  {H : ι → Subgroup G} {g : ι → G} {n p : ℕ},
+  Exponents.Family n p H g →
+    (∀ (i : ι), 15 ≤ (H i).index) →
+      (∀ (i : ι), (H i).index ≠ 18) →
+        Exponents.Family.Inactive H →
+          (∀ (i : ι), ¬p ∣ (H i).index → ¬7 ∣ (H i).index → Exponents.ByList [6, 10, 15] (H i).index) →
+            (∀ (i : ι) (t : ℕ), (H i).index = 7 * t → Exponents.ByList [6, 10, 15] t) → Exponents.Price29 n H
+info: Verify.lean:205:0: @Exponents.Family.eight : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι]
+  {H : ι → Subgroup G} {g : ι → G} {n p : ℕ},
+  Exponents.Family n p H g → ∀ {i : ι}, (H i).index = 8 → ¬HasSevenFactor (H i) → Exponents.Local29 n H
+info: Verify.lean:206:0: @Exponents.Family.full_price : ∀ {n : ℕ} {K : Type u_1} [inst : Group K] [inst_1 : Finite K] {I : Type u_2}
+  [inst_2 : Fintype I] {p : ℕ} {U : I → Subgroup K} {a : I → K},
+  Exponents.Family n p U a → (∀ (V : Subgroup K), V.index = 7 → ¬V.Normal) → Exponents.FullPrice n U
+info: Verify.lean:207:0: @five_29 : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι],
+  (Nat.card G).primeFactors.card ≤ 5 →
+    ∀ {p : ℕ},
+      p ∈ (Nat.card G).primeFactors →
+        29 ≤ p → 2 ≤ Fintype.card ι → ∀ (H : ι → Subgroup G) (g : ι → G), IsPartition H g → Repeated H
+info: Verify.lean:208:0: remaining_iff_below29 : RemainingCases ↔ Below29
+info: Verify.lean:209:0: Results.finiteBelow29 : Theorem94 ↔ Below29
+info: Verify.lean:210:0: Results.quotientBelow29 : Corollary941 ↔ Below29
+info: Verify.lean:211:0: Exponents.seven_orders : ∀ (g : ↥(alternatingGroup (Fin 7))), orderOf g ≠ 10 ∧ orderOf g ≠ 15 ∧ orderOf g ≠ 21
+info: Verify.lean:212:0: @Exponents.Alt7.nor_seven : ∀ {M : Subgroup ↥Exponents.Alt7} (P : Subgroup ↥M),
+  Nat.card ↥P = 7 → Nat.card ↥(Subgroup.normalizer ↑P) ∣ 21
+info: Verify.lean:213:0: @Exponents.Alt7.order_list : ∀ {M : Subgroup ↥Exponents.Alt7}, M ≠ ⊤ → Nat.card ↥M ∈ Exponents.Alt7.orders
+info: Verify.lean:214:0: @Exponents.Alt7.volume_psi : ∀ {n : ℕ},
+  0 < n →
+    5040 ∣ n →
+      ∀ {I : Type u_1} {T : Finset I} {H : I → Subgroup ↥Exponents.Alt7} (l : List ℕ),
+        l.toFinset = Finset.image (fun i => Nat.card ↥(H i)) T →
+          Exponents.Psi.checkList (Exponents.Alt7.labels l) 1 = true →
+            (↑(Nat.card ↥Exponents.Alt7) * Exponents.density (Exponents.psi n) T fun i => (H i).index) =
+              Exponents.Alt7.volume l
+info: Verify.lean:215:0: Exponents.Alt7.checked : ∀ l ∈ Exponents.Alt7.chains Exponents.Alt7.orders, ∃ z, Exponents.Alt7.replay l z
+info: Verify.lean:216:0: @Exponents.Alt7.comparison : ∀ {n : ℕ},
+  0 < n →
+    5040 ∣ n →
+      (∀ l ∈ Exponents.Alt7.chains Exponents.Alt7.orders, Exponents.Alt7.tested l ∧ Exponents.Alt7.Bound l) →
+        Exponents.Comparison (Exponents.psi n) Exponents.Alt7.fee
+info: Verify.lean:217:0: @Exponents.Piece.triple_count : ∀ {G : Type u_1} [inst : Group G] [Fintype G] {A B C : Exponents.Piece G},
+  0 < A.meet B →
+    0 < A.meet C →
+      (A.size / A.meet B).Coprime (A.size / A.meet C) → A.meet B ≤ A.size / A.meet C * (A.set ∩ B.set ∩ C.set).ncard
+info: Verify.lean:218:0: Exponents.Alt7.triple_rows : ∀ z ∈ Exponents.Alt7.manual, z.1.length = 3 → Exponents.Alt7.Enough z.1 z.2
+info: Verify.lean:219:0: @Exponents.Alt7.limit_contact : ∀ {A B D : Exponents.Piece ↥Exponents.Alt7},
+  A.size = 6 →
+    B.size = 9 → A.meet B = 3 → D.size = 5 ∨ D.size = 7 ∨ D.size = 10 → (D.set ∩ (A.set ∪ B.set)).ncard ≤ D.size / 5
+info: Verify.lean:220:0: Exponents.Alt7.via_three : ∀ z ∈ Exponents.Alt7.viaThree, Exponents.Alt7.Enough z.1 z.2
+info: Verify.lean:221:0: @Exponents.Alt7.of_incidence : ∀ {n : ℕ},
+  0 < n →
+    5040 ∣ n →
+      (∀ z ∈ Exponents.Alt7.incidence, Exponents.Alt7.Enough z.1 z.2) →
+        Exponents.Comparison (Exponents.psi n) Exponents.Alt7.fee
+info: Verify.lean:222:0: @Exponents.Pad.two : ∀ {G : Type u_1} [inst : Group G] [Finite G] {p n : ℕ},
+  Exponents.Pad G n p → ∃ K J, Exponents.MaxBoth n p K ∧ Exponents.MaxPsi n p K J
+info: Verify.lean:223:0: @Exponents.dvd168_psi : ∀ {G : Type u_1} [inst : Group G] [inst_1 : Fintype G] {n : ℕ},
+  Nat.card G ∣ 168 → 0 < n → 168 ∣ n → 70 ∣ n → Exponents.UnitBound (Exponents.psi n) G
+info: Verify.lean:224:0: @Exponents.MaxPsi.no_binary : ∀ {G : Type u_1} [inst : Group G] [Finite G] {K J : Subgroup G} {p n : ℕ},
+  Exponents.Pad G n p →
+    Exponents.MaxBoth n p K → Exponents.MaxPsi n p K J → ∀ {A : Subgroup ↥J}, A.index = 7 → 5 ∣ A.normalCore.index
+info: Verify.lean:225:0: @Exponents.affine_bound : ∀ {G : Type u_1} [inst : Group G] [Finite G] {n : ℕ},
+  (∀ (U : Subgroup G), U ≠ ⊤ → 7 ≤ U.index) →
+    ∀ {A : Subgroup G},
+      A.index = 8 →
+        HasSevenFactor A →
+          0 < n →
+            5040 ∣ n →
+              Nat.card G ∣ n →
+                ∀ [inst_2 : Fintype (G ⧸ A.normalCore)], Exponents.UnitBound (Exponents.psi n) (G ⧸ A.normalCore)
+info: Verify.lean:226:0: @Exponents.MaxPsi.affine : ∀ {G : Type u_1} [inst : Group G] [Finite G] {K J : Subgroup G} {p n : ℕ},
+  Exponents.Pad G n p →
+    Exponents.MaxBoth n p K →
+      Exponents.MaxPsi n p K J → ∀ {A : Subgroup ↥K}, A.index = 8 → HasSevenFactor A → J.subgroupOf K ≤ A.normalCore
+info: Verify.lean:227:0: @Exponents.Scored.extend : ∀ {G : Type u_1} [inst : Group G] [inst_1 : Fintype G] {c : Exponents.Box} {R A : Subgroup G}
+  [R.Normal] [inst_3 : A.Normal] [inst_4 : Fintype ↥A] [inst_5 : Fintype (G ⧸ A)],
+  Exponents.Scheme c (Nat.card G) →
+    A ≤ R → Exponents.Scored c ⊤ → Exponents.Scored c (Subgroup.map (QuotientGroup.mk' A) R) → Exponents.Scored c R
+info: Verify.lean:228:0: @Exponents.Alt7.scored : ∀ {n : ℕ},
+  0 < n →
+    5040 ∣ n → (∀ z ∈ Exponents.Alt7.incidence, Exponents.Alt7.Enough z.1 z.2) → Exponents.Scored (Exponents.psi n) ⊤
+info: Verify.lean:229:0: @Exponents.OntoSeparates.bound : ∀ {G : Type u_1} [inst : Group G] {Q : Type u_3} [inst_1 : Group Q] {c : Exponents.Box}
+  {p : ℕ} [inst_2 : Fintype G] [inst_3 : Fintype Q] [IsSimpleGroup Q],
+  Exponents.OntoSeparates Q G →
+    Nat.Prime p →
+      ¬p ∣ Nat.card Q → Exponents.Scheme c (Nat.card G) → Exponents.Scored c ⊤ → ¬p ∣ Nat.card G ∧ Exponents.Scored c ⊤
+info: Verify.lean:230:0: @Exponents.MaxRated.no_simple : ∀ {G : Type u_1} [inst : Group G] [Finite G] {Q : Type u_3} [inst_2 : Group Q]
+  [inst_3 : Fintype Q] {J H : Subgroup G} {n p : ℕ} [J.Normal] [IsSimpleGroup Q],
+  Exponents.Pad G n p →
+    Exponents.MaxRated n p J H →
+      ¬p ∣ Nat.card Q → Exponents.Scored (Exponents.psi n) ⊤ → ∀ (f : ↥H →* Q), Function.Surjective ⇑f → False
+info: Verify.lean:231:0: @Exponents.MaxRated.seven : ∀ {G : Type u_1} [inst : Group G] [Finite G] {J H : Subgroup G} {n p : ℕ} [J.Normal],
+  Exponents.Pad G n p →
+    Exponents.MaxRated n p J H → ∀ {A : Subgroup ↥H}, A.index = 7 → ∃ f, Function.Surjective ⇑f ∧ f.ker = A.normalCore
+info: Verify.lean:232:0: @Exponents.MaxRated.min_eight : ∀ {G : Type u_1} [inst : Group G] [Finite G] {J H : Subgroup G} {n p : ℕ} [J.Normal],
+  Exponents.Pad G n p →
+    Exponents.MaxRated n p J H →
+      (∀ z ∈ Exponents.Alt7.incidence, Exponents.Alt7.Enough z.1 z.2) → ∀ (A : Subgroup ↥H), A ≠ ⊤ → 8 ≤ A.index
+info: Verify.lean:233:0: @Exponents.Rated.additional : ∀ {G : Type u_1} [inst : Group G] [Finite G] {K J H : Subgroup G} {n p : ℕ} [K.Normal]
+  [J.Normal] [inst_4 : H.Normal],
+  Exponents.Rated n p J H →
+    ∀ [inst_5 : Fintype (G ⧸ H)],
+      J ≤ K →
+        ∃ j,
+          (Exponents.Comparison (Exponents.psi n) fun D => (2 / 3) ^ j D) ∧
+            ∀ (D : Subgroup G),
+              504 ^ j (Subgroup.map (QuotientGroup.mk' H) (D ⊔ H)) * sectionIndex D J K ∣ sectionIndex D H K
+info: Verify.lean:234:0: @Exponents.Pad.chain : ∀ {G : Type u_1} [inst : Group G] [Finite G] {n p : ℕ},
+  Exponents.Pad G n p →
+    ∃ K J H,
+      Exponents.MaxBoth n p K ∧
+        Exponents.MaxPsi n p K J ∧ Exponents.MaxRated n p J H ∧ primeKernel p G ≤ H ∧ H ≤ J ∧ J ≤ K
+info: Verify.lean:235:0: @Exponents.active_nonempty : ∀ {G : Type u_1} [inst : Group G] [Finite G] {H : Subgroup G} {p : ℕ} {ι : Type u_2}
+  [inst_2 : Fintype ι] {U : ι → Subgroup G} {g : ι → G} [H.Normal],
+  p ∈ (Nat.card G).primeFactors →
+    (Nat.card G).primeFactors.card ≤ 5 →
+      ¬p ∣ H.index →
+        2 ≤ Fintype.card ι →
+          IsPartition U g → (Function.Injective fun i => (U i).index) → (Exponents.active H U).Nonempty
+info: Verify.lean:236:0: @Exponents.last_mass : ∀ {G : Type u_1} [inst : Group G] {H : Subgroup G} {n p : ℕ} {ι : Type u_2} [inst_1 : Fintype ι]
+  {U : ι → Subgroup G} {g : ι → G} [inst_2 : H.Normal] [Fintype G] [inst_4 : Fintype (G ⧸ H)],
+  Exponents.Pad G n p →
+    Exponents.LastPrice H n →
+      IsPartition U g →
+        (Function.Injective fun i => (U i).index) →
+          ∀ (j : Subgroup (G ⧸ H) → ℕ),
+            (Exponents.Comparison (Exponents.psi n) fun D => (2 / 3) ^ j D) →
+              ∑ i ∈ Exponents.active H U, (2 / 3) ^ j (Subgroup.map (QuotientGroup.mk' H) (U i ⊔ H)) / ↑(U i).index ≤
+                121 / 125 * mass U (Exponents.active H U)
+info: Verify.lean:237:0: @Exponents.Last.cost_above : ∀ {n p : ℕ},
+  Exponents.Last n p → Exponents.density (Exponents.theta n) (Exponents.Last.above p).toFinset id ≤ 21 / 10 * rate n
+info: Verify.lean:238:0: @Exponents.Last.level : ∀ {n p s : ℕ} {ι : Type u_1} {S : Finset ι} {a b d : ι → ℕ},
+  Exponents.Last n p →
+    ∀ (e : Prop),
+      (∀ i ∈ S, d i ∣ n) →
+        (∀ i ∈ S, 8 ≤ a i) →
+          (∀ i ∈ S, 0 < b i) →
+            (∀ i ∈ S, e → 8 ∣ b i ∨ 14 ∣ b i) →
+              (∀ i ∈ S, a i * b i * 504 ^ s ∣ d i) →
+                Exponents.density (Exponents.theta n) S d ≤ (1 / 504) ^ s * (21 / 10 * rate n * Exponents.saving e)
+info: Verify.lean:239:0: @Exponents.binary_divisor : ∀ {G : Type u_1} [inst : Group G] {K J H : Subgroup G} {n p : ℕ} {ι : Type u_2}
+  {U : ι → Subgroup G} {g : ι → G} [Fintype G],
+  Exponents.Pad G n p →
+    Exponents.MaxBoth n p K →
+      Exponents.MaxPsi n p K J →
+        IsPartition U g →
+          ∀ {x : G} {i : ι},
+            ¬H ≤ U i →
+              Touch U g K x i → Exponents.affineAt K H U g x → 8 ∣ sectionIndex (U i) J K ∨ 14 ∣ sectionIndex (U i) J K
+info: Verify.lean:240:0: @Exponents.level_at : ∀ {G : Type u_1} [inst : Group G] {K J H : Subgroup G} {n p : ℕ} {ι : Type u_2}
+  [inst_1 : Fintype ι] {U : ι → Subgroup G} {g : ι → G} [Fintype G] [H.Normal],
+  Exponents.Pad G n p →
+    Exponents.Last n p →
+      Exponents.MaxBoth n p K →
+        Exponents.MaxPsi n p K J →
+          H ≤ J →
+            (∀ (A : Subgroup ↥H), A ≠ ⊤ → 8 ≤ A.index) →
+              IsPartition U g →
+                ∀ {j : ι → ℕ},
+                  (∀ (i : ι), 504 ^ j i * sectionIndex (U i) J K ∣ sectionIndex (U i) H K) →
+                    ∀ (s : ℕ) (x : G),
+                      (Exponents.density (Exponents.theta n)
+                          (Finset.filter (Touch U g K x) ({i ∈ Exponents.active H U | s < j i})) fun i =>
+                          (U i).relIndex K) ≤
+                        (1 / 504) ^ (s + 1) * (21 / 10 * rate n * Exponents.factorAt K H U g x)
+info: Verify.lean:241:0: @Exponents.level_mass : ∀ {G : Type u_1} [inst : Group G] [inst_1 : Fintype G] {K J H : Subgroup G} {n p : ℕ}
+  {ι : Type u_2} [inst_2 : Fintype ι] {U : ι → Subgroup G} {g : ι → G} [H.Normal],
+  Exponents.Pad G n p →
+    Exponents.Last n p →
+      Exponents.MaxBoth n p K →
+        Exponents.MaxPsi n p K J →
+          H ≤ J →
+            (∀ (A : Subgroup ↥H), A ≠ ⊤ → 8 ≤ A.index) →
+              IsPartition U g →
+                (Function.Injective fun i => (U i).index) →
+                  ∀ {j : ι → ℕ},
+                    (∀ (i : ι), 504 ^ j i * sectionIndex (U i) J K ∣ sectionIndex (U i) H K) →
+                      ∀ (s : ℕ),
+                        3 / 4 * mass U ({i ∈ Exponents.active H U | s < j i}) ≤
+                          21 / 10 * (1 / 504) ^ (s + 1) * Exponents.loadAt K H U g
+info: Verify.lean:242:0: @Exponents.last_finish : ∀ {G : Type u_1} [inst : Group G] [inst_1 : Fintype G] {K J H : Subgroup G} {n p : ℕ}
+  {ι : Type u_2} [inst_2 : Fintype ι] {U : ι → Subgroup G} {g : ι → G} [J.Normal] [H.Normal],
+  Exponents.Pad G n p →
+    Exponents.Last n p →
+      Exponents.MaxBoth n p K →
+        Exponents.MaxPsi n p K J →
+          Exponents.Rated n p J H →
+            (∀ (A : Subgroup ↥H), A ≠ ⊤ → 8 ≤ A.index) →
+              IsPartition U g →
+                (Function.Injective fun i => (U i).index) →
+                  (Exponents.active K U).Nonempty → Exponents.PackingPrice K H U g → Exponents.LastPrice H n → False
+info: Verify.lean:243:0: Exponents.remaining_from_three : Exponents.IncidencePrice →
+  Exponents.PackingEstimate → Exponents.InnerEstimate → RemainingCases
+info: Verify.lean:244:0: Cube.even : Cube.action.range ≤ alternatingGroup Cube.V
+info: Verify.lean:245:0: Cube.index_fifteen : Cube.rotations.range.index = 15
+info: Verify.lean:246:0: @Cube.affine_factor : ∀ {G : Type u_1} [inst : Group G],
+  (∀ (U : Subgroup G), U ≠ ⊤ → 7 ≤ U.index) →
+    ∀ (f : G →* ↥(alternatingGroup Cube.V)), ¬5 ∣ f.ker.index → 7 ∣ f.ker.index → ∃ U, f.ker ≤ U ∧ U.index = 7
+info: Verify.lean:247:0: @cube_factor : ∀ {G : Type u_1} [inst : Group G] [Finite G] {A : Subgroup G},
+  (∀ (U : Subgroup G), U ≠ ⊤ → 7 ≤ U.index) → A.index = 8 → ¬5 ∣ A.normalCore.index → HasSevenFactor A
+info: Verify.lean:248:0: @cube_iff : ∀ {G : Type u_1} [inst : Group G] [Finite G] {A : Subgroup G},
+  (∀ (U : Subgroup G), U ≠ ⊤ → 7 ≤ U.index) → A.index = 8 → (HasSevenFactor A ↔ ¬5 ∣ A.normalCore.index)
+info: Verify.lean:249:0: @full_eight_partner : ∀ {G : Type u_1} [inst : Group G] [Finite G] {A B : Subgroup G} {a b : G},
+  (∀ (U : Subgroup G), U ≠ ⊤ → 7 ≤ U.index) →
+    A.index = 8 → ¬HasSevenFactor A → Disjoint (a • ↑A) (b • ↑B) → 8 ∣ B.index ∨ 28 ∣ B.index ∨ 70 ∣ B.index
+info: Verify.lean:250:0: @Exponents.Inside.prime_degree : ∀ {n p : ℕ} {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2}
+  [inst_2 : Fintype ι] {U : ι → Subgroup G} {g : ι → G},
+  Exponents.Inside n p U g → ∀ {i : ι}, Nat.Prime (U i).index → Exponents.InnerPrice n U
+info: Verify.lean:251:0: @Exponents.Inside.eight : ∀ {n p : ℕ} {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι]
+  {U : ι → Subgroup G} {g : ι → G}, Exponents.Inside n p U g → ∀ {i : ι}, (U i).index = 8 → Exponents.InnerPrice n U
+info: Verify.lean:252:0: @Exponents.Inside.nine : ∀ {n p : ℕ} {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι]
+  {U : ι → Subgroup G} {g : ι → G}, Exponents.Inside n p U g → ∀ {i : ι}, (U i).index = 9 → Exponents.InnerPrice n U
+info: Verify.lean:253:0: @Exponents.Inside.ten : ∀ {n p : ℕ} {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι]
+  {U : ι → Subgroup G} {g : ι → G},
+  Exponents.Inside n p U g → ∀ {i : ι}, (U i).index = 10 → 7 ∣ (U i).normalCore.index → Exponents.InnerPrice n U
+info: Verify.lean:254:0: @Exponents.Inside.fifteen : ∀ {n p : ℕ} {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι]
+  {U : ι → Subgroup G} {g : ι → G},
+  Exponents.Inside n p U g → ∀ {i : ι}, (U i).index = 15 → 7 ∣ (U i).normalCore.index → Exponents.InnerPrice n U
+info: Verify.lean:255:0: @Exponents.Psi.branch_sound : ∀ {d n : ℕ} {L miss Q : List ℕ} {m r k : ℕ},
+  0 < r →
+    Exponents.Psi.branch L miss Q m k r = true →
+      (∀ (q : ℕ), Nat.Prime q → q ∣ d → q ∈ Q) →
+        m ≤ d → d ∉ miss → 0 < d → r ∣ d → ∃ a ∈ L, Exponents.Implies (Exponents.psi n) d a
+info: Verify.lean:256:0: @Exponents.Inside.sixteen : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι]
+  {H : ι → Subgroup G} {g : ι → G} {n q : ℕ},
+  Exponents.Inside n q H g →
+    ∀ {i : ι}, (H i).index = 16 → 7 ∣ (H i).normalCore.index → (∀ (j : ι), 16 ≤ (H j).index) → Exponents.InnerPrice n H
+info: Verify.lean:257:0: @Exponents.Inside.eighteen : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι]
+  {H : ι → Subgroup G} {g : ι → G} {n q : ℕ},
+  Exponents.Inside n q H g →
+    ∀ {i : ι},
+      (H i).index = 18 →
+        ¬q ∣ (H i).normalCore.index →
+          7 ∣ (H i).normalCore.index → (∀ (j : ι), 18 ≤ (H j).index) → Exponents.InnerPrice n H
+info: Verify.lean:258:0: @Exponents.Inside.twenty : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι]
+  {H : ι → Subgroup G} {g : ι → G} {n q : ℕ},
+  Exponents.Inside n q H g →
+    ∀ {i : ι},
+      (H i).index = 20 →
+        ¬q ∣ (H i).normalCore.index →
+          7 ∣ (H i).normalCore.index → (∀ (j : ι), 20 ≤ (H j).index) → Exponents.InnerPrice n H
+info: Verify.lean:259:0: @large_cut : ∀ {G : Type u_1} [inst : Group G] [Finite G] {A : Subgroup G},
+  (∀ (U : Subgroup G), U ≠ ⊤ → 8 ≤ U.index) →
+    A.index = 14 →
+      ¬11 ∣ A.normalCore.index →
+        ∃ v,
+          (v = 30 ∨ 36 ≤ v) ∧
+            v ∣ Nat.card G ∧ ∀ (D : Subgroup G) (a b : G), Disjoint (a • ↑A) (b • ↑D) → ¬7 ∣ D.index → v ∣ D.index
+info: Verify.lean:260:0: @Exponents.Inside.fourteen : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι]
+  {U : ι → Subgroup G} {g : ι → G} {n p : ℕ},
+  Exponents.Inside n p U g → ∀ {i : ι}, (U i).index = 14 → ¬p ∣ (U i).normalCore.index → Exponents.InnerPrice n U
+info: Verify.lean:261:0: @twenty_four_quotient : ∀ {G : Type u_1} [inst : Group G] [Finite G] {A : Subgroup G},
+  (∀ (U : Subgroup G), U ≠ ⊤ → 7 ≤ U.index) →
+    ¬11 ∣ A.normalCore.index →
+      ¬23 ∣ A.normalCore.index → A.index = 24 → 7 ∣ A.normalCore.index → ∃ C, A ≤ C ∧ C.index = 8
+info: Verify.lean:262:0: @triples_psi : ∀ {G : Type u_1} [inst : Group G] [Finite G] {A B : Subgroup G} {a b : G} {C : Subgroup G},
+  (∀ (U : Subgroup G), U ≠ ⊤ → 7 ≤ U.index) →
+    A.index = 24 →
+      ¬HasSevenFactor C →
+        A ≤ C → C.index = 8 → Disjoint (a • ↑A) (b • ↑B) → 8 ∣ B.index ∨ 28 ∣ B.index ∨ 70 ∣ B.index ∨ 9 ∣ B.index
+info: Verify.lean:263:0: @Exponents.Inside.twenty_four : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι]
+  {U : ι → Subgroup G} {g : ι → G} {n p : ℕ},
+  Exponents.Inside n p U g →
+    ∀ {i : ι},
+      (U i).index = 24 →
+        ¬p ∣ (U i).normalCore.index →
+          7 ∣ (U i).normalCore.index → (∀ (j : ι), 21 ≤ (U j).index) → Exponents.InnerPrice n U
+info: Verify.lean:264:0: @eleven_normalizer : ∀ {X : Type u_1} [inst : Fintype X] [inst_1 : DecidableEq X],
+  Nat.card X = 12 →
+    ∀ {M : Subgroup (Equiv.Perm X)} (P : Sylow 11 ↥M),
+      Nat.card ↥↑P = 11 → ∀ (u : ↥(Subgroup.normalizer ↑P)), u ≠ 1 → 10 ≤ (↑↑u).support.card ∧ (↑↑u).support.card ≤ 11
+info: Verify.lean:265:0: @no_eleven_quotient : ∀ {X : Type u_1} [Fintype X] {M : Subgroup (Equiv.Perm X)} [MulAction.IsPretransitive (↥M) X],
+  Nat.card X = 12 → ∀ (B : Subgroup ↥M) [B.Normal], B.index = 11 → False
+info: Verify.lean:266:0: @twelve_five : ∀ {X : Type u_1} [inst : Fintype X] [inst_1 : DecidableEq X] {M : Subgroup (Equiv.Perm X)}
+  [MulAction.IsPretransitive (↥M) X],
+  Nat.card X = 12 →
+    11 ∣ Nat.card ↥M → (∀ (t : ↥M), Equiv.Perm.sign ↑t = 1) → ∃ t, orderOf t = 5 ∧ 10 ≤ (↑t).support.card
+info: Verify.lean:267:0: @four_set_five : ∀ {X : Type u_1} [inst : Fintype X] [inst_1 : DecidableEq X] {M : Subgroup (Equiv.Perm X)}
+  [MulAction.IsPretransitive (↥M) X],
+  Nat.card X = 12 →
+    11 ∣ Nat.card ↥M →
+      (∀ (t : ↥M), Equiv.Perm.sign ↑t = 1) → ∀ (s : Set X), s.ncard = 4 → 5 ∣ (MulAction.stabilizer (↥M) s).index
+info: Verify.lean:268:0: @twelve_partner : ∀ {G : Type u_1} [inst : Group G] [Finite G] {A B : Subgroup G} {a b : G},
+  (∀ (U : Subgroup G), U ≠ ⊤ → 7 ≤ U.index) →
+    A.index = 12 → Disjoint (a • ↑A) (b • ↑B) → 12 ∣ B.index ∨ 22 ∣ B.index ∨ 165 ∣ B.index
+info: Verify.lean:269:0: @Exponents.Inside.twelve : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι]
+  {U : ι → Subgroup G} {g : ι → G} {n p : ℕ},
+  Exponents.Inside n p U g → ∀ {i : ι}, (U i).index = 12 → Exponents.InnerPrice n U
+info: Verify.lean:270:0: @Exponents.Inside.near : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι]
+  {U : ι → Subgroup G} {g : ι → G} {n p : ℕ},
+  Exponents.Inside n p U g → ∀ {i : ι}, p ∣ (U i).normalCore.index → (U i).index < 2 * p → Exponents.InnerPrice n U
+info: Verify.lean:271:0: @Exponents.Inside.double : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι]
+  {U : ι → Subgroup G} {g : ι → G} {n p : ℕ},
+  Exponents.Inside n p U g →
+    ∀ {i : ι}, (U i).index = 2 * p → (∀ (j : ι), 2 * p ≤ (U j).index) → Exponents.InnerPrice n U
+info: Verify.lean:272:0: Exponents.Table.tally_upper : ∀ (c : Exponents.Box) (l : List ℕ),
+  Exponents.density c l.toFinset id ≤
+    Exponents.Table.tally (List.map Exponents.Axis.r c) (List.map (Exponents.code c) l)
+info: Verify.lean:273:0: @Exponents.Table.amount_upper : ∀ {n p : ℕ},
+  Exponents.Last n p → ∀ (l : List ℕ), Exponents.density (Exponents.psi n) l.toFinset id ≤ Exponents.Table.amount p l
+info: Verify.lean:274:0: @Exponents.Table.Plan.sound : ∀ {n p : ℕ} {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι]
+  {U : ι → Subgroup G} {g : ι → G},
+  Exponents.Inside n p U g →
+    ∀ {R : List ℕ} (t : Exponents.Table.Plan),
+      Exponents.Table.Plan.check p t R = true → (∀ (i : ι), Exponents.ByList R (U i).index) → Exponents.InnerPrice n U
+info: Verify.lean:275:0: @Exponents.Table.reach_sound : ∀ {d : ℕ} {L miss Q : List ℕ} {m r k : ℕ},
+  0 < r →
+    Exponents.Table.reach L miss Q m k r = true →
+      (∀ (q : ℕ), Nat.Prime q → q ∣ d → q ∈ Q) → m ≤ d → d ∉ miss → r ∣ d → Exponents.ByList L d
+info: Verify.lean:276:0: @Exponents.Table.after11 : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι]
+  {U : ι → Subgroup G} {g : ι → G} {n : ℕ},
+  Exponents.Inside n 11 U g →
+    (∀ (i : ι), 23 ≤ (U i).index) → (∀ (i : ι), (U i).index ∉ [27, 28, 30, 32, 40, 42]) → Exponents.InnerPrice n U
+info: Verify.lean:277:0: @Exponents.Table.after13 : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι]
+  {U : ι → Subgroup G} {g : ι → G} {n : ℕ},
+  Exponents.Inside n 13 U g → (∀ (i : ι), 32 ≤ (U i).index) → (∀ (i : ι), (U i).index ∉ [36]) → Exponents.InnerPrice n U
+info: Verify.lean:278:0: @Exponents.Table.after17 : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι]
+  {U : ι → Subgroup G} {g : ι → G} {n : ℕ},
+  Exponents.Inside n 17 U g → (∀ (i : ι), 35 ≤ (U i).index) → (∀ (i : ι), (U i).index ∉ []) → Exponents.InnerPrice n U
+info: Verify.lean:279:0: @Exponents.Table.after19 : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι]
+  {U : ι → Subgroup G} {g : ι → G} {n : ℕ},
+  Exponents.Inside n 19 U g → (∀ (i : ι), 39 ≤ (U i).index) → (∀ (i : ι), (U i).index ∉ []) → Exponents.InnerPrice n U
+info: Verify.lean:280:0: @Exponents.Table.after23 : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι]
+  {U : ι → Subgroup G} {g : ι → G} {n : ℕ},
+  Exponents.Inside n 23 U g → (∀ (i : ι), 47 ≤ (U i).index) → (∀ (i : ι), (U i).index ∉ []) → Exponents.InnerPrice n U
+info: Verify.lean:281:0: @DegreeTest.applies : ∀ {G : Type u_1} [inst : Group G] [Finite G] {S : ℕ → Prop} {n p : ℕ},
+  DegreeTest S n p → Nat.Prime p → Nat.card G ∣ n → ∀ (A : Subgroup G), p ∣ A.normalCore.index → S A.index
+info: Verify.lean:282:0: @Exponents.Last.eleven : ∀ {n : ℕ}, Exponents.Last n 11 → DegreeTest Exponents.elevenSet n 11
+info: Verify.lean:283:0: @Exponents.Last.thirteen : ∀ {n : ℕ}, Exponents.Last n 13 → DegreeTest Exponents.thirteenSet n 13
+info: Verify.lean:284:0: @short_primitive : ∀ {G : Type u_1} [inst : Group G] [Finite G] {A B : Subgroup G} {a b : G},
+  A.index = 28 ∨ A.index = 30 →
+    B.index = 30 ∨ B.index = 32 ∨ B.index = 40 →
+      A.index ≠ B.index →
+        13 ∣ A.normalCore.index → MulAction.IsPreprimitive G (G ⧸ A) → Disjoint (a • ↑A) (b • ↑B) → False
+info: Verify.lean:285:0: @gap_two : ∀ {G : Type u_1} {X : Type u_2} [inst : Group G] [Finite X] [inst_2 : MulAction G X] {s : Set X}
+  {B : Subgroup G},
+  B ≤ MulAction.stabilizer G s →
+    Nat.card X = 2 * s.ncard →
+      (∀ (x : X), ∃ a, a • x ≠ x) →
+        (∀ (g : G), (s \ g • s).ncard ≠ 2) → ∀ (g : G), (s \ g • s).ncard ≠ 1 ∧ (s ∩ g • s).ncard ≠ 1
+info: Verify.lean:286:0: @near_two : ∀ {G : Type u_1} {X : Type u_2} [inst : Group G] [Finite G] [Finite X] [inst_3 : MulAction G X]
+  [MulAction.IsPretransitive G X],
+  Nat.card X = 14 ∨ Nat.card X = 15 →
+    ∀ (Q : Sylow 13 G) {x : X}, x ∉ MulAction.fixedPoints (↥↑Q) X → MulAction.IsMultiplyPretransitive G X 2
+info: Verify.lean:287:0: @no_pair_slice : ∀ {G : Type u_1} {X : Type u_2} [inst : Group G] [Finite X] [inst_2 : MulAction G X] {B : Subgroup G}
+  {x : X},
+  MulAction.IsMultiplyPretransitive (↥B) (↑(MulAction.orbit (↥B) x)) 2 →
+    (MulAction.orbit (↥B) x).ncard = 14 ∨ (MulAction.orbit (↥B) x).ncard = 15 →
+      ∀ (t : Set X), (MulAction.stabilizer G t).index ≤ 40 → (MulAction.orbit (↥B) x ∩ t).ncard = 2 → False
+info: Verify.lean:288:0: @second_through : ∀ {G : Type u_1} {X : Type u_2} [inst : Group G] [Finite X] [inst_2 : MulAction G X]
+  [MulAction.IsPretransitive G X] {B : Subgroup G} {x : X},
+  (∀ (U : Subgroup G), U ≠ ⊤ → 8 ≤ U.index) →
+    B.index = 30 ∨ B.index = 32 ∨ B.index = 40 →
+      Nat.card X = 2 * (MulAction.orbit (↥B) x).ncard →
+        ∀ (Q : Sylow 13 ↥B) {y : ↑(MulAction.orbit (↥B) x)},
+          y ∈ MulAction.fixedPoints ↥↑Q ↑(MulAction.orbit (↥B) x) →
+            ∃ a,
+              a • MulAction.orbit (↥B) x ≠ MulAction.orbit (↥B) x ∧
+                ↑y ∈ a • MulAction.orbit (↥B) x ∧
+                  ∀ (q : ↥Q), ↑↑q • a • MulAction.orbit (↥B) x = a • MulAction.orbit (↥B) x
+info: Verify.lean:289:0: @short_halves : ∀ {G : Type u_1} {X : Type u_2} [inst : Group G] [Finite G] [Finite X] [inst_3 : MulAction G X]
+  [MulAction.IsPretransitive G X] {B : Subgroup G} {x : X},
+  (∀ (U : Subgroup G), U ≠ ⊤ → 8 ≤ U.index) →
+    B.index = 30 ∨ B.index = 32 ∨ B.index = 40 →
+      Nat.card X = 28 ∨ Nat.card X = 30 →
+        Nat.card X = 2 * (MulAction.orbit (↥B) x).ncard →
+          (∀ (z : X), ∃ a, a • z ≠ z) → ∀ (Q : Sylow 13 ↥B), x ∉ MulAction.fixedPoints (↥↑Q) X → False
+info: Verify.lean:290:0: @thirteen_pair : ∀ {G : Type u_1} [inst : Group G] [Finite G] {A B : Subgroup G} {a b : G},
+  (∀ (U : Subgroup G), U ≠ ⊤ → 8 ≤ U.index) →
+    A.index = 28 ∨ A.index = 30 →
+      B.index = 30 ∨ B.index = 32 ∨ B.index = 40 →
+        A.index ≠ B.index → 13 ∣ A.normalCore.index → Disjoint (a • ↑A) (b • ↑B) → False
+info: Verify.lean:291:0: @Exponents.Inside.thirteen_large : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι]
+  {U : ι → Subgroup G} {g : ι → G} {n : ℕ},
+  Exponents.Inside n 13 U g →
+    (∀ (i : ι), 27 ≤ (U i).index) →
+      (∀ (i : ι), (U i).index < 104 → 13 ∣ (U i).normalCore.index) → Exponents.InnerPrice n U
+info: Verify.lean:292:0: @Exponents.Inside.active : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι]
+  {U : ι → Subgroup G} {g : ι → G} {n p : ℕ},
+  Exponents.Inside n p U g → (∀ (i : ι), (U i).index < 8 * p → p ∣ (U i).normalCore.index) → Exponents.InnerPrice n U
+info: Verify.lean:293:0: @Exponents.Inside.one_active : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι]
+  {U : ι → Subgroup G} {g : ι → G} {n p : ℕ},
+  Exponents.Inside n p U g → ∀ {i : ι}, (U i).index < 8 * p → p ∣ (U i).normalCore.index → Exponents.InnerPrice n U
+info: Verify.lean:294:0: @triple_two : ∀ {G : Type u_1} [inst : Group G] [Finite G] {A B C : Subgroup G} {a b c : G} {r s t : ℕ},
+  (∀ (U : Subgroup G), U ≠ ⊤ → 8 ≤ U.index) →
+    A.index = 2 * r →
+      B.index = 2 * s →
+        C.index = 2 * t →
+          r.Coprime s →
+            r.Coprime t →
+              s.Coprime t → Disjoint (a • ↑A) (b • ↑B) → Disjoint (a • ↑A) (c • ↑C) → Disjoint (b • ↑B) (c • ↑C) → False
+info: Verify.lean:295:0: @Exponents.Inside.halved : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} {U : ι → Subgroup G} {g : ι → G}
+  {n p : ℕ},
+  Exponents.Inside n p U g →
+    (∀ (i : ι), Exponents.ByList [3, 5, 7, p] (U i).index) ∨
+      (∀ (i : ι), Exponents.ByList [4, 10, 14, 2 * p] (U i).index) ∨ ∀ (i : ι), Exponents.ByList [4, 6] (U i).index
+info: Verify.lean:296:0: @Exponents.Table.Cover.bound : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι]
+  {U : ι → Subgroup G} {g : ι → G} {n p : ℕ},
+  Exponents.Inside n p U g →
+    ∀ {skip miss : List ℕ},
+      Exponents.Table.Coarse p skip miss U →
+        ∀ (t : Exponents.Table.Cover), t.check p skip miss = true → Exponents.InnerPrice n U
+info: Verify.lean:297:0: @Exponents.Inside.mixed : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι]
+  {U : ι → Subgroup G} {g : ι → G} {n p : ℕ},
+  Exponents.Inside n p U g →
+    ∀ {i : ι},
+      ¬p ∣ (U i).normalCore.index →
+        (∀ (j : ι), 21 ≤ (U j).index) → (∀ (j : ι), (U j).index ≠ 24) → Exponents.InnerPrice n U
+info: Verify.lean:298:0: @sixteen_suborbit : ∀ {G : Type u_1} [inst : Group G] [Finite G] {A : Subgroup G},
+  (∀ (U : Subgroup G), U ≠ ⊤ → 7 ≤ U.index) →
+    A.index = 16 →
+      Exponents.Smooth235 A.normalCore.index →
+        ∀ {x y : G ⧸ A}, x ≠ y → 5 ∣ (MulAction.orbit (↥(MulAction.stabilizer G x)) y).ncard
+info: Verify.lean:299:0: @sixteen_smooth_partner : ∀ {G : Type u_1} [inst : Group G] [Finite G] {A B : Subgroup G},
+  (∀ (U : Subgroup G), U ≠ ⊤ → 7 ≤ U.index) →
+    A.index = 16 →
+      Exponents.Smooth235 A.normalCore.index → ∀ {a b : G}, Disjoint (a • ↑A) (b • ↑B) → ¬5 ∣ B.index → 8 ∣ B.index
+info: Verify.lean:300:0: @stabilizer_prime : ∀ {G : Type u_1} {X : Type u_2} [inst : Group G] [Finite G] [inst_2 : MulAction G X] {p : ℕ}
+  [MulAction.IsPreprimitive G X] [Nontrivial X] [FaithfulSMul G X],
+  Nat.Prime p →
+    ∀ {x y : X},
+      x ≠ y →
+        p ∣ Nat.card ↥(MulAction.stabilizer G x) →
+          p ∣ (MulAction.stabilizer (↥(MulAction.stabilizer G x)) y).normalCore.index
+info: Verify.lean:301:0: @Exponents.single_five : ∀ {G : Type u_1} {X : Type u_2} [inst : Group G] [Finite G] [Finite X] [inst_3 : MulAction G X]
+  [MulAction.IsPreprimitive G X] [FaithfulSMul G X],
+  Exponents.Smooth235 (Nat.card G) → Nat.card X = 10 ∨ Nat.card X = 15 → ¬25 ∣ Nat.card G
+info: Verify.lean:302:0: @Exponents.primitive_simple : ∀ {G : Type u_1} {X : Type u_2} [inst : Group G] [Finite G] [Finite X]
+  [inst_3 : MulAction G X] [MulAction.IsPreprimitive G X] [FaithfulSMul G X],
+  Exponents.Smooth235 (Nat.card G) →
+    Nat.card X = 10 ∨ Nat.card X = 15 → (∀ (U : Subgroup G), U ≠ ⊤ → 8 ≤ U.index) → IsSimpleGroup G
+info: Verify.lean:303:0: @Exponents.ten_orders : ∀ {X : Type u_1} [inst : Fintype X] [inst_1 : DecidableEq X] {M : Subgroup (Equiv.Perm X)}
+  [MulAction.IsPreprimitive (↥M) X],
+  Nat.card X = 10 →
+    Exponents.Smooth235 (Nat.card ↥M) →
+      (∀ (t : ↥M), Equiv.Perm.sign ↑t = 1) → ∀ (t : ↥M), orderOf t ≠ 10 ∧ orderOf t ≠ 15
+info: Verify.lean:304:0: @Exponents.ten_normalizer : ∀ {X : Type u_1} [inst : Fintype X] [inst_1 : DecidableEq X] {M : Subgroup (Equiv.Perm X)}
+  [MulAction.IsPreprimitive (↥M) X],
+  Nat.card X = 10 →
+    Exponents.Smooth235 (Nat.card ↥M) →
+      (∀ (t : ↥M), Equiv.Perm.sign ↑t = 1) →
+        ∀ (P : Subgroup ↥M), Nat.card ↥P = 5 → Nat.card ↥(Subgroup.normalizer ↑P) ∣ 20
+info: Verify.lean:305:0: @prime_edge : ∀ {G : Type u_1} {X : Type u_2} [inst : Group G] [Finite G] [Finite X] [inst_3 : MulAction G X] {p : ℕ}
+  [MulAction.IsPreprimitive G X] [Nontrivial X] [FaithfulSMul G X],
+  Nat.Prime p →
+    ∀ {x y : X},
+      x ≠ y →
+        (MulAction.orbit (↥(MulAction.stabilizer G x)) y).ncard = p → ¬p * p ∣ Nat.card ↥(MulAction.stabilizer G x)
+info: Verify.lean:306:0: @Exponents.ten_odd : ∀ {X : Type u_1} [Fintype X] [DecidableEq X] {M : Subgroup (Equiv.Perm X)}
+  [MulAction.IsPreprimitive (↥M) X],
+  Nat.card X = 10 →
+    Exponents.Smooth235 (Nat.card ↥M) →
+      (∀ (U : Subgroup ↥M), U ≠ ⊤ → 8 ≤ U.index) →
+        ∀ (x : X),
+          ∃ y,
+            x ≠ y ∧
+              ((MulAction.orbit (↥(MulAction.stabilizer (↥M) x)) y).ncard = 3 ∨
+                (MulAction.orbit (↥(MulAction.stabilizer (↥M) x)) y).ncard = 9)
+info: Verify.lean:307:0: @Exponents.ten_three_bound : ∀ {X : Type u_1} [inst : Fintype X] [inst_1 : DecidableEq X] {M : Subgroup (Equiv.Perm X)}
+  [MulAction.IsPreprimitive (↥M) X],
+  Nat.card X = 10 →
+    (∀ (t : ↥M), Equiv.Perm.sign ↑t = 1) →
+      ∀ {x y : X},
+        x ≠ y →
+          (MulAction.orbit (↥(MulAction.stabilizer (↥M) x)) y).ncard = 3 → Nat.card ↥M ∣ 10 * 15120 ∧ ¬9 ∣ Nat.card ↥M
+info: Verify.lean:308:0: @Exponents.ten_five_count : ∀ {X : Type u_1} [Fintype X] [DecidableEq X] {M : Subgroup (Equiv.Perm X)}
+  [MulAction.IsPreprimitive (↥M) X],
+  Nat.card X = 10 →
+    Exponents.Smooth235 (Nat.card ↥M) →
+      (∀ (U : Subgroup ↥M), U ≠ ⊤ → 8 ≤ U.index) →
+        ∃ k, 8 ≤ k ∧ k ≡ 1 [MOD 5] ∧ (Nat.card ↥M = 10 * k ∨ Nat.card ↥M = 20 * k)
+info: Verify.lean:309:0: @Exponents.ten_two : ∀ {X : Type u_1} [Fintype X] [DecidableEq X] {M : Subgroup (Equiv.Perm X)}
+  [MulAction.IsPreprimitive (↥M) X],
+  Nat.card X = 10 →
+    Exponents.Smooth235 (Nat.card ↥M) →
+      (∀ (U : Subgroup ↥M), U ≠ ⊤ → 8 ≤ U.index) → MulAction.IsMultiplyPretransitive (↥M) X 2
+info: Verify.lean:310:0: @single_commutator : ∀ {X : Type u_1} [inst : Fintype X] [inst_1 : DecidableEq X] (f g : Equiv.Perm X),
+  f * f = 1 → g * g = 1 → (f.support ∩ g.support).card = 1 → (f * g * f * g).IsThreeCycle
+info: Verify.lean:311:0: @avoid_three : ∀ {G : Type u_1} {X : Type u_2} [inst : Group G] [Finite G] [inst_2 : MulAction G X] (S : Finset X),
+  S.card = 3 → (∀ x ∈ S, (MulAction.orbit G x).ncard = 9) → ∃ g, ∀ x ∈ S, g • x ∉ S
+info: Verify.lean:312:0: @Exponents.ten_not_four : ∀ {X : Type u_1} [inst : Fintype X] [inst_1 : DecidableEq X] {M : Subgroup (Equiv.Perm X)}
+  [MulAction.IsPreprimitive (↥M) X],
+  Nat.card X = 10 →
+    Exponents.Smooth235 (Nat.card ↥M) →
+      MulAction.IsMultiplyPretransitive (↥M) X 2 → ∀ (t : ↥M), t * t = 1 → (↑t).support.card ≠ 4
+info: Verify.lean:313:0: @Exponents.ten_involution : ∀ {X : Type u_1} [inst : Fintype X] [inst_1 : DecidableEq X] {M : Subgroup (Equiv.Perm X)}
+  [MulAction.IsPreprimitive (↥M) X],
+  Nat.card X = 10 →
+    Exponents.Smooth235 (Nat.card ↥M) →
+      (∀ (U : Subgroup ↥M), U ≠ ⊤ → 8 ≤ U.index) → ∀ (t : ↥M), orderOf t = 2 → (↑t).support.card = 8
+info: Verify.lean:314:0: @Exponents.ten_pair : ∀ {X : Type u_1} [Fintype X] [DecidableEq X] {M : Subgroup (Equiv.Perm X)}
+  [MulAction.IsPreprimitive (↥M) X],
+  Nat.card X = 10 →
+    Exponents.Smooth235 (Nat.card ↥M) →
+      (∀ (U : Subgroup ↥M), U ≠ ⊤ → 8 ≤ U.index) →
+        ∀ {s : Set X}, s.ncard = 2 → 90 * Nat.card ↥(fixingSubgroup (↥M) s) = Nat.card ↥M
+info: Verify.lean:315:0: @Exponents.ten_limits : ∀ {X : Type u_1} [Fintype X] [DecidableEq X] {M : Subgroup (Equiv.Perm X)}
+  [MulAction.IsPreprimitive (↥M) X],
+  Nat.card X = 10 →
+    Exponents.Smooth235 (Nat.card ↥M) →
+      (∀ (U : Subgroup ↥M), U ≠ ⊤ → 8 ≤ U.index) → Nat.card ↥M = 360 ∨ Nat.card ↥M = 720 ∨ Nat.card ↥M = 2160
+info: Verify.lean:316:0: @Exponents.ten_four : ∀ {X : Type u_1} [Fintype X] [DecidableEq X] {M : Subgroup (Equiv.Perm X)}
+  [MulAction.IsPreprimitive (↥M) X],
+  Nat.card X = 10 →
+    Exponents.Smooth235 (Nat.card ↥M) →
+      (∀ (U : Subgroup ↥M), U ≠ ⊤ → 8 ≤ U.index) →
+        Nat.card ↥M = 2160 → ∃ t, orderOf t = 3 ∧ (MulAction.fixedBy X t).ncard = 4
+info: Verify.lean:317:0: @Exponents.ten_eight : ∀ {X : Type u_1} [Fintype X] [DecidableEq X] {M : Subgroup (Equiv.Perm X)}
+  [MulAction.IsPreprimitive (↥M) X],
+  Nat.card X = 10 →
+    Exponents.Smooth235 (Nat.card ↥M) →
+      (∀ (U : Subgroup ↥M), U ≠ ⊤ → 8 ≤ U.index) →
+        Nat.card ↥M = 2160 →
+          ∀ {t : ↥M},
+            orderOf t = 3 →
+              (MulAction.fixedBy X t).ncard = 4 → 8 ∣ Nat.card ↥(MulAction.stabilizer (↥M) (MulAction.fixedBy X t))
+info: Verify.lean:318:0: @Exponents.ten_no_large : ∀ {X : Type u_1} [Fintype X] [DecidableEq X] {M : Subgroup (Equiv.Perm X)}
+  [MulAction.IsPreprimitive (↥M) X],
+  Nat.card X = 10 →
+    Exponents.Smooth235 (Nat.card ↥M) → (∀ (U : Subgroup ↥M), U ≠ ⊤ → 8 ≤ U.index) → Nat.card ↥M = 2160 → False
+info: Verify.lean:319:0: @Exponents.ten_clean : ∀ {X : Type u_1} [Fintype X] [DecidableEq X] {M : Subgroup (Equiv.Perm X)}
+  [MulAction.IsPreprimitive (↥M) X],
+  Nat.card X = 10 →
+    Exponents.Smooth235 (Nat.card ↥M) →
+      (∀ (U : Subgroup ↥M), U ≠ ⊤ → 8 ≤ U.index) → Nat.card ↥M = 360 ∨ Nat.card ↥M = 720 → Exponents.Clean ↥M
+info: Verify.lean:320:0: @Exponents.uniform_sign : ∀ {X : Type u_1} [inst : Fintype X] [inst_1 : DecidableEq X] (f : Equiv.Perm X) {n : ℕ},
+  n = 4 ∨ n = 8 → f ^ n = 1 → f.support ⊆ (f ^ (n / 2)).support → Equiv.Perm.sign f = (-1) ^ (f.support.card / n)
+info: Verify.lean:321:0: @Exponents.four_fix : ∀ {X : Type u_1} [inst : Fintype X] [inst_1 : DecidableEq X],
+  Nat.card X = 10 →
+    ∀ (f : Equiv.Perm X), f ^ 4 = 1 → (f ^ 2).support.card = 8 → Equiv.Perm.sign f = 1 → f.support.card = 8
+info: Verify.lean:322:0: @Exponents.ten_order_eight : ∀ {X : Type u_1} [Fintype X] [DecidableEq X] {M : Subgroup (Equiv.Perm X)}
+  [MulAction.IsPreprimitive (↥M) X],
+  Nat.card X = 10 →
+    Exponents.Smooth235 (Nat.card ↥M) →
+      (∀ (U : Subgroup ↥M), U ≠ ⊤ → 8 ≤ U.index) → Nat.card ↥M = 720 → ∃ a, orderOf a = 8
+info: Verify.lean:323:0: @Exponents.ten_cosets : ∀ {X : Type u_1} [Fintype X] [DecidableEq X] {M : Subgroup (Equiv.Perm X)}
+  [MulAction.IsPreprimitive (↥M) X],
+  Nat.card X = 10 →
+    Exponents.Smooth235 (Nat.card ↥M) →
+      (∀ (U : Subgroup ↥M), U ≠ ⊤ → 8 ≤ U.index) →
+        Nat.card ↥M = 720 →
+          ∀ {a : ↥M},
+            orderOf a = 8 →
+              (MulAction.fixedBy (↥M ⧸ Subgroup.zpowers a) a).ncard = 2 ∧
+                MulAction.fixedBy (↥M ⧸ Subgroup.zpowers a) (a ^ 4) ⊆ MulAction.fixedBy (↥M ⧸ Subgroup.zpowers a) a
+info: Verify.lean:324:0: @Exponents.ten_small : ∀ {X : Type u_1} [Fintype X] [DecidableEq X] {M : Subgroup (Equiv.Perm X)}
+  [MulAction.IsPreprimitive (↥M) X],
+  Nat.card X = 10 → Exponents.Smooth235 (Nat.card ↥M) → (∀ (U : Subgroup ↥M), U ≠ ⊤ → 8 ≤ U.index) → Nat.card ↥M = 360
+info: Verify.lean:325:0: @Exponents.MaxRated.no_ten : ∀ {G : Type u_1} [inst : Group G] [Finite G] {J H : Subgroup G} {p n : ℕ} [J.Normal],
+  Exponents.Pad G n p →
+    Exponents.MaxRated n p J H →
+      (∀ (U : Subgroup ↥H), U ≠ ⊤ → 8 ≤ U.index) →
+        ∀ (A : Subgroup ↥H), Exponents.Smooth235 A.normalCore.index → A.index = 10 → False
+info: Verify.lean:326:0: @Exponents.cuts_three : ∀ {G : Type u_1} {X : Type u_2} [inst : Group G] [Finite G] [Finite X] [inst_3 : MulAction G X]
+  [MulAction.IsPretransitive G X] (P : Sylow 5 G), Nat.card X = 15 → (Exponents.cuts P X).ncard ≤ 3
+info: Verify.lean:327:0: @Exponents.cuts_mod : ∀ {G : Type u_1} {X : Type u_2} [inst : Group G] [Finite X] [inst_2 : MulAction G X]
+  (P : Sylow 5 G) {s : Set X},
+  s.ncard = 5 → (MulAction.stabilizer G s).index % 5 ≤ (Exponents.cutsAt P X (MulAction.stabilizer G s).index).ncard
+info: Verify.lean:328:0: @Exponents.fifteen_cut : ∀ {G : Type u_1} [inst : Group G] [Finite G] {A B : Subgroup G} (P : Sylow 5 G),
+  (∀ (U : Subgroup G), U ≠ ⊤ → 8 ≤ U.index) →
+    A.index = 15 →
+      Exponents.Smooth235 A.normalCore.index →
+        ∀ {a b : G}, Disjoint (a • ↑A) (b • ↑B) → ¬5 ∣ B.index → ∃ k, Exponents.FitsCut P (G ⧸ A) k ∧ k ∣ B.index
+info: Verify.lean:329:0: @Exponents.cut_choices : ∀ {G : Type u_1} {X : Type u_2} [inst : Group G] [Finite G] [Finite X] [inst_3 : MulAction G X]
+  [MulAction.IsPretransitive G X] (P : Sylow 5 G),
+  Nat.card X = 15 →
+    ∃ L ∈ [[48], [27, 36], [27, 96], [36, 81, 96]], ∀ (k : ℕ), Exponents.FitsCut P X k → Exponents.ByList L k
+info: Verify.lean:330:0: @Exponents.single_image : ∀ {G : Type u_1} [inst : Group G] [Finite G] {A : Subgroup G},
+  (∀ (U : Subgroup G), U ≠ ⊤ → 7 ≤ U.index) →
+    A.index = 15 → Exponents.Smooth235 A.normalCore.index → ¬25 ∣ A.normalCore.index
+info: Verify.lean:331:0: @Exponents.Inside.fifteen_pure : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι]
+  {U : ι → Subgroup G} {g : ι → G} {n p : ℕ},
+  Exponents.Inside n p U g →
+    Exponents.NoPureTen G →
+      ∀ {i : ι}, (U i).index = 15 → Exponents.Smooth235 (U i).normalCore.index → Exponents.InnerPrice n U
+info: Verify.lean:332:0: @Exponents.Inside.pure_factor : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} {U : ι → Subgroup G}
+  {g : ι → G} {n p : ℕ},
+  Exponents.Inside n p U g →
+    Exponents.NoPureTen G →
+      ∀ {i : ι},
+        Exponents.Smooth235 (U i).normalCore.index →
+          ∀ (j : ι),
+            have k := (U j ⊔ (U i).normalCore).index;
+            15 ≤ k ∧ k ≠ 18 ∧ Exponents.Smooth235 k
+info: Verify.lean:333:0: @Exponents.Inside.pure_sixteen : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι]
+  {U : ι → Subgroup G} {g : ι → G} {n p : ℕ},
+  Exponents.Inside n p U g →
+    Exponents.NoPureTen G →
+      ∀ {i : ι}, (U i).index = 16 → Exponents.Smooth235 (U i).normalCore.index → Exponents.InnerPrice n U
+info: Verify.lean:334:0: @Exponents.Inside.pure : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι]
+  {U : ι → Subgroup G} {g : ι → G} {n p : ℕ},
+  Exponents.Inside n p U g →
+    Exponents.NoPureTen G → ∀ {i : ι}, Exponents.Smooth235 (U i).normalCore.index → Exponents.InnerPrice n U
+info: Verify.lean:335:0: @Exponents.Inside.price_of_pure : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι]
+  {U : ι → Subgroup G} {g : ι → G} {n p : ℕ},
+  Exponents.Inside n p U g → Exponents.NoPureTen G → Exponents.InnerPrice n U
+info: Verify.lean:336:0: @Exponents.inner_estimate : Exponents.InnerEstimate
+info: Verify.lean:337:0: Exponents.remaining_of_two : Exponents.IncidencePrice → Exponents.PackingEstimate → RemainingCases
+info: Verify.lean:338:0: @Exponents.Table.perm_density : ∀ {c d : Exponents.Box},
+  List.Perm c d → ∀ (l : List ℕ), Exponents.density c l.toFinset id = Exponents.density d l.toFinset id
+info: Verify.lean:339:0: @Exponents.Table.four_equal : ∀ {n p : ℕ},
+  Exponents.Last n p →
+    ∀ {ι : Type u_1} {S : Finset ι} {d : ι → ℕ},
+      (∀ i ∈ S, ¬p ∣ d i) →
+        Exponents.density (Exponents.theta n) S d = Exponents.density (Exponents.Table.fourBox n) S d
+info: Verify.lean:340:0: @Exponents.Table.four_fit : ∀ {n p : ℕ},
+  Exponents.Last n p →
+    ∀ {d : ℕ},
+      d ∣ n →
+        ¬p ∣ d → Exponents.Fits (Exponents.Table.fourBox n) d ∧ Exponents.wt (Exponents.Table.fourBox n) d = (↑d)⁻¹
+info: Verify.lean:341:0: @Exponents.Table.four_amount : ∀ {n p : ℕ},
+  Exponents.Last n p →
+    ∀ (l : List ℕ), Exponents.density (Exponents.theta n) l.toFinset id ≤ Exponents.Table.fourAmount l
+info: Verify.lean:342:0: @Exponents.MaxBoth.no_ten : ∀ {G : Type u_1} [inst : Group G] [Finite G] {H : Subgroup G} {p n : ℕ},
+  Exponents.Pad G n p →
+    Exponents.MaxBoth n p H →
+      (∀ (U : Subgroup ↥H), U ≠ ⊤ → 7 ≤ U.index) →
+        ∀ (A : Subgroup ↥H), Exponents.Smooth235 A.normalCore.index → A.index = 10 → False
+info: Verify.lean:343:0: @Exponents.MaxBoth.no_normal : ∀ {G : Type u_1} [inst : Group G] [Finite G] {H : Subgroup G} {p n : ℕ},
+  Exponents.Pad G n p → Exponents.MaxBoth n p H → ∀ (A : Subgroup ↥H), A.index = 7 → A.Normal → False
+info: Verify.lean:344:0: @Exponents.four_mass : ∀ {G : Type u_1} [inst : Group G] {H : Subgroup G} {p n : ℕ} {ι : Type u_2} {U : ι → Subgroup G}
+  {S : Finset ι} [inst_1 : Fintype G] [H.Normal],
+  Exponents.Pad G n p →
+    Exponents.Last n p →
+      Exponents.MaxBoth n p H →
+        Set.InjOn (fun i => (U i).index) ↑S →
+          (∀ i ∈ S, ¬p ∣ (U i).index) →
+            ∀ (g : ι → G),
+              ↑(Nat.card G) * (6 / 35 * mass U S) ≤
+                ∑ x, Exponents.density (Exponents.theta n) (Finset.filter (Touch U g H x) S) fun i => (U i).relIndex H
+info: Verify.lean:345:0: @Exponents.Middle.test_sound : ∀ {n p : ℕ} {D M : Finset ℕ} {β : ℚ},
+  Exponents.Last n p →
+    Exponents.Middle.Data D M β →
+      ∀ {b : ℚ},
+        b ≤ β →
+          ∀ {a : Bool} {L S : List ℕ} {m : ℕ} {T : List (ℕ × List ℕ)},
+            Exponents.Middle.test a b L S m T = true →
+              (∀ d ∈ D, a = true ∧ d ∈ M ∨ ∃ r ∈ L, Exponents.Implies (Exponents.theta n) d r) →
+                (∀ d ∈ M, Exponents.ByList S d) → (∀ d ∈ M, m ≤ d) → Exponents.Middle.Cost n a D M β
+info: Verify.lean:346:0: @Exponents.Middle.Tree.sound : ∀ {n p : ℕ} {D M : Finset ℕ} {β : ℚ},
+  Exponents.Last n p →
+    Exponents.Middle.Data D M β →
+      ∀ {b : ℚ},
+        b ≤ β →
+          ∀ {R S : List ℕ} {T : Exponents.Middle.Tree},
+            Exponents.Middle.Tree.check S b T R = true →
+              (∀ d ∈ D, Exponents.ByList R d) → (∀ d ∈ M, Exponents.ByList S d) → Exponents.Middle.Cost n false D M β
+info: Verify.lean:347:0: @Exponents.Middle.Packing.data : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι]
+  {U : ι → Subgroup G} {g : ι → G} {n p : ℕ} {β : ℚ},
+  Exponents.Middle.Packing n p U g β → Exponents.Middle.Data (indices U Finset.univ) (indices U (Exponents.marked U)) β
+info: Verify.lean:348:0: @Exponents.Middle.Packing.pay : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι]
+  {U : ι → Subgroup G} {g : ι → G} {n p : ℕ} {β : ℚ},
+  Exponents.Middle.Packing n p U g β →
+    ∀ {R S : List ℕ} {T : Exponents.Middle.Tree} {b : ℚ},
+      Exponents.Middle.Tree.check S b T R = true →
+        b ≤ β →
+          (∀ (i : ι), Exponents.ByList R (U i).index) →
+            (∀ (i : ι), Mark (U i) → Exponents.ByList S (U i).index) → Exponents.Middle.Price n U β
+info: Verify.lean:349:0: @Exponents.Middle.Packing.basic : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι]
+  {U : ι → Subgroup G} {g : ι → G} {n p : ℕ} {β : ℚ},
+  Exponents.Middle.Packing n p U g β →
+    ∀ {R : List ℕ} {T : Exponents.Middle.Tree},
+      Exponents.Middle.Tree.check [7] 0 T R = true →
+        (∀ (i : ι), Exponents.ByList R (U i).index) → Exponents.Middle.Price n U β
+info: Verify.lean:350:0: @Exponents.Middle.Packing.cover : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι]
+  {U : ι → Subgroup G} {g : ι → G} {n p : ℕ} {β : ℚ},
+  Exponents.Middle.Packing n p U g β →
+    ∀ {R L miss : List ℕ} {T : Exponents.Middle.Tree} {m : ℕ},
+      Exponents.Middle.Tree.check [7] 0 T L = true →
+        (∀ r ∈ R, 0 < r ∧ Exponents.Table.reach L miss [2, 3, 5, 7] m 9 r = true) →
+          (∀ (i : ι), m ≤ (U i).index) →
+            (∀ (i : ι), (U i).index ∉ miss) → (∀ (i : ι), Exponents.ByList R (U i).index) → Exponents.Middle.Price n U β
+info: Verify.lean:351:0: @Exponents.Middle.Packing.seven : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι]
+  {U : ι → Subgroup G} {g : ι → G} {n p : ℕ} {β : ℚ},
+  Exponents.Middle.Packing n p U g β → ∀ {i : ι}, (U i).index = 7 → Exponents.Middle.Price n U β
+info: Verify.lean:352:0: @Exponents.Middle.Packing.affine : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι]
+  {U : ι → Subgroup G} {g : ι → G} {n p : ℕ} {β : ℚ},
+  Exponents.Middle.Packing n p U g β →
+    ∀ {i : ι}, (U i).index = 8 → HasSevenFactor (U i) → Exponents.Middle.Price n U β true
+info: Verify.lean:353:0: @Exponents.Middle.Packing.eight : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι]
+  {U : ι → Subgroup G} {g : ι → G} {n p : ℕ} {β : ℚ},
+  Exponents.Middle.Packing n p U g β → ∀ {i : ι}, (U i).index = 8 → ¬HasSevenFactor (U i) → Exponents.Middle.Price n U β
+info: Verify.lean:354:0: @Exponents.Middle.Packing.pure : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι]
+  {U : ι → Subgroup G} {g : ι → G} {n p : ℕ} {β : ℚ},
+  Exponents.Middle.Packing n p U g β → ∀ {i : ι}, ¬7 ∣ (U i).normalCore.index → Exponents.Middle.Price n U β
+info: Verify.lean:355:0: @Exponents.Middle.Packing.fourteen : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι]
+  {U : ι → Subgroup G} {g : ι → G} {n p : ℕ} {β : ℚ},
+  Exponents.Middle.Packing n p U g β →
+    (∀ (i : ι), 14 ≤ (U i).index) → ∀ {i : ι}, (U i).index = 14 → Exponents.Middle.Price n U β
+info: Verify.lean:356:0: @Exponents.Middle.Packing.sixteen : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι]
+  {U : ι → Subgroup G} {g : ι → G} {n p : ℕ} {β : ℚ},
+  Exponents.Middle.Packing n p U g β →
+    ∀ {i : ι},
+      (U i).index = 16 → 7 ∣ (U i).normalCore.index → (∀ (j : ι), 16 ≤ (U j).index) → Exponents.Middle.Price n U β
+info: Verify.lean:357:0: @Exponents.Middle.Packing.eighteen : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι]
+  {U : ι → Subgroup G} {g : ι → G} {n p : ℕ} {β : ℚ},
+  Exponents.Middle.Packing n p U g β →
+    ∀ {i : ι},
+      (U i).index = 18 → 7 ∣ (U i).normalCore.index → (∀ (j : ι), 18 ≤ (U j).index) → Exponents.Middle.Price n U β
+info: Verify.lean:358:0: @Exponents.Middle.Packing.twenty : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι]
+  {U : ι → Subgroup G} {g : ι → G} {n p : ℕ} {β : ℚ},
+  Exponents.Middle.Packing n p U g β →
+    ∀ {i : ι},
+      (U i).index = 20 → 7 ∣ (U i).normalCore.index → (∀ (j : ι), 20 ≤ (U j).index) → Exponents.Middle.Price n U β
+info: Verify.lean:359:0: @Exponents.Middle.Packing.not_seventy : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} {U : ι → Subgroup G}
+  {g : ι → G} {n p : ℕ} {β : ℚ},
+  Exponents.Middle.Packing n p U g β →
+    ∀ {i j : ι}, (U i).index = 28 → ¬Mark (U i) → Mark (U j) → (U j).index = 70 → False
+info: Verify.lean:360:0: @Exponents.Middle.Packing.at_twenty_eight : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2}
+  {U : ι → Subgroup G} {g : ι → G} {n p : ℕ} {β : ℚ},
+  Exponents.Middle.Packing n p U g β →
+    (∀ (i : ι), 21 ≤ (U i).index) →
+      ∀ {i : ι}, (U i).index = 28 → ¬Mark (U i) → ∀ (j : ι), Mark (U j) → Exponents.ByList [28, 42, 49, 350] (U j).index
+info: Verify.lean:361:0: @Exponents.Middle.Packing.tail_missing : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2}
+  {U : ι → Subgroup G} {g : ι → G} {n p : ℕ} {β : ℚ},
+  Exponents.Middle.Packing n p U g β →
+    (∀ (i : ι), 7 ∣ (U i).normalCore.index) → (∀ (i : ι), (U i).index ≠ 24) ∨ ∀ (i : ι), (U i).index ≠ 30
+info: Verify.lean:362:0: @Exponents.Middle.Packing.tail : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι]
+  {U : ι → Subgroup G} {g : ι → G} {n p : ℕ} {β : ℚ},
+  Exponents.Middle.Packing n p U g β →
+    (∀ (i : ι), 21 ≤ (U i).index) → (∀ (i : ι), 7 ∣ (U i).normalCore.index) → Exponents.Middle.Price n U β
+info: Verify.lean:363:0: @Exponents.Middle.Packing.ordinary : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι]
+  {U : ι → Subgroup G} {g : ι → G} {n p : ℕ} {β : ℚ},
+  Exponents.Middle.Packing n p U g β →
+    (∀ (i : ι), (U i).index = 8 → ¬HasSevenFactor (U i)) → Exponents.Middle.Price n U β
+info: Verify.lean:364:0: @Exponents.Middle.Packing.price : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [inst_2 : Fintype ι]
+  {U : ι → Subgroup G} {g : ι → G} {n p : ℕ} {β : ℚ},
+  Exponents.Middle.Packing n p U g β →
+    have a := ∃ i, (U i).index = 8 ∧ HasSevenFactor (U i);
+    Exponents.density (Exponents.theta n) (indices U Finset.univ) id +
+          3 / 4 * Exponents.density (Exponents.theta n) (indices U (Exponents.marked U)) id +
+        83 / 1000 * (8 / 35) * Exponents.saving a ≤
+      6 / 35 * (1 + 3 / 4 * β)
+info: Verify.lean:365:0: @Exponents.Middle.restrict_packing : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} {U : ι → Subgroup G}
+  {g : ι → G} {n p : ℕ} [inst_2 : Fintype ι] {δ : Type u_3} (e : δ → ι),
+  Function.Injective e →
+    Exponents.Last n p →
+      (∀ (A : Subgroup G), A ≠ ⊤ → 7 ≤ A.index) →
+        (∀ (A : Subgroup G), A.index = 7 → ¬A.Normal) →
+          Exponents.NoPureTen G →
+            IsPartition U g →
+              (∀ (i : δ), U (e i) ≠ ⊤) →
+                (∀ (i : δ) (q : ℕ), Nat.Prime q → q ∣ (U (e i)).normalCore.index → q ∈ [2, 3, 5, 7]) →
+                  Exponents.Middle.Packing n p (fun i => U (e i)) (fun i => g (e i)) (mass U (Exponents.marked U))
+info: Verify.lean:366:0: @Exponents.Middle.slice_price : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} {U : ι → Subgroup G}
+  {g : ι → G} {n p : ℕ} {S D : Finset ι},
+  Exponents.Last n p →
+    (∀ (A : Subgroup G), A ≠ ⊤ → 7 ≤ A.index) →
+      (∀ (A : Subgroup G), A.index = 7 → ¬A.Normal) →
+        Exponents.NoPureTen G →
+          PartitionOn S U g →
+            D ⊆ S →
+              (∀ i ∈ D, U i ≠ ⊤) →
+                (∀ i ∈ D, ∀ (q : ℕ), Nat.Prime q → q ∣ (U i).normalCore.index → q ∈ [2, 3, 5, 7]) →
+                  have M := {i ∈ D | Mark (U i)};
+                  have a := ∃ i ∈ D, (U i).index = 8 ∧ HasSevenFactor (U i);
+                  ((Exponents.density (Exponents.theta n) D fun i => (U i).index) +
+                        3 / 4 * Exponents.density (Exponents.theta n) M fun i => (U i).index) +
+                      83 / 1000 * (8 / 35) * Exponents.saving a ≤
+                    6 / 35 * (mass U D + 3 / 4 * mass U M + (1 + 3 / 4) * mass U (S \ D))
+info: Verify.lean:367:0: @Exponents.Middle.packing_at : ∀ {G : Type u_1} [inst : Group G] [Fintype G] {K J H : Subgroup G} {n p : ℕ}
+  {ι : Type u_2} [inst_2 : Fintype ι] {U : ι → Subgroup G} {g : ι → G} [J.Normal],
+  Exponents.Pad G n p →
+    Exponents.Last n p →
+      Exponents.MaxBoth n p K →
+        Exponents.MaxPsi n p K J →
+          Exponents.MaxRated n p J H →
+            IsPartition U g →
+              ∀ (x : G),
+                have V := fun i => (U i).subgroupOf K;
+                have D := Finset.filter (Touch U g K x) (Exponents.Middle.whole K H U);
+                have M := Finset.filter (Touch U g K x) (Exponents.Middle.marks K H U);
+                have T := Finset.filter (Touch U g K x) (Exponents.active H U);
+                ((Exponents.density (Exponents.theta n) D fun i => (U i).relIndex K) +
+                      3 / 4 * Exponents.density (Exponents.theta n) M fun i => (U i).relIndex K) +
+                    83 / 1000 * (8 / 35) * Exponents.factorAt K H U g x ≤
+                  6 / 35 * (mass V D + 3 / 4 * mass V M + (1 + 3 / 4) * mass V T)
+info: Verify.lean:368:0: @Exponents.Middle.packing_estimate : Exponents.PackingEstimate
+info: Verify.lean:369:0: Exponents.remaining_of_incidence : Exponents.IncidencePrice → RemainingCases
+info: Verify.lean:370:0: @Exponents.Alt7.small_solvable : ∀ {H : Subgroup ↥Exponents.Alt7},
+  Nat.card ↥H ∈ Exponents.Alt7.small → Group.IsSolvable ↥H
+info: Verify.lean:371:0: @Exponents.Alt7.small_step : ∀ {H : Subgroup ↥Exponents.Alt7},
+  Nat.card ↥H ∈ Exponents.Alt7.small → Nat.card ↥H ≠ 1 → ∃ B, B.Normal ∧ Nat.Prime B.index
+info: Verify.lean:372:0: @Exponents.Alt7.extension : ∀ {H : Subgroup ↥Exponents.Alt7} {B : Subgroup ↥H} [B.Normal] {T L : Exponents.Alt7.Rows},
+  Nat.Prime B.index →
+    Exponents.Alt7.formed (Nat.card ↥H) L = true →
+      Exponents.Alt7.formed (Nat.card ↥B) T = true →
+        Exponents.Alt7.Reps (Nat.card ↥B) T →
+          Exponents.Alt7.Lifts B.index T L → ∃ a, ∃ r ∈ L, Exponents.Alt7.RowBound H a r
+info: Verify.lean:373:0: @Exponents.Alt7.Book.covers : ∀ {T : Exponents.Alt7.Book} {n : ℕ} {L : Exponents.Alt7.Rows},
+  Exponents.Alt7.Reps n L →
+    T.width = n →
+      T.anchor L = true →
+        T.Trans Exponents.Alt7.five →
+          T.Trans Exponents.Alt7.seven → Exponents.Alt7.every T.count T.direct = true → T.Covers n
+info: Verify.lean:374:0: @Exponents.Alt7.listing : ∀ {n : ℕ} {T : Exponents.Alt7.Book},
+  T.Covers n →
+    ∀ {A : Exponents.Piece ↥Exponents.Alt7}, A.size = n → ∀ (g : ↥Exponents.Alt7), ∃ i, Exponents.Alt7.Listed A g T i
+info: Verify.lean:375:0: @Exponents.Alt7.hits_bit : ∀ {A B : Exponents.Piece ↥Exponents.Alt7} {g x y : ↥Exponents.Alt7}
+  {S T : Exponents.Alt7.Book} {i j d n : ℕ},
+  T.Covers n →
+    Exponents.Alt7.Listed A g S i →
+      Exponents.Alt7.Listed B g T j →
+        x ∈ A.set →
+          y ∈ B.set →
+            d ≤ A.meet B →
+              ∀ {f : ℕ → ℕ},
+                (∀ (t : ↥Exponents.Alt7),
+                    Exponents.Alt7.idx (Exponents.Alt7.offset g x y * t) = f (Exponents.Alt7.idx t)) →
+                  (Exponents.Alt7.hits S T f d i).testBit j = true
+info: Verify.lean:376:0: @Exponents.Alt7.align : ∀ {D : Exponents.Piece ↥Exponents.Alt7} {p : ℕ} {z : ↥Exponents.Alt7},
+  p = 5 ∨ p = 7 → orderOf z = p → D.size = p → ∃ g, Exponents.Alt7.Along D g z p
+info: Verify.lean:377:0: @Exponents.Alt7.separate : ∀ {A B : Exponents.Piece ↥Exponents.Alt7} {p a b d : ℕ} {S T : Exponents.Alt7.Book}
+  {z : ↥Exponents.Alt7} {f : ℕ → ℕ → ℕ},
+  p = 5 ∨ p = 7 →
+    orderOf z = p →
+      Exponents.Alt7.Shifted z p f →
+        S.Covers a →
+          T.Covers b →
+            Exponents.Alt7.apart p f S T d = true →
+              A.size = a → B.size = b → d ≤ A.meet B → Exponents.Alt7.Separate p A B
+info: Verify.lean:378:0: @Exponents.Alt7.triangles_sound : ∀ {A B C D : Exponents.Piece ↥Exponents.Alt7} {p a b c r s t : ℕ}
+  {S T U : Exponents.Alt7.Book} {z g x y w : ↥Exponents.Alt7} {f : ℕ → ℕ → ℕ} {ok : Exponents.Alt7.Policy},
+  orderOf z = p →
+    Exponents.Alt7.Shifted z p f →
+      S.Covers r →
+        T.Covers s →
+          U.Covers t →
+            Exponents.Alt7.triangles p f S T U a b c ok = true →
+              A.size = r →
+                B.size = s →
+                  C.size = t →
+                    a ≤ A.meet B →
+                      b ≤ A.meet C →
+                        c ≤ B.meet C →
+                          Exponents.Alt7.Along D g z p →
+                            x ∈ D.set →
+                              x ∈ A.set →
+                                y ∈ D.set →
+                                  y ∈ B.set →
+                                    w ∈ D.set →
+                                      w ∈ C.set →
+                                        x ≠ y →
+                                          x ≠ w →
+                                            y ≠ w →
+                                              ∃ u v i j k,
+                                                Exponents.Alt7.Placed A B C S T U g z x y w u v i j k ∧
+                                                  u ∈ List.range (p - 1) ∧ v ∈ List.range (p - 1) ∧ ok u v i j k = true
+info: Verify.lean:379:0: @Exponents.Alt7.pinned_fourth : ∀ {A B C E : Exponents.Piece ↥Exponents.Alt7} {p a b c r s t d e h m : ℕ}
+  {S T U R : Exponents.Alt7.Book} {z : ↥Exponents.Alt7} {f : ℕ → ℕ → ℕ},
+  p = 5 ∨ p = 7 →
+    orderOf z = p →
+      Exponents.Alt7.Shifted z p f →
+        S.Covers r →
+          T.Covers s →
+            U.Covers t →
+              R.Covers m →
+                Exponents.Alt7.triangles p f S T U a b c (Exponents.Alt7.fourth p f S T U R d e h) = true →
+                  A.size = r →
+                    B.size = s →
+                      C.size = t →
+                        E.size = m →
+                          a ≤ A.meet B →
+                            b ≤ A.meet C →
+                              c ≤ B.meet C →
+                                0 < d ∧ 0 < e ∧ 0 < h →
+                                  d ≤ A.meet E →
+                                    e ≤ B.meet E →
+                                      h ≤ C.meet E → Exponents.Alt7.Pinned p A B C (Exponents.Alt7.Common A B C)
+info: Verify.lean:380:0: @Exponents.Alt7.Limit.extend : ∀ {D : Exponents.Piece ↥Exponents.Alt7} {p k : ℕ} {X : Set ↥Exponents.Alt7},
+  Exponents.Alt7.Limit p X k → Nat.Prime p → p ∣ D.size → (D.set ∩ X).ncard ≤ D.size / p * k
+info: Verify.lean:381:0: Exponents.Alt7.Costs.coversRow6x7x8x9x10 : Exponents.Alt7.Enough [6, 7, 8, 9, 10] 29
+info: Verify.lean:382:0: Exponents.Alt7.Costs.coversRow7x8x9x10x12 : Exponents.Alt7.Enough [7, 8, 9, 10, 12] 33
+info: Verify.lean:383:0: Exponents.Alt7.Costs.coversRow7x8x10x12x18 : Exponents.Alt7.Enough [7, 8, 10, 12, 18] 39
+info: Verify.lean:384:0: Exponents.incidence_price : Exponents.IncidencePrice
+info: Verify.lean:385:0: @Exponents.remaining_cases : RemainingCases
+info: Verify.lean:386:0: @Results.theorem94 : Theorem94
+info: Verify.lean:387:0: @Results.corollary941 : Corollary941
+info: Verify.lean:388:0: @SmallSeries.bound : ∀ {G : Type u_1} [inst : Group G] {both : Bool},
+  SmallSeries both G →
+    ∀ [ft : Fintype G] {n : ℕ},
+      0 < n →
+        Nat.card G ∣ n →
+          10 ∣ n →
+            (both = true → 70 ∣ n) →
+              Exponents.Comparison (if both = true then Exponents.psi n else Exponents.theta n) fun x => 1
+info: Verify.lean:389:0: @Exponents.theta_inactive : ∀ {G : Type u_1} [inst : Group G] [Fintype G] {N : Subgroup G} [inst_2 : N.Normal]
+  {J : Type u_2} [Fintype J] {H : J → Subgroup G} {g : J → G} {n : ℕ} [inst_4 : Fintype (G ⧸ N)],
+  0 < n →
+    10 ∣ n →
+      Nat.card G ∣ n →
+        (Exponents.Comparison (Exponents.theta n) fun x => 1) →
+          (∀ {I : Type u_2} [inst_5 : Fintype I] (U : I → Subgroup ↥N) (a : I → ↥N),
+              IsPartition U a → (∀ (i : I), U i ≠ ⊤) → cost n (indices U Finset.univ) ≤ 3 / 4 * rate n) →
+            IsPartition H g → (Function.Injective fun i => (H i).index) → N ≤ core H
+info: Verify.lean:390:0: @four_kernel_price : ∀ {G : Type u_1} [inst : Group G] [Finite G] {n p : ℕ},
+  0 < n →
+    Nat.card G ∣ n →
+      30 ^ 8 ∣ n →
+        n.primeFactors.card ≤ 4 →
+          Nat.Prime p →
+            11 ≤ p →
+              ¬7 ∣ n →
+                (∀ q ∈ n.primeFactors, q ≤ p) →
+                  ∀ {I : Type u_2} [inst_2 : Fintype I] (H : I → Subgroup ↥(primeKernel p G))
+                    (g : I → ↥(primeKernel p G)),
+                    IsPartition H g → (∀ (i : I), H i ≠ ⊤) → cost n (indices H Finset.univ) ≤ 3 / 4 * rate n
+info: Verify.lean:391:0: @Results.fourPrimeSeries : ∀ {G : Type u_1} [inst : Group G] [Finite G] {p : ℕ},
+  (Nat.card G).primeFactors.card ≤ 4 →
+    Largest p (Nat.card G) →
+      11 ≤ p →
+        SmallSeries false (G ⧸ primeKernel p G) →
+          ∀ {ι : Type u_2} [inst_2 : Fintype ι],
+            2 ≤ Fintype.card ι → ∀ (H : ι → Subgroup G) (g : ι → G), IsPartition H g → Repeated H
+info: Verify.lean:392:0: @rectangles_bound : ∀ {ι : Type u_1} {M : ℕ},
+  0 < M →
+    ∀ (T : Finset ι) (h l : ι → ℕ),
+      (∀ i ∈ T, h i * l i ∣ M) → (hits M (Finset.image (fun i => h i * l i) T)).card * M ≤ (rectangles M T h l).card
+info: Verify.lean:393:0: @Comparison.fiber : ∀ {G : Type u_1} [inst : Group G] {M : ℕ} {N : Subgroup G} [N.Normal] [Finite G] {c C : ℚ},
+  UnionBound M C N →
+    0 ≤ C →
+      0 < M → Nat.card G ∣ M → ∀ {L : Subgroup ↥N}, Comparison M c L → Comparison M (C * c) (Subgroup.map N.subtype L)
+info: Verify.lean:394:0: @IsPartition.inactive_projected : ∀ {G : Type u_1} [inst : Group G] {N : Subgroup G} [N.Normal] [Finite G] {n : ℕ},
+  1 < n →
+    Nat.card G ∣ n →
+      TerminalPrice n ↥N →
+        ∀ {I : Type u_2} [inst_3 : Fintype I] {U : I → Subgroup G} {a : I → G},
+          IsPartition U a →
+            (Function.Injective fun i => (U i).index) → ProjectedBound (n ^ 2) 1 N {i | ¬N ≤ U i} U a → N ≤ core U
+info: Verify.lean:395:0: @two_heads : ∀ {G : Type u_1} [inst : Group G] [Finite G] {M : ℕ},
+  0 < M →
+    Nat.card G ∣ M →
+      ∀ (A B : Subgroup G) (a b : G),
+        ↑(Nat.card G) * ↑(multiples M A.index ∪ multiples M B.index).card ≤ ↑M * ↑(a • ↑A ∪ b • ↑B).ncard
+info: Verify.lean:396:0: @IsPartition.deficit : ∀ {G : Type u_1} [inst : Group G] {ι : Type u_2} [Finite G] [inst_2 : Fintype ι]
+  {H : ι → Subgroup G} {g : ι → G},
+  IsPartition H g →
+    2 ≤ Fintype.card ι →
+      (Function.Injective fun i => (H i).index) →
+        (Nat.card G).primeFactors.card ≤ 5 →
+          core H = ⊥ → ∀ {p : ℕ}, Largest p (Nat.card G) → Deficit ((Nat.card G ^ 8) ^ 2) (primeKernel p G) H g
+info: Verify.lean:397:0: @IsPartition.small_image : ∀ {G : Type u_1} [inst : Group G] {ι : Type u_2} [inst_1 : Fintype ι] {H : ι → Subgroup G}
+  {g : ι → G} [Finite G],
+  IsPartition H g →
+    2 ≤ Fintype.card ι →
+      (Function.Injective fun i => (H i).index) →
+        (Nat.card G).primeFactors.card ≤ 5 → ∀ {p : ℕ}, Largest p (Nat.card G) → SmallImage p G
+info: Verify.lean:398:0: @IsPartition.perfect_failure : ∀ {G : Type u_1} [inst : Group G] [Finite G] {K : Subgroup G} {ι : Type u_2}
+  [inst_2 : Fintype ι] {H : ι → Subgroup G} {g : ι → G},
+  IsPartition H g →
+    2 ≤ Fintype.card ι →
+      (Function.Injective fun i => (H i).index) →
+        (Nat.card G).primeFactors.card ≤ 5 →
+          ∀ [inst_3 : K.Normal] [Group.IsSolvable (G ⧸ K)],
+            commutator ↥K = ⊤ →
+              2 ∣ Nat.card ↥K ∧
+                ∃ U,
+                  U.index ∈ {6, 8, 9, 10, 12, 14, 15, 16, 18} ∧
+                    ((Nat.card G).primeFactors.card ≤ 4 → U.index ≤ 12) ∧
+                      ∀ (p : ℕ), Largest p (Nat.card G) → ∃ A, 5 ≤ A.index ∧ A.index ≤ U.index ∧ ¬p ∣ A.normalCore.index
+info: Verify.lean:399:0: @Results.cyclicSylowTwo : ∀ {G : Type u_1} [inst : Group G] [Finite G],
+  (Nat.card G).primeFactors.card ≤ 5 →
+    ∀ (Q : Sylow 2 G),
+      IsCyclic ↥↑Q →
+        ∀ {ι : Type u_2} [inst_2 : Fintype ι],
+          2 ≤ Fintype.card ι → ∀ (H : ι → Subgroup G) (g : ι → G), IsPartition H g → Repeated H
+info: Verify.lean:400:0: @Results.missingSixty : ∀ {G : Type u_1} [inst : Group G] [Finite G],
+  (Nat.card G).primeFactors.card ≤ 5 →
+    ¬60 ∣ Nat.card G →
+      ∀ {ι : Type u_2} [inst_2 : Fintype ι],
+        2 ≤ Fintype.card ι → ∀ (H : ι → Subgroup G) (g : ι → G), IsPartition H g → Repeated H
+info: Verify.lean:401:0: @Results.criticalQuotient : ∀ {G : Type u_1} [inst : Group G] {ι : Type u_2} [inst_1 : Fintype ι],
+  2 ≤ Fintype.card ι →
+    ∀ (H : ι → Subgroup G) (g : ι → G),
+      IsPartition H g →
+        (Function.Injective fun i => (H i).index) →
+          Finite (G ⧸ core H) ∧
+            (6 ≤ (Nat.card (G ⧸ core H)).primeFactors.card ∨
+              Critical (fun i => Subgroup.map (QuotientGroup.mk' (core H)) (H i)) fun i =>
+                (QuotientGroup.mk' (core H)) (g i))
+info: Verify.lean:402:0: Results.finiteCritical : Theorem94 ↔ CriticalCases
+info: Verify.lean:403:0: Results.quotientCritical : Corollary941 ↔ CriticalCases
+info: Verify.lean:404:0: @five_primes_without_five : ∀ {G : Type u_1} [inst : Group G] [Finite G],
+  ¬5 ∣ Nat.card G →
+    (Nat.card G).primeFactors.card ≤ 5 →
+      ∀ {ι : Type u_2} [inst_2 : Fintype ι],
+        2 ≤ Fintype.card ι → ∀ (H : ι → Subgroup G) (g : ι → G), IsPartition H g → Repeated H
+info: Verify.lean:405:0: @Results.missingSmallPrime : ∀ {G : Type u_1} [inst : Group G] [Finite G],
+  (Nat.card G).primeFactors.card ≤ 5 →
+    ¬30 ∣ Nat.card G →
+      ∀ {ι : Type u_2} [inst_2 : Fintype ι],
+        2 ≤ Fintype.card ι → ∀ (H : ι → Subgroup G) (g : ι → G), IsPartition H g → Repeated H
+info: Verify.lean:406:0: @IsPartition.prime_witness : ∀ {G : Type u_1} [inst : Group G] [Finite G] {ι : Type u_2} [Fintype ι]
+  {H : ι → Subgroup G} {g : ι → G},
+  IsPartition H g →
+    (Function.Injective fun i => (H i).index) →
+      core H = ⊥ →
+        ∀ {p : ℕ},
+          Nat.Prime p →
+            p ∣ Nat.card G →
+              ∃ m D, ¬p ∣ m ∧ m ∣ Nat.card G ∧ (∀ d ∈ D, d ∣ Nat.card G ∧ p * m ≤ d) ∧ 1 ≤ ∑ d ∈ D, ↑(d.gcd m) / ↑d
+info: Verify.lean:407:0: @IsPartition.prime_cap : ∀ {G : Type u_1} [inst : Group G] {ι : Type u_2} [inst_1 : Fintype ι] {H : ι → Subgroup G}
+  {g : ι → G} [Finite G],
+  IsPartition H g →
+    2 ≤ Fintype.card ι →
+      (Function.Injective fun i => (H i).index) →
+        (Nat.card G).primeFactors.card ≤ 5 → core H = ⊥ → ∀ p ∈ (Nat.card G).primeFactors, p < 16900
+info: Verify.lean:408:0: @near_partner : ∀ {G : Type u_1} [inst : Group G] [Finite G] {p : ℕ} {A B : Subgroup G},
+  Nat.Prime p →
+    (∀ (U : Subgroup G), U ≠ ⊤ → p ≤ U.index) →
+      p ∣ A.normalCore.index →
+        p < A.index →
+          A.index < 2 * p →
+            ∀ {a b : G},
+              Disjoint (a • ↑A) (b • ↑B) → ¬p ∣ B.index → ∃ j ∈ Finset.Icc 1 (A.index - p), A.index.choose j ∣ B.index
+info: Verify.lean:409:0: @near_interval : ∀ {G : Type u_1} [inst : Group G] [Finite G] {p : ℕ} {A : Subgroup G},
+  Nat.Prime p →
+    (∀ (U : Subgroup G), U ≠ ⊤ → p ≤ U.index) →
+      p ∣ A.normalCore.index → p < A.index → A.index < 2 * p → ∀ {k : ℕ}, p ≤ k → k ≤ A.index → k ∣ Nat.card G
+info: Verify.lean:410:0: @kernel_price : ∀ {G : Type u_1} [inst : Group G] [Finite G] {n p : ℕ},
+  0 < n →
+    Nat.card G ∣ n →
+      30 ^ 8 ∣ n →
+        n.primeFactors.card ≤ 5 →
+          Nat.Prime p → 7 ≤ p → (∀ q ∈ n.primeFactors, q ≤ p) → TerminalPrice n ↥(primeKernel p G)
+info: Verify.lean:411:0: @TerminalPrice.lift : ∀ {G : Type u_1} [inst : Group G] {Q : Type u_1} [inst_1 : Group Q] {n : ℕ} [Finite G]
+  [Group.IsSolvable Q],
+  0 < n → Nat.card G ∣ n → ∀ (f : G →* Q), TerminalPrice n ↥f.ker → Comparison (n ^ 2) (↑n ^ 2 * rate n) f.ker
+info: Verify.lean:412:0: @solvable_five : ∀ {G : Type u_1} [inst : Group G] {ι : Type u_2} [inst_1 : Fintype ι] [Finite G] [Group.IsSolvable G],
+  (Nat.card G).primeFactors.card ≤ 5 →
+    2 ≤ Fintype.card ι → ∀ (H : ι → Subgroup G) (g : ι → G), IsPartition H g → Repeated H
+info: Verify.lean:413:0: @Results.solvableQuotient : ∀ {G : Type u_1} [inst : Group G] [Finite G],
+  (Nat.card G).primeFactors.card ≤ 5 →
+    ∀ {p : ℕ},
+      Largest p (Nat.card G) →
+        ∀ [Group.IsSolvable (G ⧸ primeKernel p G)] {ι : Type u_2} [inst_3 : Fintype ι],
+          2 ≤ Fintype.card ι → ∀ (H : ι → Subgroup G) (g : ι → G), IsPartition H g → Repeated H
+info: Verify.lean:414:0: @Results.commonCoreRestriction : ∀ {G : Type u_1} [inst : Group G] {ι : Type u_2} [inst_1 : Fintype ι],
+  2 ≤ Fintype.card ι →
+    ∀ (H : ι → Subgroup G) (g : ι → G),
+      IsPartition H g →
+        (Function.Injective fun i => (H i).index) →
+          Finite (G ⧸ core H) ∧ (6 ≤ (Nat.card (G ⧸ core H)).primeFactors.card ∨ Obstruction (G ⧸ core H))
+info: Verify.lean:415:0: Results.finiteResidual : Theorem94 ↔ ResidualCases
+info: Verify.lean:416:0: Results.quotientResidual : Corollary941 ↔ ResidualCases
+info: Verify.lean:417:0: @Results.theoremI : FiniteHS 3
+info: Verify.lean:418:0: @odd_five_primes : ∀ {G : Type u_1} [inst : Group G] [Finite G],
+  ¬2 ∣ Nat.card G →
+    (Nat.card G).primeFactors.card ≤ 5 →
+      ∀ {ι : Type u_2} [inst_2 : Fintype ι],
+        2 ≤ Fintype.card ι → ∀ (H : ι → Subgroup G) (g : ι → G), IsPartition H g → Repeated H
+info: Verify.lean:419:0: @five_primes_without_three : ∀ {G : Type u_1} [inst : Group G] [Finite G],
+  ¬3 ∣ Nat.card G →
+    (Nat.card G).primeFactors.card ≤ 5 →
+      ∀ {ι : Type u_2} [inst_2 : Fintype ι],
+        2 ≤ Fintype.card ι → ∀ (H : ι → Subgroup G) (g : ι → G), IsPartition H g → Repeated H
+info: Verify.lean:420:0: @Results.totientCriterion : ∀ {G : Type u_1} [inst : Group G] [Finite G],
+  6 ∣ Nat.card G →
+    4 * Nat.card G ≤ 15 * (Nat.card G).totient →
+      ∀ {ι : Type u_2} [inst_2 : Fintype ι],
+        2 ≤ Fintype.card ι → ∀ (H : ι → Subgroup G) (g : ι → G), IsPartition H g → Repeated H
+info: Verify.lean:421:0: @Results.checkedOrders : ∀ {G : Type u_1} [inst : Group G] [Finite G],
+  (Nat.card G).primeFactors.card ≤ 5 →
+    ¬RemainingOrder (Nat.card G) →
+      ∀ {ι : Type u_2} [inst_2 : Fintype ι],
+        2 ≤ Fintype.card ι → ∀ (H : ι → Subgroup G) (g : ι → G), IsPartition H g → Repeated H
+info: Verify.lean:422:0: @Results.quotientRestriction : ∀ {G : Type u_1} [inst : Group G] {ι : Type u_2} [inst_1 : Fintype ι],
+  2 ≤ Fintype.card ι →
+    ∀ (H : ι → Subgroup G) (g : ι → G),
+      IsPartition H g →
+        (Function.Injective fun i => (H i).index) →
+          Finite (G ⧸ core H) ∧
+            4 ≤ (Nat.card (G ⧸ core H)).primeFactors.card ∧
+              (6 ≤ (Nat.card (G ⧸ core H)).primeFactors.card ∨ RemainingOrder (Nat.card (G ⧸ core H)))
+info: Verify.lean:423:0: Results.finiteReduction : Theorem94 ↔ RemainingCases
+info: Verify.lean:424:0: Results.quotientReduction : Corollary941 ↔ RemainingCases
+info: Verify.lean:425:0: @marked_divisibility : ∀ {G : Type u_1} [inst : Group G] [Finite G] {U H J K : Subgroup G} {j : ℕ},
+  MarkedSeries U H J j →
+    H ≤ K →
+      J ≤ K → ∀ [(H.subgroupOf K).Normal] [(J.subgroupOf K).Normal], 504 ^ j * sectionIndex U J K ∣ sectionIndex U H K
+info: Verify.lean:426:0: @discount_contradiction : ∀ {ι : Type u_1} (S : Finset ι) (j : ι → ℕ) (w : ι → ℚ) {o a : ℚ},
+  0 ≤ o →
+    0 ≤ a →
+      0 < o + a →
+        9 / 100 * o + 2 / 100 * a ≤ 3 / 4 * (1 + 9 / 10) * ∑ i ∈ S, w i →
+          5 / 8 * ∑ i ∈ S, (2 / 3) ^ j i * w i ≤ 121 / 200 * ∑ i ∈ S, w i →
+            (∀ (k : ℕ), 3 / 4 * ∑ i ∈ S with k < j i, w i ≤ 21 / 10 * (1 / 504) ^ (k + 1) * (o + 5 / 28 * a)) → False
+info: Verify.lean:427:0: @Theta.event_iff : ∀ {p : ℕ}, 8 ≤ p → ∀ (a b c d e : ℕ), Theta.event p a b c d e ↔ Theta.high a b c d e = true
+info: Verify.lean:428:0: @Theta.final_bounds : ∀ {p : ℕ}, p = 11 ∨ p = 13 → Theta.cost p < 21 / 10 ∧ Theta.prob p Theta.affine = 5 / 28
+info: Verify.lean:429:0: @discount_from_theta : ∀ {ι : Type u_1} {p : ℕ},
+  p = 11 ∨ p = 13 →
+    ∀ (S : Finset ι) (j : ι → ℕ) (w : ι → ℚ) {o a : ℚ},
+      0 ≤ o →
+        0 ≤ a →
+          0 < o + a →
+            9 / 100 * o + 2 / 100 * a ≤ 3 / 4 * (1 + 9 / 10) * ∑ i ∈ S, w i →
+              5 / 8 * ∑ i ∈ S, (2 / 3) ^ j i * w i ≤ 121 / 200 * ∑ i ∈ S, w i →
+                (∀ (k : ℕ),
+                    3 / 4 * ∑ i ∈ S with k < j i, w i ≤
+                      Theta.cost p * (1 / 504) ^ (k + 1) * (o + Theta.prob p Theta.affine * a)) →
+                  False
+info: Verify.lean:431:0: 'HerzogSchonheim.Exponents.split_product' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:432:0: 'HerzogSchonheim.Exponents.strict_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:433:0: 'HerzogSchonheim.Exponents.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:434:0: 'HerzogSchonheim.Exponents.Comparison.series_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:435:0: 'HerzogSchonheim.Exponents.discounted_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:436:0: 'HerzogSchonheim.Exponents.theta_scheme' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:437:0: 'HerzogSchonheim.Exponents.psi_scheme' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:438:0: 'HerzogSchonheim.Exponents.theta_le_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:439:0: 'HerzogSchonheim.Exponents.theta_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:440:0: 'HerzogSchonheim.Exponents.psi_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:441:0: 'HerzogSchonheim.Exponents.finish_from_fibers' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:442:0: 'HerzogSchonheim.Exponents.solvable_comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:443:0: 'HerzogSchonheim.Exponents.simple60_theta' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:444:0: 'HerzogSchonheim.Exponents.simple60_psi' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:445:0: 'HerzogSchonheim.Exponents.simple168_psi' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:446:0: 'HerzogSchonheim.Exponents.comparison360' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:447:0: 'HerzogSchonheim.Exponents.simple360_list' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:448:0: 'HerzogSchonheim.Exponents.simple360_theta' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:449:0: 'HerzogSchonheim.Exponents.simple360_psi' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:450:0: 'HerzogSchonheim.Exponents.alternatingSix_theta' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:451:0: 'HerzogSchonheim.Exponents.alternatingSix_psi' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:452:0: 'HerzogSchonheim.Exponents.density_shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:453:0: 'HerzogSchonheim.Exponents.UnitBound.of_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:454:0: 'HerzogSchonheim.Exponents.six_residual' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:455:0: 'HerzogSchonheim.primitive_of_active' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:456:0: 'HerzogSchonheim.double_partner' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:457:0: 'HerzogSchonheim.IsPartition.ten_action' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:458:0: 'HerzogSchonheim.IsPartition.eight_nine' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:459:0: 'HerzogSchonheim.Exponents.layer_price' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:460:0: 'HerzogSchonheim.residual_price' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:461:0: 'HerzogSchonheim.Exponents.theta_inactive_direct' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:462:0: 'HerzogSchonheim.Results.fourPrimeLarge' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:463:0: 'HerzogSchonheim.Results.fourPrimeWithout210' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:464:0: 'HerzogSchonheim.half_blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:465:0: 'HerzogSchonheim.eight_fourteen' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:466:0: 'HerzogSchonheim.seven_over' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:467:0: 'HerzogSchonheim.Mark.of_image' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:468:0: 'HerzogSchonheim.unmarked_full' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:469:0: 'HerzogSchonheim.mark_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:470:0: 'HerzogSchonheim.Exponents.marked_inactive' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:471:0: 'HerzogSchonheim.Exponents.marked_charge' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:472:0: 'HerzogSchonheim.Exponents.SevenData.all_seven' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:473:0: 'HerzogSchonheim.Exponents.SevenData.eight' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:474:0: 'HerzogSchonheim.Exponents.SevenData.nine' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:475:0: 'HerzogSchonheim.Exponents.SevenData.ten' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:476:0: 'HerzogSchonheim.Exponents.SevenData.fourteen' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:477:0: 'HerzogSchonheim.Exponents.SevenData.tiny_inactive' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:478:0: 'HerzogSchonheim.Exponents.SevenData.inactive_ten' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:479:0: 'HerzogSchonheim.subdegree_min' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:480:0: 'HerzogSchonheim.two_of_subdegrees' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:481:0: 'HerzogSchonheim.Exponents.SevenData.twelve' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:482:0: 'HerzogSchonheim.Exponents.SevenData.pair_blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:483:0: 'HerzogSchonheim.no_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:484:0: 'HerzogSchonheim.no_pair_orbit' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:485:0: 'HerzogSchonheim.active_both' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:486:0: 'HerzogSchonheim.eighteen_fifty' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:487:0: 'HerzogSchonheim.Exponents.SevenData.exclusions' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:488:0: 'HerzogSchonheim.Exponents.SevenData.charged' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:489:0: 'HerzogSchonheim.Exponents.SevenData.large' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:490:0: 'HerzogSchonheim.Exponents.SevenData.price' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:491:0: 'HerzogSchonheim.four_primes' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:492:0: 'HerzogSchonheim.Results.theorem49' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:493:0: 'HerzogSchonheim.Results.fourPrimeCorollary' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:494:0: 'HerzogSchonheim.Exponents.two_layers' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:495:0: 'HerzogSchonheim.Exponents.Twin.rate_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:496:0: 'HerzogSchonheim.Exponents.Twin.small_price' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:497:0: 'HerzogSchonheim.Exponents.Twin.tail_price' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:498:0: 'HerzogSchonheim.Exponents.Twin.ten' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:499:0: 'HerzogSchonheim.Exponents.Twin.short' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:500:0: 'HerzogSchonheim.Exponents.Twin.twenty_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:501:0: 'HerzogSchonheim.Exponents.Twin.price' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:502:0: 'HerzogSchonheim.five_primes_without_seven' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:503:0: 'HerzogSchonheim.Results.theorem53' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:504:0: 'HerzogSchonheim.IsPartition.core_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:505:0: 'HerzogSchonheim.IsPartition.quotient_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:506:0: 'HerzogSchonheim.Results.finiteFive' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:507:0: 'HerzogSchonheim.Results.quotientFive' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:508:0: 'HerzogSchonheim.nine_partner' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:509:0: 'HerzogSchonheim.eighteen_partner' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:510:0: 'HerzogSchonheim.fifteen_partner' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:511:0: 'HerzogSchonheim.IsPartition.marked_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:512:0: 'HerzogSchonheim.Mark.factor_or_divides' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:513:0: 'HerzogSchonheim.eight_active' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:514:0: 'HerzogSchonheim.Exponents.Pack.price' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:515:0: 'HerzogSchonheim.Exponents.distant_eight' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:516:0: 'HerzogSchonheim.Exponents.distant_price' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:517:0: 'HerzogSchonheim.Exponents.distant_inactive' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:518:0: 'HerzogSchonheim.Results.fivePrimeLarge' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:519:0: 'HerzogSchonheim.Results.finiteShort' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:520:0: 'HerzogSchonheim.Results.quotientShort' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:521:0: 'HerzogSchonheim.Involution.no_class_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:522:0: 'HerzogSchonheim.solvable_two_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:523:0: 'HerzogSchonheim.no_small_solvable' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:524:0: 'HerzogSchonheim.nine_active' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:525:0: 'HerzogSchonheim.twelve_eleven' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:526:0: 'HerzogSchonheim.Exponents.outer_layer' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:527:0: 'HerzogSchonheim.Exponents.distant_big' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:528:0: 'HerzogSchonheim.seven_normalizer' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:529:0: 'HerzogSchonheim.no_two_moving' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:530:0: 'HerzogSchonheim.no_two_over_kernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:531:0: 'HerzogSchonheim.matching' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:532:0: 'HerzogSchonheim.flip_cocycle' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:533:0: 'HerzogSchonheim.flip_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:534:0: 'HerzogSchonheim.free_kernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:535:0: 'HerzogSchonheim.section_dvd' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:536:0: 'HerzogSchonheim.six_moving' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:537:0: 'HerzogSchonheim.block_characters' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:538:0: 'HerzogSchonheim.primitive_sixteen' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:539:0: 'HerzogSchonheim.eight_small_blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:540:0: 'HerzogSchonheim.sixteen_blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:541:0: 'HerzogSchonheim.eighteen_blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:542:0: 'HerzogSchonheim.twenty_blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:543:0: 'HerzogSchonheim.fourteen_image' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:544:0: 'HerzogSchonheim.mark_small_projection' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:545:0: 'HerzogSchonheim.marked_eight' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:546:0: 'HerzogSchonheim.plain_eight' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:547:0: 'HerzogSchonheim.subdegree_prime' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:548:0: 'HerzogSchonheim.no_short_suborbit' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:549:0: 'HerzogSchonheim.eighteen_active' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:550:0: 'HerzogSchonheim.Exponents.Pack.active_eighteen' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:551:0: 'HerzogSchonheim.Exponents.Pack.sixteen' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:552:0: 'HerzogSchonheim.Exponents.Pack.eighteen' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:553:0: 'HerzogSchonheim.Exponents.Pack.twenty' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:554:0: 'HerzogSchonheim.Exponents.factor_price' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:555:0: 'HerzogSchonheim.Exponents.Fifth.overlap' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:556:0: 'HerzogSchonheim.Exponents.Fifth.lift_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:557:0: 'HerzogSchonheim.Exponents.Fifth.eight_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:558:0: 'HerzogSchonheim.Exponents.Family.charged' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:559:0: 'HerzogSchonheim.Exponents.Family.pair_fee' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:560:0: 'HerzogSchonheim.Exponents.Family.single_extra' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:561:0: 'HerzogSchonheim.Exponents.Family.big' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:562:0: 'HerzogSchonheim.Exponents.Family.tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:563:0: 'HerzogSchonheim.Exponents.Family.price' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:564:0: 'HerzogSchonheim.Exponents.fifth_inactive' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:565:0: 'HerzogSchonheim.five_47' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:566:0: 'HerzogSchonheim.remaining_iff_below47' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:567:0: 'HerzogSchonheim.Results.finiteBelow47' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:568:0: 'HerzogSchonheim.Results.quotientBelow47' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:569:0: 'HerzogSchonheim.projected_half' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:570:0: 'HerzogSchonheim.eight_ninety_eight' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:571:0: 'HerzogSchonheim.largest_partner' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:572:0: 'HerzogSchonheim.twenty_four_blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:573:0: 'HerzogSchonheim.twenty_four_partner' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:574:0: 'HerzogSchonheim.Exponents.Family.active_short' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:575:0: 'HerzogSchonheim.Exponents.Family.charged_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:576:0: 'HerzogSchonheim.Exponents.Fifth.augment' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:577:0: 'HerzogSchonheim.Exponents.Family.upgrade' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:578:0: 'HerzogSchonheim.five_37' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:579:0: 'HerzogSchonheim.remaining_iff_below37' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:580:0: 'HerzogSchonheim.Results.finiteBelow37' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:581:0: 'HerzogSchonheim.Results.quotientBelow37' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:582:0: 'HerzogSchonheim.no_five_section' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:583:0: 'HerzogSchonheim.fix_prime_kernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:584:0: 'HerzogSchonheim.invariant_section' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:585:0: 'HerzogSchonheim.section_five' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:586:0: 'HerzogSchonheim.HasSevenFactor.no_five' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:587:0: 'HerzogSchonheim.no_three_section' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:588:0: 'HerzogSchonheim.seven_full' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:589:0: 'HerzogSchonheim.triple_no_five' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:590:0: 'HerzogSchonheim.twenty_four_thirty' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:591:0: 'HerzogSchonheim.independent_eight' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:592:0: 'HerzogSchonheim.chosen_plain' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:593:0: 'HerzogSchonheim.chosen_98' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:594:0: 'HerzogSchonheim.added_70' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:595:0: 'HerzogSchonheim.seven_overlap' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:596:0: 'HerzogSchonheim.no_seven_sylow' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:597:0: 'HerzogSchonheim.no_seven_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:598:0: 'HerzogSchonheim.Exponents.strong_residual' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:599:0: 'HerzogSchonheim.Exponents.Family.mark_28' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:600:0: 'HerzogSchonheim.Exponents.Family.inactive_image' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:601:0: 'HerzogSchonheim.Exponents.Family.freeTriple' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:602:0: 'HerzogSchonheim.Exponents.Family.eight' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:603:0: 'HerzogSchonheim.Exponents.Family.full_price' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:604:0: 'HerzogSchonheim.five_29' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:605:0: 'HerzogSchonheim.remaining_iff_below29' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:606:0: 'HerzogSchonheim.Results.finiteBelow29' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:607:0: 'HerzogSchonheim.Results.quotientBelow29' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:608:0: 'HerzogSchonheim.Exponents.seven_orders' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:609:0: 'HerzogSchonheim.Exponents.Alt7.nor_seven' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:610:0: 'HerzogSchonheim.Exponents.Alt7.order_list' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:611:0: 'HerzogSchonheim.Exponents.Alt7.volume_psi' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:612:0: 'HerzogSchonheim.Exponents.Alt7.checked' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:613:0: 'HerzogSchonheim.Exponents.Alt7.comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:614:0: 'HerzogSchonheim.Exponents.Piece.triple_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:615:0: 'HerzogSchonheim.Exponents.Alt7.triple_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:616:0: 'HerzogSchonheim.Exponents.Alt7.limit_contact' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:617:0: 'HerzogSchonheim.Exponents.Alt7.via_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:618:0: 'HerzogSchonheim.Exponents.Alt7.of_incidence' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:619:0: 'HerzogSchonheim.Exponents.Pad.two' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:620:0: 'HerzogSchonheim.Exponents.dvd168_psi' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:621:0: 'HerzogSchonheim.Exponents.MaxPsi.no_binary' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:622:0: 'HerzogSchonheim.Exponents.affine_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:623:0: 'HerzogSchonheim.Exponents.MaxPsi.affine' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:624:0: 'HerzogSchonheim.Exponents.Scored.extend' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:625:0: 'HerzogSchonheim.Exponents.Alt7.scored' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:626:0: 'HerzogSchonheim.Exponents.OntoSeparates.bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:627:0: 'HerzogSchonheim.Exponents.MaxRated.no_simple' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:628:0: 'HerzogSchonheim.Exponents.MaxRated.seven' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:629:0: 'HerzogSchonheim.Exponents.MaxRated.min_eight' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:630:0: 'HerzogSchonheim.Exponents.Rated.additional' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:631:0: 'HerzogSchonheim.Exponents.Pad.chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:632:0: 'HerzogSchonheim.Exponents.active_nonempty' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:633:0: 'HerzogSchonheim.Exponents.last_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:634:0: 'HerzogSchonheim.Exponents.Last.cost_above' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:635:0: 'HerzogSchonheim.Exponents.Last.level' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:636:0: 'HerzogSchonheim.Exponents.binary_divisor' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:637:0: 'HerzogSchonheim.Exponents.level_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:638:0: 'HerzogSchonheim.Exponents.level_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:639:0: 'HerzogSchonheim.Exponents.last_finish' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:640:0: 'HerzogSchonheim.Exponents.remaining_from_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:641:0: 'HerzogSchonheim.Cube.even' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:642:0: 'HerzogSchonheim.Cube.index_fifteen' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:643:0: 'HerzogSchonheim.Cube.affine_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:644:0: 'HerzogSchonheim.cube_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:645:0: 'HerzogSchonheim.cube_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:646:0: 'HerzogSchonheim.full_eight_partner' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:647:0: 'HerzogSchonheim.Exponents.Inside.prime_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:648:0: 'HerzogSchonheim.Exponents.Inside.eight' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:649:0: 'HerzogSchonheim.Exponents.Inside.nine' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:650:0: 'HerzogSchonheim.Exponents.Inside.ten' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:651:0: 'HerzogSchonheim.Exponents.Inside.fifteen' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:652:0: 'HerzogSchonheim.Exponents.Psi.branch_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:653:0: 'HerzogSchonheim.Exponents.Inside.sixteen' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:654:0: 'HerzogSchonheim.Exponents.Inside.eighteen' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:655:0: 'HerzogSchonheim.Exponents.Inside.twenty' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:656:0: 'HerzogSchonheim.large_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:657:0: 'HerzogSchonheim.Exponents.Inside.fourteen' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:658:0: 'HerzogSchonheim.twenty_four_quotient' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:659:0: 'HerzogSchonheim.triples_psi' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:660:0: 'HerzogSchonheim.Exponents.Inside.twenty_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:661:0: 'HerzogSchonheim.eleven_normalizer' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:662:0: 'HerzogSchonheim.no_eleven_quotient' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:663:0: 'HerzogSchonheim.twelve_five' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:664:0: 'HerzogSchonheim.four_set_five' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:665:0: 'HerzogSchonheim.twelve_partner' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:666:0: 'HerzogSchonheim.Exponents.Inside.twelve' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:667:0: 'HerzogSchonheim.Exponents.Inside.near' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:668:0: 'HerzogSchonheim.Exponents.Inside.double' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:669:0: 'HerzogSchonheim.Exponents.Table.tally_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:670:0: 'HerzogSchonheim.Exponents.Table.amount_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:671:0: 'HerzogSchonheim.Exponents.Table.Plan.sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:672:0: 'HerzogSchonheim.Exponents.Table.reach_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:673:0: 'HerzogSchonheim.Exponents.Table.after11' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:674:0: 'HerzogSchonheim.Exponents.Table.after13' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:675:0: 'HerzogSchonheim.Exponents.Table.after17' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:676:0: 'HerzogSchonheim.Exponents.Table.after19' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:677:0: 'HerzogSchonheim.Exponents.Table.after23' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:678:0: 'HerzogSchonheim.DegreeTest.applies' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:679:0: 'HerzogSchonheim.Exponents.Last.eleven' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:680:0: 'HerzogSchonheim.Exponents.Last.thirteen' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:681:0: 'HerzogSchonheim.short_primitive' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:682:0: 'HerzogSchonheim.gap_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:683:0: 'HerzogSchonheim.near_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:684:0: 'HerzogSchonheim.no_pair_slice' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:685:0: 'HerzogSchonheim.second_through' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:686:0: 'HerzogSchonheim.short_halves' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:687:0: 'HerzogSchonheim.thirteen_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:688:0: 'HerzogSchonheim.Exponents.Inside.thirteen_large' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:689:0: 'HerzogSchonheim.Exponents.Inside.active' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:690:0: 'HerzogSchonheim.Exponents.Inside.one_active' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:691:0: 'HerzogSchonheim.triple_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:692:0: 'HerzogSchonheim.Exponents.Inside.halved' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:693:0: 'HerzogSchonheim.Exponents.Table.Cover.bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:694:0: 'HerzogSchonheim.Exponents.Inside.mixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:695:0: 'HerzogSchonheim.sixteen_suborbit' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:696:0: 'HerzogSchonheim.sixteen_smooth_partner' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:697:0: 'HerzogSchonheim.stabilizer_prime' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:698:0: 'HerzogSchonheim.Exponents.single_five' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:699:0: 'HerzogSchonheim.Exponents.primitive_simple' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:700:0: 'HerzogSchonheim.Exponents.ten_orders' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:701:0: 'HerzogSchonheim.Exponents.ten_normalizer' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:702:0: 'HerzogSchonheim.prime_edge' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:703:0: 'HerzogSchonheim.Exponents.ten_odd' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:704:0: 'HerzogSchonheim.Exponents.ten_three_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:705:0: 'HerzogSchonheim.Exponents.ten_five_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:706:0: 'HerzogSchonheim.Exponents.ten_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:707:0: 'HerzogSchonheim.single_commutator' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:708:0: 'HerzogSchonheim.avoid_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:709:0: 'HerzogSchonheim.Exponents.ten_not_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:710:0: 'HerzogSchonheim.Exponents.ten_involution' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:711:0: 'HerzogSchonheim.Exponents.ten_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:712:0: 'HerzogSchonheim.Exponents.ten_limits' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:713:0: 'HerzogSchonheim.Exponents.ten_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:714:0: 'HerzogSchonheim.Exponents.ten_eight' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:715:0: 'HerzogSchonheim.Exponents.ten_no_large' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:716:0: 'HerzogSchonheim.Exponents.ten_clean' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:717:0: 'HerzogSchonheim.Exponents.uniform_sign' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:718:0: 'HerzogSchonheim.Exponents.four_fix' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:719:0: 'HerzogSchonheim.Exponents.ten_order_eight' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:720:0: 'HerzogSchonheim.Exponents.ten_cosets' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:721:0: 'HerzogSchonheim.Exponents.ten_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:722:0: 'HerzogSchonheim.Exponents.MaxRated.no_ten' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:723:0: 'HerzogSchonheim.Exponents.cuts_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:724:0: 'HerzogSchonheim.Exponents.cuts_mod' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:725:0: 'HerzogSchonheim.Exponents.fifteen_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:726:0: 'HerzogSchonheim.Exponents.cut_choices' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:727:0: 'HerzogSchonheim.Exponents.single_image' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:728:0: 'HerzogSchonheim.Exponents.Inside.fifteen_pure' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:729:0: 'HerzogSchonheim.Exponents.Inside.pure_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:730:0: 'HerzogSchonheim.Exponents.Inside.pure_sixteen' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:731:0: 'HerzogSchonheim.Exponents.Inside.pure' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:732:0: 'HerzogSchonheim.Exponents.Inside.price_of_pure' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:733:0: 'HerzogSchonheim.Exponents.inner_estimate' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:734:0: 'HerzogSchonheim.Exponents.remaining_of_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:735:0: 'HerzogSchonheim.Exponents.Table.perm_density' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:736:0: 'HerzogSchonheim.Exponents.Table.four_equal' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:737:0: 'HerzogSchonheim.Exponents.Table.four_fit' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:738:0: 'HerzogSchonheim.Exponents.Table.four_amount' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:739:0: 'HerzogSchonheim.Exponents.MaxBoth.no_ten' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:740:0: 'HerzogSchonheim.Exponents.MaxBoth.no_normal' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:741:0: 'HerzogSchonheim.Exponents.four_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:742:0: 'HerzogSchonheim.Exponents.Middle.test_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:743:0: 'HerzogSchonheim.Exponents.Middle.Tree.sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:744:0: 'HerzogSchonheim.Exponents.Middle.Packing.data' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:745:0: 'HerzogSchonheim.Exponents.Middle.Packing.pay' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:746:0: 'HerzogSchonheim.Exponents.Middle.Packing.basic' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:747:0: 'HerzogSchonheim.Exponents.Middle.Packing.cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:748:0: 'HerzogSchonheim.Exponents.Middle.Packing.seven' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:749:0: 'HerzogSchonheim.Exponents.Middle.Packing.affine' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:750:0: 'HerzogSchonheim.Exponents.Middle.Packing.eight' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:751:0: 'HerzogSchonheim.Exponents.Middle.Packing.pure' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:752:0: 'HerzogSchonheim.Exponents.Middle.Packing.fourteen' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:753:0: 'HerzogSchonheim.Exponents.Middle.Packing.sixteen' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:754:0: 'HerzogSchonheim.Exponents.Middle.Packing.eighteen' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:755:0: 'HerzogSchonheim.Exponents.Middle.Packing.twenty' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:756:0: 'HerzogSchonheim.Exponents.Middle.Packing.not_seventy' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:757:0: 'HerzogSchonheim.Exponents.Middle.Packing.at_twenty_eight' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:758:0: 'HerzogSchonheim.Exponents.Middle.Packing.tail_missing' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:759:0: 'HerzogSchonheim.Exponents.Middle.Packing.tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:760:0: 'HerzogSchonheim.Exponents.Middle.Packing.ordinary' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:761:0: 'HerzogSchonheim.Exponents.Middle.Packing.price' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:762:0: 'HerzogSchonheim.Exponents.Middle.restrict_packing' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:763:0: 'HerzogSchonheim.Exponents.Middle.slice_price' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:764:0: 'HerzogSchonheim.Exponents.Middle.packing_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:765:0: 'HerzogSchonheim.Exponents.Middle.packing_estimate' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:766:0: 'HerzogSchonheim.Exponents.remaining_of_incidence' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:767:0: 'HerzogSchonheim.Exponents.Alt7.small_solvable' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:768:0: 'HerzogSchonheim.Exponents.Alt7.small_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:769:0: 'HerzogSchonheim.Exponents.Alt7.extension' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:770:0: 'HerzogSchonheim.Exponents.Alt7.Book.covers' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:771:0: 'HerzogSchonheim.Exponents.Alt7.listing' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:772:0: 'HerzogSchonheim.Exponents.Alt7.hits_bit' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:773:0: 'HerzogSchonheim.Exponents.Alt7.align' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:774:0: 'HerzogSchonheim.Exponents.Alt7.separate' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:775:0: 'HerzogSchonheim.Exponents.Alt7.triangles_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:776:0: 'HerzogSchonheim.Exponents.Alt7.pinned_fourth' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:777:0: 'HerzogSchonheim.Exponents.Alt7.Limit.extend' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:778:0: 'HerzogSchonheim.Exponents.Alt7.Costs.coversRow6x7x8x9x10' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:779:0: 'HerzogSchonheim.Exponents.Alt7.Costs.coversRow7x8x9x10x12' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:780:0: 'HerzogSchonheim.Exponents.Alt7.Costs.coversRow7x8x10x12x18' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:781:0: 'HerzogSchonheim.Exponents.incidence_price' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:782:0: 'HerzogSchonheim.Exponents.remaining_cases' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:783:0: 'HerzogSchonheim.Results.theorem94' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:784:0: 'HerzogSchonheim.Results.corollary941' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:785:0: 'HerzogSchonheim.SmallSeries.bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:786:0: 'HerzogSchonheim.Exponents.theta_inactive' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:787:0: 'HerzogSchonheim.four_kernel_price' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:788:0: 'HerzogSchonheim.Results.fourPrimeSeries' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:789:0: 'HerzogSchonheim.rectangles_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:790:0: 'HerzogSchonheim.Comparison.fiber' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:791:0: 'HerzogSchonheim.IsPartition.inactive_projected' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:792:0: 'HerzogSchonheim.two_heads' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:793:0: 'HerzogSchonheim.IsPartition.deficit' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:794:0: 'HerzogSchonheim.IsPartition.small_image' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:795:0: 'HerzogSchonheim.IsPartition.perfect_failure' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:796:0: 'HerzogSchonheim.Results.cyclicSylowTwo' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:797:0: 'HerzogSchonheim.Results.missingSixty' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:798:0: 'HerzogSchonheim.Results.criticalQuotient' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:799:0: 'HerzogSchonheim.Results.finiteCritical' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:800:0: 'HerzogSchonheim.Results.quotientCritical' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:801:0: 'HerzogSchonheim.five_primes_without_five' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:802:0: 'HerzogSchonheim.Results.missingSmallPrime' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:803:0: 'HerzogSchonheim.IsPartition.prime_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:804:0: 'HerzogSchonheim.IsPartition.prime_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:805:0: 'HerzogSchonheim.near_partner' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:806:0: 'HerzogSchonheim.near_interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:807:0: 'HerzogSchonheim.kernel_price' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:808:0: 'HerzogSchonheim.TerminalPrice.lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:809:0: 'HerzogSchonheim.solvable_five' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:810:0: 'HerzogSchonheim.Results.solvableQuotient' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:811:0: 'HerzogSchonheim.Results.commonCoreRestriction' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:812:0: 'HerzogSchonheim.Results.finiteResidual' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:813:0: 'HerzogSchonheim.Results.quotientResidual' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:814:0: 'HerzogSchonheim.Results.theoremI' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:815:0: 'HerzogSchonheim.odd_five_primes' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:816:0: 'HerzogSchonheim.five_primes_without_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:817:0: 'HerzogSchonheim.Results.totientCriterion' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:818:0: 'HerzogSchonheim.Results.checkedOrders' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:819:0: 'HerzogSchonheim.Results.quotientRestriction' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:820:0: 'HerzogSchonheim.Results.finiteReduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:821:0: 'HerzogSchonheim.Results.quotientReduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:822:0: 'HerzogSchonheim.marked_divisibility' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:823:0: 'HerzogSchonheim.discount_contradiction' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:824:0: 'HerzogSchonheim.Theta.event_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:825:0: 'HerzogSchonheim.Theta.final_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:826:0: 'HerzogSchonheim.discount_from_theta' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Verify.lean:828:0: Audited 5907 HerzogSchonheim declarations and matched all 396 dependency sets.
+Build completed successfully (3255 jobs).

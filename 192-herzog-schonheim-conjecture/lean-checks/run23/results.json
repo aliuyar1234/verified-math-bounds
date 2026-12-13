@@ -1,0 +1,57 @@
+{
+  "scan": {
+    "command": [
+      "rg",
+      "-a",
+      "--hidden",
+      "--no-ignore",
+      "-n",
+      "\\b(sorry|admit|axiom|native_decide|unsafe|implemented_by|extern|partial|ofReduceBool|trustCompiler|skipKernelTC)\\b",
+      ".",
+      "--glob",
+      "!{.lake/**}"
+    ],
+    "exit": 1,
+    "seconds": 0.13,
+    "warnings": 0,
+    "LEAN_NUM_THREADS": 3
+  },
+  "build": {
+    "command": [
+      "lake",
+      "build"
+    ],
+    "exit": 0,
+    "seconds": 18.81,
+    "warnings": 0,
+    "LEAN_NUM_THREADS": 3
+  },
+  "verify": {
+    "command": [
+      "lake",
+      "env",
+      "lean",
+      "Verify.lean"
+    ],
+    "exit": 0,
+    "seconds": 11.33,
+    "warnings": 0,
+    "LEAN_NUM_THREADS": 3
+  },
+  "replay": {
+    "command": [
+      "lake",
+      "env",
+      "leanchecker",
+      "-v",
+      "Challenge",
+      "HerzogSchonheim",
+      "Solution",
+      "Verify"
+    ],
+    "exit": 0,
+    "seconds": 2202.43,
+    "warnings": 0,
+    "LEAN_NUM_THREADS": 3
+  }
+}

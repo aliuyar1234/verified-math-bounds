@@ -1,0 +1,96 @@
+R1 kernel/tails, vertices 25/32 61/96 53/96 5/8 and 11..999 peak at 13 passed
+980 box antichains and endpoint CDF checks passed
+Nested sequences 7323, 1636 and pure/mixed overlaps passed
+5-cycle shifts, 720 normalized support pairs and A9 identities passed
+A5 antichains incl. empty 27 Bonferroni ratio 8/7
+A5 59 subgroups, 0 arithmetic lists, 1 cover nodes, no DICP
+A6 antichains incl. empty 110 Bonferroni ratio 6/5
+A6 501 subgroups, 0 arithmetic lists, 1 cover nodes, no DICP
+A5xC2 164 subgroups, 2 arithmetic lists, 1 cover nodes, no DICP
+SL2(5) 76 subgroups, 0 arithmetic lists, 1 cover nodes, no DICP
+A5xC3 148 subgroups, 0 arithmetic lists, 1 cover nodes, no DICP
+A5xC4 269 subgroups, 65 arithmetic lists, 2 cover nodes, no DICP
+S5xC2 535 subgroups, 65 arithmetic lists, 4 cover nodes, no DICP
+A5xS3 628 subgroups, 124 arithmetic lists, 2 cover nodes, no DICP
+SL2(7) 224 subgroups, 0 arithmetic lists, 1 cover nodes, no DICP
+PSL2(7)xC2 547 subgroups, 0 arithmetic lists, 1 cover nodes, no DICP
+A5xC7 118 subgroups, 0 arithmetic lists, 1 cover nodes, no DICP
+8:7 25 subgroups, 0 arithmetic lists, 1 cover nodes, no DICP
+A5xC12 628 subgroups, 6125 arithmetic lists, 4 cover nodes, no DICP
+16:A5 1708 subgroups, 0 arithmetic lists, 1 cover nodes, no DICP
+A6xC2 1523 subgroups, 146 arithmetic lists, 1 cover nodes, no DICP
+A5 x 8:7 38 proper indices, maximum 733/840
+A6 x 8:7 60 proper indices, maximum 4343/5040
+A5 x C151 17 proper indices, maximum 1178/2265
+A6 x C151 29 proper indices, maximum 418/755
+Lifts, mixed partition, action, disjoint pairs, negative controls passed
+Suborbits, incidences, matching matrices and 16/50 section degrees passed
+Prime 7, three residual bounds 487/630 109/140 19291/25200 peak 25/32
+Marked 7-fibers, residual maxima 7247/10080 1003/1344 14683/20160 hard case equality 3/4
+Prime 11 and above, local bound 5/8 passed
+Eight-factor series, peak regular case at 11. Exceptional 13, 17 and 31 passed
+PSL2, larger external prime: 143 field sizes, largest 51895117 order-bound nodes 8717
+PSL2, largest prime in the factor: 61 small field sizes, peak at q=13
+Alternating factors, 90 small degrees and large-degree bounds, peak at n=14
+A7 order 2520 7-generated, relaxed index mass at most 1313/2520
+A8 order 20160 7-generated, relaxed index mass at most 29/40
+A9 order 181440 7-generated, relaxed index mass at most 19/24
+PSL3(4) order 20160 7-generated, relaxed index mass at most 29/40
+2^4:A7 order 40320 7-generated, relaxed index mass at most 311/420
+A7 through A10 ordinary constant at most 11/5, order-bound nodes 103 538 3436 118878
+Alternating extension, small comparisons by method 19037 18809 and all six dyadic threshold intervals passed
+Repeated PSL2, small fields 67 {'model': 6, 'shifted': 5, 'shifted_sets': 876, 'soft': 18, 'soft_sets': 37130, 'grid_fields': 4, 'standard': 38}
+Repeated PSL2, large fields, three finite intervals and the infinite tail passed
+Repeated alternating groups, log-cost intervals from 6144 passed
+Repeated alternating groups, degrees 174 through 6143, upper bounds per million [999839, 992671, 995472, 996850, 982290, 990337, 995438, 997633, 998421, 996007, 995070, 951450, 870620, 804609, 745872, 696297, 580713]
+A5 58 proper subgroups, 8 classes, 20 modified antichains, 0 branches, 0 rooted checks
+A6 500 proper subgroups, 21 classes, 91 modified antichains, 14 branches, 0 rooted checks
+PSL2(7) 178 proper subgroups, 14 classes, 34 modified antichains, 3 branches, 0 rooted checks
+PSL2(8) 385 proper subgroups, 11 classes, 50 modified antichains, 2 branches, 0 rooted checks
+PSL2(17) 2419 proper subgroups, 21 classes, 127 modified antichains, 7 branches, 0 rooted checks
+PSL3(3) 6373 proper subgroups, 50 classes, 350 modified antichains, 72 branches, 0 rooted checks
+PSU3(3) 5149 proper subgroups, 35 classes, 387 modified antichains, 101 branches, 0 rooted checks
+PSU4(2) 45648 proper subgroups, 115 classes, 5110 modified antichains, 21034 branches, 2222 rooted checks
+Three-prime comparison, linear form ceilings in units of 1e-7 13583066 13804538 13585131 13546791 13693236
+Classification-free test passed from 13. Residual triples at 11: [(11, (2, 3, 5), Fraction(9, 16)), (11, (2, 3, 7), Fraction(21, 40))]
+Four-prime comparison, linear form ceilings in units of 1e-8 148139095 165623310 159314633 162710925 152852396
+Degree 41, eight residual upper bounds in millionths 149246 135383 133858 130563 138588 101034 148933 149351
+Five-prime finite scan 37 16665 3455 192 49 49 1 0
+Double 5-cycles, degree 10 raw 18144 classes 122 surviving distinct pair classes 11
+Double 5-cycles, degree 12 raw 1197504 classes 3198 surviving distinct pair classes 30
+Four primes without classification passed independently of the three-prime kernel bounds
+Five-prime residual descent, 81 support families, all sets without 2357 passed
+A7 negative control, actual union 19 versus 20 for the cheaper simultaneous change
+Pairs of 7-subgroups on eight letters by number of common structures Counter({0: 25, 1: 4, 2: 2})
+Primitive exclusions, sections, 7-mark restrictions and degree 46 passed
+Affine 23 rows, upper bounds in units of 1e-8 47 74999723 74428741 74985140 74998467 74998813 74999277 74999392 74948384 65256154 59487094
+Five-prime rows 23 Counter({'masks': 18190, 'cases': 22}) max ceiling per million 736602
+Five-prime rows 29 Counter({'masks': 17831, 'cases': 24}) max ceiling per million 749605
+Triangle obstructions 213 direct prime triples and both power recurrences
+Small alternating comparisons [(9, 65, 2128, 4), (10, 106, 13767, 5), (11, 133, 10769, 4), (12, 215, 6785, 2)]
+All repeated alternating factors, final activation ceilings per million [979342, 967680, 941473, 937694, 907621, 841336, 750831, 666013, 484316, 323193]
+Projective finite ranges 4023 Counter({1: 3775, 2: 200, 4: 21, 5: 14, 3: 13})
+Mixed 2357 comparison 47 orders, family/branch counts [(11471, 285, 859), (21, 0, 0), (89, 0, 0), (31, 0, 0), (55, 0, 0), (318, 0, 0), (3863, 14, 26)]
+All 14 residual projective cases passed, 474414 merged nodes
+Symplectic finite ranges 5381 Counter({1: 5052, 2: 264, 3: 20, 4: 18, 7: 15, 5: 11, 6: 1})
+Symplectic final degrees (rank, field, heads, t, W per million) [(3, 2, 8, 14, 107652), (4, 2, 10, 23, 27361), (5, 2, 115, 61, 7685), (6, 2, 454, 68, 6197), (2, 4, 6, 17, 43600), (3, 4, 60, 55, 8822), (2, 8, 19, 23, 16558), (2, 3, 4, 14, 106110), (3, 3, 11, 48, 13476), (4, 3, 99, 54, 2762), (2, 9, 11, 40, 4355), (3, 9, 255, 60, 2149), (2, 27, 115, 54, 1743), (2, 5, 5, 18, 17633), (2, 7, 10, 41, 11029)]
+Unitary finite ranges 4022 Counter({1: 3779, 2: 191, 3: 21, 7: 16, 5: 7, 6: 5, 4: 3})
+Unitary final degrees (dimension, field, heads, t, W per million) [(5, 2, 7, 18, 35453), (6, 2, 16, 22, 16583), (7, 2, 69, 28, 4161), (3, 4, 5, 16, 31600), (4, 4, 12, 23, 14473), (3, 8, 5, 17, 5100), (4, 8, 89, 29, 3839), (4, 3, 6, 15, 47858), (5, 3, 39, 23, 3049), (3, 9, 5, 19, 3522), (3, 5, 3, 18, 31880), (4, 5, 13, 25, 10584), (3, 7, 3, 17, 4415), (3, 11, 9, 23, 2016)]
+Orthogonal finite ranges 260 Counter({1: 182, 2: 58, 6: 9, 5: 6, 3: 4, 4: 1})
+Subspace orbit lengths over binary 6-space 1 ((2, 28), (2, 35), (4, 56), (4, 105), (4, 210), (4, 280), (8, 15), (8, 15), (8, 70), (8, 105), (8, 560), (8, 630), (16, 56), (16, 105), (16, 210), (16, 280), (32, 28), (32, 35), (64, 1))
+Subspace orbit lengths over binary 6-space -1 ((2, 27), (2, 36), (4, 45), (4, 120), (4, 216), (4, 270), (8, 135), (8, 270), (8, 270), (8, 720), (16, 45), (16, 120), (16, 216), (16, 270), (32, 27), (32, 36), (64, 1))
+Orthogonal final degrees (dimension, field, sign, heads, t, W per million) [(8, 2, 1, 20, 19, 41956), (8, 2, -1, 12, 22, 31334), (10, 2, 1, 28, 28, 16778), (10, 2, -1, 34, 29, 18785), (12, 2, 1, 207, 35, 6197), (12, 2, -1, 320, 40, 6327), (7, 3, 0, 22, 23, 29007), (8, 3, 1, 36, 25, 11713), (8, 3, -1, 39, 29, 10772)]
+Cyclic half-set designs excluded, 161 and 2 families, plus Sylow checks
+F-local bounds 17 754151 13 11 [273438, 326606, 315820, 316841, 325456, 313235, 323814]
+F-local bounds 19 824449 28 7 [243056, 320541, 312500, 282987, 289850, 307404, 326567]
+Residual ceilings Counter({'masks': 3792, 'cases': 23}) [659798, 662557, 664470, 710899, 706766, 569212, 627292, 624852, 675950, 618465, 681129, 677387, 653578, 625363, 567476, 433579, 503757, 580417, 617328, 646097, 647139, 629986, 640125]
+Flow comparison in billionths 10000 332 [2853984, 268035, 3122018]
+Flow comparison in billionths 30000 324 [1123554, 373862, 1497415]
+Residual ceilings Counter({'masks': 4138, 'cases': 27}) [644275, 651828, 654022, 725004, 725004, 555986, 610272, 612350, 577938, 531547, 607423, 578469, 552427, 483971, 481828, 517691, 624974, 602683, 556447, 420352, 486737, 557737, 583635, 612405, 627435, 611204, 612504]
+A7 discounted at order 5, subgroup counts, families, search nodes (3785, 39) 515 1367
+Mixed layers 11 [561459, 591436, 601563, 572917, 603473, 601563, 550000, 572396, 471355, 413864, 458982, 502240, 500000, 590594, 549480, 550672, 601274]
+All parts active at F 11 [437500, 589963, 534723, 567689]
+Mixed layers 13 [552952, 581646, 592448, 564237, 594329, 592448, 541667, 562066, 462240, 405138, 449818, 490488, 488282, 579261, 538195, 518423, 585793]
+All parts active at F 13 [364584, 494792, 390625, 558450, 582076, 594477, 594911]
+Sum over arbitrary mixed large types, ceiling in millionths 85974
+All exact checks passed, including independent Stage 1 certificates.

@@ -20,7 +20,7 @@ pdftitle={The Herzog–Schönheim Conjecture for Groups with at Most Five Prime 
 \author{Ali Uyar\\
 \small Independent Researcher, Austria\\
 \small \href{https://orcid.org/0009-0005-7490-8446}{ORCID 0009-0005-7490-8446}}
-\date{12 December 2026}
+\date{13 December 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -28,12 +28,12 @@ Let a finite group be partitioned into at least two left cosets of subgroups. We
 
 We compare the fraction covered by projected cosets with a union of divisibility events. Changing the prime exponents in these events allows the comparison to pass through a series of normal sections. The two remaining prime sets, $\{2,3,5,7,11\}$ and $\{2,3,5,7,13\}$, require a weight of $2/3$ at one subgroup index in $A_7$. A second projection bounds the loss from arbitrarily many such factors. Exact finite calculations supplement the group-theoretic argument.
 
-For a finite nontrivial coset partition of an arbitrary group with distinct indices, the quotient by the intersection of the subgroup cores is finite and its order has at least six prime divisors.
+For a finite nontrivial coset partition of an arbitrary group with distinct indices, the quotient by the intersection of the subgroup cores is finite and its order has at least six distinct prime divisors. We prove both results unconditionally in Lean 4.35.0.
 \end{abstract}
 \noindent\small\textbf{MSC 2020.} 20D60, 20B15, 05A17. \quad
 \textbf{Keywords.} Coset partitions, subgroup indices, finite groups, Erdős problem 274.\par
-\noindent\textbf{Preprint and certificates.} \doi{10.5281/zenodo.25122864}.\par
-\medskip\noindent\textbf{Status.} Written proof with exact Python certificates. An independent adversarial AI audit found no errors in the main theorem or its corollary. Human peer review is pending. This work has no Lean formalization.\par\normalsize
+\noindent\textbf{Preprint, Lean sources and certificates.} \doi{10.5281/zenodo.25139322}.\par
+\medskip\noindent\textbf{Status.} The Lean kernel checked Theorem 94 and Corollary 94.1. Independent replay with \texttt{leanchecker} succeeded. Human peer review is pending.\par\normalsize
 \clearpage
 \tableofcontents
 \clearpage
@@ -1740,6 +1740,30 @@ Adding (92) and (94) after division by $\sigma$ in (94) gives $f\le(121/125+3/10
 \par\smallskip\noindent \textbf{Corollary 94.1.} A finite counterexample has at least six prime divisors. The same lower bound applies to the order of the finite quotient obtained from an arbitrary group with a finite DICP, by intersecting the cores of all its parts' subgroups. Here the finite-index condition is automatic. No group can be covered by finitely many left cosets of infinite-index subgroups. To see this, induct on the number of distinct subgroups in such a cover, the one-subgroup case being immediate. Choose a coset of the last subgroup $D$ disjoint from all its listed cosets. Translating and intersecting the other cosets with this one covers $D$ by cosets of its intersections with the other subgroups. By induction some $D\cap E$ has finite index in $D$. Then every listed $D$-coset is contained in a finite union of $E$-cosets, reducing the number of subgroups in the original cover, a contradiction. In a finite partition, take the intersection of the cores of all finite-index subgroups used, or the whole group if there are none. Each such core has finite index as a kernel of a finite permutation action. A coset of the intersection meeting an infinite-index part would be covered entirely by intersections with infinite-index parts, which is impossible by the cover assertion applied within that finite-index subgroup. Thus every part is a union of cosets of the common core intersection and passage to the quotient preserves all indices and disjointness.
 
 \section{Certificates and scope of verification}
+\subsection{Formal statements and proof}
+The Lean 4.35.0 development proves Theorem 94 and Corollary 94.1 unconditionally, without the classification of finite simple groups. In \texttt{Challenge.lean}, a family of subgroups $H_i$ and representatives $g_i$ forms a partition if every element belongs to exactly one $g_i H_i$. Its finite indexing type has at least two elements. Repetition means equality of the indices at two distinct positions, even if the subgroups coincide.
+
+In the namespace \texttt{HerzogSchonheim.Results}, \texttt{Solution.lean} proves
+\begin{verbatim}
+theorem theorem94 : Theorem94.{u,v}
+theorem corollary941 : Corollary941.{u,v}
+\end{verbatim}
+The first statement bounds only the number of distinct primes dividing the order of the finite group. The second assumes pairwise distinct indices and proves both finiteness of the quotient by the intersection of the normal cores and the lower bound of six distinct prime divisors for its order. It allows an infinite ambient group.
+
+The formal proof takes a different route through some finite estimates. After passage to the common-core quotient, the four-prime theorem and support reductions leave prime sets $\{2,3,5,7,p\}$ with $p\in\{11,13,17,19,23\}$. The final descent combines an inner density bound, a packing estimate summed over fibers and intersection bounds in $A_7$. Lean verifies the subgroup tables and the coverage of the remaining cases. No Python calculation supplies a premise.
+
+\paragraph{Reproduction.}
+The source archive contains 469 Lean modules (40,191 lines by \texttt{wc -l}, or 40,193 counting two unterminated final lines) and pins Mathlib v4.35.0. From its root run
+\begin{verbatim}
+lake exe cache get
+lake build
+lake env lean Verify.lean
+lake env leanchecker -v Challenge HerzogSchonheim Solution Verify
+\end{verbatim}
+The build completed without warnings. The source contains no \texttt{sorry}. The signature and dependency audit found exactly
+\texttt{[propext, Classical.choice, Quot.sound]} for each result. Independent kernel replay with \texttt{leanchecker} covered all 469 modules and exited with code zero.
+
+\subsection{Python checks for the written argument}
 Run \texttt{python3 -B verify\_r2.py} with assertions enabled in the extracted archive. The program regenerates its models and uses only the Python standard library. The earlier \texttt{verify.py} is included for a separate replay. Neither execution needs a database of simple groups.
 \begin{center}\small
 \begin{tabular}{@{}rl@{}}\toprule
@@ -1752,10 +1776,10 @@ Lines in \texttt{verify\_r2.py} & Calculations used in this paper \\ \midrule
 6464--6682 & Discounted $A_7$ comparison and the last two prime sets \\
 6683--6783 & Entry points and subprocess exit checks \\ \bottomrule
 \end{tabular}\end{center}
-For orientation, the scan in Theorem 33 leaves no unresolved node. The four-prime proof tests 30 surviving distinct pairs in degree 12. Lemma 96 tests 515 weighted families. Computational checks establish the finite inequalities and enumerations. The deductions for unbounded orders, the completeness arguments for the searches and the passage to the finite quotient are written mathematics.
+For orientation, the scan in Theorem 33 leaves no unresolved node. The four-prime proof tests 30 surviving distinct pairs in degree 12. Lemma 96 tests 515 weighted families. Computational checks establish the finite inequalities and enumerations. The written argument supplies the deductions for unbounded orders, the completeness arguments for the searches and the passage to the finite quotient. The Lean development establishes the two conclusions separately.
 
 \paragraph{Provenance.}
-AI coding agents operated by Ali Uyar assisted with mathematical development, computation, testing and exposition. An independent adversarial AI audit of the source argument for Theorem 94 and Corollary 94.1 returned “SOUND (NO ERRORS FOUND)”. The verdict covers the source proof through the finite-quotient corollary. It does not extend to other investigations run by the same programs. The present typesetting and editorial changes have not undergone a separate independent audit. There is no Lean formalization of this proof. Independent human peer review is pending.
+AI coding agents operated by Ali Uyar assisted with mathematical development, computation, Lean formalization, testing and exposition. An independent adversarial AI audit of the source argument for Theorem 94 and Corollary 94.1 returned “SOUND (NO ERRORS FOUND)”. The verdict covers the source proof through the finite-quotient corollary. It does not extend to other investigations run by the same programs. The present typesetting and editorial changes have not undergone a separate independent audit. Independent human peer review is pending.
 
 \begin{thebibliography}{99}\small\raggedright
 \bibitem{hs} M. Herzog and J. Schönheim, Research problem no. 9, \emph{Canad. Math. Bull.} \textbf{17} (1974), 150.
